@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { clientIp, fromOurSite, looksLikeBot } from "@/lib/human";
 import { allowShared } from "@/lib/limits";
 import { AUDIT_IP_LIMIT, canStartAudit, startAudit } from "@/lib/free-audit";
-import { trackServer } from "@/lib/track-server";
+import { identifyServer, trackServer } from "@/lib/track-server";
 import { SITE } from "@/lib/site";
 import { attachPartner, readPartnerCookie } from "@/lib/partners";
 import { getStore } from "@/lib/store";
@@ -35,6 +35,7 @@ export async function POST(req: Request) {
   const cookie = h.get("cookie")?.match(/(?:^|;\s*)rocco_team=([^;]+)/)?.[1];
   let token = unseal(cookie ? decodeURIComponent(cookie) : undefined);
   let ws = token ? await loadWorkspace(store, token) : null;
+  const created = !ws;
   if (!ws) {
     const c = await createWorkspace(store);
     await rememberToken(store, c.ws, c.token);
@@ -46,6 +47,9 @@ export async function POST(req: Request) {
   if (email && !ws.ownerEmail) ws.checkoutEmail = email;
   attachPartner(ws, readPartnerCookie(h.get("cookie"))); // sent by a partner: the code rides along to checkout
   if (!ws.mode) ws.mode = modeFor(regionFromRequest(req)); // US: Claude; elsewhere: report inbox
+  // Same person in PostHog as this browser's visit (lib/track-server.ts), then the signup itself.
+  identifyServer(h.get("cookie"), ws.id);
+  if (created) trackServer(ws.id, "signed_up", { intent: audit ? "audit" : "hire", method: "email" });
   if (audit && canStartAudit(ws) && startAudit(ws)) trackServer(ws.id, "audit_started", { method: "email" });
   await store.saveWorkspace(ws);
   const res = NextResponse.json({ ok: true, url: `/w/${token}` /* unpaid: the plan step (HireCard), then checkout */ });

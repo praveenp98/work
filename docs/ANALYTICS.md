@@ -61,3 +61,9 @@ Two separate things, both on every page:
 **Server events carry money:** `paid` / `renewed` {plan, currency, usd}, `refunded` {kind: refund|dispute, usd}. `usd` is approximate (lib/currency.ts rates, Dodo PPP prices are local).
 
 Ideas once there's traffic: alerts on "Changes made… Failed > 0" and on daily hires dropping to 0 for 2 days; a subscription that emails this dashboard every Monday.
+
+## Identity, internal traffic and new events (Dec 2, 2026)
+- One person per visitor: server `$identify` at signup/sign-in/audit start joins the anonymous browser (posthog cookie) to the workspace id; team pages also call `posthog.identify(workspaceId)`.
+- Internal: open `rocco.works/?internal=1` once per device (stops capture + replays); `?internal=0` undoes it.
+- Funnel: `$pageview` → `hire_sheet_opened` → `hire_sheet_submitted` → `signed_up` → `checkout_started` (plan, amount_usd) → `purchase_completed` (server; plan, amount_usd) → `amazon_connected`.
+- Dropped as noise: Outlook/Bing link-scanner rejections and iOS "EmptyRanges". ChunkLoadError reloads the page once.

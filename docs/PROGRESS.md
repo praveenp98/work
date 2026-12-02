@@ -4,6 +4,12 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## 2026-12-02 · PostHog tracking fixes (requests from the analytics session, Praveen: push to main)
+- **Visits now join signups.** Server-side `$identify` at signup/sign-in/free-audit start (`identifyServer` in lib/track-server.ts) reads posthog-js's own cookie (`ph_<key>_posthog`) and joins that anonymous browser to the workspace id the server events use (signed_up, amazon_connected…). The browser also identifies on every team page now (it only did on the setup screen). Email signups (/api/hire) now send `signed_up` too.
+- **Internal switch:** `?internal=1` → opt out of capture + no replays, saved in `localStorage.ph_internal`, re-applied every load; `?internal=0` → back on. Checked in a browser: no events while opted out (only PostHog's config/flags load).
+- **New funnel events:** `hire_sheet_submitted` (Google or email, + whether it's an audit), `checkout_started` on any Dodo link with `plan` and `amount_usd` (checkout links now carry `metadata_plan`), server `purchase_completed` on the first successful payment with `plan` + `amount_usd`, same person as signed_up.
+- **The 40 $exception events:** not the demo tour. 27 = Outlook/Bing link scanners ("Object Not Found Matching Id… MethodName:update"), 9 = an iOS Safari quirk ("Can't find variable: EmptyRanges"), both now dropped before sending; 3 = ChunkLoadError from tabs open across a deploy, now reload once automatically; 1 generic iOS "Type error". Demo tour + hire sheet driven on desktop and iPhone: no errors.
+
 ## 2026-11-26 · Discussion: Rocco for beginners and non-US sellers (no build)
 - Not before Dec 16: both are lower-paying buyers, and the contest is scored on profit. Exception: let established sellers in other marketplaces in fully (UK, DE, CA, AU, JP), since DataDoe, currency display and local prices already work there.
 - Found: `lib/region.ts` picks the version of Rocco by the visitor's IP country (non-US → report-email mode) at signup (`app/api/hire`, Google callback). It should go by the Amazon marketplace connected, not where the person is. No VAT handling anywhere: EU/UK sales include VAT, which inflates sales and makes ACoS and break-even look better than they are.

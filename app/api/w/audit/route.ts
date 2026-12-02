@@ -5,7 +5,7 @@ import { clientIp, fromOurSite, looksLikeBot } from "@/lib/human";
 import { allowShared } from "@/lib/limits";
 import { SITE } from "@/lib/site";
 import { getStore } from "@/lib/store";
-import { trackServer } from "@/lib/track-server";
+import { identifyServer, trackServer } from "@/lib/track-server";
 import { loadWorkspace } from "@/lib/workspace";
 
 /**
@@ -27,6 +27,7 @@ export async function POST(req: Request) {
   if (!(await allowShared(`audit:${clientIp(h)}`, AUDIT_IP_LIMIT.max, AUDIT_IP_LIMIT.windowMs))) return NextResponse.json({ ok: false, error: "Too many free audits from here today. Try again tomorrow, or hire Rocco." }, { status: 429 });
   startAudit(ws);
   await store.saveWorkspace(ws);
+  identifyServer(req.headers.get("cookie"), ws.id);
   trackServer(ws.id, "audit_started", { method: "dashboard" });
   return NextResponse.json({ ok: true });
 }

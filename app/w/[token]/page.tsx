@@ -264,6 +264,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   return (
     <section className="rd">
       <RememberTeam t={token} />
+      <IdentifyTeam team={ws.id} paid={paid} accounts={accounts.length} />
       <header className="rd-bar">
         <div className="rd-acct">
           <span className="rd-dot" aria-hidden />

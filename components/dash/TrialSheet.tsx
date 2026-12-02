@@ -50,13 +50,13 @@ export function TrialSheet({ url, price, open, found, onClose, onStart, google, 
         )}
         {google ? (
           <>
-            <a className="btn sheet-btn google-btn" href="/api/auth/google?intent=hire" rel="nofollow" onClick={() => { setBusy(true); track("signup_started", { method: "google" }); }}>
+            <a className="btn sheet-btn google-btn" href="/api/auth/google?intent=hire" rel="nofollow" onClick={() => { setBusy(true); track("signup_started", { method: "google" }); track("hire_sheet_submitted", { method: "google", audit: !!audit }); }}>
               {GOOGLE_G}{busy ? "Opening Google…" : "Continue with Google"}
             </a>
             {busy && <LoadingText steps={["Opening Google sign-in…", "Next: pick your plan", "Then: connect your Amazon"]} every={1600} />}
           </>
         ) : onStart ? (
-          <form className="sheet-form" onSubmit={async (e) => { e.preventDefault(); setBusy(true); await onStart(email.trim()); setBusy(false); }}>
+          <form className="sheet-form" onSubmit={async (e) => { e.preventDefault(); setBusy(true); track("hire_sheet_submitted", { method: "email", audit: !!audit }); await onStart(email.trim()); setBusy(false); }}>
             <label htmlFor="hire-email">Your work email</label>
             <input id="hire-email" type="email" required autoComplete="email" placeholder="you@brand.com" value={email} onChange={(e) => setEmail(e.target.value)} />
             <button className="btn sheet-btn" disabled={busy}>{busy ? "One moment…" : "Continue →"}</button>

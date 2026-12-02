@@ -65,6 +65,8 @@ export async function syncBilling(store: Store, body: { type?: string; data?: { 
     const until = nextBill && nextBill > now && nextBill <= cover ? nextBill : cover;
     if (until > now) {
       if (!ws.licensed || !ws.paidUntil || new Date(ws.paidUntil) < until) { change = "paid"; trackServer(ws.id, ws.licensed ? "renewed" : "paid", { plan: monthly ? "monthly" : "annual", currency: pay.currency, usd: pay.total_amount ? usdFromCode(pay.total_amount / 100, pay.currency) : undefined });
+        // The funnel's last step for PostHog, same person as signed_up (distinct id = workspace id).
+        if (!ws.licensed) trackServer(ws.id, "purchase_completed", { plan: monthly ? "monthly" : "annual", amount_usd: pay.total_amount ? usdFromCode(pay.total_amount / 100, pay.currency) : undefined, currency: pay.currency });
         // The site showed a local price (LOCAL_PRICES): if Dodo charged something else, flag it so the table gets fixed.
         if (pay.total_amount && priceMatches(pay.currency, pay.total_amount / 100, monthly ? "monthly" : "annual") === false) {
           console.warn(`[pricing] local price drift: charged ${pay.total_amount / 100} ${pay.currency} (${monthly ? "monthly" : "annual"}); update LOCAL_PRICES`);

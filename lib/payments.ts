@@ -41,6 +41,8 @@ export function checkoutUrl(opts: { email?: string; ref?: string; partner?: stri
   // The partner who sent this team (lib/partners.ts). Not "ref": that key is the workspace id (lib/billing.ts).
   const partner = cleanCode(opts.partner);
   if (partner) q.set("metadata_partner", partner);
+  // The plan rides along so the checkout_started event (and Dodo's records) know which one was picked.
+  if (opts.plan && opts.plan !== "extra") q.set("metadata_plan", opts.plan);
   return `${CHECKOUT_BASE}/buy/${product}?${q.toString()}`;
 }
 

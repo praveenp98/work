@@ -11,7 +11,7 @@ import { setSession, TEAM } from "@/lib/session";
 import { teamForUser } from "@/lib/signin";
 import { SITE } from "@/lib/site";
 import { getStore } from "@/lib/store";
-import { trackServer } from "@/lib/track-server";
+import { identifyServer, trackServer } from "@/lib/track-server";
 import { unseal } from "@/lib/vault";
 
 /**
@@ -38,6 +38,7 @@ export async function GET(req: Request) {
 
   const browserTeam = unseal(decodeURIComponent(cookie(TEAM) ?? ""));
   const { ws, token, created } = await teamForUser(store, user.email, browserTeam, user.name);
+  identifyServer(req.headers.get("cookie"), ws.id);
   trackServer(ws.id, created ? "signed_up" : "signed_in", { intent: st.i ?? "signin" });
   const tagged = attachPartner(ws, readPartnerCookie(req.headers.get("cookie"))); // sent by a partner: tag before checkout
   if (!ws.mode || tagged) { ws.mode ??= modeFor(regionFromRequest(req)); await store.saveWorkspace(ws); } // US: Claude; elsewhere: report inbox // prefilled at checkout
