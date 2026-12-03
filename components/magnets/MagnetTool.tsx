@@ -29,13 +29,14 @@ export function MagnetTool({ slug }: { slug: string }) {
   const [errors, setErrors] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
+  const [usedSample, setUsedSample] = useState(false); // results from the sample files get a "made-up numbers" label
   const [roast, setRoast] = useState<{ lines: string[]; fix?: string } | null>(null);
 
   const kinds = [...m.needs, ...m.optional];
   const textOnly = !kinds.length;
 
   async function add(files: { name: string; get: () => Promise<File> }[], slot: "now" | "before") {
-    setBusy(true);
+    setBusy(true); setUsedSample(false);
     const errs: string[] = [];
     const next = { ...(slot === "now" ? now : before) };
     for (const f of files) {
@@ -61,6 +62,7 @@ export function MagnetTool({ slug }: { slug: string }) {
     if (m.fields?.some((f) => f.key === "tasks")) setForm((f) => ({ ...f, tasks: f.tasks || "negatives,bids,harvest,budgets,reporting,creative", fee: f.fee || "1500" }));
     if (slug === "amazon-seller-wrapped") setForm((f) => ({ ...f, hide: "no" })); // sample data is made up: show the money
     if (slug === "am-i-overpaying-amazon") setForm((f) => ({ ...f, agency: f.agency || "1200" }));
+    setUsedSample(true);
     track("tool_result", { tool: slug, link: "sample" });
   };
 
@@ -124,9 +126,10 @@ export function MagnetTool({ slug }: { slug: string }) {
         {busy ? "Reading on your device…" : ready ? `Run ${m.name}` : missing.length ? `Add: ${m.needsOneOf && missing.length === 1 && missing[0] === m.needsOneOf[0] ? m.needsOneOf.map((k) => REPORT_HELP[k].name.replace(/ \(.*\)$/, "").replace(/^Sponsored Products /, "")).join(" or ") : missing.map((k) => REPORT_HELP[k].name.replace(/ \(.*\)$/, "")).join(" + ")}${m.periods ? " for both periods" : ""}` : needsAdvice ? "Paste the advice first" : "Tick what your agency does"}
       </button>
 
-      {result?.wrapped && <div id="mg-result" className="mg-res"><WrappedStory key={result.wrapped.code + (form.hide ?? "")} w={result.wrapped} /><HireNote slug={slug} /></div>}
+      {result?.wrapped && <div id="mg-result" className="mg-res">{usedSample && <p className="fine sample-note">Sample account · made-up numbers, not a customer</p>}<WrappedStory key={result.wrapped.code + (form.hide ?? "")} w={result.wrapped} /><HireNote slug={slug} /></div>}
       {result && !result.wrapped && (
         <div id="mg-result" className="mg-res">
+          {usedSample && <p className="fine sample-note">Sample account · made-up numbers, not a customer</p>}
           <div className="verdict">
             {(result.score !== undefined || result.grade) && <div className={`grade g-${result.grade ?? (result.score! >= 75 ? "A" : result.score! >= 50 ? "C" : "F")}`}>{slug === "amazon-money-leak-detector" ? `$${result.score!.toLocaleString("en-US")}` : result.score ?? result.grade}</div>}
             <div>

@@ -1,0 +1,19 @@
+import { describe, expect, it } from "vitest";
+import { itemsFor } from "./dash-nav";
+
+describe("dashboard menu per plan", () => {
+  it("Hire Rocco gets Sourcing as a non-main item, and keeps Images and Tidy", () => {
+    const full = itemsFor("full");
+    const s = full.find((i) => i.path === "/sourcing");
+    expect(s).toBeTruthy();
+    expect(s?.main).toBe(false);
+    expect(full.some((i) => i.path === "/images")).toBe(true);
+    expect(full.some((i) => i.path === "/tidy")).toBe(true);
+    expect(full.filter((i) => i.main).map((i) => i.path)).toEqual(["", "/actions", "/products", "/images"]);
+  });
+  it("Rocco Reseller keeps Sourcing in the main bar, without Images or Tidy", () => {
+    const r = itemsFor("reseller");
+    expect(r.find((i) => i.path === "/sourcing")?.main).toBe(true);
+    expect(r.some((i) => i.path === "/images" || i.path === "/tidy")).toBe(false);
+  });
+});

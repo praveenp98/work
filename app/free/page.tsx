@@ -5,6 +5,7 @@ import { Rocco } from "@/components/Rocco";
 import { MAGNETS } from "@/lib/magnets";
 import { liveTools } from "@/lib/tools";
 import { SITE } from "@/lib/site";
+import { publicSourcingOn } from "@/lib/public-sourcing";
 
 export const metadata: Metadata = { title: "10 free tools for Amazon sellers", description: "Health check, roast, agency audit, AI advice check, Seller Wrapped, overpaying check, money leak detector and more. Drop your Amazon reports; they're read in your browser.", alternates: { canonical: "/free" } };
 
@@ -25,7 +26,7 @@ export default function Page() {
       <h2 style={{ fontSize: 28, margin: "44px 0 14px" }}>Calculators and quick checks</h2>
       <div className="grid">
         {liveTools().map((t) => <Link key={t.slug} className="card mg-mini" href={`/tools/${t.slug}`}><small>CALCULATOR</small><h3>{t.name}</h3><p className="muted">{t.short}</p><span className="more">Open →</span></Link>)}
-        <Link className="card mg-mini" href="/free/sourcing-roi-check"><small>LIVE CHECK</small><h3>Sourcing ROI check</h3><p className="muted">ASINs + buy cost → Buy Box price, FBA fees, profit and ROI. No login.</p><span className="more">Check →</span></Link>
+        {publicSourcingOn() && <Link className="card mg-mini" href="/free/sourcing-roi-check"><small>LIVE CHECK</small><h3>Sourcing ROI check</h3><p className="muted">ASINs + buy cost → Buy Box price, FBA fees, profit and ROI. No login.</p><span className="more">Check →</span></Link>}
         <Link className="card mg-mini" href="/free/black-friday-checklist"><small>PDF</small><h3>Black Friday ads checklist</h3><p className="muted">Day by day, with bid and budget guardrails.</p><span className="more">Get it →</span></Link>
       </div>
       <p className="fine" style={{ marginTop: 18 }}>{SITE.disclaimer}</p>

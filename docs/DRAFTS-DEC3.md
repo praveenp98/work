@@ -1,8 +1,8 @@
-# Drafts for Praveen (Dec 3, 2026): not published
+# Drafts for Praveen (Dec 3, 2026)
 
-Everything here is a proposal. Nothing on rocco.works changes until Praveen says which to ship.
+Everything here started as a proposal. **Published Dec 3 (approved by Praveen): §16, §22, §23 and the repricer copy.** §24 and §21 are still drafts.
 
-## 16. Making Rocco Reseller findable
+## 16. Making Rocco Reseller findable (published Dec 3)
 
 **Line under the homepage hero** (small, under the main buttons):
 > Arbitrage or wholesale? **Rocco Reseller, $99/mo →** Buy Box, aged stock and sourcing checks for resellers.
@@ -11,7 +11,7 @@ Everything here is a proposal. Nothing on rocco.works changes until Praveen says
 
 **Footer:** under Product: "Rocco Reseller ($99/mo)" linking to /reseller.
 
-## 22. Homepage hero for brand owners
+## 22. Homepage hero for brand owners (published Dec 3)
 
 **Kicker:** For brand owners spending $3,000+ a month on Sponsored Products
 
@@ -23,11 +23,11 @@ Everything here is a proposal. Nothing on rocco.works changes until Praveen says
 
 **Who it's not for (one line):** Spending under ~$2,000 a month on ads, or reselling other brands? Start with the free tools or **Rocco Reseller, $99/mo**.
 
-## 23. "Saved" numbers: honest until a real case exists
+## 23. "Saved" numbers: honest until a real case exists (published Dec 3)
 
 Until one live account has a measured before/after:
 - Replace every made-up "saved" figure on the homepage with a clearly labelled sample, and add one line: **"Early access: Rocco is new. We'll show real, dated results here as soon as the first accounts have them."**
-- First real case, when Habit Nest has measured results: "Habit Nest, Nov 25 to Dec X: [metric] before → after, measured by Rocco a week after each change." Date, account (with permission), what changed, how measured. Nothing else until then.
+- The first case study will be a customer account, shared with that customer's permission: date range, what changed, the measured before → after, and how Rocco measured it (a week after each change). Never Praveen's own or client accounts (no case studies, showcases or public tools on them). Nothing else until then.
 
 ## 24. Agency plan (pricing draft, Praveen decides)
 
@@ -43,7 +43,7 @@ Includes: everything in Hire Rocco per account, one agency login across all clie
 
 ## Reseller repricer copy
 
-See docs/RESELLER.md, "Draft copy (not published)": being written with the repricer feature.
+Published Dec 3 on /reseller: see docs/RESELLER.md, "Published Dec 3 (repricer copy)".
 
 ## 21. Recommendations (not built)
 

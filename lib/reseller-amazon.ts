@@ -193,9 +193,5 @@ export function resellerView(ws: Workspace, account: { id: string; name: string;
 }
 export type ResellerView = ReturnType<typeof resellerView>;
 
-/**
- * The Amazon account whose API quota the free public sourcing check uses (a DataDoe sellerOrVendorId; competitive
- * summaries and fee estimates need a seller account). Praveen sets ROCCO_PUBLIC_SOURCING_ACCOUNT (Habit Nest US for
- * now). Unset → the free tool says "temporarily unavailable". US marketplace only (the account's own).
- */
-export const publicSourcingAccount = () => process.env.ROCCO_PUBLIC_SOURCING_ACCOUNT?.trim() || null;
+/** The account behind the free public sourcing check: lib/public-sourcing.ts (unset = tool hidden). */
+export { publicSourcingAccount } from "./public-sourcing";

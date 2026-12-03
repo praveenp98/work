@@ -23,6 +23,7 @@ export function AdRoastTool() {
   const [report, setReport] = useState<ParsedReport | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [usedSample, setUsedSample] = useState(false); // the "Try a sample" file: label the result as made-up
   const [over, setOver] = useState(false);
   const [targetAcos, setTargetAcos] = useState(30);
   const [minClicks, setMinClicks] = useState(10);
@@ -42,7 +43,7 @@ export function AdRoastTool() {
   );
 
   async function handle(file: File | Blob, name = (file as File).name) {
-    setError(""); setBusy(true);
+    setError(""); setBusy(true); setUsedSample(name === "sample.csv");
     try {
       const f = file instanceof File ? file : new File([file], name);
       const tables = await readTables(f);
@@ -100,6 +101,7 @@ export function AdRoastTool() {
 
   return (
     <div className="tool">
+      {usedSample && <p className="fine sample-note">Sample account · made-up numbers, not a customer</p>}
       <div className="verdict">
         <div className={`grade g-${r.grade}`}>{r.grade}</div>
         <div>

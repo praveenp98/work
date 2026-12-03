@@ -2,27 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-
-const ITEMS = [
-  { path: "", label: "Today", icon: "☀️", main: true },
-  { path: "/actions", label: "Actions", icon: "⚡", main: true },
-  { path: "/products", label: "Products", icon: "💰", main: true },
-  { path: "/images", label: "Images", icon: "🎨", main: true },
-  { path: "/analytics", label: "Analytics", icon: "📈" },
-  { path: "/log", label: "Change log", icon: "🧾" },
-  { path: "/tidy", label: "Tidy campaigns", icon: "🗂️" },
-  { path: "/report", label: "Report", icon: "📄" },
-  { path: "/account", label: "Account", icon: "👤" },
-] as const;
-type Item = { path: string; label: string; icon: string; main?: boolean };
-/** Rocco Reseller (lib/tier.ts): no Images or Tidy campaigns; Sourcing (the sourcing check) instead, in the main bar. */
-const SOURCING: Item = { path: "/sourcing", label: "Sourcing", icon: "🔎", main: true };
-function itemsFor(tier: "full" | "reseller"): Item[] {
-  if (tier !== "reseller") return [...ITEMS];
-  const out: Item[] = ITEMS.filter((i) => i.path !== "/images" && i.path !== "/tidy");
-  out.splice(out.findIndex((i) => i.path === "/products") + 1, 0, SOURCING);
-  return out;
-}
+import { itemsFor } from "@/lib/dash-nav";
 
 /**
  * The dashboard menu (every /w/<token> page): a sticky tab bar on desktop, an app-style bottom bar on phones with

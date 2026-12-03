@@ -108,7 +108,7 @@ export function DemoApp({ film = false }: { film?: boolean }) {
         </div>
       )}
       <div className="dm-win">
-        <div className="dm-chrome" aria-hidden><span /><span /><span /><em>rocco.works</em></div>
+        <div className="dm-chrome"><span aria-hidden /><span aria-hidden /><span aria-hidden /><em>rocco.works <small>sample account · made-up numbers</small></em></div>
         <div className="dm-top">
           <div className="dm-acct"><i /> <b>{BRAND.name} · {BRAND.market}</b><small>checked {BRAND.checked}</small></div>
           <nav className="dm-tabs" aria-label="Demo sections">{TABS.map((t) => <button key={t.id} className={tab === t.id ? "on" : ""} onClick={() => { setTab(t.id); setStep(null); }}>{t.t}</button>)}</nav>
