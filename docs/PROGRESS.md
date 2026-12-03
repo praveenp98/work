@@ -16,6 +16,8 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 **Done by Claude on Dec 3:** Supabase migrations (007 + 008 security lock + partner share default), checked all DataDoe actions Rocco needs with dry runs (all 5 valid; reads proven live), checked Vercel env names.
 
+**Dec 3, later:** Claude created both Rocco Reseller products in Dodo through the API (yearly pdt_0NtHcC9aLDNaqPKNUo6P0, monthly pdt_0NtHcCEecndeQDIHF9oDD) and set their IDs in Vercel. Reseller checkout goes live with this deploy.
+
 **Waiting on Praveen**
 1. ~~Supabase migrations~~ done by Claude via the Supabase connection (Dec 3): 007 applied, 008 locks three database functions to the server key (security advisor warning), partner share default 20%. Live /api/health: all tables ok.
 2. Dodo product descriptions: say 14-day guarantee.

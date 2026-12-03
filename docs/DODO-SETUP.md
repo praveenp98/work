@@ -58,7 +58,9 @@ Until both IDs are in Vercel, checkout falls back to the older `DODO_PRODUCT_ID`
 7. **Money-back guarantee (14 days):** refunds are manual. Dodo → Transactions → the payment → **Refund** (full), then cancel the subscription in Dodo → Subscriptions. Refunds reduce hackathon profit; log each one in docs/PROGRESS.md.
 8. **Brand (Dodo → Settings → Business / Branding):** logo https://rocco.works/rocco-avatar.png, name Rocco, brand color #1f6feb, support email human@rocco.works. The checkout layout itself is Dodo's.
 
-## Rocco Reseller products (Dec 3, 2026): Praveen to add
+## Rocco Reseller products (Dec 3, 2026): created by Claude via the Dodo API
+**Done Dec 3:** Rocco Reseller · Yearly `pdt_0NtHcC9aLDNaqPKNUo6P0` ($990 every 1 year) and Rocco Reseller · Monthly `pdt_0NtHcCEecndeQDIHF9oDD` ($99 every 1 month), USD, SaaS tax, no trial, localized pricing on (same as Hire Rocco). Both IDs set in Vercel (Production) as DODO_PRODUCT_ID_RESELLER_ANNUAL / _MONTHLY. Steps below kept for reference.
+
 Second, smaller product for arbitrage and wholesale sellers (docs/PRICING-MODEL.md). Until both IDs are in Vercel, /reseller shows "Opening very soon, email human@rocco.works" and no checkout button (never a broken link); `/api/health` says which one is missing.
 1. **Dodo → Products → Add product → Subscription.** Name **Rocco Reseller · Yearly**. Price **$990 USD**, billed **every 1 year**, no trial. Tax category: SaaS / digital services. License keys: off. Localized pricing: your call (the site shows USD only for Reseller).
    - **Description:**
