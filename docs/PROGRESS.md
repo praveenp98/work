@@ -4,6 +4,10 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## 2026-12-03 · Discussion: what Rocco does for arbitrage / wholesale sellers
+- Today Rocco is built for brand owners who run ads. For arbitrage (OA/RA) and wholesale, the useful parts are: restock (one tap), out-of-stock and stranded stock (first look), Buy Box lost alerts (steps only), aged / overstock flags (>180 days), profit per SKU with costs, and the Actions page (removal orders, price changes, if switched on in DataDoe). Not useful for them: ad jobs (many don't run ads), listing copy, A+ and images (they don't own the brand).
+- Gaps an "arbitrage mode" would fill, all from official APIs (no scraping): Buy Box lost today with the live winning price (AMAZON_LISTINGS_COMPETITIVE_SUMMARY_FIND) and one-tap price match inside the seller's min/max; aged stock before storage fee dates with one-tap price drop or removal; a sourcing check (upload ASINs + buy cost → fees via AMAZON_LISTINGS_FEES_ESTIMATE + current Buy Box price → profit and ROI per unit). Pricing: $279/mo is likely too high for most; fits the smaller-plan idea. Decision pending (Praveen).
+
 ## 2026-12-02 · PostHog tracking fixes (requests from the analytics session, Praveen: push to main)
 - **Visits now join signups.** Server-side `$identify` at signup/sign-in/free-audit start (`identifyServer` in lib/track-server.ts) reads posthog-js's own cookie (`ph_<key>_posthog`) and joins that anonymous browser to the workspace id the server events use (signed_up, amazon_connected…). The browser also identifies on every team page now (it only did on the setup screen). Email signups (/api/hire) now send `signed_up` too.
 - **Internal switch:** `?internal=1` → opt out of capture + no replays, saved in `localStorage.ph_internal`, re-applied every load; `?internal=0` → back on. Checked in a browser: no events while opted out (only PostHog's config/flags load).
