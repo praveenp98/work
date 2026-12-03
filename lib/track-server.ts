@@ -5,9 +5,10 @@
 const HOST = process.env.POSTHOG_HOST || "https://us.i.posthog.com";
 
 /** The product a team is on, for event props: "hire" (Hire Rocco) | "reseller" (Rocco Reseller); undefined until known. */
-export function planOf(ws: { tier?: "full" | "reseller"; licensed?: boolean } | null | undefined): "hire" | "reseller" | undefined {
+export function planOf(ws: { tier?: "full" | "reseller" | "agency"; licensed?: boolean } | null | undefined): "hire" | "reseller" | "agency" | undefined {
   if (!ws) return undefined;
   if (ws.tier === "reseller") return "reseller";
+  if (ws.tier === "agency") return "agency";
   if (ws.tier === "full" || ws.licensed) return "hire";
   return undefined;
 }

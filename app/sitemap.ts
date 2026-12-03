@@ -24,6 +24,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...ANSWERS.map((a) => ({ url: `${SITE.url}/answers/${a.slug}`, lastModified: new Date(a.updated), priority: 0.8 })),
     { url: `${SITE.url}/pricing`, lastModified: now, priority: 0.8 },
     { url: `${SITE.url}/reseller`, lastModified: now, priority: 0.8 },
+    { url: `${SITE.url}/agency`, lastModified: now, priority: 0.8 },
     { url: `${SITE.url}/compare/dr-ppc`, lastModified: now, priority: 0.8 },
     { url: `${SITE.url}/compare`, lastModified: now, priority: 0.7 },
     { url: `${SITE.url}/connector`, lastModified: now, priority: 0.7 },

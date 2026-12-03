@@ -9,6 +9,7 @@ import { hostOf, identifyServer, planOf, trackServer } from "@/lib/track-server"
 import { SITE } from "@/lib/site";
 import { attachPartner, readPartnerCookie } from "@/lib/partners";
 import { getStore } from "@/lib/store";
+import { cleanSeats } from "@/lib/tier";
 import { seal, unseal } from "@/lib/vault";
 import { createWorkspace, ensureLinkCode, loadWorkspace, rememberToken } from "@/lib/workspace";
 
@@ -25,7 +26,7 @@ export async function POST(req: Request) {
   const why = h.get("x-rocco-tap") !== "1" ? "no tap" : !fromOurSite(h, SITE.domain) ? "not from rocco.works" : looksLikeBot(h);
   if (why) return NextResponse.json({ ok: false, error: why }, { status: 403 });
   if (!(await allowShared(`hire:${clientIp(h)}`, 6, 10 * 60_000))) return NextResponse.json({ ok: false, error: "Too many tries. Give it a minute." }, { status: 429 });
-  const body = (await req.json().catch(() => ({}))) as { email?: unknown; plan?: unknown; intent?: unknown; tier?: unknown };
+  const body = (await req.json().catch(() => ({}))) as { email?: unknown; plan?: unknown; intent?: unknown; tier?: unknown; seats?: unknown };
   const audit = body.intent === "audit"; // "See my account free first" (no Google): the free read-only audit
   const email = typeof body.email === "string" && /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/.test(body.email.trim()) ? body.email.trim().toLowerCase() : undefined;
   // Free audits cost a DataDoe export set each: a few per IP a day (checked before anything is created).
@@ -57,7 +58,9 @@ export async function POST(req: Request) {
   await store.saveWorkspace(ws);
   // Rocco Reseller (picked on /reseller): straight to its checkout, tagged with this team. Hire Rocco: the plan step.
   const reseller = !audit && (body.plan === "reseller_annual" || body.plan === "reseller_monthly") && !hasAccess(ws) ? body.plan : null;
-  const res = NextResponse.json({ ok: true, url: reseller ? hireUrl(ws, reseller) : `/w/${token}` /* unpaid: the plan step (HireCard), then checkout */ });
+  // Rocco Agency (picked on /agency, with how many accounts): straight to its checkout, quantity = accounts.
+  const agency = !audit && (body.plan === "agency_annual" || body.plan === "agency_monthly") && !hasAccess(ws) ? body.plan : null;
+  const res = NextResponse.json({ ok: true, url: agency ? hireUrl(ws, agency, cleanSeats(body.seats)) : reseller ? hireUrl(ws, reseller) : `/w/${token}` /* unpaid: the plan step (HireCard), then checkout */ });
   const sealed = seal(token!);
   if (sealed) res.cookies.set("rocco_team", sealed, { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 180 * 86_400 });
   return res;

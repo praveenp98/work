@@ -8,7 +8,7 @@ import { itemsFor } from "@/lib/dash-nav";
  * The dashboard menu (every /w/<token> page): a sticky tab bar on desktop, an app-style bottom bar on phones with
  * a "More" sheet. Settings lives on the Today page (opened and scrolled to from here).
  */
-export function DashNav({ token, tier = "full" }: { token: string; tier?: "full" | "reseller" }) {
+export function DashNav({ token, tier = "full" }: { token: string; tier?: "full" | "reseller" | "agency" }) {
   const items = itemsFor(tier);
   const path = usePathname() ?? "";
   const base = `/w/${token}`;

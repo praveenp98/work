@@ -3,7 +3,7 @@ import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { configureAnalytics, identifyTeam, track, trackPage } from "@/lib/analytics";
 import { PLAN } from "@/lib/pricing";
-import { RESELLER } from "@/lib/tier";
+import { AGENCY, agencyPrice, RESELLER } from "@/lib/tier";
 
 /** Page views on every route change, plus clicks on mailto: links (Email a human). Renders nothing. */
 export function Analytics({ apiKey, uiHost }: { apiKey?: string; uiHost?: string }) {
@@ -24,9 +24,11 @@ export function Analytics({ apiKey, uiHost }: { apiKey?: string; uiHost?: string
       const co = t?.closest?.("a[href*='dodopayments.com']") as HTMLAnchorElement | null;
       if (co) {
         let plan = "annual", tier = "full";
-        try { const q = new URL(co.href).searchParams; plan = q.get("metadata_plan") === "monthly" ? "monthly" : "annual"; tier = q.get("metadata_tier") === "reseller" ? "reseller" : "full"; } catch { /* keep default */ }
-        const P = tier === "reseller" ? RESELLER : PLAN;
-        track("checkout_started", { plan, tier, amount_usd: (plan === "monthly" ? P.monthlyCents : P.annualCents) / 100, where: path.startsWith("/w/") ? "app" : path });
+        let seats = 0;
+        try { const q = new URL(co.href).searchParams; plan = q.get("metadata_plan") === "monthly" ? "monthly" : "annual"; const t = q.get("metadata_tier"); tier = t === "reseller" || t === "agency" ? t : "full"; seats = Number(q.get("quantity")) || 0; } catch { /* keep default */ }
+        // Rocco Agency: per account × accounts (the link's quantity). An estimate for add-ons, which Dodo prices at the new total's band.
+        const amount = tier === "agency" ? agencyPrice(Math.max(seats, AGENCY.minSeats), plan === "monthly" ? "monthly" : "annual").perAccount * seats / 100 : (() => { const P = tier === "reseller" ? RESELLER : PLAN; return (plan === "monthly" ? P.monthlyCents : P.annualCents) / 100; })();
+        track("checkout_started", { plan, tier, amount_usd: amount, ...(tier === "agency" ? { seats } : {}), where: path.startsWith("/w/") ? "app" : path });
       }
     };
     document.addEventListener("click", onClick);
@@ -36,7 +38,7 @@ export function Analytics({ apiKey, uiHost }: { apiKey?: string; uiHost?: string
 }
 
 /** On a team's own pages: link this browser to the team so server-side events join the same person. */
-export function IdentifyTeam({ team, paid, accounts, plan }: { team: string; paid: boolean; accounts: number; plan?: "hire" | "reseller" }) {
+export function IdentifyTeam({ team, paid, accounts, plan }: { team: string; paid: boolean; accounts: number; plan?: "hire" | "reseller" | "agency" }) {
   useEffect(() => { identifyTeam(team, { paid, accounts, plan }); }, [team, paid, accounts, plan]);
   return null;
 }

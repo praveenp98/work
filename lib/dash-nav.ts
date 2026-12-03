@@ -16,7 +16,7 @@ export type Item = { path: string; label: string; icon: string; main?: boolean }
  * Hire Rocco includes the Reseller jobs (can() is true for every feature), so Sourcing is there too, under More.
  */
 const SOURCING: Item = { path: "/sourcing", label: "Sourcing", icon: "🔎", main: true };
-export function itemsFor(tier: "full" | "reseller"): Item[] {
+export function itemsFor(tier: "full" | "reseller" | "agency"): Item[] {
   if (tier !== "reseller") {
     const full: Item[] = [...ITEMS];
     full.splice(full.findIndex((i) => i.path === "/analytics") + 1, 0, { ...SOURCING, main: false });

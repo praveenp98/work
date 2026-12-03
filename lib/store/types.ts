@@ -119,8 +119,14 @@ export interface Workspace {
   /** When the "You hired me" message went out (sent once, whichever confirms the payment first). */
   hiredNotifiedAt?: string;
   plan?: "annual" | "monthly";
-  /** Which product the team pays for (lib/tier.ts): "full" = Hire Rocco, "reseller" = Rocco Reseller ($99/mo, $990/yr). Unset = full. */
-  tier?: "full" | "reseller";
+  /** Which product the team pays for (lib/tier.ts): "full" = Hire Rocco, "reseller" = Rocco Reseller ($99/mo, $990/yr), "agency" = Rocco Agency (per account). Unset = full. */
+  tier?: "full" | "reseller" | "agency";
+  /** Rocco Agency (lib/tier.ts): Amazon accounts paid for (the Dodo checkout quantity). The team's account limit. */
+  seats?: number;
+  /** Rocco Agency subscriptions (lib/accounts.ts AgencySlot): the first plan plus any "add accounts" add-ons. */
+  agencySubs?: import("../accounts").AgencySlot[];
+  /** Rocco Agency: the agency's name, shown on each client's weekly report (Settings → Account). */
+  agencyName?: string;
   /** Arbitrage / wholesale features (lib/reseller.ts): min/max prices per SKU, FBA stock snapshot, last Buy Box check. */
   reseller?: import("../reseller").ResellerState;
   /** Partner code that sent this team (lib/partners.ts): first partner wins, set before the first payment, sent to Dodo as metadata.partner. */

@@ -1,26 +1,69 @@
 import type { Workspace } from "./store/types";
 
 /**
- * Two products (Dec 3, 2026, Praveen):
+ * Three products (Dec 3, 2026, Praveen):
  *  - "full": Hire Rocco, $2,790/yr or $279/mo. Everything.
  *  - "reseller": Rocco Reseller, $990/yr or $99/mo, for arbitrage and wholesale sellers. Stock, Buy Box, aged stock,
  *    restock, profit per SKU, sourcing check, daily text. No ad jobs, no listing copy, A+ or images (resellers don't
  *    own the brand).
- * Shared contract: billing sets ws.tier from the Dodo product paid for; features gate on these helpers.
+ *  - "agency": Rocco Agency, per Amazon account per month, billed yearly; minimum 10 accounts (AGENCY below).
+ *    Everything in Hire Rocco on every account (Reseller jobs too), one login across all client accounts, teammates
+ *    with named approvals, a weekly client report per account. ws.seats = Amazon accounts paid for.
+ * Shared contract: billing sets ws.tier (and ws.seats for agency) from the Dodo product paid for; features gate on these helpers.
  */
-export type Tier = "full" | "reseller";
+export type Tier = "full" | "reseller" | "agency";
 export const RESELLER = { monthlyCents: 9900, annualCents: 99000, name: "Rocco Reseller" } as const;
 
+/**
+ * Rocco Agency price bands (Praveen, Dec 3). Price is per Amazon account; the band is set by how many accounts.
+ * Monthly = yearly-per-month × 1.2, rounded to whole dollars. One Dodo product per band and billing period
+ * (DODO_PRODUCT_ID_AGENCY_{10,25,50}_{ANNUAL,MONTHLY}); the checkout quantity = accounts.
+ */
+export type AgencyBand = 10 | 25 | 50;
+export const AGENCY = {
+  name: "Rocco Agency",
+  minSeats: 10,
+  maxSeats: 200, // the /agency selector's top; more by email
+  bands: [
+    { min: 10, perMonthYearlyCents: 14900, annualCents: 178800, monthlyCents: 17900 },
+    { min: 25, perMonthYearlyCents: 11900, annualCents: 142800, monthlyCents: 14300 },
+    { min: 50, perMonthYearlyCents: 9900, annualCents: 118800, monthlyCents: 11900 },
+  ] as const,
+} as const;
+export type AgencyBilling = "annual" | "monthly";
+
+/** Whole number of accounts, at least the minimum. */
+export const cleanSeats = (n: unknown): number => {
+  const v = Math.floor(Number(n));
+  return Number.isFinite(v) && v >= AGENCY.minSeats ? Math.min(v, 10_000) : AGENCY.minSeats;
+};
+/** The price band for a number of accounts (10+, 25+ or 50+). */
+export function agencyBand(seats: number) {
+  const s = cleanSeats(seats);
+  return [...AGENCY.bands].reverse().find((b) => s >= b.min)!;
+}
+/** Per-account and total price for `seats` accounts, in cents. */
+export function agencyPrice(seats: number, billing: AgencyBilling = "annual") {
+  const s = cleanSeats(seats);
+  const b = agencyBand(s);
+  const perAccount = billing === "annual" ? b.annualCents : b.monthlyCents; // per period
+  const perAccountMonth = billing === "annual" ? b.perMonthYearlyCents : b.monthlyCents;
+  return { seats: s, band: b.min as AgencyBand, perAccount, perAccountMonth, total: perAccount * s, totalPerMonth: perAccountMonth * s };
+}
+
+type TierInput = Pick<Workspace, "tier"> & { audit?: { tier?: "reseller" } };
 /**
  * The team's product. A paying team: what billing set (ws.tier). A free audit started from /reseller
  * (ws.audit.tier, Dec 3 item 20) reads as "reseller": reseller jobs, no ad jobs, Reseller prices on the hire sheet.
  */
-export const tierOf = (ws: Pick<Workspace, "tier"> & { audit?: { tier?: "reseller" } }): Tier => ws.tier ?? ws.audit?.tier ?? "full";
+export const tierOf = (ws: TierInput): Tier => ws.tier ?? ws.audit?.tier ?? "full";
 
 /** Features a reseller team does not get (they open the upgrade sheet instead). */
 export const FULL_ONLY = ["ads", "listings_copy", "aplus", "images", "tidy", "actions_studio", "autopilot_ads"] as const;
 export type Feature = (typeof FULL_ONLY)[number] | "restock" | "buybox" | "aged" | "sourcing" | "profit" | "first_look" | "daily_text";
 
-export function can(ws: Pick<Workspace, "tier"> & { audit?: { tier?: "reseller" } }, f: Feature): boolean {
-  return tierOf(ws) === "full" || !(FULL_ONLY as readonly string[]).includes(f);
+/** Hire Rocco and Rocco Agency get everything; Rocco Reseller everything but FULL_ONLY. */
+export function can(ws: TierInput, f: Feature): boolean {
+  const t = tierOf(ws);
+  return t === "full" || t === "agency" || !(FULL_ONLY as readonly string[]).includes(f);
 }

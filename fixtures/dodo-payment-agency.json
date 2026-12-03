@@ -1,0 +1,13 @@
+{
+  "payment_id": "pay_agency01",
+  "status": "succeeded",
+  "created_at": "__PAID_AT__",
+  "total_amount": 4284000,
+  "currency": "USD",
+  "subscription_id": "sub_agency01",
+  "customer": { "customer_id": "cus_agency01" },
+  "metadata": { "ref": "__WORKSPACE_ID__", "partner": "acme-ppc", "plan": "annual", "tier": "agency", "seats": "30" },
+  "product_cart": [{ "product_id": "pdt_ag25yr", "quantity": 30 }],
+  "refunds": [],
+  "disputes": []
+}

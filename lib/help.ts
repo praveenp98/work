@@ -196,6 +196,13 @@ export const HELP: HelpArticle[] = [
     q: "Where's my invoice or receipt?",
     short: "Dodo Payments emails a receipt after every payment, with an invoice you can download. Need it with a company name or tax ID? Reply to that email or write to human@rocco.works.",
   },
+  {
+    slug: "rocco-agency", section: "Billing", updated: "2026-12-03",
+    q: "What is Rocco Agency, and how are accounts counted?",
+    short: "Rocco Agency is for Amazon ads freelancers and agencies running 10 or more client accounts. It's priced per Amazon account per month: 10+ accounts $149 billed yearly ($179 monthly), 25+ $119 ($143), 50+ $99 ($119). Minimum 10. Each Seller Central account in each marketplace counts as one. Everything in Hire Rocco is included on every account, plus one agency login, named approvals and a client report per account.",
+    steps: ["Open rocco.works/agency, pick how many accounts and yearly or monthly.", "Sign in with Google and pay on the secure Dodo checkout.", "Connect each client's Amazon with Amazon's own sign-in and add your teammates by email.", "Account in your dashboard shows N of M accounts used. Need more? Add 5, 10 or 25 accounts there."],
+    more: ["Adding accounts is a second Rocco Agency subscription on the same billing period, priced at the tier of your new total. Your first subscription keeps its price.", "Set your agency's name on the Account page and it shows as \"Prepared by\" on each client's report (Report tab, Print → Save as PDF).", "Rocco is self-serve software: no onboarding or strategy calls. Ad changes are Sponsored Products only; live changes are verified in the US so far. Same 14-day money-back guarantee."],
+  },
   // Trust & safety
   {
     slug: "is-it-safe", section: "Trust & safety", updated: U,
