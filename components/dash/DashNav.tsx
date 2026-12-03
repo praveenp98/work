@@ -17,7 +17,7 @@ const ITEMS = [
 type Item = { path: string; label: string; icon: string; main?: boolean };
 /** Rocco Reseller (lib/tier.ts): no Images or Tidy campaigns; Sourcing (the sourcing check) instead, in the main bar. */
 const SOURCING: Item = { path: "/sourcing", label: "Sourcing", icon: "🔎", main: true };
-function itemsFor(tier: "full" | "reseller"): Item[] {
+function itemsFor(tier: "full" | "reseller" | "agency"): Item[] {
   if (tier !== "reseller") return [...ITEMS];
   const out: Item[] = ITEMS.filter((i) => i.path !== "/images" && i.path !== "/tidy");
   out.splice(out.findIndex((i) => i.path === "/products") + 1, 0, SOURCING);
@@ -28,7 +28,7 @@ function itemsFor(tier: "full" | "reseller"): Item[] {
  * The dashboard menu (every /w/<token> page): a sticky tab bar on desktop, an app-style bottom bar on phones with
  * a "More" sheet. Settings lives on the Today page (opened and scrolled to from here).
  */
-export function DashNav({ token, tier = "full" }: { token: string; tier?: "full" | "reseller" }) {
+export function DashNav({ token, tier = "full" }: { token: string; tier?: "full" | "reseller" | "agency" }) {
   const items = itemsFor(tier);
   const path = usePathname() ?? "";
   const base = `/w/${token}`;

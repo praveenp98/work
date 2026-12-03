@@ -17,6 +17,7 @@ export function PartnerPage({ page, hub = false }: { page: PartnerPageCopy; hub?
         <h1>{page.h1}</h1>
         <p className="pr-sub">{page.sub}</p>
         <p className="pt-cta"><a className="btn" href="#apply">Apply in 2 minutes</a> <Link className="btn ghost" href="/demo">See Rocco work</Link></p>
+        {page.slug === "agencies" && <p className="fine">Running 10+ client accounts? <Link href="/agency">Rocco Agency</Link>: priced per account, one login for all your clients.</p>}
       </header>
 
       <section className="pr-sec">

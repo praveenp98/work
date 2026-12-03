@@ -76,6 +76,24 @@ Second, smaller product for arbitrage and wholesale sellers (docs/PRICING-MODEL.
 5. Webhook: no change. The same endpoint reads the product: Reseller products set the team's tier to "reseller", Hire Rocco products set "full" (an upgrade from Reseller). Checkout links carry `metadata_tier=reseller`; PostHog `checkout_started`, `paid` and `purchase_completed` carry `tier`. Partner referrals record what was paid ($99 or $990), share unchanged.
 6. Test: rocco.works/reseller → Yearly → Google sign-up → checkout must say $990/year; Monthly → $99/month. Pay once, check the dashboard shows Sourcing (no Images / Tidy), then refund yourself.
 
+## Rocco Agency products (Dec 3, 2026): created by Claude via the Dodo API
+Six subscription products, one per price band and billing period. Price = the per-account price; the buyer's quantity = Amazon accounts (the checkout link sets `quantity=N`). All USD, tax category SaaS, localized pricing (purchasing power parity) on, no trial, subscription period 20 years (same shape as Hire Rocco and Reseller). Each GET back from the API on Dec 3 matched name, price, interval and description.
+
+| Env var (Vercel, Production) | Product ID | Name | Price |
+|---|---|---|---|
+| `DODO_PRODUCT_ID_AGENCY_10_ANNUAL` | `pdt_0NtIAUIdAlzDOVkp8dfPB` | Rocco Agency · 10+ accounts · Yearly | $1,788 per account, every 1 year |
+| `DODO_PRODUCT_ID_AGENCY_10_MONTHLY` | `pdt_0NtIAUO46YASebs0RZjFT` | Rocco Agency · 10+ accounts · Monthly | $179 per account, every 1 month |
+| `DODO_PRODUCT_ID_AGENCY_25_ANNUAL` | `pdt_0NtIAUTLEPaYKrwB8D3Mu` | Rocco Agency · 25+ accounts · Yearly | $1,428 per account, every 1 year |
+| `DODO_PRODUCT_ID_AGENCY_25_MONTHLY` | `pdt_0NtIAUY5qWJ2waqCzxZ8Q` | Rocco Agency · 25+ accounts · Monthly | $143 per account, every 1 month |
+| `DODO_PRODUCT_ID_AGENCY_50_ANNUAL` | `pdt_0NtIAUdJDVpsQw3Ag7CpP` | Rocco Agency · 50+ accounts · Yearly | $1,188 per account, every 1 year |
+| `DODO_PRODUCT_ID_AGENCY_50_MONTHLY` | `pdt_0NtIAUi0o5c4wE6Q8fgVV` | Rocco Agency · 50+ accounts · Monthly | $119 per account, every 1 month |
+
+- **Description** (each): what's included (everything in Hire Rocco on every account, one agency login, named approvals, weekly client report per account, no onboarding calls), "Set the quantity to the number of Amazon accounts (minimum 10)", **"Not useful? Ask for your money back. 14-day guarantee."**, "Self-serve software, not affiliated with Amazon."
+- **Checkout:** `https://checkout.dodopayments.com/buy/<band product>?quantity=<accounts>&metadata_ref=<workspace>&metadata_tier=agency&metadata_seats=<accounts>&metadata_plan=annual|monthly[&metadata_partner=…]`. Add-ons from the Account page add `metadata_addon=1` (quantity = accounts added, product = band of the new total).
+- **Not verified yet: quantity > 1 on a static link for a subscription product.** Dodo's docs (docs.dodopayments.com) and checkout.dodopayments.com are blocked from this sandbox. The API accepted `POST /checkouts` with `product_cart: [{ product_id: <10+ monthly>, quantity: 12 }]` (session created, no error), which suggests subscriptions take a quantity, but the charged total wasn't visible. **Praveen, first test:** open rocco.works/agency → 12 accounts → Monthly → the checkout must show 12 × $179 = $2,148/month. If it shows $179, the static link ignores quantity: switch checkout to API-created sessions (`POST /checkouts` with `product_cart` quantity, server-side) before selling. Then refund yourself.
+- **Webhook:** no change. Billing reads the product (band, billing) and the paid quantity (subscription `quantity`, else the payment's cart line) → `ws.tier = "agency"`, `ws.seats`. Partner referrals record what was paid. PostHog `purchase_completed` carries `plan: "agency"` and `seats`.
+- `/api/health` → payments.agencyProducts says which env vars are missing.
+
 ## Extra Amazon account product (Nov 22)
 - Dodo → Products → Add product → **Subscription**. Name **Rocco · Extra Amazon account**. Price **$49 USD every 1 month**, no trial, localized pricing on.
 - Description: "One more Amazon account (marketplace) on your Rocco plan. Cancel anytime."

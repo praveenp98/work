@@ -9,7 +9,8 @@ import { useState } from "react";
 interface Acc { id: string; name: string; country: string }
 interface Slots { used: number; limit: number; canAdd: boolean; held: number; nextFree?: string }
 
-export function AccountsCard({ token, accounts: a0, slots: s0, owner, extraUrl }: { token: string; accounts: Acc[]; slots: Slots; owner: boolean; extraUrl: string | null }) {
+/** agency: Rocco Agency team (limit = seats paid for; extraUrl buys more accounts instead of one $49 extra). */
+export function AccountsCard({ token, accounts: a0, slots: s0, owner, extraUrl, agency }: { token: string; accounts: Acc[]; slots: Slots; owner: boolean; extraUrl: string | null; agency?: boolean }) {
   const [accounts, setAccounts] = useState(a0);
   const [slots, setSlots] = useState(s0);
   const [busy, setBusy] = useState("");
@@ -36,7 +37,7 @@ export function AccountsCard({ token, accounts: a0, slots: s0, owner, extraUrl }
   return (
     <section className="rd-card tm">
       <h3>Amazon accounts</h3>
-      <p className="fine" style={{ margin: 0 }}>{slots.used} of {slots.limit} in use{slots.held ? ` (${slots.held} freeing up${slots.nextFree ? ` ${new Date(slots.nextFree).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : ""})` : ""}. Each marketplace counts as one.</p>
+      <p className="fine" style={{ margin: 0 }}>{slots.used} of {slots.limit} {agency ? "accounts used" : "in use"}{slots.held ? ` (${slots.held} freeing up${slots.nextFree ? ` ${new Date(slots.nextFree).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : ""})` : ""}. Each marketplace counts as one.</p>
       <ul className="tm-list">
         {accounts.map((a) => (
           <li key={a.id}>
@@ -49,7 +50,7 @@ export function AccountsCard({ token, accounts: a0, slots: s0, owner, extraUrl }
       {slots.canAdd
         ? <button className="btn small" disabled={!!busy} onClick={add}>{busy === "add" ? "Opening Amazon…" : "+ Connect another account"}</button>
         : extraUrl
-          ? <a className="btn small" href={extraUrl}>Add an account · $49/mo</a>
+          ? <a className="btn small" href={extraUrl}>{agency ? "Add 5 more accounts" : "Add an account · $49/mo"}</a>
           : <p className="fine">All {slots.limit} accounts in use. Need more? Email <a href="mailto:human@rocco.works">human@rocco.works</a>.</p>}
       {msg && <p className={msg.ok ? "tm-ok" : "tm-err"} role="status">{msg.text}</p>}
     </section>

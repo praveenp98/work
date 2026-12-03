@@ -8,6 +8,7 @@ import { Urgency, ValueCalc } from "@/components/start/ValueCalc";
 import { googleOn } from "@/lib/google";
 import { PLAN, PRICE, RESELLER_PRICE } from "@/lib/pricing";
 import { SITE } from "@/lib/site";
+import { AGENCY } from "@/lib/tier";
 
 export const metadata: Metadata = {
   title: "Pricing",
@@ -85,6 +86,23 @@ export default async function Page() {
           </ul>
           <p className="fine">No ad jobs, listing copy, A+ or images. Same {PLAN.guaranteeDays}-day money-back guarantee.</p>
           <a className="btn" href="/reseller">See Rocco Reseller →</a>
+        </div>
+      </section>
+
+      {/* Rocco Agency (lib/tier.ts AGENCY), third card, add-only. */}
+      <section className="pr-sec pr-second" aria-label="Rocco Agency">
+        <h2>For agencies with 10+ client accounts</h2>
+        <p>Running Amazon ads for clients? Priced per Amazon account.</p>
+        <div className="pr-second-card">
+          <p className="pc-name">Rocco Agency</p>
+          <p className="pr-second-price">from <b>${AGENCY.bands[2].perMonthYearlyCents / 100}</b>/account/month billed yearly</p>
+          <ul>
+            <li>{AGENCY.bands.map((b) => `${b.min}+ accounts: $${b.perMonthYearlyCents / 100}`).join(" · ")} per account/mo, yearly</li>
+            <li>Everything in Hire Rocco on every account</li>
+            <li>One agency login, named approvals, a client report per account</li>
+          </ul>
+          <p className="fine">Minimum {AGENCY.minSeats} accounts. Self-serve, no onboarding call. Same {PLAN.guaranteeDays}-day money-back guarantee.</p>
+          <a className="btn" href="/agency">See Rocco Agency →</a>
         </div>
       </section>
 

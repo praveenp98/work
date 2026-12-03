@@ -1,5 +1,6 @@
 import { extraProduct, fetchPayment, fetchSubscription, latestPaymentOf, ourProducts, planOfProduct, type DodoSubscription } from "./payments";
-import { RESELLER } from "./tier";
+import { AGENCY, agencyBand, RESELLER } from "./tier";
+import { activeAgencySeats } from "./accounts";
 import type { Store, Workspace } from "./store/types";
 import { trackServer } from "./track-server";
 import { usdFromCode } from "./currency";
@@ -45,7 +46,20 @@ export async function syncBilling(store: Store, body: { type?: string; data?: { 
   // refunded payment can never switch access back on.
   const refunded = (pay?.refunds ?? []).some((r) => /succeed/i.test(r.status ?? ""));
   const disputed = (pay?.disputes ?? []).some((d) => !/won|cancel|expired/i.test(d.dispute_status ?? d.status ?? ""));
+  const bought = planOfProduct(product);
+  // Rocco Agency: each agency subscription is a block of seats (lib/accounts.ts AgencySlot). An add-on (more accounts
+  // bought from Settings, metadata addon=1) only adds or removes its own seats; it never ends the team's access.
+  const subKey = sub?.subscription_id ?? pay?.subscription_id ?? pay?.payment_id;
+  const addon = bought?.tier === "agency" && (sub?.metadata?.addon ?? pay?.metadata?.addon) === "1" && !!ws.agencySubs?.some((x) => x.subscriptionId !== subKey && new Date(x.until) > now);
   if (refunded || disputed) {
+    if (bought?.tier === "agency" && subKey) ws.agencySubs = (ws.agencySubs ?? []).map((x) => (x.subscriptionId === subKey ? { ...x, until: now.toISOString(), status: refunded ? "refunded" : "disputed" } : x));
+    if (bought?.tier === "agency") ws.seats = activeAgencySeats(ws, now) || ws.seats;
+    if (addon) {
+      await store.saveWorkspace(ws);
+      if (partner) await markReferralRefunded(ws.id, pay?.payment_id);
+      trackServer(ws.id, "refunded", { kind: refunded ? "refund" : "dispute", addon: true, usd: pay?.total_amount ? usdFromCode(pay.total_amount / 100, pay.currency) : undefined });
+      return { ws, change: null };
+    }
     if (ws.paidUntil && new Date(ws.paidUntil) > now) ws.paidUntil = now.toISOString();
     if (ws.trialEndsAt && new Date(ws.trialEndsAt) > now) ws.trialEndsAt = now.toISOString();
     if (sub) { ws.subscriptionId = sub.subscription_id; ws.subStatus = sub.status; }
@@ -54,18 +68,20 @@ export async function syncBilling(store: Store, body: { type?: string; data?: { 
     trackServer(ws.id, "refunded", { kind: refunded ? "refund" : "dispute", usd: pay?.total_amount ? usdFromCode(pay.total_amount / 100, pay.currency) : undefined });
     return { ws, change: "ended" };
   }
-  if (sub) { ws.subscriptionId = sub.subscription_id; ws.subStatus = sub.status; }
+  if (sub && !addon) { ws.subscriptionId = sub.subscription_id; ws.subStatus = sub.status; }
   const nextBill = sub?.next_billing_date ? new Date(sub.next_billing_date) : null;
 
-  // Before this payment: does the team have a running Hire Rocco period?
+  // Before this payment: does the team have a running Hire Rocco (or Rocco Agency) period?
   const fullActive = ws.licensed && (ws.tier ?? "full") === "full" && !!ws.paidUntil && new Date(ws.paidUntil) > now;
+  const agencyActive = ws.licensed && ws.tier === "agency" && !!ws.paidUntil && new Date(ws.paidUntil) > now;
   if (pay?.status === "succeeded" && (!sub || ["active", "pending", "cancelled"].includes(sub.status ?? ""))) {
     // The paid period is counted from when Dodo says the payment happened, so replaying an old webhook can't stretch
     // it: monthly covers ~a month from that payment, yearly ~a year.
-    // Which product was paid for (lib/tier.ts): Rocco Reseller products → tier "reseller", Hire Rocco → "full".
-    const bought = planOfProduct(product);
+    // Which product was paid for (lib/tier.ts): Rocco Reseller products → tier "reseller", Hire Rocco → "full",
+    // Rocco Agency → "agency" with seats = the quantity paid for.
     const monthly = bought?.plan === "monthly";
     const tier = bought?.tier ?? "full";
+    const qty = tier === "agency" ? paidQuantity(sub, pay, product) : 1;
     const paidAt = pay.created_at ? new Date(pay.created_at) : now;
     const cover = new Date(paidAt.getTime() + (monthly ? 32 : 367) * 86_400_000);
     const until = nextBill && nextBill > now && nextBill <= cover ? nextBill : cover;
@@ -73,7 +89,8 @@ export async function syncBilling(store: Store, body: { type?: string; data?: { 
       if (!ws.licensed || !ws.paidUntil || new Date(ws.paidUntil) < until) { change = "paid"; trackServer(ws.id, ws.licensed ? "renewed" : "paid", { plan: monthly ? "monthly" : "annual", tier, currency: pay.currency, usd: pay.total_amount ? usdFromCode(pay.total_amount / 100, pay.currency) : undefined });
         // The funnel's last step for PostHog, same person as signed_up (distinct id = workspace id).
         // plan = which product (hire | reseller), billing = monthly | annual (Dec 3: plan used to hold billing).
-        if (!ws.licensed) trackServer(ws.id, "purchase_completed", { plan: tier === "reseller" ? "reseller" : "hire", billing: monthly ? "monthly" : "annual", tier, amount_usd: pay.total_amount ? usdFromCode(pay.total_amount / 100, pay.currency) : undefined, currency: pay.currency });
+        // Rocco Agency: plan = "agency", seats = accounts paid for.
+        if (!ws.licensed) trackServer(ws.id, "purchase_completed", { plan: tier === "reseller" ? "reseller" : tier === "agency" ? "agency" : "hire", billing: monthly ? "monthly" : "annual", tier, ...(tier === "agency" ? { seats: qty } : {}), amount_usd: pay.total_amount ? usdFromCode(pay.total_amount / 100, pay.currency) : undefined, currency: pay.currency });
         // The site showed a local price (LOCAL_PRICES): if Dodo charged something else, flag it so the table gets fixed.
         if (tier === "full" && pay.total_amount && priceMatches(pay.currency, pay.total_amount / 100, monthly ? "monthly" : "annual") === false) {
           console.warn(`[pricing] local price drift: charged ${pay.total_amount / 100} ${pay.currency} (${monthly ? "monthly" : "annual"}); update LOCAL_PRICES`);
@@ -82,19 +99,29 @@ export async function syncBilling(store: Store, body: { type?: string; data?: { 
       ws.licensed = true;
       if (!ws.paidUntil || new Date(ws.paidUntil) < until) ws.paidUntil = until.toISOString();
       ws.hiredAt ??= now.toISOString(); // for "Rocco has earned N× his price" on the dashboard
-      if (product) ws.plan = monthly ? "monthly" : "annual";
-      // Paying for Hire Rocco always makes the team "full" (a reseller upgrading). A reseller payment sets "reseller",
-      // except while a Hire Rocco period is still running (an old or overlapping reseller payment never downgrades it).
-      if (tier === "full" || !fullActive) ws.tier = tier;
+      if (product && !addon) ws.plan = monthly ? "monthly" : "annual";
+      // Paying for Hire Rocco makes the team "full" (a reseller upgrading). A reseller payment sets "reseller", except
+      // while a Hire Rocco or Agency period is still running (an old or overlapping payment never downgrades it).
+      // Rocco Agency is a superset: an agency payment always sets "agency", and only an agency payment changes seats.
+      if (tier === "agency") {
+        if (subKey) ws.agencySubs = [...(ws.agencySubs ?? []).filter((x) => x.subscriptionId !== subKey), { subscriptionId: subKey, seats: qty, until: until.toISOString(), status: sub?.status, addon: addon || undefined }];
+        ws.seats = activeAgencySeats(ws, now) || qty;
+        ws.tier = "agency";
+      } else if ((tier === "full" && !agencyActive) || (!fullActive && !agencyActive)) ws.tier = tier;
       ws.trialEndsAt = undefined;
       // Partner referral: stored on the team, and the first payment gets a partner_referrals row (one per team;
       // replays and renewals are ignored). Payout is due only after the guarantee (lib/partners.ts payoutDue).
       if (partner) {
         ws.partner ??= partner;
-        await recordReferral({ partner, workspaceId: ws.id, paymentId: pay.payment_id, plan: monthly ? "monthly" : "annual", amountUsd: pay.total_amount ? usdFromCode(pay.total_amount / 100, pay.currency) : (() => { const P = tier === "reseller" ? RESELLER : PLAN; return (monthly ? P.monthlyCents : P.annualCents) / 100; })(), currency: pay.currency, paidAt: paidAt.toISOString() });
+        await recordReferral({ partner, workspaceId: ws.id, paymentId: pay.payment_id, plan: monthly ? "monthly" : "annual", amountUsd: pay.total_amount ? usdFromCode(pay.total_amount / 100, pay.currency) : (() => { if (tier === "agency") { const b = agencyBand(Math.max(qty, AGENCY.minSeats)); return ((monthly ? b.monthlyCents : b.annualCents) * qty) / 100; } const P = tier === "reseller" ? RESELLER : PLAN; return (monthly ? P.monthlyCents : P.annualCents) / 100; })(), currency: pay.currency, paidAt: paidAt.toISOString() });
       }
     }
+  } else if (sub && ["failed", "expired", "on_hold"].includes(sub.status ?? "") && addon) {
+    // An agency add-on stopped: only its seats go (connected accounts stay; adding more waits for a free seat).
+    ws.agencySubs = (ws.agencySubs ?? []).map((x) => (x.subscriptionId === subKey ? { ...x, until: now.toISOString(), status: sub.status } : x));
+    ws.seats = activeAgencySeats(ws, now) || ws.seats;
   } else if (sub && ["failed", "expired", "on_hold"].includes(sub.status ?? "")) {
+    if (bought?.tier === "agency" && subKey) ws.agencySubs = (ws.agencySubs ?? []).map((x) => (x.subscriptionId === subKey ? { ...x, until: now.toISOString(), status: sub.status } : x));
     if (ws.trialEndsAt && new Date(ws.trialEndsAt) > now) ws.trialEndsAt = now.toISOString();
     if (ws.paidUntil && new Date(ws.paidUntil) > now) ws.paidUntil = now.toISOString();
     change = "ended";
@@ -130,4 +157,14 @@ async function syncExtra(store: Store, ws: Workspace, sub: DodoSubscription | nu
   ws.extraAccounts = slots;
   await store.saveWorkspace(ws);
   return ws;
+}
+
+/**
+ * Rocco Agency: how many Amazon accounts were paid for. Dodo's subscription quantity, else the payment's cart line for
+ * that product. At least 1 (a 10+ product bought below 10 still counts what was paid; the /agency link never offers that).
+ */
+export function paidQuantity(sub: Pick<DodoSubscription, "quantity"> | null, pay: { product_cart?: { product_id: string; quantity?: number }[] | null } | null, product?: string): number {
+  const line = pay?.product_cart?.find((c) => c.product_id === product) ?? pay?.product_cart?.[0];
+  const q = Math.floor(Number(sub?.quantity ?? line?.quantity ?? 1));
+  return Number.isFinite(q) && q >= 1 ? Math.min(q, 10_000) : 1;
 }

@@ -1,4 +1,5 @@
 import type { Workspace } from "./store/types";
+import { AGENCY, tierOf } from "./tier";
 
 /**
  * Amazon accounts per plan (Nov 22, Praveen): 3 included (each marketplace counts as one account), each extra +$49/mo
@@ -14,6 +15,11 @@ export const SWAP_COOLDOWN_DAYS = 30;
 const DAY = 86_400_000;
 
 export interface ExtraSlot { subscriptionId: string; until: string; status?: string }
+/** Rocco Agency: one agency subscription = a block of seats (the quantity paid for), valid while paid. */
+export interface AgencySlot { subscriptionId: string; seats: number; until: string; status?: string; addon?: boolean }
+
+/** Rocco Agency seats still paid for (sum over the team's agency subscriptions). */
+export const activeAgencySeats = (ws: Pick<Workspace, "agencySubs">, now = new Date()) => (ws.agencySubs ?? []).filter((x) => new Date(x.until).getTime() > now.getTime()).reduce((t, x) => t + x.seats, 0);
 export interface RemovedAccount { id: string; name: string; country?: string; connectedAt?: string; removedAt: string; by?: string }
 
 /** Extra account subscriptions still paid for. */
@@ -30,7 +36,12 @@ export function heldSlots(ws: Workspace, now = new Date()): RemovedAccount[] {
   });
 }
 
+/**
+ * How many Amazon accounts the team may connect. Rocco Agency: the seats paid for (kept in step with the agency
+ * subscriptions by lib/billing.ts; no extra-account product). Everyone else: 3 + paid extras.
+ */
 export function accountLimit(ws: Workspace, now = new Date()) {
+  if (tierOf(ws) === "agency") return activeAgencySeats(ws, now) || ws.seats || AGENCY.minSeats;
   return INCLUDED_ACCOUNTS + activeExtras(ws, now);
 }
 

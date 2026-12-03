@@ -2166,3 +2166,17 @@ h1, h2, .display { font-family: var(--display); }
 .rs-free .faq-list { display: grid; gap: 10px; }
 .rs-free details { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
 .rs-free summary { cursor: pointer; font-weight: 600; }
+
+/* /agency: Rocco Agency price card (seats selector) and per-account price table */
+.ag-seats { display: grid; gap: 8px; justify-items: center; font-weight: 600; font-size: 14px; color: var(--muted); }
+.ag-seats-row { display: inline-flex; align-items: center; gap: 8px; }
+.ag-seats-row input { width: 88px; padding: 10px 8px; border: 1px solid var(--line); border-radius: 12px; font: inherit; font-size: 22px; font-weight: 700; text-align: center; color: var(--ink, #1c2433); background: #fff; }
+.ag-step { width: 40px; height: 40px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font: inherit; font-size: 20px; cursor: pointer; color: var(--ink, #1c2433); }
+.ag-step:disabled { opacity: .4; cursor: default; }
+.ag-seats input[type="range"] { width: 100%; max-width: 320px; accent-color: var(--accent); }
+.ag-table-wrap { overflow-x: auto; }
+.ag-table { width: 100%; max-width: 640px; margin: 0 auto; border-collapse: collapse; font-size: 16px; }
+.ag-table th, .ag-table td { padding: 12px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.ag-table th { font-size: 13px; color: var(--muted); font-weight: 600; }
+.ag-table td small { display: block; color: var(--muted); font-size: 13px; }
+@media (max-width: 420px) { .ag-table { font-size: 14px; } .ag-table th, .ag-table td { padding: 10px 6px; } }

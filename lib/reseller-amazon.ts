@@ -118,7 +118,8 @@ export async function checkBuyBox(store: Store, ws: Workspace, account: { id: st
 export async function morningBuyBox(store: Store, wsId: string, accountId: string, ms = 90_000): Promise<void> {
   const ws = await store.getWorkspaceById(wsId);
   const account = ws?.amazon?.accounts?.find((a) => a.id === accountId);
-  if (!ws || !account || tierOf(ws) !== "reseller" || !hasAccess(ws)) return;
+  // Rocco Agency includes the Reseller jobs, so its accounts get the morning check too.
+  if (!ws || !account || (tierOf(ws) !== "reseller" && tierOf(ws) !== "agency") || !hasAccess(ws)) return;
   if (fresh(ws.reseller?.buybox?.[accountId]?.at, BUYBOX_TTL_H)) return;
   await Promise.race([checkBuyBox(store, ws, account).catch(() => null), new Promise((r) => setTimeout(r, ms))]);
 }

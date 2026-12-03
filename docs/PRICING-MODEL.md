@@ -10,6 +10,23 @@
 - **Dodo:** two new subscription products, env `DODO_PRODUCT_ID_RESELLER_ANNUAL` and `DODO_PRODUCT_ID_RESELLER_MONTHLY` (docs/DODO-SETUP.md). Until both are set, /reseller says "Opening very soon, email human@rocco.works" instead of a checkout button.
 - Hire Rocco is unchanged: $2,790/yr or $279/mo.
 
+## Third product: Rocco Agency (Dec 3, 2026, Praveen approved)
+**Per Amazon account per month, billed yearly; minimum 10 accounts.** Monthly = yearly-per-month × 1.2, rounded to whole dollars.
+
+| Accounts | Per account/mo, billed yearly | Per account/yr | Per account/mo, billed monthly |
+|---|---|---|---|
+| 10+ | $149 | $1,788 | $179 |
+| 25+ | $119 | $1,428 | $143 |
+| 50+ | $99 | $1,188 | $119 |
+
+The tier comes from how many accounts are paid for, and every account is charged at that tier (30 accounts yearly = 30 × $1,428 = $42,840). Each Seller Central account in each marketplace counts as one. Same 14-day money-back guarantee.
+- **For:** Amazon ads freelancers and agencies running 10+ client accounts. Page `/agency` (indexable, Product + FAQ JSON-LD), third card on `/pricing`, link from `/partners/agencies`, footer "For agencies", help `/help/rocco-agency`, llms.txt.
+- **Included:** everything in Hire Rocco on every account (ad jobs, listings/A+ text, restock, out-of-stock pauses) plus the Reseller jobs (Buy Box match, aged stock, morning Buy Box check), one agency login across client accounts (account tabs on the dashboard), teammates with named approvals ("approved by …"), a client report per account (`/w/<token>/report?brand=…`) with the agency's name ("Prepared by", set on the Account page).
+- **Honest "not for":** no white-glove service, no onboarding or strategy calls; ad changes are Sponsored Products only; live changes verified in the US so far; every change waits for an approval.
+- **Accounts:** limit = `ws.seats` (sum of active agency subscriptions' quantities), not 3 + $49 extras. Account page shows "N of M accounts used"; when full, Add 5 / 10 / 25 accounts = a second agency subscription for the added accounts only, same billing period, priced at the band of the new total (the first subscription keeps its price). The connect route answers 402 with that link. The 30-day slot hold on removed accounts still applies.
+- **Code:** `lib/tier.ts` (`AGENCY`, `agencyBand`, `agencyPrice`, `cleanSeats`; `can()` = everything for "agency"); `lib/payments.ts` (`agency_annual` / `agency_monthly`, `checkoutUrl({ quantity, addon })`, `planOfProduct` → band); `lib/paywall.ts` (`hireUrl(ws, plan, seats)`, `agencyAddUrl`); `lib/billing.ts` (tier "agency", `ws.seats`, `ws.agencySubs`, `paidQuantity`); `lib/accounts.ts` (`accountLimit`, `activeAgencySeats`). An agency payment always sets "agency"; a Hire Rocco or Reseller payment never downgrades a running agency plan.
+- **Dodo:** six subscription products, env `DODO_PRODUCT_ID_AGENCY_{10,25,50}_{ANNUAL,MONTHLY}` (docs/DODO-SETUP.md). Until all six are set, /agency says "Opening very soon".
+
 **Guarantee 7 → 14 days (Nov 25, Praveen):** Rocco measures each change about a week after it is made, so two weeks covers at least one measured result before a seller decides. Partner payouts wait for the same 14 days.
 
 **No price ladder (Nov 25, Praveen):** the "prices go up every 5 hires (+$10/mo, +$100/yr)" line and its "hires left at this price" count are gone from the site, help and marketing. Prices stay flat; no rising-price urgency.

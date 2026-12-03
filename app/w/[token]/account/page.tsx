@@ -5,7 +5,10 @@ import { DeleteRocco } from "@/components/dash/DeleteRocco";
 import { closeBlocker } from "@/lib/account";
 import { accessOf } from "@/lib/access";
 import { acctLabel } from "@/lib/health";
-import { hireUrl } from "@/lib/paywall";
+import { agencyAddUrl, hireUrl } from "@/lib/paywall";
+import { slotState } from "@/lib/accounts";
+import { AGENCY, tierOf } from "@/lib/tier";
+import { AgencyName } from "@/components/dash/AgencyName";
 import { getStore } from "@/lib/store";
 import { actor, displayName, peopleOf, roleOf } from "@/lib/team";
 import { loadWorkspace } from "@/lib/workspace";
@@ -27,6 +30,9 @@ export default async function Page({ params }: { params: Promise<{ token: string
   const people = peopleOf(ws);
   const accounts = ws.amazon?.accounts ?? [];
   const cancelled = /cancel/i.test(ws.subStatus ?? "");
+  const agency = tierOf(ws) === "agency";
+  const slots = slotState(ws);
+  const addLinks = agency ? [5, 10, 25].map((n) => ({ n, url: agencyAddUrl(ws, n) })).filter((l): l is { n: number; url: string } => !!l.url) : [];
   return (
     <section className="ps-page acc">
       <h1>Account</h1>
@@ -42,7 +48,7 @@ export default async function Page({ params }: { params: Promise<{ token: string
         <h2>Plan &amp; billing</h2>
         {access === "audit" ? <p>Free audit (read-only): nothing changes in Amazon. <a href={hireUrl(ws)}>Hire Rocco</a> to make the changes.</p> : access === "none" ? <p>No active plan. <a href={hireUrl(ws)}>Hire Rocco</a></p> : (
           <>
-            <p><b>{ws.plan === "monthly" ? "Monthly" : ws.plan === "annual" ? "Yearly" : "Active"}</b>{access === "trial" ? " · trial" : ""}{ws.comp ? " · complimentary" : ""}</p>
+            <p>{agency && <><b>{AGENCY.name}</b> · {ws.seats ?? AGENCY.minSeats} Amazon accounts · </>}<b>{ws.plan === "monthly" ? "Monthly" : ws.plan === "annual" ? "Yearly" : "Active"}</b>{access === "trial" ? " · trial" : ""}{ws.comp ? " · complimentary" : ""}</p>
             {ws.paidUntil && <p className="fine">{cancelled ? "Cancelled: works until" : "Paid through"} {day(ws.paidUntil)}{ws.hiredAt ? ` · hired ${day(ws.hiredAt)}` : ""}</p>}
           </>
         )}
@@ -53,6 +59,16 @@ export default async function Page({ params }: { params: Promise<{ token: string
         <h2>Team &amp; Amazon accounts</h2>
         <p>{people.length} {people.length === 1 ? "person" : "people"}: {people.map((p) => displayName(ws, p.email)).join(", ") || "just you"}</p>
         <p>{accounts.length ? accounts.map((a) => acctLabel(a)).join(" · ") : "No Amazon account connected yet."}</p>
+        {agency && (
+          <>
+            {/* Rocco Agency: accounts used vs seats paid for; more seats = a checkout for more accounts (lib/paywall.ts agencyAddUrl). */}
+            <p><b>{slots.used} of {slots.limit} accounts used</b>{slots.held ? ` (${slots.held} freeing up)` : ""}.</p>
+            {access !== "none" && access !== "audit" && (
+              <p className="fine">{slots.canAdd ? "Need more?" : "All in use."} {addLinks.length ? addLinks.map((l, i) => <span key={l.n}>{i ? " · " : ""}<a href={l.url}>Add {l.n} accounts</a></span>) : <>Email <a href="mailto:human@rocco.works">human@rocco.works</a> to add more.</>}{addLinks.length ? " (a second agency subscription, same billing, priced at your new total's tier)." : ""}</p>
+            )}
+            {role === "owner" && <AgencyName token={token} name={ws.agencyName ?? ""} />}
+          </>
+        )}
         <Link className="btn ghost small" href={`/w/${token}#settings`}>Team, accounts, goals &amp; messages →</Link>
       </div>
 

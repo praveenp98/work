@@ -26,7 +26,7 @@ const back = (why: string) => NextResponse.redirect(`${SITE.url}/?signin=${why}`
 export async function GET(req: Request) {
   const u = new URL(req.url);
   const cookie = (name: string) => req.headers.get("cookie")?.match(new RegExp(`(?:^|;\\s*)${name}=([^;]+)`))?.[1];
-  let st: { i?: string; p?: string; n?: string; x?: number; t?: string } = {};
+  let st: { i?: string; p?: string; n?: string; x?: number; t?: string; s?: number } = {};
   try { st = JSON.parse(unseal(u.searchParams.get("state") ?? "") ?? "{}"); } catch { /* bad state */ }
   if (!st.n || st.n !== cookie("rocco_gstate") || !st.x || st.x < Date.now()) return back("expired");
   const code = u.searchParams.get("code");
@@ -48,7 +48,7 @@ export async function GET(req: Request) {
     await store.saveWorkspace(ws);
     trackServer(ws.id, "audit_started", { method: "google", host: hostOf(req), plan: planOf(ws), ...(st.t ? { tier: st.t } : {}) });
   } else if (st.i === "audit" && auditTier(st.t) && ws.audit && !ws.audit.tier && !ws.tier && startAudit(ws, new Date(), "reseller")) await store.saveWorkspace(ws); // running audit, tapped again from /reseller
-  const res = NextResponse.redirect(st.i === "hire" && !hasAccess(ws) && st.p ? hireUrl(ws, st.p === "monthly" || st.p === "reseller_annual" || st.p === "reseller_monthly" ? st.p : "annual") : `${SITE.url}/w/${token}` /* no plan picked yet: the plan step */);
+  const res = NextResponse.redirect(st.i === "hire" && !hasAccess(ws) && st.p ? hireUrl(ws, st.p === "monthly" || st.p === "reseller_annual" || st.p === "reseller_monthly" || st.p === "agency_annual" || st.p === "agency_monthly" ? st.p : "annual", st.s) : `${SITE.url}/w/${token}` /* no plan picked yet: the plan step */);
   setSession(res, { email: user.email, name: user.name, sub: user.sub }, token);
   res.cookies.set("rocco_gstate", "", { path: "/api/auth/google", maxAge: 0 });
   return res;

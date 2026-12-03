@@ -9,6 +9,7 @@
 import { cleanCode } from "./partners";
 import { stateFor, type PlanId, type PriceState } from "./pricing";
 import { SITE } from "./site";
+import { AGENCY, agencyBand, cleanSeats, type AgencyBand } from "./tier";
 
 export const DODO_MODE: "live" | "test" = process.env.DODO_MODE === "test" ? "test" : "live";
 const API_BASE = DODO_MODE === "test" ? "https://test.dodopayments.com" : "https://live.dodopayments.com";
@@ -28,15 +29,32 @@ export const productFor = (plan: PlanId = "annual") => validId(plan === "monthly
  * (DODO_PRODUCT_ID_RESELLER_MONTHLY). Unset = reseller checkout is off and its buttons say "coming soon".
  */
 export type ResellerPlan = "reseller_annual" | "reseller_monthly";
-export type CheckoutPlan = PlanId | ResellerPlan | "extra";
+/**
+ * Rocco Agency (Dec 3, 2026; lib/tier.ts AGENCY): per Amazon account, one Dodo product per price band and billing
+ * period, DODO_PRODUCT_ID_AGENCY_{10,25,50}_{ANNUAL,MONTHLY}. The checkout quantity = accounts. Unset = /agency says
+ * "opening soon" and shows no checkout button.
+ */
+export type AgencyPlan = "agency_annual" | "agency_monthly";
+export type CheckoutPlan = PlanId | ResellerPlan | AgencyPlan | "extra";
+export const isAgencyPlan = (p?: string): p is AgencyPlan => p === "agency_annual" || p === "agency_monthly";
+const agencyEnv = (band: AgencyBand, monthly: boolean) => process.env[`DODO_PRODUCT_ID_AGENCY_${band}_${monthly ? "MONTHLY" : "ANNUAL"}`];
+/** The Dodo product for `seats` accounts on an agency plan (that price band's product). */
+export const agencyProductFor = (plan: AgencyPlan, seats: number) => validId(agencyEnv(agencyBand(seats).min, plan === "agency_monthly"));
+export const agencyProducts = () => AGENCY.bands.flatMap((b) => [agencyEnv(b.min, false), agencyEnv(b.min, true)]).filter(Boolean) as string[];
+/** Is agency checkout switched on (all six products set)? */
+export const agencyOn = () => AGENCY.bands.every((b) => !!validId(agencyEnv(b.min, false)) && !!validId(agencyEnv(b.min, true)));
 export const isResellerPlan = (p?: string): p is ResellerPlan => p === "reseller_annual" || p === "reseller_monthly";
 export const resellerProductFor = (plan: ResellerPlan = "reseller_annual") => validId(plan === "reseller_monthly" ? process.env.DODO_PRODUCT_ID_RESELLER_MONTHLY : process.env.DODO_PRODUCT_ID_RESELLER_ANNUAL);
 export const resellerProducts = () => [process.env.DODO_PRODUCT_ID_RESELLER_ANNUAL, process.env.DODO_PRODUCT_ID_RESELLER_MONTHLY].filter(Boolean) as string[];
 /** Is reseller checkout switched on (both products set)? */
 export const resellerOn = () => !!resellerProductFor("reseller_annual") && !!resellerProductFor("reseller_monthly");
 /** What a Dodo product id buys: tier (full or reseller) and billing period. Null = not one of the current plans. */
-export function planOfProduct(product?: string | null): { tier: "full" | "reseller"; plan: PlanId } | null {
+export function planOfProduct(product?: string | null): { tier: "full" | "reseller" | "agency"; plan: PlanId; band?: AgencyBand } | null {
   if (!product) return null;
+  for (const b of AGENCY.bands) {
+    if (product === agencyEnv(b.min, false)) return { tier: "agency", plan: "annual", band: b.min };
+    if (product === agencyEnv(b.min, true)) return { tier: "agency", plan: "monthly", band: b.min };
+  }
   if (product === process.env.DODO_PRODUCT_ID_ANNUAL) return { tier: "full", plan: "annual" };
   if (product === process.env.DODO_PRODUCT_ID_MONTHLY) return { tier: "full", plan: "monthly" };
   if (product === process.env.DODO_PRODUCT_ID_RESELLER_ANNUAL) return { tier: "reseller", plan: "annual" };
@@ -45,17 +63,25 @@ export function planOfProduct(product?: string | null): { tier: "full" | "resell
 }
 /** Every product whose payments count as hiring Rocco. */
 /** Only the current plans unlock Rocco (a new purchase of an old product must not grant a year). */
-export const ourProducts = () => [process.env.DODO_PRODUCT_ID_ANNUAL, process.env.DODO_PRODUCT_ID_MONTHLY, ...resellerProducts()].filter(Boolean) as string[];
+export const ourProducts = () => [process.env.DODO_PRODUCT_ID_ANNUAL, process.env.DODO_PRODUCT_ID_MONTHLY, ...resellerProducts(), ...agencyProducts()].filter(Boolean) as string[];
 /** Old products: still counted as past hires (the paying-customer count), never as new access. */
 export const pastProducts = () => [PRODUCT_ID, LEGACY_PRODUCT_ID].filter(Boolean) as string[];
 
 /** "Extra Amazon account" subscription (+$49/mo each). Unset = extra accounts are by email. */
 export const extraProduct = () => validId(process.env.DODO_PRODUCT_ID_EXTRA_ACCOUNT);
 
-export function checkoutUrl(opts: { email?: string; ref?: string; partner?: string; redirect?: string; plan?: CheckoutPlan } = {}): string | null {
-  const product = opts.plan === "extra" ? extraProduct() : isResellerPlan(opts.plan) ? resellerProductFor(opts.plan) : productFor(opts.plan);
+/**
+ * Static Dodo payment link. `quantity` is 1 for every plan except Rocco Agency, where it is the number of Amazon
+ * accounts (at least AGENCY.minSeats) and also picks the price band's product.
+ */
+/** `addon`: an agency team adding accounts. quantity = accounts added (≥ 1); the band comes from `total` (seats after). */
+export function checkoutUrl(opts: { email?: string; ref?: string; partner?: string; redirect?: string; plan?: CheckoutPlan; quantity?: number; addon?: { total: number } } = {}): string | null {
+  const agency = isAgencyPlan(opts.plan);
+  const addon = agency && opts.addon ? opts.addon : undefined;
+  const quantity = !agency ? 1 : addon ? Math.max(1, Math.min(10_000, Math.floor(Number(opts.quantity) || 1))) : cleanSeats(opts.quantity);
+  const product = opts.plan === "extra" ? extraProduct() : isResellerPlan(opts.plan) ? resellerProductFor(opts.plan) : isAgencyPlan(opts.plan) ? agencyProductFor(opts.plan, addon ? addon.total : quantity) : productFor(opts.plan);
   if (!product) return null;
-  const q = new URLSearchParams({ quantity: "1", redirect_url: opts.redirect ?? `${SITE.url}/thanks` });
+  const q = new URLSearchParams({ quantity: String(quantity), redirect_url: opts.redirect ?? `${SITE.url}/thanks` });
   if (opts.email) q.set("email", opts.email);
   if (opts.ref) q.set("metadata_ref", opts.ref);
   // The partner who sent this team (lib/partners.ts). Not "ref": that key is the workspace id (lib/billing.ts).
@@ -63,8 +89,11 @@ export function checkoutUrl(opts: { email?: string; ref?: string; partner?: stri
   if (partner) q.set("metadata_partner", partner);
   // The plan rides along so the checkout_started event (and Dodo's records) know which one was picked.
   // Reseller plans: metadata_plan stays monthly/annual (what every report reads); metadata_tier says which product.
-  if (opts.plan && opts.plan !== "extra") q.set("metadata_plan", isResellerPlan(opts.plan) ? (opts.plan === "reseller_monthly" ? "monthly" : "annual") : opts.plan);
+  // Agency plans: metadata_tier=agency and metadata_seats (the accounts picked on /agency; billing reads the paid quantity).
+  if (opts.plan && opts.plan !== "extra") q.set("metadata_plan", isResellerPlan(opts.plan) || agency ? (/monthly$/.test(opts.plan) ? "monthly" : "annual") : opts.plan);
   if (isResellerPlan(opts.plan)) q.set("metadata_tier", "reseller");
+  if (agency) { q.set("metadata_tier", "agency"); q.set("metadata_seats", String(quantity)); }
+  if (addon) q.set("metadata_addon", "1");
   return `${CHECKOUT_BASE}/buy/${product}?${q.toString()}`;
 }
 
@@ -85,7 +114,7 @@ export async function validateLicenseKey(key: string): Promise<{ ok: boolean; er
 }
 
 interface DodoPayment { payment_id?: string; status?: string; created_at?: string; total_amount?: number; currency?: string; subscription_id?: string | null; customer?: { customer_id?: string } | null; metadata?: Record<string, string> | null; product_cart?: { product_id: string; quantity?: number }[] | null; refunds?: { status?: string }[] | null; disputes?: { dispute_status?: string; status?: string }[] | null }
-export interface DodoSubscription { subscription_id: string; status?: string; product_id?: string; next_billing_date?: string | null; created_at?: string; trial_period_days?: number; metadata?: Record<string, string> | null; customer?: { customer_id?: string } | null }
+export interface DodoSubscription { subscription_id: string; status?: string; product_id?: string; quantity?: number; next_billing_date?: string | null; created_at?: string; trial_period_days?: number; metadata?: Record<string, string> | null; customer?: { customer_id?: string } | null }
 
 async function dodoGet<T>(path: string): Promise<T | null> {
   const key = process.env.DODO_API_KEY;

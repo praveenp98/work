@@ -23,7 +23,7 @@ import { StrategyCard } from "@/components/dash/StrategyCard";
 import { strategyLines, strategySet } from "@/lib/strategy";
 import { slotState } from "@/lib/accounts";
 import { currencyOf, localize, money } from "@/lib/currency";
-import { extraAccountUrl } from "@/lib/paywall";
+import { agencyAddUrl, extraAccountUrl } from "@/lib/paywall";
 import { googleOn } from "@/lib/google";
 import { actor, peopleOf, roleOf } from "@/lib/team";
 import { slackConfigured } from "@/lib/slack";
@@ -382,7 +382,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
               <summary><span>⚙️ Settings</span><small>Team · goals &amp; autonomy · Amazon accounts · messages</small></summary>
           {team}
           {ads ? <GoalsCard token={token} brand={b.brand} target={brandSettings(ws, b.brand).targetAcos} initial={ws.brands[b.brand]?.goals ?? []} suggestions={productWords(b.open.map((p) => p.campaign))} autoUndo={!!ws.autoUndo} autonomy={ws.autonomy ?? "approve"} /> : <UpgradeNote what="Ad goals and autopilot" url={upgradeUrl(ws)} />}
-          {direct && <AccountsCard token={token} accounts={accounts.map((a) => ({ id: a.id, name: a.name, country: a.country }))} slots={slotState(ws)} owner={!!who && roleOf(ws, who.email) === "owner"} extraUrl={extraAccountUrl(ws)} />}
+          {direct && <AccountsCard token={token} accounts={accounts.map((a) => ({ id: a.id, name: a.name, country: a.country }))} slots={slotState(ws)} owner={!!who && roleOf(ws, who.email) === "owner"} extraUrl={tierOf(ws) === "agency" ? agencyAddUrl(ws, 5) : extraAccountUrl(ws)} agency={tierOf(ws) === "agency"} />}
           {<ReminderCard token={token} initial={ws.reminders ?? null} seen={!!ws.seenJobsAt || jobs.length > 0} slackOn={slackConfigured()} sample={{ value: shownValue >= 1 ? m(shownValue) : "", jobs: jobs.map((j) => ({ title: localize(j.title, cur), codes: j.mode === "manual" ? [] : j.codes })) }} />}
             </details>
           )}

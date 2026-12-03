@@ -5,7 +5,8 @@ import { createInvite, createReconnect, datadoeOn, getInvitation } from "@/lib/d
 import { LIMIT_MSG, spend } from "@/lib/security";
 import { getStore } from "@/lib/store";
 import { slotState, SWAP_COOLDOWN_DAYS } from "@/lib/accounts";
-import { extraAccountUrl } from "@/lib/paywall";
+import { agencyAddUrl, extraAccountUrl } from "@/lib/paywall";
+import { tierOf } from "@/lib/tier";
 import { actor, roleOf } from "@/lib/team";
 import { loadWorkspace } from "@/lib/workspace";
 
@@ -41,6 +42,11 @@ export async function POST(req: Request) {
   // A new account needs a free slot: 3 included, more at $49/mo each.
   if (!b.reconnect) {
     const st = slotState(ws);
+    if (!st.canAdd && tierOf(ws) === "agency") {
+      // Rocco Agency: the limit is the seats paid for; more seats = a checkout for more accounts (lib/paywall.ts).
+      const url = agencyAddUrl(ws, 5);
+      return NextResponse.json({ ok: false, limit: true, slots: st, extraUrl: url, error: url ? `All ${st.limit} of your Rocco Agency accounts are in use. Add more accounts to connect another.` : `All ${st.limit} of your Rocco Agency accounts are in use. Email human@rocco.works to add more.` }, { status: 402 });
+    }
     if (!st.canAdd) {
       const url = extraAccountUrl(ws);
       return NextResponse.json({ ok: false, limit: true, slots: st, extraUrl: url, error: url ? `Your plan includes ${st.limit} Amazon accounts and they're all in use. Add one more for $49/month.` : `Your plan includes ${st.limit} Amazon accounts and they're all in use. Email human@rocco.works to add more.` }, { status: 402 });

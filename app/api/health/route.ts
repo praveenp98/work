@@ -26,6 +26,7 @@ export async function GET() {
       webhookSignature: process.env.DODO_WEBHOOK_SECRET ? "set" : "missing (DODO_WEBHOOK_SECRET: unsigned webhooks accepted but can't unlock anything)",
       resellerYearlyProduct: process.env.DODO_PRODUCT_ID_RESELLER_ANNUAL ? "set" : "missing (DODO_PRODUCT_ID_RESELLER_ANNUAL: /reseller says \"opening soon\")",
       resellerMonthlyProduct: process.env.DODO_PRODUCT_ID_RESELLER_MONTHLY ? "set" : "missing (DODO_PRODUCT_ID_RESELLER_MONTHLY: /reseller says \"opening soon\")",
+      agencyProducts: (() => { const miss = [10, 25, 50].flatMap((n) => [`DODO_PRODUCT_ID_AGENCY_${n}_ANNUAL`, `DODO_PRODUCT_ID_AGENCY_${n}_MONTHLY`]).filter((k) => !process.env[k]); return miss.length ? `missing (${miss.join(", ")}: /agency says "opening soon")` : "set"; })(),
       extraAccountProduct: process.env.DODO_PRODUCT_ID_EXTRA_ACCOUNT ? "set" : "missing (DODO_PRODUCT_ID_EXTRA_ACCOUNT: a 4th account says \"email us\")",
       mode: process.env.DODO_MODE === "test" ? "TEST MODE (switch off before real sales)" : "live",
     },

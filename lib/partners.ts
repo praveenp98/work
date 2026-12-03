@@ -203,7 +203,7 @@ export const PARTNER_PAGES: PartnerPageCopy[] = [
     faq: [
       { q: "Will Rocco take my clients?", a: "No. Rocco is software the account owner or their manager runs. There is no Rocco agency, no account managers, no calls. You keep the client." },
       { q: "Does Rocco change things without asking?", a: "Only if you choose that. The default is approve every move. You can switch an account to act inside your guardrails, or fully autonomous. Every change is checked with Amazon first, logged and can be undone." },
-      { q: "How many accounts can I run?", a: "One plan covers 3 Amazon accounts (each marketplace counts as one). Extra accounts can be added from the dashboard." },
+      { q: "How many accounts can I run?", a: "One plan covers 3 Amazon accounts (each marketplace counts as one). Extra accounts can be added from the dashboard. Running 10 or more client accounts? Rocco Agency is priced per account: rocco.works/agency." },
       { q: "How does the client trial work?", a: `After approval, email human@rocco.works with the account you want to try. You need the client's permission to connect their account. The trial runs ${GUARANTEE_DAYS} days.` },
       ...BASE_FAQ.filter((x) => /earn|paid|cost/i.test(x.q)),
     ],

@@ -1,7 +1,7 @@
 import { PRICE, RESELLER_PRICE } from "./pricing";
 import { hasAccess } from "./access";
-import { checkoutUrl, isResellerPlan, type CheckoutPlan } from "./payments";
-import { tierOf } from "./tier";
+import { checkoutUrl, isAgencyPlan, isResellerPlan, type CheckoutPlan } from "./payments";
+import { AGENCY, cleanSeats, tierOf } from "./tier";
 import { dollars, type PlanId, type PriceState } from "./pricing";
 import { SITE } from "./site";
 import type { Workspace } from "./store/types";
@@ -30,9 +30,21 @@ export const extraAccountUrl = (ws: Workspace) => checkoutUrl({ ref: ws.id, emai
  * Reseller); pass "annual"/"monthly" for Hire Rocco (also the upgrade), "reseller_annual"/"reseller_monthly" for Reseller.
  * Product not set in Dodo yet: /pricing (Hire Rocco) or /reseller, which says "coming soon" (never a broken link).
  */
-export const hireUrl = (ws: Workspace, plan?: CheckoutPlan) => {
-  const p: CheckoutPlan = plan ?? (tierOf(ws) === "reseller" ? "reseller_annual" : "annual");
-  return checkoutUrl({ ref: ws.id, partner: ws.partner, email: ws.ownerEmail ?? ws.checkoutEmail, redirect: `${SITE.url}/welcome`, plan: p }) ?? `${SITE.url}/${isResellerPlan(p) ? "reseller?soon=1" : "pricing"}`;
+export const hireUrl = (ws: Workspace, plan?: CheckoutPlan, seats?: number) => {
+  // Rocco Agency teams rehire Rocco Agency, same billing period and seats (lib/tier.ts).
+  const t = tierOf(ws);
+  const p: CheckoutPlan = plan ?? (t === "reseller" ? "reseller_annual" : t === "agency" ? (ws.plan === "monthly" ? "agency_monthly" : "agency_annual") : "annual");
+  const quantity = isAgencyPlan(p) ? cleanSeats(seats ?? ws.seats) : undefined;
+  return checkoutUrl({ ref: ws.id, partner: ws.partner, email: ws.ownerEmail ?? ws.checkoutEmail, redirect: `${SITE.url}/welcome`, plan: p, quantity }) ?? `${SITE.url}/${isResellerPlan(p) ? "reseller?soon=1" : isAgencyPlan(p) ? "agency?soon=1" : "pricing"}`;
+};
+/**
+ * Rocco Agency: checkout for `add` more Amazon accounts on this team (a second agency subscription, same billing
+ * period, priced at the band of the new total). Null when the products aren't set.
+ */
+export const agencyAddUrl = (ws: Workspace, add = 5) => {
+  const n = Math.max(1, Math.floor(add));
+  const total = (ws.seats ?? AGENCY.minSeats) + n;
+  return checkoutUrl({ ref: ws.id, email: ws.ownerEmail ?? ws.checkoutEmail, redirect: `${SITE.url}/welcome`, plan: ws.plan === "monthly" ? "agency_monthly" : "agency_annual", quantity: n, addon: { total } });
 };
 /** Upgrade a Rocco Reseller team to Hire Rocco (yearly). */
 export const upgradeUrl = (ws: Workspace) => hireUrl(ws, "annual");
@@ -55,7 +67,7 @@ export function paywall(
   ws.nudges = { ...(ws.nudges ?? {}), [tag]: now.toISOString() };
 
   const total = `~${$(freeValue + hiddenValue)}/mo across ${hidden} fix${hidden === 1 ? "" : "es"}`;
-  const offer = tierOf(ws) === "reseller" ? `Keep Rocco Reseller: ${RESELLER_PRICE.line}` : `Hire me: ${PRICE.short}, ${PRICE.then}. ${PRICE.guarantee}.`;
+  const offer = tierOf(ws) === "reseller" ? `Keep Rocco Reseller: ${RESELLER_PRICE.line}` : tierOf(ws) === "agency" ? `Keep ${AGENCY.name} on: ${PRICE.guarantee}.` : `Hire me: ${PRICE.short}, ${PRICE.then}. ${PRICE.guarantee}.`;
   const text = {
     found: `💰 I found ${total} in your account. ${offer}`,
     worked: `✅ That fix worked${o.saved ? ` (~${$(o.saved)} so far)` : ""}. Keep me on: ${offer}`,
