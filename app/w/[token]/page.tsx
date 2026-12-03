@@ -215,7 +215,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const { kept: shown, cooling } = cooldown(tuned.shown, brandActions);
   const held = tuned.held;
   const tags = tagAll(shown, allRuns.filter((r) => !latestIds.has(r.id)), brandActions);
-  const week = weekTotal(allRuns, brandActions);
+  const week = weekTotal(allRuns.map((r) => ({ ...r, proposals: visibleProposals(ws, r.proposals) })), brandActions); // resellers: no ad fixes in the weekly count
   const byCode = new Map(shown.map((p) => [p.code, p]));
   const plan = ws.manager?.[b.brand];
   const planOk = plan && plan.picks.length > 0 && plan.picks.every((pk) => pk.codes.every((c) => byCode.has(c)));
