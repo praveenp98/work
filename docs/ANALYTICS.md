@@ -91,3 +91,10 @@ Also keep using `rocco.works/?internal=1` once per device: those devices send no
 
 ## Email links (Dec 3, 2026)
 The app sends no email today (reminders go by iMessage / WhatsApp / Slack; lead magnets show results on the page; `lib/leads.ts` only stores). Any email Rocco sends from now on must tag rocco.works links with `lib/utm.ts`: `emailLink(url, campaign)` or `tagEmailLinks(body, campaign)` → `utm_source=email&utm_medium=email&utm_campaign=<campaign>`. Campaigns: `reminder`, `welcome`, `digest`, `magnet_<slug>`, `partner`. Marketing assets already use `utm()` in marketing/config/offer.ts with source `email`.
+
+## PostHog setup done (Dec 3, 2026, by the analytics session)
+- Internal filter on by default: Veen's 6 Rocco workspace ids excluded by person (drops their anonymous visits too), `is_bot` not true, `$pathname` not ^/admin, plus PostHog bots, datacenter cities, *.vercel.app, localhost, Veen's devices, internal-users cohort.
+- Rocco dashboard: https://us.posthog.com/project/760057/dashboard/2445866
+  - Hire funnel (by plan): https://us.posthog.com/project/760057/insights/coQTDT1Z
+  - Free audit funnel: https://us.posthog.com/project/760057/insights/06dWeja1
+- **Don't add a `product` property to Rocco events:** the funnels count checkout/purchase events *without* `product` so Brand Arenas purchases (product=arenas) stay out.
