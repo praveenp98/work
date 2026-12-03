@@ -36,7 +36,7 @@ export function LeakEstimator() {
         <ul>
           <li><b>{fmt(monthly)}</b> every month, on clicks that never buy</li>
           <li><b>{fmt(monthly / 30)}</b> gone every single day</li>
-          {payback && <li>Rocco (${price}, once) would pay for itself in <b>{payback} day{payback === 1 ? "" : "s"}</b></li>}
+          {payback && <li>Rocco ({fmt(price)} a year) would pay for itself in <b>{payback} day{payback === 1 ? "" : "s"}</b></li>}
         </ul>
         <Link href="/tools/ad-roast?utm_source=home&utm_medium=estimator" className="btn">Find my real number →</Link>
       </div>

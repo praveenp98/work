@@ -25,7 +25,7 @@ export function HeroDashboard() {
 
   return (
     <div className="hd" aria-label="Sample of Rocco's dashboard">
-      <div className="hd-chrome" aria-hidden><span /><span /><span /><em>rocco.works</em></div>
+      <div className="hd-chrome" aria-hidden><span /><span /><span /><em>rocco.works · sample account · made-up numbers</em></div>
       <div className="hd-body">
         <div className="hd-acct"><i /> <b>Bamboo &amp; Co · US</b><small>checked 6:02 AM</small></div>
         <p className="hd-kicker">Good morning</p>

@@ -35,7 +35,7 @@ export function LiveHero() {
       T(5400, () => show("S1", "open"));
       T(6800, () => officeAct("bell", "3 jobs waiting for your OK", "hero"));
       T(7600, () => setCursor("move"));
-      T(9000, () => { setCursor("tap"); show("N1", "making"); officeAct("dock", "Taking N1 to Amazon…", "hero"); });
+      T(9000, () => { setCursor("tap"); show("N1", "making"); officeAct("dock", "Taking the search blocks to Amazon…", "hero"); });
       T(9600, () => setCursor("off"));
       T(11200, () => { show("N1", "done"); officeAct("lab", "Done in Amazon ✓ I'll check it in a week", "hero"); });
       T(11600, () => { const start = Date.now(); const id = window.setInterval(() => { const k = Math.min(1, (Date.now() - start) / 900); setSaved(Math.round(1284 + 310 * k)); if (k >= 1) clearInterval(id); }, 40); timers.current.push(id); });
@@ -47,7 +47,7 @@ export function LiveHero() {
   }, []);
 
   return (
-    <div className="lh" aria-label="Rocco at work on an example account">
+    <div className="lh" aria-label="Rocco at work on a sample account with made-up numbers">
       <div className="lh-chrome" aria-hidden><span /><span /><span /><em>rocco.works · Bamboo &amp; Co <small>sample account · made-up numbers</small></em></div>
       <Office variant="hero" scope="hero" onRocco={() => window.dispatchEvent(new Event("rocco:try"))} events={[]} state={{ station: "bell", text: "3 jobs waiting for your OK" }} holdMs={0} />
       <div className="lh-jobs">

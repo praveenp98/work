@@ -5,16 +5,25 @@ import { LiveHero } from "@/components/home/LiveHero";
 import { ChatPlay, CountUp, PriceBars, Reveal } from "@/components/home/Reveal";
 import { TryDemo } from "@/components/home/TryDemo";
 import { DemoVideo } from "@/components/demo/DemoVideo";
-import { HeroFlow } from "@/components/home/HeroFlow";
 import { LogDemo } from "@/components/home/LogDemo";
 import { StickyHire } from "@/components/home/StickyHire";
 import { Urgency, ValueCalc } from "@/components/start/ValueCalc";
 import { JsonLd } from "@/components/JsonLd";
 import { googleOn } from "@/lib/google";
-import { PLAN, PRICE } from "@/lib/pricing";
+import { PLAN, PRICE, RESELLER_PRICE } from "@/lib/pricing";
+import { GUARANTEE_DAYS } from "@/lib/guarantee";
+import Link from "next/link";
+import type { Metadata } from "next";
 import { SITE } from "@/lib/site";
 
 export const revalidate = 60;
+
+// Homepage positioning (Dec 3): brand owners spending $3,000+ a month on Sponsored Products.
+export const metadata: Metadata = {
+  title: { absolute: "Rocco: your Amazon ads, managed every morning. You just tap approve." },
+  description: `For Amazon brand owners spending $3,000+ a month on Sponsored Products. Rocco reads your ads, stock and listings daily, finds the money leaks, and makes each fix in Amazon when you approve it. ${PRICE.annual}/year or ${PRICE.monthly}/month, ${GUARANTEE_DAYS}-day money-back guarantee.`,
+  alternates: { canonical: "/" },
+};
 
 const JOBS: { ic: string; t: string; d: string; tag: string }[] = [
   { ic: "✂️", t: "Block searches that waste money", d: "Clicks with no orders, found every morning and blocked in one tap.", tag: "Ads" },
@@ -54,18 +63,17 @@ export default async function Home() {
     <section className="home">
       <div className="h5-hero">
         <div className="h5-copy">
-          <span className="h5-kicker">Real work without the fluff</span>
-          <h1>I can run your Amazon business, try me.</h1>
-          <HeroFlow />
+          <span className="h5-kicker">For brand owners spending $3,000+ a month on Sponsored Products</span>
+          <h1 className="h5-h1">Your Amazon ads, managed every morning. You just tap approve.</h1>
+          <p className="h5-sub">Rocco reads your ads, stock and listings daily, finds the money leaks, and makes each fix in Amazon when you approve it. Every change is logged and can be undone. {PRICE.annual}/year or {PRICE.monthly}/month, {GUARANTEE_DAYS}-day money-back guarantee.</p>
           <div className="h5-cta">
             <HireButton google={google} price={PRICE.from} label="Hire Rocco →" className="btn hire-cta" />
             <DemoVideo className="btn ghost" />
             <TryDemo />
           </div>
           <p className="h5-alt"><AuditButton google={google} /><span className="fine">Connect Amazon, see what I&apos;d do. Read-only, no card.</span></p>
-          <div className="h5-sub">
-            <span className="fine">{PRICE.from} · {PRICE.guarantee} · cancel anytime</span>
-          </div>
+          <p className="h5-reseller"><Link href="/reseller">Arbitrage or wholesale? Rocco Reseller, {RESELLER_PRICE.from} →</Link></p>
+          <p className="fine h5-notfor">Spending under ~$2,000 a month on ads, or reselling other brands? Start with the <Link href="/free">free tools</Link> or <Link href="/reseller">Rocco Reseller, {RESELLER_PRICE.from}</Link>.</p>
           <ul className="h5-proof">
             <li>✓ Amazon&apos;s own sign-in</li>
             <li>✓ Nothing changes without you</li>
@@ -103,6 +111,7 @@ export default async function Home() {
               <div className="hlearn-roi"><span>Rocco has saved you</span><b><CountUp to={1284} prefix="$" /></b><em>13× what I cost</em></div>
               <p className="fine sample-note">Sample account · made-up numbers, not a customer</p>
             </Reveal>
+            <p className="fine h5-early">Early access: Rocco is new. We&apos;ll show real, dated results here as soon as the first accounts have them.</p>
           </div>
         </div>
       </section>

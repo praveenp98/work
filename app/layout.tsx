@@ -8,6 +8,7 @@ import { googleOn } from "@/lib/google";
 import { Raccoon } from "@/components/Raccoon";
 import { Tracker } from "@/components/Tracker";
 import { SITE } from "@/lib/site";
+import { RESELLER_PRICE } from "@/lib/pricing";
 import { TopNav } from "@/components/TopNav";
 import { HumanContact } from "@/components/HumanContact";
 import { Analytics } from "@/components/Analytics";
@@ -63,6 +64,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/answers">Answers</Link>
             <Link href="/#how">How it works</Link>
             <Link href="/pricing">Pricing</Link>
+            <Link href="/reseller">Rocco Reseller ({RESELLER_PRICE.from})</Link>
             {SELL_PUBLISHED && <Link href="/sell-on-amazon">Start selling</Link>}
             <Link href="/amazon-seller-calendar/us">Seller calendar</Link>
             <Link href="/free">Free tools</Link>

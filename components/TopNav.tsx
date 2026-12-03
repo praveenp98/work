@@ -6,6 +6,7 @@ import { track } from "@/lib/analytics";
 
 const LINKS = [
   { href: "/pricing", t: "Pricing" },
+  { href: "/reseller", t: "Reseller" },
   { href: "/demo", t: "Demo" },
   { href: "/compare", t: "Compare" },
   { href: "/answers", t: "Answers" },

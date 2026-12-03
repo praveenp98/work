@@ -19,8 +19,8 @@ const TITLE = `Rocco Reseller: Buy Box, aged stock and restock for arbitrage and
 const DESC = `For Amazon arbitrage and wholesale sellers. Buy Box lost? Match the price in one tap inside your min and max. Aged stock, restock, stranded alerts, profit per SKU and a sourcing ROI check. ${RESELLER_PRICE.line}`;
 export const metadata: Metadata = { title: TITLE, description: DESC, alternates: { canonical: "/reseller" }, openGraph: { title: TITLE, description: DESC, url: `${SITE.url}/reseller` } };
 
-const WHAT: { ic: string; t: string; d: string }[] = [
-  { ic: "🏷️", t: "Buy Box lost: match in one tap", d: "Each morning I list the SKUs where you lost the Buy Box, with the winning price from Amazon. You set a min and max price per SKU; I only suggest a match inside them. Tap approve and I change the price in Amazon." },
+const WHAT: { ic: string; t: string; d: string; note?: string }[] = [
+  { ic: "🏷️", t: "Buy Box lost: match in one tap", d: "Each morning I list the SKUs where you lost the Buy Box, with the winning price from Amazon. You set a min and max price per SKU; I only suggest a match inside them. Tap approve and I change the price in Amazon.", note: "Already run a repricer? Rocco spots it and switches to read-only, showing why you're losing the Buy Box instead of fighting your repricer." },
   { ic: "⏳", t: "Aged stock, before storage fees", d: "Units getting close to Amazon's aged inventory fee dates, with a one-tap price drop or a removal order. You pick which one." },
   { ic: "📦", t: "Restock in one tap", d: "What's running low, how many to send, and the FBA shipment plan created in Amazon when you approve. You box and ship." },
   { ic: "🚨", t: "Out of stock and stranded", d: "Out of stock with nothing on the way, stranded units and listing errors, named by product, so nothing sits unsold." },
@@ -44,6 +44,7 @@ const NOT_FOR = [
 
 const FAQ = [
   { q: "Is Rocco Reseller a repricer?", a: "No. A repricer changes your prices by itself all day. Rocco looks once a day, tells you where you lost the Buy Box and what the winning price is, and suggests a match only inside the min and max you set. Nothing changes until you approve it." },
+  { q: "What if I already use a repricer?", a: "Keep it. Rocco won't fight it. Tick \"I use a repricer\" (or Rocco notices when your price keeps changing without it) and the Buy Box card switches to read-only: no match buttons, just why each SKU is losing: your price vs the Buy Box, your min floor, FBM vs FBA, no Buy Box at all, or an inactive listing. So you know what to change in your repricer. Aged stock, restock, stranded stock and the sourcing check work as usual." },
   { q: "Do I need Amazon Ads?", a: "No. Rocco Reseller only needs Seller Central, connected with Amazon's own sign-in. Rocco never sees your password." },
   { q: "How does the sourcing check work?", a: "Paste a list of ASINs with what you'd pay per unit. Rocco asks Amazon for the fees and the current Buy Box price and shows profit and ROI per unit. It doesn't find products for you and doesn't scrape anything." },
   { q: "What's not included?", a: `Ad jobs and ad autopilot, listing copy, A+ and listing images, Tidy campaigns and the Actions studio. Those are in Hire Rocco (${PRICE.short}, ${PRICE.then}). Upgrade any time from your dashboard.` },
@@ -71,6 +72,7 @@ export default function Page() {
             <div key={w.t} className="pr-group rs-item">
               <h3><span aria-hidden>{w.ic}</span> {w.t}</h3>
               <p>{w.d}</p>
+              {w.note && <p className="fine rs-note">{w.note}</p>}
             </div>
           ))}
         </div>

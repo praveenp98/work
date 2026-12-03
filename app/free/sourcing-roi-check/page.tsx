@@ -4,21 +4,28 @@ import { Faq } from "@/components/Faq";
 import { JsonLd } from "@/components/JsonLd";
 import { ResellerSourcing } from "@/components/dash/ResellerSourcing";
 import { PUBLIC_SOURCING, VERDICT } from "@/lib/reseller";
-import { publicSourcingAccount } from "@/lib/reseller-amazon";
+import { publicSourcingOn } from "@/lib/public-sourcing";
+import { MAGNETS } from "@/lib/magnets";
 import { RESELLER_PRICE } from "@/lib/pricing";
+import { GUARANTEE_DAYS } from "@/lib/guarantee";
 import { SITE } from "@/lib/site";
 
 /**
  * Free sourcing ROI check, no login (Dec 3, 2026, item 19; docs/RESELLER.md). Server-rendered SEO page + the same
  * checker as the in-app /w/<token>/sourcing (components/dash/ResellerSourcing free mode → /api/free/sourcing).
  * Official Amazon APIs only (competitive summary + fee estimate through DataDoe), on ROCCO_PUBLIC_SOURCING_ACCOUNT.
+ * Unset (Dec 3: no own/client account powers public tools): a noindex "coming soon" page, hidden from /free, the
+ * sitemap and llms.txt (lib/public-sourcing.ts).
  * Not in the lead-magnet framework (lib/magnets.ts): those read uploaded reports in the browser; this one needs a
  * live Amazon read on the server.
  */
-export const dynamic = "force-dynamic"; // the "temporarily unavailable" note follows the env var
+export const dynamic = "force-dynamic"; // the "coming soon" page follows the env var
 const TITLE = "Free Amazon sourcing ROI calculator: Buy Box price, FBA fees, profit and ROI";
 const DESC = `Paste up to ${PUBLIC_SOURCING.lines} ASINs with your buy cost. Get the current Buy Box price and Amazon's own FBA fee estimate, then profit, margin, ROI and a buy / thin / skip verdict per unit. Free, no login, US marketplace.`;
-export const metadata: Metadata = { title: TITLE, description: DESC, alternates: { canonical: "/free/sourcing-roi-check" }, openGraph: { title: TITLE, description: DESC, url: `${SITE.url}/free/sourcing-roi-check` } };
+export function generateMetadata(): Metadata {
+  if (!publicSourcingOn()) return { title: "Free sourcing ROI check: coming soon", description: "Rocco's free sourcing ROI check for Amazon resellers is coming soon. Meanwhile, see Rocco Reseller or the other free tools.", robots: { index: false, follow: true } };
+  return { title: TITLE, description: DESC, alternates: { canonical: "/free/sourcing-roi-check" }, openGraph: { title: TITLE, description: DESC, url: `${SITE.url}/free/sourcing-roi-check` } };
+}
 
 const pct = (n: number) => `${Math.round(n * 100)}%`;
 const FAQ = [
@@ -31,7 +38,7 @@ const FAQ = [
 ];
 
 export default function Page() {
-  const on = !!publicSourcingAccount();
+  if (!publicSourcingOn()) return <ComingSoon />;
   return (
     <section className="rs-free">
       <div>
@@ -39,13 +46,35 @@ export default function Page() {
         <h1>Sourcing ROI check for Amazon FBA</h1>
         <p className="muted" style={{ fontSize: 18, margin: 0 }}>Bring the ASINs you&apos;re thinking of buying and what you&apos;d pay. Rocco asks Amazon for today&apos;s Buy Box price and its own FBA fee estimate, then shows profit, margin and ROI per unit, with a verdict. Up to {PUBLIC_SOURCING.lines} at a time, US marketplace.</p>
       </div>
-      {on ? <ResellerSourcing free /> : <p className="up-note" role="status"><b>The free check is temporarily unavailable.</b> Try again later. Inside <Link href="/reseller">Rocco Reseller</Link> you can check up to 50 ASINs at a time in your own marketplace.</p>}
+      <ResellerSourcing free />
       <div className="answer-cta">
-        <p><b>Sourcing in bulk, or already selling?</b> Rocco Reseller checks up to 50 ASINs at a time, watches the Buy Box on your stock with a one-tap price match inside your own min/max, and flags aged stock before Amazon&apos;s surcharges. {RESELLER_PRICE.from}, 14-day money-back guarantee. <Link href="/reseller">See Rocco Reseller →</Link></p>
+        <p><b>Sourcing in bulk, or already selling?</b> Rocco Reseller checks up to 50 ASINs at a time, watches the Buy Box on your stock with a one-tap price match inside your own min/max, and flags aged stock before Amazon&apos;s surcharges. {RESELLER_PRICE.from}, {GUARANTEE_DAYS}-day money-back guarantee. <Link href="/reseller">See Rocco Reseller →</Link></p>
       </div>
       <Faq items={FAQ} title="Questions" />
       <p className="fine">{SITE.disclaimer}</p>
       <JsonLd data={{ "@context": "https://schema.org", "@type": "WebApplication", name: "Rocco sourcing ROI check", url: `${SITE.url}/free/sourcing-roi-check`, description: DESC, applicationCategory: "BusinessApplication", operatingSystem: "Web", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, publisher: { "@type": "Organization", name: SITE.name, url: SITE.url } }} />
+    </section>
+  );
+}
+
+/** While no public account is set: a friendly note, links to Rocco Reseller and the other free tools. Not indexed. */
+function ComingSoon() {
+  return (
+    <section className="rs-free">
+      <div>
+        <span className="h5-kicker">Free tool · coming soon</span>
+        <h1>Free sourcing ROI check: coming soon</h1>
+        <p className="muted" style={{ fontSize: 18, margin: 0 }}>A free, no-login check of the ASINs you&apos;re thinking of buying: Buy Box price, Amazon&apos;s FBA fee estimate, profit and ROI per unit. It isn&apos;t open yet.</p>
+      </div>
+      <div className="answer-cta">
+        <p><b>Need it today?</b> Rocco Reseller has the sourcing check built in: up to 50 ASINs at a time in your own marketplace, plus Buy Box price matches inside your min/max and aged stock alerts. {RESELLER_PRICE.from}, {GUARANTEE_DAYS}-day money-back guarantee. <Link href="/reseller">See Rocco Reseller →</Link></p>
+      </div>
+      <h2 style={{ fontSize: 24, margin: "8px 0 0" }}>Free tools you can use now</h2>
+      <ul className="rs-soon-list">
+        {MAGNETS.slice(0, 5).map((m) => <li key={m.slug}><Link href={`/free/${m.slug}`}>{m.name}</Link></li>)}
+      </ul>
+      <p><Link href="/free">All free tools →</Link></p>
+      <p className="fine">{SITE.disclaimer}</p>
     </section>
   );
 }

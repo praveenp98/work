@@ -9,6 +9,7 @@ import { hireUrl } from "@/lib/paywall";
 import { getStore } from "@/lib/store";
 import { can, tierOf } from "@/lib/tier";
 import { loadWorkspace } from "@/lib/workspace";
+import { publicSourcingOn } from "@/lib/public-sourcing";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Sourcing check · Rocco", robots: { index: false, follow: false } };
@@ -31,7 +32,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       {!ok ? (
         <>
           <p><a className="btn" href={hireUrl(ws)}>{tierOf(ws) === "reseller" ? "Start Rocco Reseller" : "Hire Rocco"} to check ROI before you buy</a></p>
-          <p className="fine">Or try the <Link href="/free/sourcing-roi-check">free sourcing check</Link>: up to 10 ASINs, US marketplace, no login.</p>
+          {publicSourcingOn() && <p className="fine">Or try the <Link href="/free/sourcing-roi-check">free sourcing check</Link>: up to 10 ASINs, US marketplace, no login.</p>}
         </>
       ) : !account ? (
         <p className="fine">Connect Amazon first: <Link href={`/w/${token}`}>your Rocco page</Link>. Prices and fees come from your own Amazon account&apos;s marketplace.</p>
