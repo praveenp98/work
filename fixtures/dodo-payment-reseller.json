@@ -1,0 +1,13 @@
+{
+  "payment_id": "pay_reseller01",
+  "status": "succeeded",
+  "created_at": "__PAID_AT__",
+  "total_amount": 9900,
+  "currency": "USD",
+  "subscription_id": "sub_reseller01",
+  "customer": { "customer_id": "cus_reseller01" },
+  "metadata": { "ref": "__WORKSPACE_ID__", "partner": "acme-ppc", "plan": "monthly", "tier": "reseller" },
+  "product_cart": [{ "product_id": "pdt_resmo1", "quantity": 1 }],
+  "refunds": [],
+  "disputes": []
+}

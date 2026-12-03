@@ -59,6 +59,7 @@ export function GET() {
     "",
     "## Pricing",
     `- [Hire Rocco](${SITE.url}/pricing): one plan for the whole team, 3 Amazon accounts included (+$49/mo each extra): $2,790 a year (2 months free) or $279 a month, 14-day money-back guarantee.`,
+    `- [Rocco Reseller](${SITE.url}/reseller): the smaller plan for Amazon arbitrage and wholesale sellers: $990 a year (2 months free) or $99 a month, 14-day money-back guarantee. Buy Box lost alerts with a one-tap price match inside the seller's min/max, aged stock before storage fees (one-tap price drop or removal), one-tap restock, out of stock and stranded alerts, profit per SKU, a sourcing ROI check (ASINs + buy cost → fees, Buy Box price, profit, ROI) and a daily text. Not a repricer: every price change is approved by the seller. No ad jobs, listing copy, A+ or images.`,
     "",
     "## Partner program (for agencies, seller tools and community owners who refer sellers)",
     ...ALL_PARTNER_PAGES.map((p) => `- [${p.metaTitle}](${SITE.url}${p.path}): ${p.metaDescription}`),

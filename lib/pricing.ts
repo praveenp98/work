@@ -1,4 +1,5 @@
 import { GUARANTEE_DAYS } from "./guarantee";
+import { RESELLER } from "./tier";
 
 /**
  * Hire Rocco pricing (Nov 24, 2026, Praveen: "just a little below Dr. PPC"): $279 a month, or $2,790 a year (2 months free),
@@ -25,6 +26,15 @@ export const PRICE = {
   /** The answer to "$1 first month" offers: use Rocco for two weeks on your own account; not useful, all of it back. */
   tryIt: `Try me for ${PLAN.guaranteeDays} days on your own account. Not useful? Every cent back, one email, no call.`,
   line: `${dollars(PLAN.annualCents)} a year (2 months free) or ${dollars(PLAN.monthlyCents)} a month. Whole team, cancel anytime, ${PLAN.guaranteeDays}-day money-back guarantee.`,
+} as const;
+
+/** Rocco Reseller (lib/tier.ts RESELLER): $990 a year (2 months free) or $99 a month, same guarantee. */
+export const RESELLER_PRICE = {
+  annual: dollars(RESELLER.annualCents), // "$990"
+  monthly: dollars(RESELLER.monthlyCents), // "$99"
+  perMonthAnnual: `$${Math.round(RESELLER.annualCents / 1200)}`, // "$83"
+  from: `${dollars(RESELLER.monthlyCents)}/mo`,
+  line: `${dollars(RESELLER.annualCents)} a year (2 months free) or ${dollars(RESELLER.monthlyCents)} a month. Cancel anytime, ${GUARANTEE_DAYS}-day money-back guarantee.`,
 } as const;
 
 export interface PriceState {

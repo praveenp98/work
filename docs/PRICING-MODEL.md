@@ -2,6 +2,14 @@
 
 **$279 a month, or $2,790 a year (2 months free, ~$233/mo billed yearly).** Flat: the same at any ad spend and for every team. Yearly is shown first and preselected. **14-day money-back guarantee** on both. Whole team, 3 Amazon accounts included (+$49/mo each extra), no free plan, pay at signup. Source of truth in code: `lib/pricing.ts` (`PLAN`); the guarantee length is one constant, `GUARANTEE_DAYS` in `lib/guarantee.ts` (pricing copy and partner payouts both read it). Dodo setup: `docs/DODO-SETUP.md`.
 
+## Second product: Rocco Reseller (Dec 3, 2026, Praveen approved)
+**$99 a month, or $990 a year (2 months free, ~$83/mo billed yearly).** For Amazon arbitrage (online and retail) and wholesale sellers, who mostly don't run ads and don't own the brand. Same 14-day money-back guarantee (`GUARANTEE_DAYS`). Page: `/reseller`; second, smaller card on `/pricing` ("For arbitrage and wholesale sellers"); help answer `/help/rocco-reseller`.
+- **Included:** Buy Box lost alerts with a one-tap price match inside the seller's min/max, aged stock before storage fees (one-tap price drop or removal), one-tap restock, out of stock / stranded alerts, first look, profit per SKU, sourcing ROI check (`/w/<token>/sourcing`), a daily text, Account and Settings.
+- **Not included (Hire Rocco only):** ad jobs and approving ad proposals, ad goals / strategy / autopilot levels, listing copy edits and A+ on the Products tab, the Images tab, Tidy campaigns, the Actions studio. Reseller teams see a small "Included in Hire Rocco: Upgrade" note; the server routes answer 402 `{error: "This is part of Hire Rocco. Upgrade to use it."}`.
+- **Code:** contract in `lib/tier.ts` (`RESELLER`, `tierOf`, `can`, `FULL_ONLY`); gates in `lib/plan-gate.ts`; copy constant `RESELLER_PRICE` in `lib/pricing.ts`; checkout in `lib/payments.ts` (`reseller_annual` / `reseller_monthly` plan ids, `metadata_tier=reseller`); `lib/billing.ts` sets `ws.tier` from the product paid for. Paying for Hire Rocco upgrades a reseller team to "full"; an old or overlapping reseller payment never downgrades a running Hire Rocco period.
+- **Dodo:** two new subscription products, env `DODO_PRODUCT_ID_RESELLER_ANNUAL` and `DODO_PRODUCT_ID_RESELLER_MONTHLY` (docs/DODO-SETUP.md). Until both are set, /reseller says "Opening very soon, email human@rocco.works" instead of a checkout button.
+- Hire Rocco is unchanged: $2,790/yr or $279/mo.
+
 **Guarantee 7 → 14 days (Nov 25, Praveen):** Rocco measures each change about a week after it is made, so two weeks covers at least one measured result before a seller decides. Partner payouts wait for the same 14 days.
 
 **No price ladder (Nov 25, Praveen):** the "prices go up every 5 hires (+$10/mo, +$100/yr)" line and its "hires left at this price" count are gone from the site, help and marketing. Prices stay flat; no rising-price urgency.

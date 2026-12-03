@@ -50,8 +50,12 @@ import { basisOf, refreshManager } from "@/lib/manager";
 import { accountMemory, applyTuning, tuning } from "@/lib/memory";
 import { brainOn } from "@/lib/brain";
 import { amazonNote } from "@/lib/messages";
-import { hireUrl } from "@/lib/paywall";
-import { monthlyCost, PRICE } from "@/lib/pricing";
+import { hireUrl, upgradeUrl } from "@/lib/paywall";
+import { visibleProposals } from "@/lib/plan-gate";
+import { can, tierOf } from "@/lib/tier";
+import { UpgradeNote } from "@/components/dash/UpgradeNote";
+import { monthlyCost, PRICE, RESELLER_PRICE } from "@/lib/pricing";
+import { RESELLER } from "@/lib/tier";
 import type { Proposal } from "@/lib/rules/types";
 import { savedPhrase, savingsOf } from "@/lib/savings";
 import { cooldown, tagAll, weekTotal } from "@/lib/job-history";
@@ -117,6 +121,9 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   // paid = may make changes and run Claude. audit = free read-only audit (lib/free-audit.ts): real jobs, no writes.
   const paid = access === "paid" || access === "trial";
   const audit = auditOf(ws);
+  // Rocco Reseller (lib/tier.ts): no ad jobs, ad strategy, goals/autopilot or Tidy; a small upgrade note instead.
+  const ads = can(ws, "ads");
+  const reseller = tierOf(ws) === "reseller";
   const who = await actor();
   const team = <TeamCard token={token} me={who ? { email: who.email, role: roleOf(ws, who.email) } : null} people={peopleOf(ws)} google={googleOn()} />;
   const hoursLeft = trialHoursLeft(ws);
@@ -144,10 +151,10 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         <RememberTeam t={token} />
         <IdentifyTeam team={ws.id} paid={paid} accounts={accounts.length} />
         {access === "none" || (audit && !audit.active && !accounts.length) ? <>
-          <HireCard url={hireUrl(ws)} monthlyUrl={hireUrl(ws, "monthly")} where={await visitorPricing()} />
+          <HireCard url={hireUrl(ws, "annual")} monthlyUrl={hireUrl(ws, "monthly")} where={await visitorPricing()} />
           {direct && canStartAudit(ws) && <AuditStart token={token} />}
         </> : direct ? <ConnectAmazon token={token} accounts={accounts} note={note ?? (audit ? AUDIT_NOTE : undefined)} lastSync={ws.amazon?.lastSync} pinged={pinged} /> : (ws.mode === "reports" ? <ReportSteps token={token} address={await inboxAddress(store, ws)} initial={ws.inbox ?? []} /> : <StartSteps token={token} />)}
-        {paid && direct && accounts.length > 0 && <StrategyCard token={token} {...strategyProps(ws, accounts[0].name)} />}
+        {paid && ads && direct && accounts.length > 0 && <StrategyCard token={token} {...strategyProps(ws, accounts[0].name)} />}
         {(paid || !!audit) && direct && (
           <section className="rc-example" aria-label="Example of your mornings">
             <p className="rc-ex-k">{accounts.length ? "While Amazon sends your data: here's what your mornings will look like" : "Here's what your mornings will look like"}</p>
@@ -198,7 +205,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
 
   // What this account taught Rocco (skips, results) decides what's shown; Claude's manager pass decides today's order.
   const tune = tuning(accountMemory(actions, ws.skips), ws.skips);
-  const tuned = applyTuning(b.open, tune);
+  // Rocco Reseller: no ad jobs (negatives, harvests, bids, budgets, placements, structure); stock and price jobs stay.
+  const tuned = applyTuning(visibleProposals(ws, b.open), tune);
   // Day to day (lib/job-history.ts): nothing changed in the last 7 days comes back; each item says new / repeat / follow-up.
   const allRuns = (await store.listRuns(ws.id, { limit: 60 })).filter((r) => r.brand === b.brand);
   const latestIds = new Set<string>(); const kindsSeen = new Set<string>();
@@ -276,7 +284,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
 
       {paid && <Office events={office.events} state={office.state} />}
       {isDirect && <DataHealth token={token} brand={b.brand} />}
-      {paid && !strategySet(ws.brands[b.brand]) && <StrategyCard token={token} {...strategyProps(ws, b.brand)} suggestions={productWords(b.open.map((p) => p.campaign))} startOpen />}
+      {paid && ads && !strategySet(ws.brands[b.brand]) && <StrategyCard token={token} {...strategyProps(ws, b.brand)} suggestions={productWords(b.open.map((p) => p.campaign))} startOpen />}
 
       {needsReconnect.map((a) => (
         <div key={a.id} className="rd-offer warn">
@@ -287,8 +295,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       {audit && <AuditBanner url={hireUrl(ws)} active={audit.active} daysLeft={audit.daysLeft} />}
       {access === "none" && (
         <div className="rd-offer">
-          <div><b>{hidden ? `Your plan has ended. ${hidden} fix${hidden === 1 ? "" : "es"} worth ~${m(hiddenValue)}/mo are waiting.` : "Your plan has ended."}</b><span>Rehire me to keep the daily checks and approvals: {PRICE.short}, {PRICE.then}.</span></div>
-          <a className="btn" href={hireUrl(ws)}>Rehire Rocco</a>
+          <div><b>{hidden ? `Your plan has ended. ${hidden} fix${hidden === 1 ? "" : "es"} worth ~${m(hiddenValue)}/mo are waiting.` : "Your plan has ended."}</b><span>Rehire me to keep the daily checks and approvals: {reseller ? RESELLER_PRICE.line : `${PRICE.short}, ${PRICE.then}.`}</span></div>
+          <a className="btn" href={hireUrl(ws)}>{reseller ? `Rehire ${RESELLER.name}` : "Rehire Rocco"}</a>
         </div>
       )}
       {hoursLeft !== null && <p className="rd-note">Free trial: {hoursLeft > 24 ? `${Math.ceil(hoursLeft / 24)} days` : `${hoursLeft} hours`} left.</p>}
@@ -314,8 +322,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
 
       <div className="rd-grid">
         <div>
-          {jobs.length > 0 ? <JobCards locked={audit ? { url: hireUrl(ws), price: PRICE.from, found: shownValue >= 1 ? `~${m(shownValue)}/mo` : undefined } : undefined} following={(() => { const bs = brandSettings(ws, b.brand); const g = bs.mainGoal ?? "balance"; return `${g[0].toUpperCase()}${g.slice(1)} · ${Math.round((bs.targetAcos ?? 0.3) * 100)}% target ACoS${bs.monthlyAdBudget ? ` · ad budget cap ${m(bs.monthlyAdBudget)}/mo` : ""}${strategySet(ws.brands[b.brand]) ? "" : " (my defaults: set your strategy above)"}`; })()} week={{ ...week, cooling }} token={token} brand={b.brand} jobs={JSON.parse(localize(JSON.stringify(jobs), cur))} direct={isDirect} cur={cur} restock={isDirect && account && canRestock(account.country) ? { token, account: account.id, country: account.country, from: ws.shipFrom?.[account.id], sendUrl: sendToAmazonUrl(account.country), recent: (ws.restocks ?? []).filter((r) => r.account === account.id && Date.now() - new Date(r.at).getTime() < 7 * 86_400_000).map(({ id, at, status, items, name, by }) => ({ id, at, status, items, name, by })) } : undefined} /> : <div className="rd-empty"><b>Nothing worth changing today.</b><span>I&apos;ll check again tomorrow morning.</span></div>}
-          {isDirect && (
+          {jobs.length > 0 ? <JobCards locked={audit ? { url: hireUrl(ws), price: PRICE.from, found: shownValue >= 1 ? `~${m(shownValue)}/mo` : undefined } : undefined} following={!ads ? undefined : (() => { const bs = brandSettings(ws, b.brand); const g = bs.mainGoal ?? "balance"; return `${g[0].toUpperCase()}${g.slice(1)} · ${Math.round((bs.targetAcos ?? 0.3) * 100)}% target ACoS${bs.monthlyAdBudget ? ` · ad budget cap ${m(bs.monthlyAdBudget)}/mo` : ""}${strategySet(ws.brands[b.brand]) ? "" : " (my defaults: set your strategy above)"}`; })()} week={{ ...week, cooling }} token={token} brand={b.brand} jobs={JSON.parse(localize(JSON.stringify(jobs), cur))} direct={isDirect} cur={cur} restock={isDirect && account && canRestock(account.country) ? { token, account: account.id, country: account.country, from: ws.shipFrom?.[account.id], sendUrl: sendToAmazonUrl(account.country), recent: (ws.restocks ?? []).filter((r) => r.account === account.id && Date.now() - new Date(r.at).getTime() < 7 * 86_400_000).map(({ id, at, status, items, name, by }) => ({ id, at, status, items, name, by })) } : undefined} /> : <div className="rd-empty"><b>Nothing worth changing today.</b><span>I&apos;ll check again tomorrow morning.</span></div>}
+          {isDirect && ads && (
             <Link className="rd-tidy" href={`/w/${token}/tidy`}>
               <span aria-hidden>🗂️</span>
               <span><b>Tidy your campaigns</b><small>One naming system, one portfolio per product. Read 200 campaigns at a glance.</small></span>
@@ -324,9 +332,10 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           )}
           {held > 0 && <p className="fine">I held back {held} fix{held === 1 ? "" : "es"} this account usually skips or that didn&apos;t work here before.</p>}
           {b.hidden > 0 && (
-            <div className="rd-locked"><span>🔒 <b>{b.hidden} more fix{b.hidden === 1 ? "" : "es"}</b>{b.hiddenValue ? <> worth ~<b>{m(b.hiddenValue)}/mo</b></> : null}</span><a className="btn small" href={hireUrl(ws)}>Unlock · {PRICE.from}</a></div>
+            <div className="rd-locked"><span>🔒 <b>{b.hidden} more fix{b.hidden === 1 ? "" : "es"}</b>{b.hiddenValue ? <> worth ~<b>{m(b.hiddenValue)}/mo</b></> : null}</span><a className="btn small" href={hireUrl(ws)}>Unlock · {reseller ? RESELLER_PRICE.from : PRICE.from}</a></div>
           )}
-          {terms.length > 0 && (
+          {!ads && isDirect && <UpgradeNote what="Ad jobs (wasted searches, bids, budgets, new campaigns)" url={upgradeUrl(ws)} />}
+          {ads && terms.length > 0 && (
             <section className="rd-card rd-terms">
               <h3>Search terms · last 30 days</h3>
               <p className="fine">The {terms.length} biggest spenders, and what I&apos;m doing about each.</p>
@@ -338,7 +347,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         </div>
 
         <aside className="rd-side">
-          {paid && strategySet(ws.brands[b.brand]) && <StrategyCard token={token} {...strategyProps(ws, b.brand)} suggestions={productWords(b.open.map((p) => p.campaign))} />}
+          {paid && ads && strategySet(ws.brands[b.brand]) && <StrategyCard token={token} {...strategyProps(ws, b.brand)} suggestions={productWords(b.open.map((p) => p.campaign))} />}
           {paid && brainOn() && <AskRocco token={token} brand={b.brand} examples={["What should I do first today?", "Why did ad spend change?", "What worked last month?"]} />}
           <section className="rd-card">
             <h3>What worked</h3>
@@ -354,7 +363,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
             <details className="rd-set" id="settings">
               <summary><span>⚙️ Settings</span><small>Team · goals &amp; autonomy · Amazon accounts · messages</small></summary>
           {team}
-          {<GoalsCard token={token} brand={b.brand} target={brandSettings(ws, b.brand).targetAcos} initial={ws.brands[b.brand]?.goals ?? []} suggestions={productWords(b.open.map((p) => p.campaign))} autoUndo={!!ws.autoUndo} autonomy={ws.autonomy ?? "approve"} />}
+          {ads ? <GoalsCard token={token} brand={b.brand} target={brandSettings(ws, b.brand).targetAcos} initial={ws.brands[b.brand]?.goals ?? []} suggestions={productWords(b.open.map((p) => p.campaign))} autoUndo={!!ws.autoUndo} autonomy={ws.autonomy ?? "approve"} /> : <UpgradeNote what="Ad goals and autopilot" url={upgradeUrl(ws)} />}
           {direct && <AccountsCard token={token} accounts={accounts.map((a) => ({ id: a.id, name: a.name, country: a.country }))} slots={slotState(ws)} owner={!!who && roleOf(ws, who.email) === "owner"} extraUrl={extraAccountUrl(ws)} />}
           {<ReminderCard token={token} initial={ws.reminders ?? null} seen={!!ws.seenJobsAt || jobs.length > 0} slackOn={slackConfigured()} sample={{ value: shownValue >= 1 ? m(shownValue) : "", jobs: jobs.map((j) => ({ title: localize(j.title, cur), codes: j.mode === "manual" ? [] : j.codes })) }} />}
             </details>

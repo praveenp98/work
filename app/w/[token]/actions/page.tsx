@@ -4,7 +4,10 @@ import { notFound } from "next/navigation";
 import { ActionsStudio } from "@/components/dash/ActionsStudio";
 import { hasAccess } from "@/lib/access";
 import { acctLabel } from "@/lib/health";
-import { hireUrl } from "@/lib/paywall";
+import { hireUrl, upgradeUrl } from "@/lib/paywall";
+import { UpgradeNote } from "@/components/dash/UpgradeNote";
+import { can } from "@/lib/tier";
+
 import { getStore } from "@/lib/store";
 import { loadWorkspace } from "@/lib/workspace";
 
@@ -26,7 +29,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       <h1>Actions</h1>
       <p className="hello-lede">Ask for any change in plain words. Rocco works out the exact Amazon change, checks it with Amazon, shows you the before and after, and makes it when you approve.</p>
       {accounts.length > 1 && <nav className="rd-tabs" aria-label="Accounts">{accounts.map((a) => <Link key={a.id} href={`/w/${token}/actions?account=${a.id}`} className={a.id === account?.id ? "on" : ""}>{acctLabel(a)}</Link>)}</nav>}
-      {!paid ? <p><a className="btn" href={hireUrl(ws)}>Hire Rocco to make changes in Amazon</a></p>
+      {!can(ws, "actions_studio") ? <UpgradeNote what="The Actions studio (any change, asked in plain words)" url={upgradeUrl(ws)} />
+        : !paid ? <p><a className="btn" href={hireUrl(ws)}>Hire Rocco to make changes in Amazon</a></p>
         : !account ? <p className="fine">Connect Amazon first: <Link href={`/w/${token}`}>your Rocco page</Link>.</p>
         : <ActionsStudio token={token} account={account.id} accountLabel={acctLabel(account)} />}
     </section>

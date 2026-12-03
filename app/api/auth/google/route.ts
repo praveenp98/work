@@ -18,7 +18,8 @@ export async function GET(req: Request) {
   if (!googleOn()) return NextResponse.redirect(`${SITE.url}/${intent === "hire" ? "pricing" : ""}?signin=off`);
   const n = randomBytes(16).toString("hex");
   const p = u.searchParams.get("plan");
-  const plan = p === "monthly" || p === "annual" ? p : undefined; // none: the plan is picked after sign-up
+  // none: the plan is picked after sign-up. reseller_*: Rocco Reseller, picked on /reseller (straight to its checkout).
+  const plan = p === "monthly" || p === "annual" || p === "reseller_annual" || p === "reseller_monthly" ? p : undefined;
   const state = seal(JSON.stringify({ i: intent, p: plan, n, x: Date.now() + 10 * 60_000 }));
   if (!state) return NextResponse.redirect(`${SITE.url}/?signin=off`);
   const res = NextResponse.redirect(googleAuthUrl(state));

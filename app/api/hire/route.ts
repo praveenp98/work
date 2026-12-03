@@ -1,5 +1,7 @@
 import { modeFor, regionFromRequest } from "@/lib/region";
 import { NextResponse } from "next/server";
+import { hasAccess } from "@/lib/access";
+import { hireUrl } from "@/lib/paywall";
 import { clientIp, fromOurSite, looksLikeBot } from "@/lib/human";
 import { allowShared } from "@/lib/limits";
 import { AUDIT_IP_LIMIT, canStartAudit, startAudit } from "@/lib/free-audit";
@@ -52,7 +54,9 @@ export async function POST(req: Request) {
   if (created) trackServer(ws.id, "signed_up", { intent: audit ? "audit" : "hire", method: "email" });
   if (audit && canStartAudit(ws) && startAudit(ws)) trackServer(ws.id, "audit_started", { method: "email" });
   await store.saveWorkspace(ws);
-  const res = NextResponse.json({ ok: true, url: `/w/${token}` /* unpaid: the plan step (HireCard), then checkout */ });
+  // Rocco Reseller (picked on /reseller): straight to its checkout, tagged with this team. Hire Rocco: the plan step.
+  const reseller = !audit && (body.plan === "reseller_annual" || body.plan === "reseller_monthly") && !hasAccess(ws) ? body.plan : null;
+  const res = NextResponse.json({ ok: true, url: reseller ? hireUrl(ws, reseller) : `/w/${token}` /* unpaid: the plan step (HireCard), then checkout */ });
   const sealed = seal(token!);
   if (sealed) res.cookies.set("rocco_team", sealed, { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 180 * 86_400 });
   return res;

@@ -1,4 +1,5 @@
 import { hasAccess } from "./access";
+import { can } from "./tier";
 import { applyMany } from "./apply";
 import { datadoeOn } from "./datadoe";
 import { applyTuning, accountMemory, tuning } from "./memory";
@@ -36,7 +37,7 @@ export interface AutoResult { made: Proposal[]; failed: number }
 export async function runAutopilot(store: Store, wsId: string, account: { id: string; name: string }): Promise<AutoResult> {
   const ws = await store.getWorkspaceById(wsId);
   const level: Autonomy = ws?.autonomy ?? "approve";
-  if (!ws || level === "approve" || !hasAccess(ws) || !datadoeOn() || process.env.ROCCO_WRITES_OFF === "1") return { made: [], failed: 0 };
+  if (!ws || level === "approve" || !hasAccess(ws) || !can(ws, "autopilot_ads") || !datadoeOn() || process.env.ROCCO_WRITES_OFF === "1") return { made: [], failed: 0 };
   const brand = account.name;
   const runs = await latestRuns(store, ws, brand);
   const actions = await store.listActions(ws.id, { brand });

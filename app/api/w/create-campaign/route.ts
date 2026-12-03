@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { refusal } from "@/lib/plan-gate";
 import { hasAccess } from "@/lib/access";
 import { createExactCampaign } from "@/lib/create-campaign";
 import { datadoeOn } from "@/lib/datadoe";
@@ -17,6 +18,7 @@ export async function POST(req: Request) {
   const codes = Array.isArray(b.codes) ? b.codes.map(String).map((c) => c.toUpperCase()).filter((c) => /^H\d{1,3}$/.test(c)).slice(0, 25) : [];
   if (!store || !ws || !codes.length) return NextResponse.json({ ok: false }, { status: 400 });
   if (!hasAccess(ws)) return NextResponse.json({ ok: false, error: "Hire Rocco to make changes." }, { status: 402 });
+  { const no = refusal(ws, "ads"); if (no) return NextResponse.json(no.body, { status: no.status }); } // Rocco Reseller (lib/plan-gate.ts)
   const brand = b.brand || Object.keys(ws.brands)[0] || "main";
   const account = ws.amazon?.accounts?.find((a) => a.name === brand) ?? ws.amazon?.accounts?.[0];
   if (!datadoeOn() || !account) return NextResponse.json({ ok: false, error: "Connect your Amazon first." }, { status: 400 });

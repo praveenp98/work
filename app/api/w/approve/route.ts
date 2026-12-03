@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { isAdProposal, UPGRADE_ERROR } from "@/lib/plan-gate";
+import { can } from "@/lib/tier";
 import { hasAccess, isAudit } from "@/lib/access";
 import { AUDIT_READ_ONLY } from "@/lib/free-audit";
 import { applyMany, type ApplyOutcome } from "@/lib/apply";
@@ -37,6 +39,11 @@ export async function POST(req: Request) {
   const allowed = new Map<string, boolean>();
   const props = new Map<string, { p: Proposal; runId: string }>();
   for (const r of runs) r.proposals.forEach((p, i) => { allowed.set(p.code, hasAccess(ws) || i < FREE_PROPOSALS); props.set(p.code, { p, runId: r.id }); });
+  // Rocco Reseller: ad proposals are part of Hire Rocco. They're not shown to reseller teams; refuse them here too.
+  if (!can(ws, "ads")) {
+    const ads = codes.filter((c) => { const x = props.get(c); return !!x && isAdProposal(x.p); });
+    if (ads.length) return NextResponse.json({ ok: false, error: UPGRADE_ERROR, upgrade: true, refused: ads }, { status: 402 });
+  }
   const locked = codes.filter((c) => allowed.get(c) === false);
   const ok = codes.filter((c) => allowed.get(c));
 

@@ -1,6 +1,7 @@
-import { PRICE } from "./pricing";
+import { PRICE, RESELLER_PRICE } from "./pricing";
 import { hasAccess } from "./access";
-import { checkoutUrl } from "./payments";
+import { checkoutUrl, isResellerPlan, type CheckoutPlan } from "./payments";
+import { tierOf } from "./tier";
 import { dollars, type PlanId, type PriceState } from "./pricing";
 import { SITE } from "./site";
 import type { Workspace } from "./store/types";
@@ -24,7 +25,17 @@ const $ = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
 /** Checkout tagged with the workspace, so the payment unlocks it automatically (see /api/dodo/webhook). */
 /** Checkout for one more Amazon account on this team (null when the product isn't set up). */
 export const extraAccountUrl = (ws: Workspace) => checkoutUrl({ ref: ws.id, email: ws.ownerEmail ?? ws.checkoutEmail, redirect: `${SITE.url}/welcome`, plan: "extra" });
-export const hireUrl = (ws: Workspace, plan: PlanId = "annual") => checkoutUrl({ ref: ws.id, partner: ws.partner, email: ws.ownerEmail ?? ws.checkoutEmail, redirect: `${SITE.url}/welcome`, plan }) ?? `${SITE.url}/pricing`;
+/**
+ * Checkout for this team. Default plan: yearly of the product the team is on (a Rocco Reseller team rehires Rocco
+ * Reseller); pass "annual"/"monthly" for Hire Rocco (also the upgrade), "reseller_annual"/"reseller_monthly" for Reseller.
+ * Product not set in Dodo yet: /pricing (Hire Rocco) or /reseller, which says "coming soon" (never a broken link).
+ */
+export const hireUrl = (ws: Workspace, plan?: CheckoutPlan) => {
+  const p: CheckoutPlan = plan ?? (tierOf(ws) === "reseller" ? "reseller_annual" : "annual");
+  return checkoutUrl({ ref: ws.id, partner: ws.partner, email: ws.ownerEmail ?? ws.checkoutEmail, redirect: `${SITE.url}/welcome`, plan: p }) ?? `${SITE.url}/${isResellerPlan(p) ? "reseller?soon=1" : "pricing"}`;
+};
+/** Upgrade a Rocco Reseller team to Hire Rocco (yearly). */
+export const upgradeUrl = (ws: Workspace) => hireUrl(ws, "annual");
 
 export function paywall(
   ws: Workspace,
@@ -44,7 +55,7 @@ export function paywall(
   ws.nudges = { ...(ws.nudges ?? {}), [tag]: now.toISOString() };
 
   const total = `~${$(freeValue + hiddenValue)}/mo across ${hidden} fix${hidden === 1 ? "" : "es"}`;
-  const offer = `Hire me: ${PRICE.short}, ${PRICE.then}. ${PRICE.guarantee}.`;
+  const offer = tierOf(ws) === "reseller" ? `Keep Rocco Reseller: ${RESELLER_PRICE.line}` : `Hire me: ${PRICE.short}, ${PRICE.then}. ${PRICE.guarantee}.`;
   const text = {
     found: `💰 I found ${total} in your account. ${offer}`,
     worked: `✅ That fix worked${o.saved ? ` (~${$(o.saved)} so far)` : ""}. Keep me on: ${offer}`,

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { refusal } from "@/lib/plan-gate";
 import { hasAccess } from "@/lib/access";
 import { aplusProblems, canAplus, draftAplus, hasAplus, newAplus, submitAplus, type AplusDraft } from "@/lib/aplus";
 import { currencyOf } from "@/lib/currency";
@@ -34,6 +35,8 @@ export async function POST(req: Request) {
   const ws = store && b.t ? await loadWorkspace(store, b.t) : null;
   if (!store || !ws) return NextResponse.json({ ok: false }, { status: 400 });
   if (!hasAccess(ws)) return NextResponse.json({ ok: false, error: "Hire Rocco to work on your listings." }, { status: 402 });
+  // Rocco Reseller: profit per product and product costs stay; listing edits and A+ are Hire Rocco (lib/plan-gate.ts).
+  { const no = b.op === "cogs" || b.op === "missing" ? null : refusal(ws, String(b.op).startsWith("aplus") ? "aplus" : "listings_copy"); if (no) return NextResponse.json(no.body, { status: no.status }); }
   if (!datadoeOn()) return NextResponse.json({ ok: false, error: "Connect Amazon first." }, { status: 400 });
   const account = ws.amazon?.accounts?.find((a) => a.id === b.account);
   if (!account) return NextResponse.json({ ok: false, error: "Pick an Amazon account." }, { status: 400 });

@@ -1,4 +1,5 @@
-import { PLAN, PRICE } from "./pricing";
+import { PLAN, PRICE, RESELLER_PRICE } from "./pricing";
+import { SITE } from "./site";
 
 /**
  * Help center (/help): one article per question customers actually ask (docs/SUPPORT.md lists the predicted tickets).
@@ -168,7 +169,14 @@ export const HELP: HelpArticle[] = [
     slug: "plans-and-pricing", section: "Billing", updated: U,
     q: "How much does Rocco cost?",
     short: `${PRICE.line} One plan covers your whole team and 3 Amazon accounts (each marketplace counts as one); each extra account is +$49 a month.`,
-    more: ["The price is flat: the same for every team, whatever you spend on ads."],
+    more: ["The price is flat: the same for every team, whatever you spend on ads.", `Arbitrage or wholesale seller who doesn't run ads or own the brand? Rocco Reseller is ${RESELLER_PRICE.annual} a year or ${RESELLER_PRICE.monthly} a month: see ${SITE.url}/reseller.`],
+  },
+  {
+    slug: "rocco-reseller", section: "Billing", updated: "2026-12-03",
+    q: "What is Rocco Reseller, and how is it different from Hire Rocco?",
+    short: `Rocco Reseller is the smaller plan for arbitrage (online and retail) and wholesale sellers: ${RESELLER_PRICE.line} It covers your stock and prices: Buy Box lost alerts with a one-tap price match inside the min and max you set, aged stock before storage fees (one-tap price drop or removal), one-tap restock, out of stock and stranded alerts, profit per SKU, a sourcing check (paste ASINs and your buy cost to see fees, Buy Box price, profit and ROI) and a daily text.`,
+    steps: ["Open rocco.works/reseller and pick yearly or monthly.", "Sign up with Google and pay on the secure Dodo checkout.", "Connect Seller Central (Amazon's own sign-in). Amazon Ads is not needed.", "Each morning, approve the price and stock jobs you want; Rocco makes them in Amazon."],
+    more: ["Not included (that's Hire Rocco): ad jobs and ad autopilot, listing copy, A+ and listing images, Tidy campaigns and the Actions studio. Upgrade any time from your dashboard: paying for Hire Rocco switches the whole team over.", "It is not a repricer: it doesn't change prices every few minutes, and every price change waits for your approval. It doesn't find products to source for you. It uses Amazon's official data only."],
   },
   {
     slug: "refund", section: "Billing", updated: U,
