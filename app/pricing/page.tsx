@@ -18,10 +18,10 @@ export const revalidate = 60;
 
 /** What's included, grouped the way a buyer thinks about it. */
 const GROUPS: { t: string; ic: string; items: string[] }[] = [
-  { t: "Every morning", ic: "☀️", items: ["Today's jobs, ranked by money, each with the reason", "Restock, listing and Buy Box alerts with the exact steps", "A one-line brief: the most important thing today"] },
+  { t: "Every morning", ic: "☀️", items: ["Today's jobs, ranked by money, each with the reason", "One-tap restock, plus listing and Buy Box alerts", "A one-line brief: the most important thing today"] },
   { t: "Made in Amazon for you", ic: "✅", items: ["Block wasted searches, fix bids, move budgets", "New exact campaigns from searches that already sell", "Tidy campaigns: one naming system, one portfolio per product", "Every change checked first, logged and undoable"] },
   { t: "Gets sharper every week", ic: "🧠", items: ["Every change measured a week later", "Learns your style from what you skip and why", "Reads your account's history on day one", "Powered by Claude Opus 5.5, included (no AI plan of your own)"] },
-  { t: "Your team, your way", ic: "💬", items: ["Teammates by email, every approval named", "Text me on iMessage, WhatsApp or Slack: questions answered from your account, approve with YES", "3 Amazon accounts, every marketplace, your currency"] },
+  { t: "Your team, your way", ic: "💬", items: ["Teammates by email, every approval named", "Text me on iMessage, WhatsApp or Slack: questions answered from your account, approve with YES", "3 Amazon accounts, your currency, any marketplace (live changes verified in the US so far)"] },
 ];
 
 const STEPS = [
@@ -32,8 +32,8 @@ const STEPS = [
 
 const FAQ = [
   { q: "What happens after I pay?", a: "You connect Amazon in about 2 minutes (Seller Central, then Amazon Ads) with Amazon's own sign-in. I start reading right away; your first jobs usually show up within hours." },
-  { q: "What do I need?", a: "Your Seller Central login as the primary user (or a user with all permissions) and your Amazon Ads login. Any marketplace. No Claude or other AI needed." },
-  { q: "Can you change things in my account?", a: "Only what you approve. Tap approve and I make that change in Amazon: checked with Amazon first, logged, and undoable. Nothing changes on its own." },
+  { q: "What do I need?", a: "Your Seller Central login as the primary user (or a user with all permissions) and your Amazon Ads login. Works with every Amazon marketplace DataDoe connects; changes verified live in the US so far, other marketplaces in early access. No Claude or other AI needed." },
+  { q: "Can you change things in my account?", a: "Only what you approve. Tap approve and I make that change in Amazon: checked with Amazon first, logged, and undoable. Nothing changes on its own unless you switch on autopilot yourself." },
   { q: "How many Amazon accounts?", a: "3 are included (each marketplace counts as one). Each extra account is +$49 a month, added from your dashboard. Agencies: same plan, add accounts as you go." },
   { q: "Can my team use it?", a: "Yes. Add teammates by email from your dashboard: they sign in with Google and land on the same Rocco. Every approval shows who made it. Remove someone anytime, or hand the whole Rocco over." },
   { q: "How does billing work?", a: `${PRICE.line} Cancel the renewal anytime from your receipt email or by writing to us.` },
@@ -47,7 +47,7 @@ export default async function Page() {
     <section className="pr">
       <header className="pr-head">
         <span className="h5-kicker">Real work without the fluff</span>
-        <h1>One plan. A senior Amazon manager, every morning.</h1>
+        <h1>Hire Rocco. Or Rocco Reseller for arbitrage and wholesale.</h1>
         <p className="pr-sub">I find what to fix, you approve, I make the change in Amazon and check it worked.</p>
         <Urgency />
       </header>

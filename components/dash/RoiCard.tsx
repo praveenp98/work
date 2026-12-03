@@ -1,6 +1,7 @@
 "use client";
 import { money, toUsd, USD, type Currency } from "@/lib/currency";
 import { useEffect, useRef, useState } from "react";
+import { countFrame } from "@/lib/countup";
 
 /**
  * What Rocco is worth (Nov 25 fix list #1, #2): leads with value MEASURED in the last 30 days, compared with the price
@@ -63,9 +64,9 @@ function useCountUp(to: number, ms = 1100): number {
     let raf = 0;
     const t0 = performance.now();
     const step = (t: number) => {
-      const k = Math.min(1, (t - t0) / ms);
-      setV(to * (1 - Math.pow(1 - k, 3))); // ease-out
-      if (k < 1) raf = requestAnimationFrame(step); else done.current = true;
+      const f = countFrame(0, to, t0, t, ms); // ease-out, clamped (never negative)
+      setV(f.value);
+      if (!f.done) raf = requestAnimationFrame(step); else done.current = true;
     };
     raf = requestAnimationFrame(step);
     return () => { cancelAnimationFrame(raf); setV(to); }; // never left stuck mid-count

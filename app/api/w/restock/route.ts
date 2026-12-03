@@ -6,7 +6,7 @@ import { checkItems, checkShipFrom, createPlan, explain, sendToAmazonUrl } from 
 import { LIMIT_MSG, spend } from "@/lib/security";
 import { getStore } from "@/lib/store";
 import { approvedBy } from "@/lib/team";
-import { trackServer } from "@/lib/track-server";
+import { hostOf, planOf, trackServer } from "@/lib/track-server";
 import { loadWorkspace } from "@/lib/workspace";
 
 /**
@@ -71,9 +71,10 @@ export async function POST(req: Request) {
   if (dup) return NextResponse.json({ ok: false, restock: dup, error: `There's already a plan for ${dup.items.map((i) => i.sku).join(", ")} from ${dup.at.slice(0, 10)}. Finish or cancel that one first.` }, { status: 409 });
   if (!(await spend(store, ws, "writes", 1))) return NextResponse.json({ ok: false, error: LIMIT_MSG.writes }, { status: 429 });
 
+  trackServer(ws.id, "job_approved", { kind: "restock", mode: "restock", changes: items.value.length, host: hostOf(req), plan: planOf(ws) });
   const rid = randomUUID();
   const name = `Rocco restock ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" })}`;
-  const out = await createPlan(account.id, account.country, from, items.value, `rocco:${ws.id}:restock:${items.value.map((i) => `${i.sku}x${i.qty}`).join(",")}`.slice(0, 120), name, (x) => waitForAction(x, 25));
+  const out = await createPlan(account.id, account.country, from, items.value, `rocco:${ws.id}:restock:${items.value.map((i) => `${i.sku}x${i.qty}`).join(",")}`, name, (x) => waitForAction(x, 25));
   if (!out.ok) return NextResponse.json({ ok: false, error: out.error });
   const fresh = (await store.getWorkspaceById(ws.id)) ?? ws;
   const by = (await approvedBy(ws)).replace(" · approved by ", "") || undefined;

@@ -40,7 +40,7 @@ export async function applyTidy(accountId: string, plan: TidyPlan, choice: TidyC
       const details = { portfolios: [{ name: name.slice(0, 100), state: "ENABLED" }] };
       const dry = await runAction(accountId, "AMAZON_ADS_PORTFOLIOS_ADD", details, { dryRun: true }).catch((e) => ({ ok: false, error: String(e) }));
       if (!dry.ok) { done.errors.push(`Portfolio "${name}": ${dry.error}`); continue; }
-      const live = await runAction(accountId, "AMAZON_ADS_PORTFOLIOS_ADD", details, { idempotencyKey: `${key}:pf:${name}`.slice(0, 120) }).catch((e) => ({ ok: false, error: String(e), id: undefined }));
+      const live = await runAction(accountId, "AMAZON_ADS_PORTFOLIOS_ADD", details, { idempotencyKey: `${key}:pf:${name}` }).catch((e) => ({ ok: false, error: String(e), id: undefined }));
       const fin = live.ok && live.id ? await waitForAction(live.id) : null;
       const pid = fin ? findId(fin.result, "portfolioId") : undefined;
       if (!pid) { done.errors.push(`Portfolio "${name}" wasn't created${live.ok ? " (no id back)" : `: ${live.error}`}.`); continue; }

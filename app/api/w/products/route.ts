@@ -98,7 +98,7 @@ export async function POST(req: Request) {
       before = field === "keywords" ? cur.keywords : field === "title" ? cur.title : cur.bullets;
       write = updateBody(sku, account.country, field, after);
     }
-    const key = `rocco:${ws.id}:list:${sku}:${b.op}:${JSON.stringify(after).length}:${Date.now().toString(36)}`.slice(0, 120);
+    const key = `rocco:${ws.id}:list:${sku}:${b.op}:${JSON.stringify(after).length}:${Date.now().toString(36)}`;
     const res = await verifiedWrite(account.id, write, key);
     const edit = newEdit({ account: account.id, sku, asin: cur.asin, by, field: b.op, attribute: b.op === "attribute" ? String(b.attribute) : undefined, productType: cur.productType, before, after, status: res.ok ? (res.pending ? "pending" : "applied") : "failed", actionId: res.actionId, error: res.error });
     if (res.ok) { ws.amazon = { ...(ws.amazon ?? { accounts: [] }), listingEdits: [...(ws.amazon?.listingEdits ?? []), edit].slice(-300) }; await save(); }

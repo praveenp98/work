@@ -58,12 +58,7 @@ export const HELP: HelpArticle[] = [
     q: "What happens when I tap Approve?",
     short: "Rocco checks the change with Amazon first (a dry run), then makes it in your account, logs it in your change log, and measures the result a week later. Nothing changes until you approve.",
     steps: ["Tap Approve on a job (or Approve all).", "Rocco dry-runs each change with Amazon. If Amazon would reject it, nothing is sent and you see why.", "The change is made and logged with who approved it.", "About a week later the change log shows whether it worked, using your real numbers."],
-    more: ["What Rocco can change: negative keywords, bids, daily budgets, new exact-match campaigns from proven searches, campaign names, portfolios and pausing idle campaigns.", "What Rocco only flags with exact steps: restock, listing problems and lost Buy Box. You do those in Seller Central."],
-  },
-  {
-    slug: "undo-a-change", section: "Daily work", updated: U,
-    q: "How do I undo a change Rocco made?",
-    short: "Every change is in your change log with the old value. Tidy changes have an Undo button on the Tidy page. For a bid, budget or negative, change it back in Amazon Ads (the old value is in the log) or email human@rocco.works and we'll reverse it.",
+    more: ["Ads Rocco can change: negative keywords, bids, daily budgets, new exact-match campaigns from proven searches, campaign names, portfolios, pausing idle campaigns and pausing ads for products that are out of stock.", "Seller Central: one-tap restock (Rocco creates the FBA shipment plan; you box and ship), backend search terms, title and bullets, and fixes for the issues Amazon flags on a listing. Full details: rocco.works/help/listing-changes and rocco.works/help/what-rocco-does-not-do."],
   },
   {
     slug: "skip-a-fix", section: "Daily work", updated: U,
@@ -88,7 +83,14 @@ export const HELP: HelpArticle[] = [
   {
     slug: "what-rocco-does-not-do", section: "Daily work", updated: U,
     q: "What doesn't Rocco do?",
-    short: "Rocco doesn't edit listings, images, A+ content or prices, run coupons or deals, or change Sponsored Brands or Display campaigns. For restock it creates the FBA shipment plan in Amazon; you box and ship. For those it tells you exactly what to do in Seller Central. Ask Rocco only answers questions about your Amazon business.",
+    short: "Rocco doesn't change your main image, add A+ image modules, change prices, run coupons or deals, or change Sponsored Brands or Sponsored Display campaigns. For those it tells you exactly what to do in Seller Central. With your approval, Hire Rocco does update backend search terms, title and bullets, sends text A+ modules for Amazon's review, and puts images it made into listing image slots 2 to 8. Ask Rocco only answers questions about your Amazon business.",
+    more: [
+      "Main image: never changed. Images Rocco makes go into slots 2 to 8 only, after you approve each one (needs the image studio, which is opening soon).",
+      "A+ image modules: Rocco can make the images, you add them in Seller Central. Rocco sends text modules only, and Amazon reviews them before they go live.",
+      "Prices: Hire Rocco doesn't change prices. Rocco Reseller can match a lost Buy Box or drop an aged-stock price, inside the min and max you set and only after you approve.",
+      "Restock: Rocco creates the FBA shipment plan in Amazon; you box and ship.",
+      "Honest status: listing, A+, price and removal changes have passed Amazon's dry-run checks but have not yet been run on a live customer account. Ad changes (pausing out-of-stock ads) have been made live in a US account.",
+    ],
   },
   {
     slug: "autonomy", section: "Daily work", updated: "2026-11-24",
@@ -100,9 +102,9 @@ export const HELP: HelpArticle[] = [
   {
     slug: "undo-a-change", section: "Daily work", updated: "2026-11-24",
     q: "How do I undo a change Rocco made?",
-    short: "Change log → ↩ Undo on the change. Bids and budgets go back to their old value in Amazon right away. Negatives and new campaigns show exact steps to reverse them by hand. You can also tick \"Undo automatically if it got worse\" in the Goals card.",
+    short: "Change log → ↩ Undo on the change. Bids and budgets go back to their old value in Amazon right away. Negatives and new campaigns show exact steps to reverse them by hand. Title, bullet and search-term edits have one-tap undo on the product's Listing panel, and Tidy changes on the Tidy page. You can also tick \"Undo automatically if it got worse\" in the Goals card.",
     steps: ["Open your Rocco → Change log.", "Tap ↩ Undo next to the change and confirm."],
-    more: ["Automatic undo runs after the 7-day check, only for changes that made things worse, and says so in the log."],
+    more: ["Automatic undo runs after the 7-day check, only for changes that made things worse, and says so in the log.", "Can't be undone in one tap: a removal order, a submitted A+ module and an attribute fix for a listing issue. Rocco says so before you approve them."],
   },
   {
     slug: "which-ai", section: "Trust & safety", updated: "2026-11-24",
@@ -120,9 +122,9 @@ export const HELP: HelpArticle[] = [
   {
     slug: "listing-changes", section: "Daily work", updated: "2026-11-25",
     q: "Can Rocco change my listings and A+ content?",
-    short: "Yes, with your approval, from Products & profit → Listing. Rocco adds words from searches that already sell to your backend search terms, lets you edit the title and bullets with suggestions, fixes the issues Amazon flags on a listing, and drafts text-only A+ content you edit and send for Amazon's review. Amazon checks every change before it goes live, and title, bullet and keyword changes can be undone in one tap.",
+    short: "Yes, on Hire Rocco, with your approval, from Products & profit → Listing. Rocco adds words from searches that already sell to your backend search terms (one tap), lets you edit the title and bullets with suggestions (one-tap save), fixes the issues Amazon flags on a listing, drafts text A+ modules you edit and send for Amazon's review, and can put images it made into listing image slots 2 to 8. Amazon checks every change before it goes live, and title, bullet and keyword changes can be undone in one tap. It never changes your main image.",
     steps: ["Products & profit → Listing → next to a product.", "Backend search terms: review the before/after, then Update search terms in Amazon.", "Title and bullets: edit the text (Rocco shows which selling words are missing), then Save. Change one thing at a time on your best sellers and give it two weeks.", "A+: Draft A+ with Rocco, edit every word, Send to Amazon for review (usually within 7 days)."],
-    more: ["Needs DataDoe's Listings and A+ actions switched on and the account connected with read & write access.", "A+ needs Brand Registry; Rocco never replaces A+ you already have and keeps to text (add images in Seller Central).", "Attribute fixes for listing issues can't be undone automatically; Amazon validates the value first."],
+    more: ["Needs DataDoe's Listings and A+ actions switched on and the account connected with read & write access.", "A+ needs Brand Registry; Rocco never replaces A+ you already have. It sends text modules only: A+ image modules Rocco makes are added by you in Seller Central.", "Images into slots 2 to 8 need the image studio, which is opening soon.", "Attribute fixes for listing issues can't be undone automatically; Amazon validates the value first.", "So far these listing and A+ writes have passed Amazon's dry-run checks only; none has been run on a live customer account yet."],
   },
   {
     slug: "set-your-strategy", section: "Daily work", updated: "2026-11-24",
@@ -168,7 +170,7 @@ export const HELP: HelpArticle[] = [
   {
     slug: "plans-and-pricing", section: "Billing", updated: U,
     q: "How much does Rocco cost?",
-    short: `${PRICE.line} One plan covers your whole team and 3 Amazon accounts (each marketplace counts as one); each extra account is +$49 a month.`,
+    short: `Hire Rocco: ${PRICE.line} It covers your whole team and 3 Amazon accounts (each marketplace counts as one); each extra account is +$49 a month.`,
     more: ["The price is flat: the same for every team, whatever you spend on ads.", `Arbitrage or wholesale seller who doesn't run ads or own the brand? Rocco Reseller is ${RESELLER_PRICE.annual} a year or ${RESELLER_PRICE.monthly} a month: see ${SITE.url}/reseller.`],
   },
   {
@@ -222,7 +224,7 @@ export const HELP: HelpArticle[] = [
   {
     slug: "currency-and-marketplaces", section: "Troubleshooting", updated: U,
     q: "Which marketplaces work?",
-    short: "Every Amazon marketplace that Seller Central and Amazon Ads support: US, Canada, Mexico, UK, Germany, France, Italy, Spain, India, Japan, Australia and more. Connect each one; each gets its own tab and shows money in that marketplace's currency.",
+    short: "Rocco connects and reads every Amazon marketplace DataDoe supports (US, Canada, Mexico, UK, Germany, France, Italy, Spain, India, Japan, Australia and more). Changes in Amazon have been verified live in the US so far; other marketplaces are in early access. Connect each one; each gets its own tab and shows money in that marketplace's currency.",
   },
   {
     slug: "remove-or-swap-account", section: "Daily work", updated: U,

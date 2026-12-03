@@ -67,3 +67,27 @@ Ideas once there's traffic: alerts on "Changes made… Failed > 0" and on daily 
 - Internal: open `rocco.works/?internal=1` once per device (stops capture + replays); `?internal=0` undoes it.
 - Funnel: `$pageview` → `hire_sheet_opened` → `hire_sheet_submitted` → `signed_up` → `checkout_started` (plan, amount_usd) → `purchase_completed` (server; plan, amount_usd) → `amazon_connected`.
 - Dropped as noise: Outlook/Bing link-scanner rejections and iOS "EmptyRanges". ChunkLoadError reloads the page once.
+
+## Host, plan, bots and the "internal" filter (Dec 3, 2026)
+- **Every browser event carries `host`** (registered super property, `window.location.host`): rocco.works vs a preview deploy. Server events carry `host` from the request where there is one.
+- **`plan` = `hire` | `reseller`** when known (paid teams; `lib/track-server.ts` `planOf`). Team pages register it on the browser too (`IdentifyTeam`), so later client events carry it.
+- **Events** (names unchanged; new ones marked):
+  - `reseller_page_viewed` (new, client, on /reseller; `soon` = came from a "opening soon" link).
+  - `audit_started` (server: google / dashboard / email) + host, plan.
+  - `amazon_connected` (server) + host, plan.
+  - `first_job_shown` (new, server): the first time a team's Today page shows at least one job. Once per team (`ws.firstJobShownAt`). Props: jobs, audit, host, plan.
+  - `job_approved` (now server-side, per approved job, from /api/w/approve, /api/w/create-campaign and /api/w/restock): kind, mode, changes, host, plan. The browser no longer sends it (it used to fire on the click, before Rocco accepted it), so counts don't double.
+  - `purchase_completed` (server, lib/billing.ts): **`plan` is now `hire` | `reseller`; monthly/annual moved to `billing`**. `tier` and `amount_usd` stay. Insights that broke down `purchase_completed` by `plan` before Dec 3 should use `billing` from now on.
+- **Page views:** `/admin` is never captured (no `$pageview`, no autocapture, nothing). Team pages (`/w/…`, `/welcome`, `/me`, `/mcp`, `/j`) keep `$pageview` for the funnel and add `app: true`.
+- **Bots:** an Outlook/Bing/Defender link-scanner error ("Object Not Found Matching Id:N, MethodName:update") registers `$bot_suspected: true` and `is_bot: true` on that browser, so every later event from the visit carries it (the error itself is dropped). "Can't find variable: EmptyRanges" is still dropped but **not** marked as a bot: nothing in our code or node_modules references EmptyRanges (checked Dec 3); it comes from Mobile Safari / in-app WebView text-selection scripts on real visitors.
+- **ChunkLoadError** (a tab open across a deploy): reload once per tab session, for both `error` events and unhandled promise rejections (Next loads chunks with `import()`).
+
+### The "internal" filter Praveen should save in PostHog (by hand; not created via API)
+Project settings → Filter out internal and test users → add these, then tick "Filter out internal and test users" on insights by default:
+1. `$pathname` **does not match regex** `^/admin` (belt and braces: the app already sends nothing from /admin).
+2. `distinct_id` **is not** Praveen's ids: his workspace id(s) (Habit Nest team, test teams) and any anonymous ids from his devices (Activity → filter by `$ip` once to find them). Or person property `email` **does not contain** his addresses.
+3. `is_bot` **is not set** (or `is_bot` ≠ `true`).
+Also keep using `rocco.works/?internal=1` once per device: those devices send nothing at all.
+
+## Email links (Dec 3, 2026)
+The app sends no email today (reminders go by iMessage / WhatsApp / Slack; lead magnets show results on the page; `lib/leads.ts` only stores). Any email Rocco sends from now on must tag rocco.works links with `lib/utm.ts`: `emailLink(url, campaign)` or `tagEmailLinks(body, campaign)` → `utm_source=email&utm_medium=email&utm_campaign=<campaign>`. Campaigns: `reminder`, `welcome`, `digest`, `magnet_<slug>`, `partner`. Marketing assets already use `utm()` in marketing/config/offer.ts with source `email`.

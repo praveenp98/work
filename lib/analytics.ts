@@ -38,22 +38,66 @@ function internalFlag(): boolean {
 }
 let internal = false;
 
-/** Known browser and bot noise that isn't Rocco's code: Outlook/Bing link scanners and an iOS WebView quirk. */
-const NOISE = /Object Not Found Matching Id:\d+, MethodName:update|Can't find variable: EmptyRanges/;
+/**
+ * Known browser and bot noise that isn't Rocco's code (checked Dec 3: nothing in our code or node_modules mentions
+ * EmptyRanges; it comes from Safari's / in-app WebViews' own injected scripts):
+ *  - "Object Not Found Matching Id:N, MethodName:update": Outlook / Bing / Microsoft Defender link scanners that open
+ *    links from emails in a headless browser. These visits are bots, so the session is marked (markBot).
+ *  - "Can't find variable: EmptyRanges": an iOS WebView text-selection quirk on Mobile Safari. Real people, just noise.
+ */
+const LINK_SCANNER = /Object Not Found Matching Id:\d+, MethodName:update/;
+const NOISE = new RegExp(`${LINK_SCANNER.source}|Can't find variable: EmptyRanges`);
+export const isNoise = (text: string) => NOISE.test(text);
+export const isLinkScanner = (text: string) => LINK_SCANNER.test(text);
+/** A tab left open across a deploy asks for code that's gone. */
+export const isChunkError = (text: string) => /ChunkLoadError|Loading chunk|Failed to load chunk|Loading CSS chunk/.test(text);
+
+/**
+ * What to send for a page view: null = nothing (Praveen's /admin pages are never captured); team pages (/w/…) are
+ * kept for the funnel but carry app: true so they can be filtered out of marketing views.
+ */
+export function pageviewProps(path: string): { app?: true } | null {
+  if (/^\/admin(\/|$)/.test(path)) return null;
+  return isApp(path) ? { app: true } : {};
+}
+
+let bot = false;
+/** Link scanner seen: every later event in this session carries $bot_suspected / is_bot, so dashboards can drop it. */
+function markBot() {
+  if (bot) return;
+  bot = true;
+  try { posthog.register({ $bot_suspected: true, is_bot: true }); posthog.stopSessionRecording(); } catch { /* never break the page */ }
+}
+
+function errorText(x: unknown): string {
+  if (!x) return "";
+  if (typeof x === "string") return x;
+  const e = x as { message?: unknown; name?: unknown; reason?: unknown; error?: unknown };
+  return [e.name, e.message, e.reason && errorText(e.reason), e.error && errorText(e.error)].filter(Boolean).map(String).join(" ") || String(x);
+}
+
+/** Global error hooks: chunk errors reload once; link-scanner errors mark the visit as a bot. */
+function watchErrors() {
+  const onError = (x: unknown) => {
+    const t = errorText(x);
+    if (isLinkScanner(t)) markBot();
+    if (!isChunkError(t)) return;
+    try {
+      if (sessionStorage.getItem("chunk_reload")) return;
+      sessionStorage.setItem("chunk_reload", "1");
+    } catch { return; /* storage blocked: don't risk a reload loop */ }
+    location.reload();
+  };
+  window.addEventListener("error", (e) => onError(e.error ?? e.message));
+  // Next.js loads chunks with import(): a failed load is an unhandled promise rejection, not an "error" event.
+  window.addEventListener("unhandledrejection", (e) => onError(e.reason));
+}
 
 export function startAnalytics() {
   if (!KEY || started || typeof window === "undefined") return;
   started = true;
   internal = internalFlag();
-  // A tab left open across a deploy asks for code that's gone (ChunkLoadError): reload once to get the new build.
-  try {
-    window.addEventListener("error", (e) => {
-      if (!/ChunkLoadError|Loading chunk|Failed to load chunk/.test(String(e.message ?? e.error))) return;
-      if (sessionStorage.getItem("chunk_reload")) return;
-      sessionStorage.setItem("chunk_reload", "1");
-      location.reload();
-    });
-  } catch { /* storage blocked: skip */ }
+  try { watchErrors(); } catch { /* never break the page */ }
   posthog.init(KEY, {
     api_host: "/ingest",
     ui_host: UI_HOST,
@@ -65,7 +109,13 @@ export function startAnalytics() {
     disable_session_recording: true, // turned on per page below (public pages only)
     before_send: (e) => {
       if (!e) return e;
-      if (e.event === "$exception" && NOISE.test(JSON.stringify(e.properties?.$exception_values ?? e.properties?.$exception_list ?? ""))) return null;
+      // Never send anything from Praveen's admin pages (autocapture, page leave, errors).
+      if (typeof window !== "undefined" && /^\/admin(\/|$)/.test(window.location.pathname)) return null;
+      if (e.event === "$exception") {
+        const t = JSON.stringify(e.properties?.$exception_values ?? e.properties?.$exception_list ?? "");
+        if (isLinkScanner(t)) markBot();
+        if (isNoise(t)) return null;
+      }
       for (const k of ["$current_url", "$pathname", "$referrer", "$initial_referrer", "$initial_current_url"]) {
         const v = e.properties?.[k];
         if (typeof v === "string") e.properties[k] = scrub(v);
@@ -74,6 +124,8 @@ export function startAnalytics() {
     },
   });
   try {
+    // Every event says which site sent it (rocco.works vs a preview deploy).
+    posthog.register({ host: window.location.host });
     if (internal) { posthog.opt_out_capturing(); posthog.stopSessionRecording(); }
     else if (new URLSearchParams(window.location.search).get("internal") === "0") posthog.opt_in_capturing();
   } catch { /* never break the page */ }
@@ -81,22 +133,29 @@ export function startAnalytics() {
 
 export function trackPage(path: string) {
   if (!KEY) return;
+  const props = pageviewProps(path);
+  if (!props) return; // /admin: not captured at all
   startAnalytics();
-  if (isApp(path) || internal) posthog.stopSessionRecording();
+  if (isApp(path) || internal || bot) posthog.stopSessionRecording();
   else posthog.startSessionRecording();
-  posthog.capture("$pageview", { $current_url: scrub(window.location.href), $pathname: scrub(path) });
+  posthog.capture("$pageview", { $current_url: scrub(window.location.href), $pathname: scrub(path), ...props });
 }
 
-/** A funnel step or action. Never pass secrets, emails or customer data in props. */
+/** A funnel step or action. Never pass secrets, emails or customer data in props. host is added to every event. */
 export function track(event: string, props: Record<string, string | number | boolean | undefined> = {}) {
   if (!KEY) return;
   startAnalytics();
   posthog.capture(event, props);
 }
 
-/** Tie this browser to a team (workspace id: not a secret), so server events (paid, connected) join the funnel. */
-export function identifyTeam(teamId: string, props: Record<string, string | number | boolean> = {}) {
+/**
+ * Tie this browser to a team (workspace id: not a secret), so server events (paid, connected) join the funnel.
+ * plan ("hire" | "reseller") is registered on every later event from this browser when known.
+ */
+export function identifyTeam(teamId: string, props: Record<string, string | number | boolean | undefined> = {}) {
   if (!KEY || !teamId) return;
   startAnalytics();
-  posthog.identify(teamId, props);
+  const clean = Object.fromEntries(Object.entries(props).filter(([, v]) => v !== undefined)) as Record<string, string | number | boolean>;
+  if (typeof clean.plan === "string") posthog.register({ plan: clean.plan });
+  posthog.identify(teamId, clean);
 }

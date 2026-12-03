@@ -1,7 +1,9 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { getLicense, setLicense, validateLicense } from "@/lib/license";
+import { getLicense } from "@/lib/license";
+import { PRICE } from "@/lib/pricing";
+import { breakevenOf } from "@/lib/rules/settings";
 import { parseBulk, isBulkSheet, type BulkIndex } from "@/lib/parsers/bulk";
 import { detectReport, parseSearchTermReport, type ParsedReport } from "@/lib/parsers/searchTerm";
 import { download, readTables } from "@/lib/readTable";
@@ -24,14 +26,19 @@ export function AdRoastTool() {
   const [over, setOver] = useState(false);
   const [targetAcos, setTargetAcos] = useState(30);
   const [minClicks, setMinClicks] = useState(10);
+  // Margin before ads (%): break-even ACoS = margin. Blank = Rocco's estimate (1.5× the target).
+  const [margin, setMargin] = useState<string>("");
   const [unlocked, setUnlocked] = useState(false);
   const [bulk, setBulk] = useState<BulkIndex | null>(null);
 
+  // Old license-key buyers (keys from the one-time plan, before Nov 2026) who unlocked on this device stay unlocked.
+  // New Dodo products don't issue keys, so there's no key box any more; /api/unlock still validates old keys.
   useEffect(() => { if (getLicense()) setUnlocked(true); }, []);
 
+  const be = breakevenOf(targetAcos / 100, margin.trim() === "" ? null : Number(margin));
   const result = useMemo(
-    () => (report ? roast(report, { targetAcos: targetAcos / 100, minClicksNegative: minClicks }) : null),
-    [report, targetAcos, minClicks],
+    () => (report ? roast(report, { targetAcos: targetAcos / 100, minClicksNegative: minClicks, breakevenAcos: be.acos }) : null),
+    [report, targetAcos, minClicks, be.acos],
   );
 
   async function handle(file: File | Blob, name = (file as File).name) {
@@ -108,7 +115,7 @@ export function AdRoastTool() {
             <span className="eyebrow">If nothing changes, that&apos;s</span>
             <div className="big"><CountUp value={r.leakYearly} prefix={r.currency} /><span style={{ fontSize: 20, color: "inherit", opacity: 0.7 }}> /year</span></div>
             <p>
-              {payback !== null && <>Rocco (${price}, once) pays for itself in <b style={{ color: "var(--gold)" }}>{payback} day{payback === 1 ? "" : "s"}</b>. </>}
+              {payback !== null && <>Rocco ({PRICE.annual}/year) pays for itself in <b style={{ color: "var(--gold)" }}>{payback} day{payback === 1 ? "" : "s"}</b>. </>}
               That&apos;s {money(r.currency, r.leakMonthly / 30)} a day to shoppers who never buy.
             </p>
           </div>
@@ -148,7 +155,11 @@ export function AdRoastTool() {
       <div className="row" style={{ marginBottom: 6 }}>
         <label className="f">Target ACoS (%)<input type="number" min={5} max={100} value={targetAcos} onChange={(e) => setTargetAcos(Number(e.target.value) || 30)} /></label>
         <label className="f">Clicks before a term is a leak<input type="number" min={3} max={100} value={minClicks} onChange={(e) => setMinClicks(Number(e.target.value) || 10)} /></label>
+        <label className="f">Your margin before ads (%)<input type="number" min={1} max={95} placeholder={`blank = ${Math.round(be.acos * 100)}`} value={margin} onChange={(e) => setMargin(e.target.value)} /></label>
       </div>
+      <p className="fine" style={{ marginTop: 0 }}>
+        <b>Break-even ACoS: {Math.round(be.acos * 100)}%</b>{be.fromMargin ? " (your margin)" : ` (estimate: 1.5× your ${targetAcos}% target)`}. It&apos;s the ACoS where one sale&apos;s ad cost eats your whole margin before ads (price minus product cost, Amazon fees and shipping). Above it, every ad sale loses money. A search that has already spent more than one average order could pay for at break-even is cut even before it reaches the click limit. Enter your margin to use your real number.
+      </p>
 
       <h2 style={{ marginTop: 18 }}>Top leaks</h2>
       {r.leaks.length === 0 && <p>Nothing to roast. Your account is clean at these settings.</p>}
@@ -179,25 +190,14 @@ export function AdRoastTool() {
 }
 
 function Unlock({ onUnlocked }: { onUnlocked: () => void }) {
-  const [key, setKey] = useState("");
-  const [msg, setMsg] = useState("");
+  void onUnlocked; // legacy license keys still unlock on devices that saved one (see the effect above)
   return (
     <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", padding: 16 }}>
       <div className="card" style={{ maxWidth: 440, textAlign: "center", boxShadow: "0 10px 40px rgba(0,0,0,.12)" }}>
         <Raccoon size={44} mood="judging" />
         <h3 style={{ marginTop: 6 }}>Get every fix + a ready-to-upload bulk file</h3>
-        <p className="muted">Rocco finds these every morning and makes them in Amazon after you approve. $2,790 a year or $279 a month, 14-day money-back guarantee.</p>
+        <p className="muted">Rocco finds these every morning and makes them in Amazon after you approve. {PRICE.annual} a year or {PRICE.monthly} a month, {PRICE.guarantee}.</p>
         <Link href="/pricing?utm_source=tool&utm_medium=paywall&utm_campaign=ad_roast" className="btn">Hire Rocco: fixes made for you</Link>
-        <form style={{ marginTop: 14 }} className="row" onSubmit={async (e) => {
-          e.preventDefault(); setMsg("Checking…");
-          const v = await validateLicense(key.trim());
-          if (v.ok) { setLicense(key.trim()); onUnlocked(); } else setMsg(v.error || "That key didn't work.");
-        }}>
-          <input aria-label="License key" placeholder="Have an old license key? Paste it" value={key} onChange={(e) => setKey(e.target.value)}
-            style={{ flex: "1 1 200px", padding: "9px 12px", borderRadius: 10, border: "1px solid var(--line)", background: "var(--bg)", color: "var(--ink)" }} />
-          <button className="btn small" type="submit">Unlock</button>
-        </form>
-        {msg && <p className="fine" style={{ marginTop: 8 }}>{msg}</p>}
       </div>
     </div>
   );

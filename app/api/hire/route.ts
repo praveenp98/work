@@ -5,7 +5,7 @@ import { hireUrl } from "@/lib/paywall";
 import { clientIp, fromOurSite, looksLikeBot } from "@/lib/human";
 import { allowShared } from "@/lib/limits";
 import { AUDIT_IP_LIMIT, canStartAudit, startAudit } from "@/lib/free-audit";
-import { identifyServer, trackServer } from "@/lib/track-server";
+import { hostOf, identifyServer, planOf, trackServer } from "@/lib/track-server";
 import { SITE } from "@/lib/site";
 import { attachPartner, readPartnerCookie } from "@/lib/partners";
 import { getStore } from "@/lib/store";
@@ -52,7 +52,7 @@ export async function POST(req: Request) {
   // Same person in PostHog as this browser's visit (lib/track-server.ts), then the signup itself.
   identifyServer(h.get("cookie"), ws.id);
   if (created) trackServer(ws.id, "signed_up", { intent: audit ? "audit" : "hire", method: "email" });
-  if (audit && canStartAudit(ws) && startAudit(ws)) trackServer(ws.id, "audit_started", { method: "email" });
+  if (audit && canStartAudit(ws) && startAudit(ws)) trackServer(ws.id, "audit_started", { method: "email", host: hostOf(req), plan: planOf(ws) });
   await store.saveWorkspace(ws);
   // Rocco Reseller (picked on /reseller): straight to its checkout, tagged with this team. Hire Rocco: the plan step.
   const reseller = !audit && (body.plan === "reseller_annual" || body.plan === "reseller_monthly") && !hasAccess(ws) ? body.plan : null;

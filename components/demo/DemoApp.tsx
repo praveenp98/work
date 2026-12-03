@@ -5,7 +5,9 @@ import { RoccoHead } from "@/components/Rocco";
 import { Office } from "@/components/dash/Office";
 import { officeAct } from "@/lib/client/office";
 import type { OfficeEvent } from "@/lib/office";
-import { BRAND, JOBS, LOG, SAVED, TERMS, type JobState } from "./data";
+import { BRAND, JOBS, LOG, SAVED, TERMS, TOTAL, WASTED, type JobState } from "./data";
+import { demoSeasonLine } from "@/lib/demo-season";
+import { PRICE } from "@/lib/pricing";
 
 type Tab = "today" | "terms" | "log" | "autonomy" | "messages";
 const TABS: { id: Tab; t: string }[] = [
@@ -29,7 +31,7 @@ const TOUR: Step[] = [
   { tab: "autonomy", focus: "dm-ladder", cap: "You choose how much I do alone: approve every move, inside guardrails, or fully autonomous.", ms: 9000, act: "ladder" },
   { tab: "autonomy", focus: "dm-goals", cap: "Set a goal per product: profit, balance or growth. My bids and budgets follow it.", ms: 7000 },
   { tab: "messages", focus: "dm-phone", cap: "No dashboard habit needed. I nudge your team on iMessage, WhatsApp or Slack.", ms: 9000 },
-  { card: "price", cap: "$279 a month, flat. Not 2% of your ad spend. Whole team, 3 Amazon accounts, every marketplace.", ms: 7000 },
+  { card: "price", cap: `${PRICE.monthly} a month, flat. Not 2% of your ad spend. Whole team, 3 Amazon accounts.`, ms: 7000 },
   { card: "outro", cap: "Try me for 14 days on your own account. Not useful? Every cent back.", ms: 6000 },
 ];
 export const TOUR_MS = TOUR.reduce((t, s) => t + s.ms, 0);
@@ -38,10 +40,10 @@ export const TOUR_MS = TOUR.reduce((t, s) => t + s.ms, 0);
 const at = (h: number, m: number) => { const d = new Date(); d.setHours(h, m, 0, 0); return d.toISOString(); };
 const DEMO_EVENTS: OfficeEvent[] = [
   { at: at(6, 2), station: "dock", text: "Pulled ad search terms, ad campaigns, sales & traffic, FBA stock from Amazon" },
-  { at: at(6, 3), station: "desk", text: "Ran the numbers on ad search terms: 4,812 searches · 6 wasted $214 last month" },
+  { at: at(6, 3), station: "desk", text: `Ran the numbers on ad search terms: 4,812 searches · 6 wasted $${WASTED} last month` },
   { at: at(6, 3), station: "desk", text: "Ran the numbers on FBA stock: Bamboo Board 3-pack runs out in 9 days" },
-  { at: at(6, 4), station: "lab", text: "Checked G2: worked · $212/mo less wasted" },
-  { at: at(6, 4), station: "board", text: "Pinned 5 jobs to your board, worth ~$1,480/mo" },
+  { at: at(6, 4), station: "lab", text: "Checked last week's budget raise on SP | Cutting Board | Exact: worked · +$412 sales" },
+  { at: at(6, 4), station: "board", text: `Pinned ${JOBS.length} jobs to your board, worth ~$${TOTAL.toLocaleString("en-US")}/mo` },
 ];
 const $ = (n: number) => `$${n.toLocaleString("en-US")}`;
 
@@ -53,6 +55,9 @@ export function DemoApp({ film = false }: { film?: boolean }) {
   const [step, setStep] = useState<number | null>(null);
   const [phone, setPhone] = useState(0);
   const [skipped, setSkipped] = useState<Set<string>>(new Set());
+  const [open, setOpen] = useState<Set<string>>(new Set());
+  // Date-aware (lib/season.ts): names a shopping event only when one is on now or coming up, else a neutral line.
+  const season = demoSeasonLine();
   const [goals, setGoals] = useState<Record<string, string>>({ "Cutting Board Large": "Profit", "Serving Tray": "Balance", "Knife Block (new)": "Growth" });
   const pane = useRef<HTMLDivElement>(null);
 
@@ -90,7 +95,8 @@ export function DemoApp({ film = false }: { film?: boolean }) {
   const cur = step !== null ? TOUR[step] : film ? TOUR[0] : null;
   const focus = cur?.focus;
   const cls = (id: string) => (focus === id ? " dm-focus" : "");
-  const doneVal = JOBS.filter((j) => st[j.id] === "done").reduce((t, j) => t + j.value, 0);
+  // Approved today is NOT measured yet: it never adds to "Saved so far, measured" (shown apart as pending).
+  const pendingVal = JOBS.filter((j) => st[j.id] === "done").reduce((t, j) => t + j.value, 0);
 
   return (
     <div className={`dm${film ? " dm-film" : ""}`}>
@@ -113,9 +119,9 @@ export function DemoApp({ film = false }: { film?: boolean }) {
               <Office scope="demo" events={DEMO_EVENTS} state={{ station: "bell", text: `${JOBS.length} jobs waiting for your OK` }} />
               <div id="dm-hero" className={`dm-hero${cls("dm-hero")}`}>
                 <span className="dm-kick">Good morning</span>
-                <h3>{JOBS.length} jobs today, worth <em>~$1,480/mo</em>.</h3>
-                <p>Black Friday is Friday. Block the junk searches and fund the winners before peak traffic.</p>
-                <div className="dm-roi"><span>Saved so far, measured</span><b>{$(SAVED.total + doneVal)}</b><em>{SAVED.times}× what I cost</em></div>
+                <h3>{JOBS.length} jobs today, worth <em>~{$(TOTAL)}/mo</em>.</h3>
+                <p>{season}</p>
+                <div className="dm-roi"><span>Saved so far, measured</span><b>{$(SAVED.total)}</b><em>{SAVED.times}× what I cost</em>{pendingVal > 0 && <small className="dm-pending">+~{$(pendingVal)}/mo approved today · pending measurement (checked in 7 days)</small>}</div>
               </div>
               <div id="dm-pace" className={`dm-pace${cls("dm-pace")}`}>
                 <span aria-hidden>⏱️</span>
@@ -128,7 +134,8 @@ export function DemoApp({ film = false }: { film?: boolean }) {
                   return (
                     <li key={j.id} id={`job-${j.id}`} className={`dm-job s-${s}${cls(`job-${j.id}`)}`}>
                       <div className="dm-jt"><span className="dm-ic" aria-hidden>{j.ic}</span><div><b>{j.title}{j.pick && <span className="dm-pick">Rocco&apos;s pick</span>}</b><small>{j.why}</small></div>{j.value > 0 && <span className="dm-v">~{$(j.value)}<small>/mo</small></span>}</div>
-                      <ul className="dm-items">{j.items.map((it) => <li key={it.label}><span>{it.label}</span><small>{it.detail}</small>{it.v && <em>{it.v}</em>}</li>)}</ul>
+                      <ul className="dm-items">{(open.has(j.id) ? j.items : j.items.slice(0, 3)).map((it) => <li key={it.label}><span>{it.label}</span><small>{it.detail}</small>{it.v && <em>{it.v}</em>}</li>)}</ul>
+                      {j.items.length > 3 && <p className="dm-more"><span className="fine">{open.has(j.id) ? `All ${j.items.length}` : `Top 3 of ${j.items.length}`}</span> <button className="linkbtn" onClick={() => setOpen((x) => { const n = new Set(x); if (n.has(j.id)) n.delete(j.id); else n.add(j.id); return n; })}>{open.has(j.id) ? "Show fewer" : `Show all ${j.items.length}`}</button></p>}
                       <p className="dm-guard"><span>✓ Checked with Amazon first</span><span>⏱ Measured in 7 days</span><span>{j.undo ? "↩ Undo armed" : "↩ Logged with undo steps"}</span></p>
                       {skipped.has(j.id)
                         ? <p className="dm-skipped">Skipped. It comes back tomorrow if it still matters. <button className="linkbtn" onClick={() => setSkipped((x) => { const n = new Set(x); n.delete(j.id); return n; })}>Undo</button></p>
@@ -154,7 +161,7 @@ export function DemoApp({ film = false }: { film?: boolean }) {
           {tab === "log" && (
             <div id="dm-log" className={`dm-sec${cls("dm-log")}`}>
               <h3>Change log</h3>
-              <ul className="dm-log">{LOG.map((l) => <li key={l.code}><div><span className="dm-code">{l.code}</span><b>{l.what}</b></div><small>{l.when} · {l.who}</small><p className={`dm-res r-${l.tone}`}>{l.res}</p></li>)}</ul>
+              <ul className="dm-log">{LOG.map((l) => <li key={l.code}><div><b>{l.what}</b></div><small>{l.when} · {l.who}</small><p className={`dm-res r-${l.tone}`}>{l.res}</p></li>)}</ul>
               <div className="dm-before"><b>Before Rocco</b><small>From Amazon&apos;s own change history: 1,284 changes in 90 days, 71% by hand, mostly bids raised on Mondays. Budgets ran out on 22 of 30 days.</small></div>
             </div>
           )}
@@ -181,7 +188,7 @@ export function DemoApp({ film = false }: { film?: boolean }) {
             <div id="dm-phone" className={`dm-phone${cls("dm-phone")}`}>
               <div className="dm-ph-top"><b>Rocco</b><small>iMessage</small></div>
               <div className="dm-thread">
-                {phone >= 1 && <p className="in">☀️ Bamboo &amp; Co.: 5 jobs today, worth ~$1,480/mo.{"\n"}• G1+G2: Raise 2 budgets on winners{"\n"}• H1: New exact campaign{"\n"}Reply YES G1 G2 and I make them in Amazon.</p>}
+                {phone >= 1 && <p className="in">☀️ Bamboo &amp; Co.: {JOBS.length} jobs today, worth ~{$(TOTAL)}/mo.{"\n"}• G1+G2: Raise 2 budgets on winners{"\n"}• H1: New exact campaign{"\n"}Reply YES G1 G2 and I make them in Amazon.</p>}
                 {phone >= 2 && <p className="in">🤖 Made 3 changes on my own (inside your guardrails), ~$240/mo. Each one is in the change log.</p>}
                 {phone >= 3 && <p className="out">YES G1 G2</p>}
                 {phone >= 4 && <p className="in">Done in Amazon ✅ 2 budgets raised. I&apos;ll check them next Monday.</p>}
@@ -194,7 +201,7 @@ export function DemoApp({ film = false }: { film?: boolean }) {
       {cur?.card && (
         <div className={`dm-card dm-card-${cur.card}`}>
           {cur.card === "intro" && <><svg className="dm-logo" viewBox="15 5 170 140" aria-hidden><RoccoHead mood="smirk" id="dmi" /></svg><h2>Rocco</h2><p>Your AI Amazon manager. You approve, I do the rest.</p></>}
-          {cur.card === "price" && <><h2>$279/mo. Flat.</h2><p>Not 2% of your ad spend. Whole team · 3 Amazon accounts · every marketplace · ads and Seller Central.</p></>}
+          {cur.card === "price" && <><h2>{PRICE.monthly}/mo. Flat.</h2><p>Not 2% of your ad spend. Whole team · 3 Amazon accounts · ads and Seller Central.</p></>}
           {cur.card === "outro" && <><svg className="dm-logo" viewBox="15 5 170 140" aria-hidden><RoccoHead mood="wow" id="dmo" /></svg><h2>rocco.works</h2><p>Try me 14 days on your own account. Not useful? Every cent back.</p></>}
         </div>
       )}

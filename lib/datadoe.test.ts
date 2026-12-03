@@ -129,3 +129,36 @@ describe("idempotency keys", () => {
     expect(idemKey("x ".repeat(200)).length).toBeLessThanOrEqual(120);
   });
 });
+
+describe("idempotency keys for a products save (Praveen's 400, Dec 3 check)", () => {
+  const ok = /^[A-Za-z0-9:_.-]+$/;
+  const key = (sku: string) => `rocco:ws_8f3k2:list:${sku}:keywords:184:${(1764720000000).toString(36)}`;
+  const skus = ["Gym Buddy Journal-Grey", "HN/Planner 2026+A5", "Café Crème – 250g ☕", "A".repeat(40) + " " + "B/C ".repeat(30), "SKU-1"];
+  it("valid characters, ≤ 120 after the hash, stable, unique per SKU", () => {
+    const seen = new Set<string>();
+    for (const s of skus) {
+      for (const k of [key(s), `${key(s)}:verify`]) {
+        const out = idemKey(k);
+        expect(out).toMatch(ok);
+        expect(out.length).toBeLessThanOrEqual(120);
+        expect(idemKey(k)).toBe(out);
+        expect(seen.has(out)).toBe(false);
+        seen.add(out);
+      }
+    }
+  });
+  it("a long but clean key keeps verify and live apart (no plain cut)", () => {
+    const long = `rocco:ws_1:list:${"X".repeat(110)}:title:50:abc`;
+    expect(idemKey(long)).not.toBe(idemKey(`${long}:verify`));
+    expect(idemKey(long).length).toBeLessThanOrEqual(120);
+  });
+  it("runAction sends the cleaned key", async () => {
+    const sent: string[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (_u: string, init: RequestInit) => { sent.push(JSON.parse(String(init.body)).idempotencyKey); return new Response(JSON.stringify({ id: "a1", status: "PENDING" }), { status: 200 }); }));
+    const { runAction } = await import("./datadoe");
+    await runAction("acc", "AMAZON_LISTINGS_UPDATE", {}, { idempotencyKey: key("HN/Planner 2026+A5") });
+    expect(sent[0]).toMatch(ok);
+    vi.unstubAllGlobals();
+  });
+});
+

@@ -8,8 +8,12 @@ export interface DemoJob {
 }
 
 export const JOBS: DemoJob[] = [
-  { id: "neg", ic: "✂️", title: "Block 6 searches that waste money", why: "Clicks, no orders, past the attribution lag. Blocking them saves ~$310/mo.", value: 310, kind: "auto", undo: false, pick: true,
-    items: [{ label: "“free cutting board”", detail: "38 clicks · $41.20 · 0 orders", v: "$118" }, { label: "“plastic cutting mat”", detail: "27 clicks · $30.10 · 0 orders", v: "$86" }, { label: "“wood glue”", detail: "19 clicks · $17.40 · 0 orders", v: "$50" }],
+  { id: "neg", ic: "✂️", title: "Block 6 searches that waste money", why: "Clicks, no orders, past the attribution lag. Blocking them saves ~$390/mo.", value: 390, kind: "auto", undo: false, pick: true,
+    items: [
+      { label: "“free cutting board”", detail: "38 clicks · $41.20 · 0 orders", v: "$118" }, { label: "“plastic cutting mat”", detail: "27 clicks · $30.10 · 0 orders", v: "$86" },
+      { label: "“b0c7xk2l1q” (competitor page)", detail: "21 clicks · $26.90 · 0 orders", v: "$77" }, { label: "“wood glue”", detail: "19 clicks · $17.40 · 0 orders", v: "$50" },
+      { label: "“cutting board oil only”", detail: "11 clicks · $12.30 · 0 orders", v: "$35" }, { label: "“toy cutting board”", detail: "9 clicks · $8.50 · 0 orders", v: "$24" },
+    ],
     btn: "Approve all 6", making: "Making 6 changes in Amazon…", done: "Done in Amazon: 6 changes" },
   { id: "camp", ic: "🌱", title: "New exact campaign: 3 proven searches", why: "Already selling at 14% ACoS inside auto. Their own campaign, own budget, own bid.", value: 420, kind: "create", undo: false,
     items: [{ label: "“bamboo cutting board set”", detail: "11 orders · 12% ACoS", v: "$190" }, { label: "“large wooden cutting board”", detail: "7 orders · 15% ACoS", v: "$140" }, { label: "“cutting board with juice groove”", detail: "5 orders · 16% ACoS", v: "$90" }],
@@ -44,3 +48,8 @@ export const LOG = [
 ];
 
 export const SAVED = { total: 3412, times: 15 };
+
+/** Everything on today's board, per month (the hero and the texts say the same number). */
+export const TOTAL = JOBS.reduce((t, j) => t + j.value, 0);
+/** What the 6 blocked searches cost last month (sum of the neg job's spend). */
+export const WASTED = 136;

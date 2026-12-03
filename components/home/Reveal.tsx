@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { countFrame } from "@/lib/countup";
 
 /** Adds "in" when the element scrolls into view (once). Pair with .rv CSS; reduced motion shows it at once. */
 export function useInView<T extends Element>(threshold = 0.25) {
@@ -21,19 +22,33 @@ export function Reveal({ children, className = "", as: Tag = "div", delay = 0 }:
   return <Tag ref={ref as never} className={`rv${inView ? " in" : ""} ${className}`} style={{ ["--d" as string]: `${delay}ms` }}>{children}</Tag>;
 }
 
-/** A number that counts up from `from` when scrolled into view. */
+/**
+ * A number that counts up from `from` when scrolled into view (Dec 3 fix).
+ *  - The server HTML has the real final number (no-JS, crawlers, link previews and screenshots see it).
+ *  - On the client, a counter still below the fold is reset to `from` while hidden and counts up when it scrolls in.
+ *    A counter already on screen when the page loads keeps its final number (no flash of $0).
+ *  - Frames are clamped (lib/countup.ts): never negative, never past the target. Reduced motion: no animation.
+ */
 export function CountUp({ to, from = 0, prefix = "", suffix = "", ms = 1200 }: { to: number; from?: number; prefix?: string; suffix?: string; ms?: number }) {
-  const [ref, inView] = useInView<HTMLSpanElement>(0.5);
-  const [v, setV] = useState(from);
+  const ref = useRef<HTMLSpanElement>(null);
+  const [v, setV] = useState(to);
   useEffect(() => {
-    if (!inView) return;
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) { setV(to); return; }
-    const start = performance.now();
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined" || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) { setV(to); return; }
+    const r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight && r.bottom > 0) { setV(to); return; } // visible at load: keep the real number
+    setV(from);
     let raf = 0;
-    const tick = (t: number) => { const k = Math.min(1, (t - start) / ms); setV(Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)))); if (k < 1) raf = requestAnimationFrame(tick); };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [inView, to, from, ms]);
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      const start = performance.now();
+      const tick = (t: number) => { const f = countFrame(from, to, start, t, ms); setV(Math.round(f.value)); if (!f.done) raf = requestAnimationFrame(tick); };
+      raf = requestAnimationFrame(tick);
+    }, { threshold: 0.5 });
+    io.observe(el);
+    return () => { io.disconnect(); cancelAnimationFrame(raf); setV(to); };
+  }, [to, from, ms]);
   return <span ref={ref}>{prefix}{v.toLocaleString("en-US")}{suffix}</span>;
 }
 
@@ -68,7 +83,7 @@ export function PriceBars({ rows }: { rows: { k: string; v: number; note: string
         <div key={r.k} className={`pb-row${r.us ? " us" : ""}`}>
           <span>{r.k}<small>{r.note}</small></span>
           <i style={{ ["--w" as string]: `${(r.v / max) * 100}%` }} />
-          <b>{inView ? <CountUp to={r.v} prefix="$" /> : "$0"}/yr</b>
+          <b><CountUp to={Math.round(r.v)} prefix="$" />/yr</b>
         </div>
       ))}
     </div>

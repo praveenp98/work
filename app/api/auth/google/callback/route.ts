@@ -11,7 +11,7 @@ import { setSession, TEAM } from "@/lib/session";
 import { teamForUser } from "@/lib/signin";
 import { SITE } from "@/lib/site";
 import { getStore } from "@/lib/store";
-import { identifyServer, trackServer } from "@/lib/track-server";
+import { hostOf, identifyServer, planOf, trackServer } from "@/lib/track-server";
 import { unseal } from "@/lib/vault";
 
 /**
@@ -46,7 +46,7 @@ export async function GET(req: Request) {
   // page still opens, with the plan step and the free-audit button (which says to try later).
   if (st.i === "audit" && canStartAudit(ws) && (await allowShared(`audit:${clientIp(req.headers)}`, AUDIT_IP_LIMIT.max, AUDIT_IP_LIMIT.windowMs)) && startAudit(ws)) {
     await store.saveWorkspace(ws);
-    trackServer(ws.id, "audit_started", { method: "google" });
+    trackServer(ws.id, "audit_started", { method: "google", host: hostOf(req), plan: planOf(ws) });
   }
   const res = NextResponse.redirect(st.i === "hire" && !hasAccess(ws) && st.p ? hireUrl(ws, st.p === "monthly" || st.p === "reseller_annual" || st.p === "reseller_monthly" ? st.p : "annual") : `${SITE.url}/w/${token}` /* no plan picked yet: the plan step */);
   setSession(res, { email: user.email, name: user.name, sub: user.sub }, token);

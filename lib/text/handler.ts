@@ -274,7 +274,7 @@ async function core(store: Store, from: string, text: string, now: Date, attachm
         // Rocco Reseller: ad changes are part of Hire Rocco (lib/plan-gate.ts).
         if (!can(ws, "ads") && props.some((x) => isAdProposal(x.pp))) return { bubbles: [`${UPGRADE_ERROR} ${homeUrl(revealToken(ws))}`] };
         if (!(await spend(store, ws, "writes", props.length))) return { bubbles: [LIMIT_MSG.writes] };
-        const results = await applyMany(account.id, props.map((x) => x.pp), `rocco:${ws.id}:text:${now.toISOString().slice(0, 13)}:${ok.join(",")}`.slice(0, 100));
+        const results = await applyMany(account.id, props.map((x) => x.pp), `rocco:${ws.id}:text:${now.toISOString().slice(0, 13)}:${ok.join(",")}`);
         const done = results.filter((r) => r.status === "applied").map((r) => r.code);
         if (done.length) await applyChanges(store, ws, done, { brand, note: `made by Rocco in Amazon, approved by text (${maskPhone(phone)})` });
         const notDone = results.filter((r) => r.status !== "applied");

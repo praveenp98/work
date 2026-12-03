@@ -1,5 +1,21 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { identifyServer } from "./track-server";
+import { hostOf, identifyServer, planOf } from "./track-server";
+
+describe("event props: plan and host (Dec 3 item 25)", () => {
+  it("plan is hire | reseller, unknown before payment", () => {
+    expect(planOf({ tier: "reseller" })).toBe("reseller");
+    expect(planOf({ tier: "full" })).toBe("hire");
+    expect(planOf({ licensed: true })).toBe("hire");
+    expect(planOf({ licensed: false })).toBeUndefined();
+    expect(planOf(null)).toBeUndefined();
+  });
+  it("host comes from the request (forwarded host first)", () => {
+    expect(hostOf(new Request("https://rocco.works/api/x"))).toBe("rocco.works");
+    expect(hostOf(new Request("https://x.vercel.app/a", { headers: { "x-forwarded-host": "Rocco.works, edge" } }))).toBe("rocco.works");
+    expect(hostOf(new Headers({ host: "preview.example" }))).toBe("preview.example");
+    expect(hostOf(null)).toBeUndefined();
+  });
+});
 
 describe("server-side identify", () => {
   afterEach(() => { vi.unstubAllGlobals(); delete process.env.POSTHOG_KEY; });

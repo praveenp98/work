@@ -41,7 +41,7 @@ const FAQ: [string, string][] = [
   ["Can I just text you questions?", "Yes. Text me on iMessage or WhatsApp, or @Rocco in Slack, the way you'd text an Amazon manager: \"why did ACoS jump?\", \"should I restock the 3-pack?\". I answer in seconds from your connected account, read screenshots you send, and when a fix fits I give you a code to reply YES to."],
   ["Which AI runs Rocco?", "Anthropic's Claude Opus 5.5. It reads your account's numbers, ranks today's jobs and writes the reason for each, answers your questions on the dashboard, iMessage, WhatsApp and Slack, and reads screenshots you send. The money math (bid limits, break-even, budget caps, restock quantities) runs on fixed, tested rules, so the AI never invents a number, and changes only happen when you approve them (or inside the autopilot level you chose). It's on every plan; no AI subscription of your own needed."],
   ["Do I need Claude or any other AI?", "No. I'm the AI, running on Claude Opus 5.5. Everything happens on your Rocco page and in your messages."],
-  ["Which marketplaces?", "Every Amazon marketplace: US, UK, EU, Canada, India, Japan, Australia and more. Seller Central and Amazon Ads."],
+  ["Which marketplaces?", "Works with every Amazon marketplace DataDoe connects: US, UK, EU, Canada, India, Japan, Australia and more, Seller Central and Amazon Ads. Changes verified live in the US so far; other marketplaces in early access."],
   ["What if it's not worth it?", `${PLAN.guaranteeDays}-day money-back guarantee: if you don't like the fixes I give you, ask for your money back. Cancel anytime.`],
 ];
 
@@ -181,7 +181,7 @@ export default async function Home() {
               <li>Every change measured a week later</li>
               <li>Tidy your campaigns, restock and listing alerts</li>
               <li>Text me questions on iMessage, WhatsApp or Slack</li>
-              <li>Seller Central + Amazon Ads, every marketplace</li>
+              <li>Seller Central + Amazon Ads, any marketplace</li>
             </ul>
             <HireButton google={google} price={PRICE.from} label="Hire Rocco →" className="btn hire-cta" />
             <p className="hire-try">🛡️ <b>{PRICE.tryIt}</b></p>

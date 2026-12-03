@@ -141,6 +141,8 @@ export interface Workspace {
   reminders?: { cadence: "daily" | "weekly" | "off"; weekday?: number; channel?: "imessage" | "whatsapp" | "slack"; approveByText: boolean; style?: "nudge" | "top3" | "approve"; setAt: string };
   /** First time the team saw today's work on the dashboard (approve-by-text unlocks after this). */
   seenJobsAt?: string;
+  /** First time the Today page showed at least one job (PostHog first_job_shown is sent once, then this is set). */
+  firstJobShownAt?: string;
   /** "Tidy your campaigns" per Amazon account: the last scan's plan and the last applied change (for Undo). */
   tidy?: Record<string, { plan?: import("../rules/tidy").TidyPlan; done?: import("../tidy-apply").TidyDone }>;
   /** "Before Rocco": Amazon's change history read once per account at connect (lib/history.ts). */

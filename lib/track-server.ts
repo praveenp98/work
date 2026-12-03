@@ -4,6 +4,23 @@
  */
 const HOST = process.env.POSTHOG_HOST || "https://us.i.posthog.com";
 
+/** The product a team is on, for event props: "hire" (Hire Rocco) | "reseller" (Rocco Reseller); undefined until known. */
+export function planOf(ws: { tier?: "full" | "reseller"; licensed?: boolean } | null | undefined): "hire" | "reseller" | undefined {
+  if (!ws) return undefined;
+  if (ws.tier === "reseller") return "reseller";
+  if (ws.tier === "full" || ws.licensed) return "hire";
+  return undefined;
+}
+
+/** The host a request came in on (rocco.works, a preview URL…), from a Request or its Headers. */
+export function hostOf(r: Request | Pick<Headers, "get"> | null | undefined): string | undefined {
+  if (!r) return undefined;
+  const h: Pick<Headers, "get"> = "headers" in r ? r.headers : r;
+  let v = h.get("x-forwarded-host") || h.get("host");
+  if (!v && "url" in r) { try { v = new URL(r.url).host; } catch { v = null; } }
+  return v ? v.split(",")[0].trim().toLowerCase().slice(0, 100) : undefined;
+}
+
 export function trackServer(distinctId: string, event: string, props: Record<string, string | number | boolean | undefined> = {}): void {
   const key = process.env.POSTHOG_KEY || process.env.NEXT_PUBLIC_POSTHOG_KEY;
   if (!key || !distinctId) return;
