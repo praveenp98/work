@@ -15,7 +15,7 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 **Already set in Vercel (checked Dec 3, names only):** Dodo API key, webhook secret, annual + monthly + extra-account products; DataDoe, Anthropic, Google sign-in, Supabase, PostHog, LoopMessage, cron secret. Missing: HIGGSFIELD_KEY, reseller products.
 
 **Waiting on Praveen**
-1. Supabase: migration 007 (free audits). (006 partners: done.)
+1. ~~Supabase migrations~~ done by Claude via the Supabase connection (Dec 3): 007 applied, 008 locks three database functions to the server key (security advisor warning), partner share default 20%. Live /api/health: all tables ok.
 2. Dodo product descriptions: say 14-day guarantee.
 3. DataDoe → Settings → Actions: switch on AMAZON_ADS_ADS_UPDATE (out-of-stock pause), plus LISTINGS_PRICING_UPDATE, FBA_REMOVAL_ORDERS_ADD etc. if wanted.
 4. Real tests: free audit with a second Google account (connect → read-only jobs → pay → changes work); one partner purchase via /p/CODE, then refund; open rocco.works/?internal=1 on each device.
