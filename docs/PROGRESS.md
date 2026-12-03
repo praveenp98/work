@@ -4,6 +4,26 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## 2026-12-03 · STATUS SNAPSHOT (read this first)
+**Live on rocco.works:** Hire Rocco $2,790/yr or $279/mo, flat (no price ladder), 14-day money-back guarantee; free read-only audit before paying (one Amazon account, one pull, instant first look in ~15 s, 14 days); partner program at 20% of the first payment; dashboard reworked per Praveen's fix list (measured value first, ROI at the real plan price, net-profit estimates, brand keywords protected, 7-day cooldown, live job counts, honest growth %, strategy first); exact search-to-product links; one-tap pause of out-of-stock ads with undo; Account page with delete; PostHog identity, internal switch and full funnel events.
+
+**Waiting on Praveen**
+1. Supabase: migration 007 (free audits). (006 partners: done.)
+2. Dodo product descriptions: say 14-day guarantee.
+3. DataDoe → Settings → Actions: switch on AMAZON_ADS_ADS_UPDATE (out-of-stock pause), plus LISTINGS_PRICING_UPDATE, FBA_REMOVAL_ORDERS_ADD etc. if wanted.
+4. Real tests: free audit with a second Google account (connect → read-only jobs → pay → changes work); one partner purchase via /p/CODE, then refund; open rocco.works/?internal=1 on each device.
+5. HIGGSFIELD_KEY in Vercel for the image studio.
+6. Weekly: delete expired unpaid audit accounts in DataDoe (docs/ROUTINE.md).
+
+**Open decisions**
+- Smaller plan (listing images + A+ only): price + Dodo product.
+- Kling: does the plan include API keys? (app credits are usually separate from the developer API).
+- Brand kit from the seller's website for A+ / image tone, and a swappable image engine tested on Habit Nest photos (Nano Banana 2 / GPT Image / FLUX.2 vs Higgsfield).
+- Arbitrage mode (Buy Box lost + one-tap price match, aged stock, sourcing ROI check): target before Dec 16 or not?
+- Real proof (fix 14): first measured Habit Nest results → first case study.
+
+**Numbers:** no paying customers yet; marketing spend logged so far: none new this week.
+
 ## 2026-12-03 · Discussion: what Rocco does for arbitrage / wholesale sellers
 - Today Rocco is built for brand owners who run ads. For arbitrage (OA/RA) and wholesale, the useful parts are: restock (one tap), out-of-stock and stranded stock (first look), Buy Box lost alerts (steps only), aged / overstock flags (>180 days), profit per SKU with costs, and the Actions page (removal orders, price changes, if switched on in DataDoe). Not useful for them: ad jobs (many don't run ads), listing copy, A+ and images (they don't own the brand).
 - Gaps an "arbitrage mode" would fill, all from official APIs (no scraping): Buy Box lost today with the live winning price (AMAZON_LISTINGS_COMPETITIVE_SUMMARY_FIND) and one-tap price match inside the seller's min/max; aged stock before storage fee dates with one-tap price drop or removal; a sourcing check (upload ASINs + buy cost → fees via AMAZON_LISTINGS_FEES_ESTIMATE + current Buy Box price → profit and ROI per unit). Pricing: $279/mo is likely too high for most; fits the smaller-plan idea. Decision pending (Praveen).
