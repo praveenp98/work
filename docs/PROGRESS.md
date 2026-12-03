@@ -22,7 +22,7 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 - Arbitrage mode (Buy Box lost + one-tap price match, aged stock, sourcing ROI check): target before Dec 16 or not?
 - Real proof (fix 14): first measured Habit Nest results → first case study.
 
-**Numbers:** no paying customers yet; marketing spend logged so far: none new this week.
+**Numbers:** not checked in this snapshot. Revenue: Dodo dashboard / TrustMRR; marketing costs: `marketing_costs` + entries below.
 
 ## 2026-12-03 · Discussion: what Rocco does for arbitrage / wholesale sellers
 - Today Rocco is built for brand owners who run ads. For arbitrage (OA/RA) and wholesale, the useful parts are: restock (one tap), out-of-stock and stranded stock (first look), Buy Box lost alerts (steps only), aged / overstock flags (>180 days), profit per SKU with costs, and the Actions page (removal orders, price changes, if switched on in DataDoe). Not useful for them: ad jobs (many don't run ads), listing copy, A+ and images (they don't own the brand).
