@@ -9,6 +9,11 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 - Two helpers building in parallel: (1) plan plumbing: Dodo products, billing sets tier, gating, /reseller page, pricing card, docs; (2) features: Buy Box lost + one-tap price match inside min/max (with undo), aged stock before storage fees (price drop / removal order), sourcing ROI checker (/w/<token>/sourcing), one-line daily summary.
 - Praveen will need: two new Dodo products + env vars DODO_PRODUCT_RESELLER_MONTHLY / _ANNUAL; DataDoe Actions on for LISTINGS_PRICING_UPDATE and FBA_REMOVAL_ORDERS_ADD.
 
+## 2026-12-03 · Praveen's full review: answers, fixes in progress, drafts
+- Answers to Q1–6 given in chat (facts from code + Supabase): only live change on record = Nov 25 ad pause (58 ads, Habit Nest US, approved by Praveen) + Nov 17 negative test. No live price change, removal order, shipment plan, listing or A+ write yet.
+- Two helpers: (A) bugs 7–15, marketplace/listing claims, analytics 25–26; (B) Reseller 17–20 (repricer read-only mode, bulk approve, min/max rules + CSV, free sourcing tool, Reseller-intent free audit).
+- Drafts (16, 22, 23, 24) and recommendations (21) in docs/DRAFTS-DEC3.md: not published.
+
 ## 2026-12-03 · STATUS SNAPSHOT (read this first)
 **Live on rocco.works:** Hire Rocco $2,790/yr or $279/mo, flat (no price ladder), 14-day money-back guarantee; free read-only audit before paying (one Amazon account, one pull, instant first look in ~15 s, 14 days); partner program at 20% of the first payment; dashboard reworked per Praveen's fix list (measured value first, ROI at the real plan price, net-profit estimates, brand keywords protected, 7-day cooldown, live job counts, honest growth %, strategy first); exact search-to-product links; one-tap pause of out-of-stock ads with undo; Account page with delete; PostHog identity, internal switch and full funnel events.
 
