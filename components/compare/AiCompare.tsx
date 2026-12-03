@@ -16,7 +16,7 @@ export function AiCompare({ ai }: { ai: AiTool }) {
   const n = ai.name;
   const rows: [string, string, string][] = [
     ["Who starts", `You open a chat and ask`, "Rocco checks your account every morning and tells you what needs attention, unasked"],
-    ["Your data", ai.data, "Seller Central + Amazon Ads pulled every day through Amazon's official APIs, every marketplace"],
+    ["Your data", ai.data, "Seller Central + Amazon Ads pulled every day through Amazon's official APIs, any marketplace DataDoe connects"],
     ["Memory", "Each chat works from what you give it (projects help)", "Every change, result and skip-with-a-reason, kept for your account; your strategy written down once"],
     ["The money math", "The model reasons over the numbers you share; worth double-checking", "Bid caps (±20% a step), break-even, budget limits and restock quantities run on fixed, tested rules; the AI explains"],
     ["Making changes", ai.act, "One tap to approve; checked with Amazon first, logged, undoable"],

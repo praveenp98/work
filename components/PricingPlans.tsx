@@ -27,7 +27,7 @@ export function PricingPlans({ google, annual, monthly, perMonthAnnual, guarante
         <p className="pc-alt"><AuditButton google={google} /></p>
         <p className="pc-guarantee">🛡️ <b>Try it for {guaranteeDays} days on your own account.</b> Not useful? Every cent back, one email, no call, no forms.</p>
         <ul className="pc-quick">
-          <li>✓ Whole team</li><li>✓ 3 Amazon accounts</li><li>✓ Every marketplace</li><li>✓ Cancel anytime</li>
+          <li>✓ Whole team</li><li>✓ 3 Amazon accounts</li><li>✓ Any marketplace (live changes verified in the US so far)</li><li>✓ Cancel anytime</li>
         </ul>
       </div>
       <p className="fine pc-local">{L ? `Local price for ${where!.name}, charged in ${L.currency} (list price $2,790/yr or $279/mo).` : where ? `Prices in USD. In ${where.name}? Checkout shows your price in your own currency, often lower.` : "Prices in USD; checkout shows your local price."} Extra Amazon accounts +$49/mo each. Secure checkout by Dodo Payments.</p>

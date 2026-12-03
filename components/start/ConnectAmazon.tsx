@@ -71,7 +71,7 @@ export function ConnectAmazon({ token, accounts, note, lastSync, pinged = false 
           <li>✋ Nothing changes without your approval. Every change is logged and undoable.</li>
           <li>↩︎ Remove access anytime in Seller Central → Manage your apps.</li>
         </ul>
-        <p className="fine">Connection runs through DataDoe, an Amazon-approved data partner. Works in every Amazon marketplace.</p>
+        <p className="fine">Connection runs through DataDoe, an Amazon-approved data partner. Connects any Amazon marketplace DataDoe supports.</p>
       </div>
     );
   }

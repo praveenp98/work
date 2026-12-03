@@ -12,7 +12,7 @@ import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Dr. PPC alternative: Rocco vs Dr. PPC (pricing, features)",
-  description: `Dr. PPC charges $299/mo plus 2% of your ad spend. Rocco is ${PRICE.annual} a year flat: ads and Seller Central, every marketplace, your whole team. Side-by-side, with a calculator.`,
+  description: `Dr. PPC charges $299/mo plus 2% of your ad spend. Rocco is ${PRICE.annual} a year flat: ads and Seller Central, any marketplace DataDoe connects, your whole team. Side-by-side, with a calculator.`,
   alternates: { canonical: "/compare/dr-ppc" },
 };
 
@@ -27,12 +27,12 @@ const ROWS: [string, string, string][] = [
   ["Gets paid more when you spend more", "Yes (2% of every ad dollar)", "No. Same price at any spend"],
   ["Amazon Ads: negatives, bids, budgets, harvests", "Yes", "Yes, one tap each, made in Amazon"],
   ["Seller Central: restock, Buy Box, suppressed listings", "Their Ava agent reports on sales and profit; restock actions not listed", "Included: restock plan created in Amazon in one tap"],
-  ["Amazon accounts", "Not stated on their pricing", "3 included (+$49/mo each), every marketplace, local currency"],
+  ["Amazon accounts", "Not stated on their pricing", "3 included (+$49/mo each), any marketplace DataDoe connects, local currency"],
   ["Your team", "Inside their platform (Orbit)", "Everyone approves, every approval named; nudges on iMessage, WhatsApp, Slack"],
   ["Autonomy", "Approve every move / inside guardrails / fully autonomous", "Same three levels. Starts on approve every move; the other two are opt-in, plus opt-in auto-undo when a change makes things worse"],
   ["Every change logged and measured", "Yes, with rollback triggers", "Yes: checked a week later, worked / flat / undone in one tap"],
   ["Ask your manager by text", "Their dashboard and agents", "Text me on iMessage, WhatsApp or @Rocco in Slack; answers from your account in seconds, reply YES to approve"],
-  ["Midday budget alerts", "Yes (budget pacing)", "Yes, every marketplace, by text or Slack"],
+  ["Midday budget alerts", "Yes (budget pacing)", "Yes, by text (Slack coming)"],
   ["Goal per product", "Yes (per ASIN)", "Yes: profit / balance / growth per product"],
   ["Sign-up", "Account at fullcircleorbit.com (their site: \"You'll create your account at fullcircleorbit.com\"), or book a demo", "Self-serve: Google → plan → connect Amazon, 2 minutes"],
   ["Try it", "First 30 days for $1", `${PLAN.guaranteeDays}-day full refund, one email`],

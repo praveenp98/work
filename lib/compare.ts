@@ -112,7 +112,7 @@ export const COMPETITORS: Competitor[] = [
     pickThem: ["You want a dedicated account manager on top of software", "You're a larger brand in Europe"],
     pickRocco: commonRocco,
     source: "2026 reviews checking BidX's pricing page (older listings show $295/mo)",
-    angle: "Less than half the entry price. No % of spend.", sub: "BidX starts around €495 a month plus a share of ad spend. Rocco is a flat price for ads and Seller Central, every marketplace, your whole team.",
+    angle: "Less than half the entry price. No % of spend.", sub: "BidX starts around €495 a month plus a share of ad spend. Rocco is a flat price for ads and Seller Central, any marketplace DataDoe connects, your whole team.",
   },
   {
     slug: "quartile", name: "Quartile", url: "https://quartile.com",

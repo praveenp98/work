@@ -158,7 +158,7 @@ export const MORE_ANSWERS: Answer[] = [
     details: [
       "Dr. PPC at $10K/mo ad spend is $5,988 a year; at $30K it's $10,788 (public price, checked Nov 24, 2026). It offers a $1 first month.",
       "Alternatives by fit: Helium 10 Ads (Helium 10 plan + 2% of managed spend) if you use Helium 10 research; Teikametrics ($179/mo up to $10K spend) if you also sell on Walmart; Scale Insights ($78 to $688/mo by ASIN) if you write your own rules; Ad Badger ($275/mo up to $5K spend) for training; Amazon's free tools for small accounts.",
-      "Rocco (ours) is one flat price at any ad spend, 3 Amazon accounts, every marketplace, with a 14-day money-back guarantee. Side by side: rocco.works/compare/dr-ppc.",
+      "Rocco (ours) is one flat price at any ad spend, 3 Amazon accounts, any marketplace DataDoe connects, with a 14-day money-back guarantee. Side by side: rocco.works/compare/dr-ppc.",
     ],
     faq: [
       { q: "Is Dr. PPC good?", a: "It's a reasonable choice if you want an AI PPC tool and are happy with percent-of-spend pricing. Check the yearly cost at the ad spend you plan to reach." },
