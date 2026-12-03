@@ -13,7 +13,8 @@ export interface Finding {
   restock?: { sku: string; asin: string; available: number; daily: number; suggest: number };
 }
 
-export type ProposalKind = "negative" | "harvest" | "bid" | "budget" | "placement" | "ads_down" | "structure";
+/** price / removal: reseller writes (lib/reseller.ts), logged in the change log, never graded against ad reports. */
+export type ProposalKind = "negative" | "harvest" | "bid" | "budget" | "placement" | "ads_down" | "structure" | "price" | "removal";
 
 export interface Metrics {
   spendPerDay: number;

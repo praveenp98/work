@@ -29,6 +29,7 @@ import { actor, peopleOf, roleOf } from "@/lib/team";
 import { slackConfigured } from "@/lib/slack";
 import { notFound } from "next/navigation";
 import { JobCards } from "@/components/dash/JobCards";
+import { ResellerJobs } from "@/components/dash/ResellerJobs";
 import { canRestock, sendToAmazonUrl } from "@/lib/restock";
 import { visitorPricing } from "@/lib/ppp-server";
 import { RememberTeam } from "@/components/dash/RememberTeam";
@@ -322,6 +323,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
 
       <div className="rd-grid">
         <div>
+          {paid && isDirect && account && <ResellerJobs token={token} account={account.id} cur={cur} />}
           {jobs.length > 0 ? <JobCards locked={audit ? { url: hireUrl(ws), price: PRICE.from, found: shownValue >= 1 ? `~${m(shownValue)}/mo` : undefined } : undefined} following={!ads ? undefined : (() => { const bs = brandSettings(ws, b.brand); const g = bs.mainGoal ?? "balance"; return `${g[0].toUpperCase()}${g.slice(1)} · ${Math.round((bs.targetAcos ?? 0.3) * 100)}% target ACoS${bs.monthlyAdBudget ? ` · ad budget cap ${m(bs.monthlyAdBudget)}/mo` : ""}${strategySet(ws.brands[b.brand]) ? "" : " (my defaults: set your strategy above)"}`; })()} week={{ ...week, cooling }} token={token} brand={b.brand} jobs={JSON.parse(localize(JSON.stringify(jobs), cur))} direct={isDirect} cur={cur} restock={isDirect && account && canRestock(account.country) ? { token, account: account.id, country: account.country, from: ws.shipFrom?.[account.id], sendUrl: sendToAmazonUrl(account.country), recent: (ws.restocks ?? []).filter((r) => r.account === account.id && Date.now() - new Date(r.at).getTime() < 7 * 86_400_000).map(({ id, at, status, items, name, by }) => ({ id, at, status, items, name, by })) } : undefined} /> : <div className="rd-empty"><b>Nothing worth changing today.</b><span>I&apos;ll check again tomorrow morning.</span></div>}
           {isDirect && ads && (
             <Link className="rd-tidy" href={`/w/${token}/tidy`}>

@@ -47,3 +47,5 @@ Once per account at connect: 2 DataDoe exports (Amazon's change history + campai
 - Verdict: **not cheaper** than DataDoe after the fixes (~$350–600/mo all-in for DataDoe), it's a competitor (they sell daily AI recommendations with approve/reject), and switching means rebuilding the connection, pulls and writes. Stay on DataDoe.
 
 **Instant first look (Nov 25):** one Listings export (~2 DataDoe tokens) + one AMAZON_LISTINGS_FIND read per connected account, cached 6 hours, at most 4 an hour per team. Runs for free audits too.
+
+**Reseller features (Dec 3, docs/RESELLER.md):** aged-stock and price columns ride the existing daily inventory export (0 extra tokens). Buy Box check = one read Action (0.5 token, +0.5 for break-even fees): once a morning for Rocco Reseller accounts (~15–30 tokens/month each), dashboard checks cached 6 h and capped at 8 reads a day per team. Sourcing check = 2 read Actions (1 token) per ≤ 50 ASINs, ≤ 10 a day per team. Each approved price change or removal order = one write Action (3 tokens). At 100 reseller accounts: ~3,000 tokens/month for checks (~$110 over the included 2,000 if nothing else used them) + 3 per approved change.

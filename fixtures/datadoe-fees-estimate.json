@@ -1,0 +1,408 @@
+{
+ "_note": "Real AMAZON_LISTINGS_FEES_ESTIMATE results (live reads, Dec 3 2026). Requests: ASIN 1950045226 at 21.21, SKU DHWJ at 15, ASIN B09CG5ZBRH (not sold by this account) at 20; isFBA true, USD, shipping 0.",
+ "status": "COMPLETED",
+ "result": {
+  "success": [
+   {
+    "index": 0,
+    "identifierType": "ASIN",
+    "identifier": "1950045226",
+    "status": "Success",
+    "timeOfFeesEstimation": "2026-12-03T11:56:46.000Z",
+    "totalFeesEstimate": {
+     "currencyCode": "USD",
+     "amount": 9.28
+    },
+    "feeDetails": [
+     {
+      "feeType": "ReferralFee",
+      "feeAmount": {
+       "currencyCode": "USD",
+       "amount": 3.18
+      },
+      "feePromotion": {
+       "currencyCode": "USD",
+       "amount": 0
+      },
+      "taxAmount": null,
+      "finalFee": {
+       "currencyCode": "USD",
+       "amount": 3.18
+      },
+      "includedFeeDetails": []
+     },
+     {
+      "feeType": "PerItemFee",
+      "feeAmount": {
+       "currencyCode": "USD",
+       "amount": 0
+      },
+      "feePromotion": {
+       "currencyCode": "USD",
+       "amount": 0
+      },
+      "taxAmount": null,
+      "finalFee": {
+       "currencyCode": "USD",
+       "amount": 0
+      },
+      "includedFeeDetails": []
+     },
+     {
+      "feeType": "VariableClosingFee",
+      "feeAmount": {
+       "currencyCode": "USD",
+       "amount": 0
+      },
+      "feePromotion": {
+       "currencyCode": "USD",
+       "amount": 0
+      },
+      "taxAmount": null,
+      "finalFee": {
+       "currencyCode": "USD",
+       "amount": 0
+      },
+      "includedFeeDetails": []
+     },
+     {
+      "feeType": "FBAFees",
+      "feeAmount": {
+       "currencyCode": "USD",
+       "amount": 6.1
+      },
+      "feePromotion": {
+       "currencyCode": "USD",
+       "amount": 0
+      },
+      "taxAmount": null,
+      "finalFee": {
+       "currencyCode": "USD",
+       "amount": 6.1
+      },
+      "includedFeeDetails": [
+       {
+        "feeType": "FBAWeightHandling",
+        "feeAmount": {
+         "currencyCode": "USD",
+         "amount": 0
+        },
+        "feePromotion": {
+         "currencyCode": "USD",
+         "amount": 0
+        },
+        "taxAmount": null,
+        "finalFee": {
+         "currencyCode": "USD",
+         "amount": 0
+        },
+        "includedFeeDetails": []
+       },
+       {
+        "feeType": "FBAOrderHandling",
+        "feeAmount": {
+         "currencyCode": "USD",
+         "amount": 0
+        },
+        "feePromotion": {
+         "currencyCode": "USD",
+         "amount": 0
+        },
+        "taxAmount": null,
+        "finalFee": {
+         "currencyCode": "USD",
+         "amount": 0
+        },
+        "includedFeeDetails": []
+       },
+       {
+        "feeType": "FBAPickAndPack",
+        "feeAmount": {
+         "currencyCode": "USD",
+         "amount": 6.1
+        },
+        "feePromotion": {
+         "currencyCode": "USD",
+         "amount": 0
+        },
+        "taxAmount": null,
+        "finalFee": {
+         "currencyCode": "USD",
+         "amount": 6.1
+        },
+        "includedFeeDetails": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "index": 1,
+    "identifierType": "SKU",
+    "identifier": "DHWJ",
+    "status": "Success",
+    "timeOfFeesEstimation": "2026-12-03T11:56:46.000Z",
+    "totalFeesEstimate": {
+     "currencyCode": "USD",
+     "amount": 7.78
+    },
+    "feeDetails": [
+     {
+      "feeType": "ReferralFee",
+      "feeAmount": {
+       "currencyCode": "USD",
+       "amount": 2.25
+      },
+      "feePromotion": {
+       "currencyCode": "USD",
+       "amount": 0
+      },
+      "taxAmount": null,
+      "finalFee": {
+       "currencyCode": "USD",
+       "amount": 2.25
+      },
+      "includedFeeDetails": []
+     },
+     {
+      "feeType": "PerItemFee",
+      "feeAmount": {
+       "currencyCode": "USD",
+       "amount": 0
+      },
+      "feePromotion": {
+       "currencyCode": "USD",
+       "amount": 0
+      },
+      "taxAmount": null,
+      "finalFee": {
+       "currencyCode": "USD",
+       "amount": 0
+      },
+      "includedFeeDetails": []
+     },
+     {
+      "feeType": "VariableClosingFee",
+      "feeAmount": {
+       "currencyCode": "USD",
+       "amount": 0
+      },
+      "feePromotion": {
+       "currencyCode": "USD",
+       "amount": 0
+      },
+      "taxAmount": null,
+      "finalFee": {
+       "currencyCode": "USD",
+       "amount": 0
+      },
+      "includedFeeDetails": []
+     },
+     {
+      "feeType": "FBAFees",
+      "feeAmount": {
+       "currencyCode": "USD",
+       "amount": 5.53
+      },
+      "feePromotion": {
+       "currencyCode": "USD",
+       "amount": 0
+      },
+      "taxAmount": null,
+      "finalFee": {
+       "currencyCode": "USD",
+       "amount": 5.53
+      },
+      "includedFeeDetails": [
+       {
+        "feeType": "FBAWeightHandling",
+        "feeAmount": {
+         "currencyCode": "USD",
+         "amount": 0
+        },
+        "feePromotion": {
+         "currencyCode": "USD",
+         "amount": 0
+        },
+        "taxAmount": null,
+        "finalFee": {
+         "currencyCode": "USD",
+         "amount": 0
+        },
+        "includedFeeDetails": []
+       },
+       {
+        "feeType": "FBAOrderHandling",
+        "feeAmount": {
+         "currencyCode": "USD",
+         "amount": 0
+        },
+        "feePromotion": {
+         "currencyCode": "USD",
+         "amount": 0
+        },
+        "taxAmount": null,
+        "finalFee": {
+         "currencyCode": "USD",
+         "amount": 0
+        },
+        "includedFeeDetails": []
+       },
+       {
+        "feeType": "FBAPickAndPack",
+        "feeAmount": {
+         "currencyCode": "USD",
+         "amount": 5.53
+        },
+        "feePromotion": {
+         "currencyCode": "USD",
+         "amount": 0
+        },
+        "taxAmount": null,
+        "finalFee": {
+         "currencyCode": "USD",
+         "amount": 5.53
+        },
+        "includedFeeDetails": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "index": 2,
+    "identifierType": "ASIN",
+    "identifier": "B09CG5ZBRH",
+    "status": "Success",
+    "timeOfFeesEstimation": "2026-12-03T11:59:05.000Z",
+    "totalFeesEstimate": {
+     "currencyCode": "USD",
+     "amount": 9.51
+    },
+    "feeDetails": [
+     {
+      "feeType": "ReferralFee",
+      "feeAmount": {
+       "currencyCode": "USD",
+       "amount": 3
+      },
+      "feePromotion": {
+       "currencyCode": "USD",
+       "amount": 0
+      },
+      "taxAmount": null,
+      "finalFee": {
+       "currencyCode": "USD",
+       "amount": 3
+      },
+      "includedFeeDetails": []
+     },
+     {
+      "feeType": "PerItemFee",
+      "feeAmount": {
+       "currencyCode": "USD",
+       "amount": 0
+      },
+      "feePromotion": {
+       "currencyCode": "USD",
+       "amount": 0
+      },
+      "taxAmount": null,
+      "finalFee": {
+       "currencyCode": "USD",
+       "amount": 0
+      },
+      "includedFeeDetails": []
+     },
+     {
+      "feeType": "VariableClosingFee",
+      "feeAmount": {
+       "currencyCode": "USD",
+       "amount": 0
+      },
+      "feePromotion": {
+       "currencyCode": "USD",
+       "amount": 0
+      },
+      "taxAmount": null,
+      "finalFee": {
+       "currencyCode": "USD",
+       "amount": 0
+      },
+      "includedFeeDetails": []
+     },
+     {
+      "feeType": "FBAFees",
+      "feeAmount": {
+       "currencyCode": "USD",
+       "amount": 6.51
+      },
+      "feePromotion": {
+       "currencyCode": "USD",
+       "amount": 0
+      },
+      "taxAmount": null,
+      "finalFee": {
+       "currencyCode": "USD",
+       "amount": 6.51
+      },
+      "includedFeeDetails": [
+       {
+        "feeType": "FBAWeightHandling",
+        "feeAmount": {
+         "currencyCode": "USD",
+         "amount": 0
+        },
+        "feePromotion": {
+         "currencyCode": "USD",
+         "amount": 0
+        },
+        "taxAmount": null,
+        "finalFee": {
+         "currencyCode": "USD",
+         "amount": 0
+        },
+        "includedFeeDetails": []
+       },
+       {
+        "feeType": "FBAOrderHandling",
+        "feeAmount": {
+         "currencyCode": "USD",
+         "amount": 0
+        },
+        "feePromotion": {
+         "currencyCode": "USD",
+         "amount": 0
+        },
+        "taxAmount": null,
+        "finalFee": {
+         "currencyCode": "USD",
+         "amount": 0
+        },
+        "includedFeeDetails": []
+       },
+       {
+        "feeType": "FBAPickAndPack",
+        "feeAmount": {
+         "currencyCode": "USD",
+         "amount": 6.51
+        },
+        "feePromotion": {
+         "currencyCode": "USD",
+         "amount": 0
+        },
+        "taxAmount": null,
+        "finalFee": {
+         "currencyCode": "USD",
+         "amount": 6.51
+        },
+        "includedFeeDetails": []
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "error": []
+ }
+}

@@ -1,5 +1,6 @@
 import { runAction } from "./datadoe";
 import { adsState } from "./stock-ads";
+import { priceBody } from "./reseller";
 import type { Proposal } from "./rules/types";
 import type { Action } from "./store/types";
 
@@ -8,6 +9,7 @@ import type { Action } from "./store/types";
  *  - budget → the campaign's previous daily budget (exact)
  *  - bid    → the target's previous cost per click (the price it was paying before the change)
  *  - low-stock ad pause → the same ads back on
+ *  - price (reseller Buy Box match / aged price drop) → the SKU's old listing price
  * Negatives and new campaigns aren't reversible here yet (Amazon's IDs for what we created aren't stored): steps only.
  */
 export interface UndoPlan { type: string; details: Record<string, unknown[]>; back: string }
@@ -21,6 +23,11 @@ export function reversePlan(p: Proposal): UndoPlan | null {
   if (p.kind === "bid" && ids.keywordId && typeof p.current === "number" && p.current > 0.02) {
     const v = Math.round(p.current * 100) / 100;
     return { type: "AMAZON_ADS_TARGETS_UPDATE", details: { targets: [{ targetId: ids.keywordId, adProduct: "SPONSORED_PRODUCTS", bid: v }] }, back: `bid back to $${v.toFixed(2)}` };
+  }
+  if (p.kind === "price" && typeof p.current === "number" && p.current > 0 && p.target) {
+    // Reseller Buy Box match / aged price drop (lib/reseller.ts): the SKU's old listing price.
+    const v = Math.round(p.current * 100) / 100;
+    return { type: "AMAZON_LISTINGS_PRICING_UPDATE", details: priceBody(p.target, v), back: `price back to ${v.toFixed(2)}` };
   }
   if (p.kind === "ads_down" && ids.adIds?.length) {
     return { type: "AMAZON_ADS_ADS_UPDATE", details: adsState(ids.adIds, "ENABLED"), back: `${ids.adIds.length} ad${ids.adIds.length === 1 ? "" : "s"} back on` };
