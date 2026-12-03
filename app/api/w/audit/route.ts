@@ -5,7 +5,7 @@ import { clientIp, fromOurSite, looksLikeBot } from "@/lib/human";
 import { allowShared } from "@/lib/limits";
 import { SITE } from "@/lib/site";
 import { getStore } from "@/lib/store";
-import { identifyServer, trackServer } from "@/lib/track-server";
+import { hostOf, identifyServer, planOf, trackServer } from "@/lib/track-server";
 import { loadWorkspace } from "@/lib/workspace";
 
 /**
@@ -28,6 +28,6 @@ export async function POST(req: Request) {
   startAudit(ws);
   await store.saveWorkspace(ws);
   identifyServer(req.headers.get("cookie"), ws.id);
-  trackServer(ws.id, "audit_started", { method: "dashboard" });
+  trackServer(ws.id, "audit_started", { method: "dashboard", host: hostOf(req), plan: planOf(ws) });
   return NextResponse.json({ ok: true });
 }

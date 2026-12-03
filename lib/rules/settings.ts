@@ -37,3 +37,13 @@ export const DEFAULT_SETTINGS: RoastSettings = {
   bidCap: 0.2,
   lagDays: 3,
 };
+
+/**
+ * Break-even ACoS = the seller's margin before ad costs (price minus product cost, Amazon fees and shipping, as a share
+ * of price): at that ACoS one sale's ad cost eats the whole margin. With no margin given, Rocco assumes 1.5× the target
+ * ACoS (30% → 45%). Margin is in percent (40 = 40%); out-of-range input falls back to the estimate.
+ */
+export function breakevenOf(targetAcos: number, marginPct?: number | null): { acos: number; fromMargin: boolean } {
+  if (typeof marginPct === "number" && Number.isFinite(marginPct) && marginPct > 0 && marginPct <= 95) return { acos: marginPct / 100, fromMargin: true };
+  return { acos: targetAcos * 1.5, fromMargin: false };
+}

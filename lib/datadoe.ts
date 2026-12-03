@@ -94,12 +94,14 @@ export function findId(x: unknown, key: string): string | undefined {
  */
 /**
  * DataDoe accepts idempotency keys of letters, digits and : _ . - only (a SKU with a space or "+" got a 400). Other
- * characters become "-", plus a short hash of the original so two different SKUs never share a key. Same input →
- * same key, so retries stay safe.
+ * characters become "-", plus a short hash of the original so two different SKUs never share a key. Keys over 120
+ * characters are cut and hashed too (cutting alone made "...:verify" and the live write share one key). Same input →
+ * same key, so retries stay safe. Every DataDoe call with a key goes through runAction, which applies this.
  */
+export const IDEM_MAX = 120;
 export function idemKey(k: string): string {
   const clean = k.replace(/[^A-Za-z0-9:_.-]/g, "-");
-  if (clean === k) return k.slice(0, 120);
+  if (clean === k && k.length <= IDEM_MAX) return k;
   let h = 0x811c9dc5;
   for (let i = 0; i < k.length; i++) h = Math.imul(h ^ k.charCodeAt(i), 0x01000193) >>> 0;
   return `${clean.slice(0, 111)}.${h.toString(36)}`;

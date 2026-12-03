@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { countFrame } from "@/lib/countup";
 
 /** Animated number that counts up when it first scrolls into view. */
 export function CountUp({ value, prefix = "", suffix = "", duration = 1400, decimals = 0 }: { value: number; prefix?: string; suffix?: string; duration?: number; decimals?: number }) {
@@ -16,12 +17,10 @@ export function CountUp({ value, prefix = "", suffix = "", duration = 1400, deci
       const start = performance.now();
       const a = from.current;
       const tick = (t: number) => {
-        const p = Math.min(1, (t - start) / duration);
-        const eased = 1 - Math.pow(1 - p, 3);
-        const v = a + (value - a) * eased;
-        setN(v);
-        from.current = v;
-        if (p < 1) raf = requestAnimationFrame(tick);
+        const f = countFrame(a, value, start, t, duration); // clamped: never below the start or past the target
+        setN(f.value);
+        from.current = f.value;
+        if (!f.done) raf = requestAnimationFrame(tick);
       };
       raf = requestAnimationFrame(tick);
     };

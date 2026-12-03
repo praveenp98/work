@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import { track } from "@/lib/analytics";
 import { LoadingText } from "@/components/LoadingText";
 import type { JobItem } from "@/lib/jobs";
 import type { Owner, ShipFrom } from "@/lib/restock";
@@ -36,7 +35,6 @@ export function RestockPanel({ ctx, items }: { ctx: RestockCtx; items: JobItem[]
 
   async function create() {
     setBusy(true); setErr("");
-    track("job_approved", { kind: "restock", changes: rows.length, mode: "restock" });
     const d = await post({ t: ctx.token, account: ctx.account, items: rows.map((r) => ({ sku: r.sku, qty: qty[r.sku!] ?? 0 })), ...(editing ? { address: from } : {}) });
     setBusy(false);
     if (d.needAddress) { setEditing(true); setErr(d.error); return; }

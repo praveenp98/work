@@ -40,7 +40,7 @@ import { StartSteps } from "@/components/start/StartSteps";
 import { accessOf, trialHoursLeft } from "@/lib/access";
 import { AuditBanner, AuditStart } from "@/components/dash/Audit";
 import { auditOf, canStartAudit } from "@/lib/free-audit";
-import { trackServer } from "@/lib/track-server";
+import { hostOf, planOf, trackServer } from "@/lib/track-server";
 import { REPORT_HELP } from "@/lib/analyze";
 import { datadoeOn, getAccount, loadStatus } from "@/lib/datadoe";
 import { howTo } from "@/lib/howto";
@@ -150,7 +150,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     return (
       <section className="rc-page">
         <RememberTeam t={token} />
-        <IdentifyTeam team={ws.id} paid={paid} accounts={accounts.length} />
+        <IdentifyTeam team={ws.id} paid={paid} accounts={accounts.length} plan={planOf(ws)} />
         {access === "none" || (audit && !audit.active && !accounts.length) ? <>
           <HireCard url={hireUrl(ws, "annual")} monthlyUrl={hireUrl(ws, "monthly")} where={await visitorPricing()} />
           {direct && canStartAudit(ws) && <AuditStart token={token} />}
@@ -236,8 +236,23 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const shownValue = shown.reduce((t, p) => t + p.valueMonthly, 0);
   // Approve-by-text unlocks once they've looked at today's work here (not before).
   // Free audit: the first time its real jobs are shown (funnel: audit_ready).
-  if (audit && jobs.length && !ws.audit?.readyAt) { const at = new Date().toISOString(); after(async () => { const f = await store.getWorkspaceById(ws.id); if (f?.audit && !f.audit.readyAt) { f.audit = { ...f.audit, readyAt: at }; await store.saveWorkspace(f); trackServer(ws.id, "audit_ready", { jobs: jobs.length }); } }); }
-  if (paid && jobs.length && !ws.seenJobsAt) { const seen = new Date().toISOString(); after(async () => { const f = await store.getWorkspaceById(ws.id); if (f && !f.seenJobsAt) { f.seenJobsAt = seen; await store.saveWorkspace(f); } }); }
+  // first_job_shown: once per team, the first time Today shows at least one job (flag on the workspace dedupes it).
+  // One after() for all three flags so they never overwrite each other.
+  if (jobs.length && ((audit && !ws.audit?.readyAt) || (paid && !ws.seenJobsAt) || !ws.firstJobShownAt)) {
+    const at = new Date().toISOString(), host = hostOf(await headers());
+    after(async () => {
+      const f = await store.getWorkspaceById(ws.id);
+      if (!f) return;
+      let dirty = false, ready = false, first = false;
+      if (audit && f.audit && !f.audit.readyAt) { f.audit = { ...f.audit, readyAt: at }; dirty = ready = true; }
+      if (paid && !f.seenJobsAt) { f.seenJobsAt = at; dirty = true; }
+      if (!f.firstJobShownAt) { f.firstJobShownAt = at; dirty = first = true; }
+      if (!dirty) return;
+      await store.saveWorkspace(f);
+      if (ready) trackServer(ws.id, "audit_ready", { jobs: jobs.length });
+      if (first) trackServer(ws.id, "first_job_shown", { jobs: jobs.length, audit: !!audit, host, plan: planOf(f) });
+    });
+  }
   const isDirect = direct && !!ws.amazon?.accounts?.length; // Rocco makes the changes in Amazon (DataDoe); else exact steps
   const coming = actions.filter((a) => a.status === "applied" || a.status === "not_enough_data").sort((x, y) => x.followUpAt.localeCompare(y.followUpAt)).slice(0, 4);
   const recent = actions.filter((a) => a.result).slice(0, 4);
@@ -273,7 +288,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   return (
     <section className="rd">
       <RememberTeam t={token} />
-      <IdentifyTeam team={ws.id} paid={paid} accounts={accounts.length} />
+      <IdentifyTeam team={ws.id} paid={paid} accounts={accounts.length} plan={planOf(ws)} />
       <header className="rd-bar">
         <div className="rd-acct">
           <span className="rd-dot" aria-hidden />

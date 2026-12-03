@@ -10,7 +10,11 @@ export function Analytics({ apiKey, uiHost }: { apiKey?: string; uiHost?: string
   // During render (before any effect on the page runs), so page-level events find the key.
   configureAnalytics(apiKey, uiHost);
   const path = usePathname() ?? "/";
-  useEffect(() => { trackPage(path); }, [path]);
+  useEffect(() => {
+    trackPage(path);
+    // Rocco Reseller landing page (fired here so app/reseller stays untouched; host is on every event).
+    if (path === "/reseller") track("reseller_page_viewed", { plan: "reseller", soon: new URLSearchParams(window.location.search).get("soon") === "1" });
+  }, [path]);
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       const t = e.target as HTMLElement | null;
@@ -32,7 +36,8 @@ export function Analytics({ apiKey, uiHost }: { apiKey?: string; uiHost?: string
 }
 
 /** On a team's own pages: link this browser to the team so server-side events join the same person. */
-export function IdentifyTeam({ team, paid, accounts }: { team: string; paid: boolean; accounts: number }) {
-  useEffect(() => { identifyTeam(team, { paid, accounts }); }, [team, paid, accounts]);
+export function IdentifyTeam({ team, paid, accounts, plan }: { team: string; paid: boolean; accounts: number; plan?: "hire" | "reseller" }) {
+  useEffect(() => { identifyTeam(team, { paid, accounts, plan }); }, [team, paid, accounts, plan]);
   return null;
 }
+
