@@ -31,6 +31,8 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 - Praveen will need: two new Dodo products + env vars DODO_PRODUCT_RESELLER_MONTHLY / _ANNUAL; DataDoe Actions on for LISTINGS_PRICING_UPDATE and FBA_REMOVAL_ORDERS_ADD.
 
 ## 2026-12-03 · Praveen's full review: answers, fixes in progress, drafts
+- **Merged and pushed:** fixes 7–15 + 25–26 (431 tests) and Reseller 17–20 (462 tests, build clean). Marketplace claims everywhere now say changes are verified live in the US only. /reseller no longer says removal orders can be undone.
+- **Needs Praveen:** decide which account powers the free sourcing tool (`ROCCO_PUBLIC_SOURCING_ACCOUNT`; it uses that account's Amazon quota); review drafts in docs/DRAFTS-DEC3.md + repricer copy in docs/RESELLER.md; save the PostHog internal filter (docs/ANALYTICS.md); insights broken down by `plan` on purchase_completed must switch to `billing`.
 - Answers to Q1–6 given in chat (facts from code + Supabase): only live change on record = Nov 25 ad pause (58 ads, Habit Nest US, approved by Praveen) + Nov 17 negative test. No live price change, removal order, shipment plan, listing or A+ write yet.
 - Two helpers: (A) bugs 7–15, marketplace/listing claims, analytics 25–26; (B) Reseller 17–20 (repricer read-only mode, bulk approve, min/max rules + CSV, free sourcing tool, Reseller-intent free audit).
 - Drafts (16, 22, 23, 24) and recommendations (21) in docs/DRAFTS-DEC3.md: not published.
