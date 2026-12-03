@@ -12,6 +12,8 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 ## 2026-12-03 · STATUS SNAPSHOT (read this first)
 **Live on rocco.works:** Hire Rocco $2,790/yr or $279/mo, flat (no price ladder), 14-day money-back guarantee; free read-only audit before paying (one Amazon account, one pull, instant first look in ~15 s, 14 days); partner program at 20% of the first payment; dashboard reworked per Praveen's fix list (measured value first, ROI at the real plan price, net-profit estimates, brand keywords protected, 7-day cooldown, live job counts, honest growth %, strategy first); exact search-to-product links; one-tap pause of out-of-stock ads with undo; Account page with delete; PostHog identity, internal switch and full funnel events.
 
+**Already set in Vercel (checked Dec 3, names only):** Dodo API key, webhook secret, annual + monthly + extra-account products; DataDoe, Anthropic, Google sign-in, Supabase, PostHog, LoopMessage, cron secret. Missing: HIGGSFIELD_KEY, reseller products.
+
 **Waiting on Praveen**
 1. Supabase: migration 007 (free audits). (006 partners: done.)
 2. Dodo product descriptions: say 14-day guarantee.
