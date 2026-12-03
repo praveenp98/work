@@ -154,8 +154,11 @@ export async function listReferrals(): Promise<{ referrals: Referral[]; ok: bool
 export interface Sale { partner: string; workspaceId: string; paymentId?: string | null; plan: "annual" | "monthly"; amountUsd: number; currency?: string | null; paidAt: string }
 
 /**
- * A team that came from a partner paid (called from lib/billing.ts on a succeeded payment). One row per team: the
- * first payment. Replays and renewals are ignored. Only codes that belong to a partner are recorded.
+ * A team that came from a partner paid (called from lib/billing.ts on a succeeded payment).
+ * The offer is 20% of every payment for as long as the referred seller stays a paying customer.
+ * This function still stores one row per team and ignores replays and renewals. Later payments are not
+ * recorded here, so do not treat a missing renewal row as "no commission owed". Only codes that belong
+ * to a partner are recorded.
  */
 export async function recordReferral(s: Sale): Promise<"recorded" | "duplicate" | "unknown_partner" | "failed"> {
   try {

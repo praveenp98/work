@@ -8,7 +8,7 @@ Build the partner program pages and referral tracking for rocco.works. Read `CLA
 
 ## Goal
 
-Partners (small Amazon ads freelancers and agencies, non-competing seller tools, seller community and newsletter owners) send US Amazon sellers to Rocco. A partner earns a share of the seller's first payment, paid by Praveen by hand after the 14-day money-back period. Partners apply, Praveen approves each one, and every sale is tracked to the partner who sent it.
+Partners (small Amazon ads freelancers and agencies, non-competing seller tools, seller community and newsletter owners) send US Amazon sellers to Rocco. A partner earns 20% of every payment, for as long as the referred seller stays a paying customer, paid by Praveen by hand after the 14-day money-back period. Partners apply, Praveen approves each one, and every sale is tracked to the partner who sent it.
 
 ## Pages (keep it to these; no page per partner type unless listed)
 
@@ -24,7 +24,7 @@ All copy for these pages lives in one data file (`lib/partners.ts`), rendered by
 
 ## The offer (config, not hard-coded)
 
-- `PARTNER_SHARE` constant in `lib/partners.ts`, default `0.30` of the first payment. Praveen hasn't confirmed 30%: put a `// TODO(Praveen): confirm` next to it and show the value from the constant on every page.
+- `PARTNER_SHARE` constant in `lib/partners.ts` is `0.20` (Praveen, Nov 25). The share is recurring: 20% of every payment for as long as the referred seller stays a paying customer (Praveen, Dec 3). Show the value from the constant on every page.
 - Paid only after the seller is past the 14-day guarantee and hasn't refunded. Paid by Praveen by Wise or PayPal. Say this plainly on the pages.
 - No upfront fees, no paid posts, no retainers.
 
@@ -65,6 +65,6 @@ All copy for these pages lives in one data file (`lib/partners.ts`), rendered by
 
 ## Ask Praveen before
 
-- Changing the 30% default or anything about pricing.
+- Changing the 20% recurring share or anything about pricing.
 - Showing any partner's name or logo.
 - Sending any email to partners or leads.

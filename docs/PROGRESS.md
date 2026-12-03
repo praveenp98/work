@@ -4,6 +4,11 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## 2026-12-03 · Partner commission copy: 20% recurring
+- Praveen confirmed the partner offer is **20% of every payment for as long as the referred seller stays a paying customer**, not 20% of the first payment only. Copy updated in `lib/partners.ts` (offer line, FAQ, meta/OG, which also feeds llms.txt and the WebPage JSON-LD), `components/partners/Parts.tsx`, `/admin/partners`, `docs/PARTNERSHIPS.md`, `docs/PARTNER-PAGES-PROMPT.md`, `CLAUDE.md`. The worked examples in PARTNERSHIPS.md that said $837 / $84 were the old 30% math; they now match 20% ($558 a year, about $56 a month).
+- **Flag, not built:** `lib/billing.ts` / `recordReferral` still write one `partner_referrals` row per team and ignore renewals (`workspace_id` is unique). Later payments are not listed for payout, and no renewal payout date was invented. Cookie window (60 days), first-partner-wins, and "due after the guarantee" are unchanged. `docs/PARTNERSHIPS.md` still says "Paid by Praveen after day 8", which does not match the 14-day guarantee the code uses; left as written.
+- Marketing cost this session: $0.
+
 ## 2026-12-03 · Rocco Agency live
 - Merged the agency build (tier "agency", seats, /agency with seat calculator, add-on accounts, "Prepared by" on client reports). Six Dodo products created via API; IDs set in Vercel (Production).
 - Agency checkout switched to Dodo Checkout Sessions (`/api/checkout/agency` → `POST /checkouts` with product_cart quantity = accounts), because Dodo's docs don't confirm `quantity` on static /buy links. API accepted a 12-account session. Still to see once: the hosted checkout total = accounts × price.
@@ -65,7 +70,7 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 - Drafts (16, 22, 23, 24) and recommendations (21) in docs/DRAFTS-DEC3.md: not published.
 
 ## 2026-12-03 · STATUS SNAPSHOT (read this first)
-**Live on rocco.works:** Hire Rocco $2,790/yr or $279/mo, flat (no price ladder), 14-day money-back guarantee; free read-only audit before paying (one Amazon account, one pull, instant first look in ~15 s, 14 days); partner program at 20% of the first payment; dashboard reworked per Praveen's fix list (measured value first, ROI at the real plan price, net-profit estimates, brand keywords protected, 7-day cooldown, live job counts, honest growth %, strategy first); exact search-to-product links; one-tap pause of out-of-stock ads with undo; Account page with delete; PostHog identity, internal switch and full funnel events.
+**Live on rocco.works:** Hire Rocco $2,790/yr or $279/mo, flat (no price ladder), 14-day money-back guarantee; free read-only audit before paying (one Amazon account, one pull, instant first look in ~15 s, 14 days); partner program at 20% of every payment for as long as the referred seller stays a paying customer (billing still records the first payment only); dashboard reworked per Praveen's fix list (measured value first, ROI at the real plan price, net-profit estimates, brand keywords protected, 7-day cooldown, live job counts, honest growth %, strategy first); exact search-to-product links; one-tap pause of out-of-stock ads with undo; Account page with delete; PostHog identity, internal switch and full funnel events.
 
 **Already set in Vercel (checked Dec 3, names only):** Dodo API key, webhook secret, annual + monthly + extra-account products; DataDoe, Anthropic, Google sign-in, Supabase, PostHog, LoopMessage, cron secret. Missing: HIGGSFIELD_KEY, reseller products.
 
@@ -197,7 +202,7 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 ## 2026-11-25 · Partner program pages + referral tracking
 - Pages (static, one data file `lib/partners.ts`, shared components in `components/partners/`): `/partners` (hub, offer, payouts, link rules, FAQ, apply form), `/partners/agencies` (daily account work, trial on one client with permission, Agency Audit as client reporting), `/partners/tools` (guide together, partner-page spots, referral share), `/partners/communities` (free money leak check + share). In sitemap, llms.txt and the footer. `/p/[code]`: "<name> recommends Rocco", noindex, canonical `/`, approved codes only, else redirect home.
 - Offer from `PARTNER_SHARE` = 0.30 (**TODO Praveen: confirm**), shown as a percent with worked amounts computed from $2,790 / $279. Paid by hand (Wise/PayPal) after the 7-day guarantee, never on refunds.
-- Tracking: `proxy.ts` sets `rocco_partner` (60 days, first wins, approved only) from `/p/<code>` or `?partner=`; the code goes on the team and into Dodo checkout as `metadata_partner` (yearly + monthly); `lib/billing.ts` writes one `partner_referrals` row per team on the first payment and voids it on refund. /admin/funnel source `partner:<code>`. PostHog: partner_landing_viewed, partner_applied, partner_checkout_started, partner_sale.
+- Tracking: `proxy.ts` sets `rocco_partner` (60 days, first wins, approved only) from `/p/<code>` or `?partner=`; the code goes on the team and into Dodo checkout as `metadata_partner` (yearly + monthly); `lib/billing.ts` writes one `partner_referrals` row per team on the first payment and voids it on refund. /admin/funnel source `partner:<code>`. PostHog: partner_landing_viewed, partner_applied, partner_checkout_started, partner_sale. (Log of that day's build. The offer is 20% recurring as of Dec 3; the one-row-per-team behavior is still what the code does.)
 - `/admin/partners`: approve (creates the code) / pause, referrals, payouts due, Mark paid (amount + date), reminder to log each payout as a marketing cost.
 - Migration `supabase/migrations/006_partners.sql` (partners, partner_referrals, rocco_funnel with partner source; also in setup.sql). **Praveen: run it in Supabase before the first partner.**
 - Tests 341 (18 new, incl. a Dodo webhook fixture with `partner` in metadata). Copy lint clean. Partner pages ship about 1.8 KB gzip of JS more than the site-wide baseline (the apply form) and less than /pricing.
@@ -264,7 +269,7 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 ---
 
 ## 2026-11-25 · Partnerships plan
-- `docs/PARTNERSHIPS.md`: one offer (30% of the first payment, paid after the 7-day guarantee, logged as marketing cost), partner types in order (small US-seller PPC freelancers/agencies, warm network, non-competing seller tools incl. DataDoe, community owners, courses, Higgsfield content), how to find 30 targets, 10 personal messages a day, tracking with a code per partner.
+- `docs/PARTNERSHIPS.md`: one offer (30% of the first payment, paid after the 7-day guarantee, logged as marketing cost), partner types in order (small US-seller PPC freelancers/agencies, warm network, non-competing seller tools incl. DataDoe, community owners, courses, Higgsfield content), how to find 30 targets, 10 personal messages a day, tracking with a code per partner. (Draft terms that day. Live offer since Dec 3: 20% of every payment for as long as the referred seller stays a paying customer.)
 - Next: Praveen builds the target sheet and starts messaging today. Check that a Dodo discount code or ?ref= link shows up in Dodo and /admin/funnel before the first partner goes live.
 
 ## 2026-11-25 · Asked: a deal with Higgsfield

@@ -4,15 +4,15 @@ Rocco has no audience. Partners do. The plan: find people US Amazon sellers alre
 
 ## The offer (one, simple)
 
-- **20% of the first payment** for every seller a partner sends who stays past the 14-day guarantee.
-  - Yearly plan (2,790) → partner gets about 837. Rocco keeps about 1,950.
-  - Monthly plan (279) → partner gets about 84.
+- **20% of every payment, for as long as the referred seller stays a paying customer**, for every seller a partner sends who stays past the 14-day guarantee.
+  - Yearly plan ($2,790 each year) → partner gets $558 on each yearly payment. Rocco keeps $2,232 of that payment.
+  - Monthly plan ($279 each month) → partner gets about $56 on each monthly payment (the pages round $55.80 to $56).
 - Paid by Praveen after day 8, by Wise or PayPal. **Every payout is a marketing cost: log it** (hard rule 4).
 - The partner's sellers get something too: the free tools, and a partner code so the partner can see who came from them.
 - Agencies can also use Rocco on their own clients (see "agencies" below).
 - No retainers, no upfront fees, no paid posts before a sale. Anything paid upfront is ad spend and comes off profit.
 
-Why 20% of the first payment: big enough to matter for a yearly sale, small enough that each sale is still clearly profitable, and simple to explain in one line. Change it only after the first 5 partners.
+Why 20% recurring: big enough to matter on a yearly plan, small enough that each payment is still clearly profitable, and simple to explain in one line. Change it only after the first 5 partners.
 
 ## Who to partner with (in order)
 
@@ -49,7 +49,7 @@ Keep a list in a sheet: name, type, link, why them, date contacted, reply, next 
 No template blast. Each message is personal and short:
 1. Something specific you noticed about them (a post, a client type, a tool they use).
 2. One line on what Rocco does for *their* sellers or *their* time.
-3. The offer in one line (20% of the first payment, or a free trial on one client).
+3. The offer in one line (20% of every payment for as long as the seller stays a paying customer, or a free trial on one client).
 4. One easy ask: "worth a 10-minute look at the demo?" with the demo video link.
 
 10 personal messages a day for 10 days = 100 conversations. Expect 10 to 20 replies and 3 to 6 real partners. Follow up once after 3 days, then stop.
@@ -62,7 +62,7 @@ How a sale is tracked:
 1. A seller opens `rocco.works/p/<code>` or any page with `?partner=<code>`. `proxy.ts` sets the first-party cookie `rocco_partner` (httpOnly, 60 days) only if the code belongs to an approved partner, and never replaces an existing one (first partner wins). `?partner=` links redirect to the clean URL.
 2. When the seller signs up (Google, the Hire sheet, or their Rocco page), the code is saved on the team (`workspace.partner`), only before the first payment.
 3. Both checkout links (yearly and monthly, `hireUrl`) carry it to Dodo as `metadata_partner` → `metadata.partner` on the payment and subscription. Not `ref`: that key is the workspace id.
-4. The Dodo webhook (and /welcome) run `lib/billing.ts`: on a succeeded payment it keeps the code on the team and writes one `partner_referrals` row per team (payment id, plan, USD amount, paid_at, guarantee_ends_at = paid_at + 14 days (GUARANTEE_DAYS), payout `due`). Replays and renewals are ignored. A refund or dispute marks the row refunded and the payout `void`.
+4. The Dodo webhook (and /welcome) run `lib/billing.ts`: on a succeeded payment it keeps the code on the team and writes one `partner_referrals` row per team (payment id, plan, USD amount, paid_at, guarantee_ends_at = paid_at + 14 days (GUARANTEE_DAYS), payout `due`). Replays and renewals are ignored by the code. **Flag (Dec 3):** the offer is 20% recurring for as long as the seller stays, but this table still stores the first payment only. Later payments are not listed, and no new payout timing was invented for them. A refund or dispute marks the stored row refunded and the payout `void`.
 5. /admin/funnel shows the visits, checkouts and sales under `partner:<code>`. PostHog gets `partner_landing_viewed`, `partner_applied`, `partner_checkout_started`, `partner_sale` (with the code).
 
 Supabase: run `supabase/migrations/006_partners.sql` (also appended to `supabase/setup.sql`) before the first partner goes live. Until then applications still land in /admin/leads as `partner-apply`, but no codes or referrals are stored.

@@ -13,8 +13,8 @@ export { GUARANTEE_DAYS };
  * "Could I Fire My Agency?" tool from a partner page.
  */
 
-/** Share of the seller's first payment paid to the partner. */
-export const PARTNER_SHARE = 0.2; // Praveen confirmed 20% (Nov 25, 2026)
+/** Share of each payment from a referred seller, for as long as they stay a paying customer. */
+export const PARTNER_SHARE = 0.2; // Praveen confirmed 20% (Nov 25, 2026); recurring for as long as the seller stays (Dec 3, 2026)
 /** How long a referral cookie lasts. */
 export const COOKIE_DAYS = 60;
 export const PARTNER_COOKIE = "rocco_partner";
@@ -39,7 +39,7 @@ export const EXAMPLE = {
   yearlyPayout: usd(payoutFor(PLAN.annualCents / 100)),
   monthlyPayout: usd(payoutFor(PLAN.monthlyCents / 100)),
 };
-export const OFFER_LINE = `${sharePct()} of the seller's first payment: ${EXAMPLE.yearlyPayout} on a yearly plan (${EXAMPLE.yearly}), ${EXAMPLE.monthlyPayout} on a monthly plan (${EXAMPLE.monthly}).`;
+export const OFFER_LINE = `${sharePct()} of every payment, for as long as the referred seller stays a paying customer: ${EXAMPLE.yearlyPayout} on each yearly payment (${EXAMPLE.yearly}), ${EXAMPLE.monthlyPayout} on each monthly payment (${EXAMPLE.monthly}).`;
 export const PAYOUT_LINE = `Paid by Praveen (Rocco's founder) by Wise or PayPal, once the seller is past the ${GUARANTEE_DAYS}-day money-back guarantee and hasn't asked for a refund.`;
 
 // ── Codes, cookie, payouts (pure, tested in lib/partners.test.ts) ───────────────────────────────────────────
@@ -127,7 +127,7 @@ export const LINK_RULES = [
 ];
 
 export const BASE_FAQ: QA[] = [
-  { q: "How much do I earn?", a: `${OFFER_LINE} One payout per seller, on their first payment.` },
+  { q: "How much do I earn?", a: `${OFFER_LINE} The same share on every later payment, until they stop paying.` },
   { q: "When and how am I paid?", a: `${PAYOUT_LINE} You get a note with the seller's plan and the amount.` },
   { q: "Does it cost anything to join?", a: "No. No fees, no paid posts, no retainers, no minimums." },
   { q: "How is a sale tracked to me?", a: `Your link (rocco.works/p/your-code, or any rocco.works page with ?partner=your-code) sets a first-party cookie for ${COOKIE_DAYS} days. If the seller hires Rocco in that time, the code goes into the checkout and the sale is tagged to you. If two partners send the same seller, the first one wins.` },
@@ -161,7 +161,7 @@ export const HUB: PartnerPageCopy = {
   path: "/partners",
   nav: "Overview",
   metaTitle: "Partner program: earn a share of every seller you send",
-  metaDescription: `Send US Amazon sellers to Rocco and earn ${sharePct()} of their first payment, paid after the ${GUARANTEE_DAYS}-day guarantee. For ads freelancers, agencies, seller tools and community owners. No fees.`,
+  metaDescription: `Send US Amazon sellers to Rocco and earn ${sharePct()} of every payment for as long as the referred seller stays a paying customer, paid after the ${GUARANTEE_DAYS}-day guarantee. For ads freelancers, agencies, seller tools and community owners. No fees.`,
   kicker: "Rocco partner program",
   h1: "Send sellers to Rocco. Earn a share of every sale.",
   sub: `For people US Amazon sellers already trust: ads freelancers and agencies, seller tools, community and newsletter owners. ${OFFER_LINE}`,
@@ -215,7 +215,7 @@ export const PARTNER_PAGES: PartnerPageCopy[] = [
     path: "/partners/tools",
     nav: "Seller tools",
     metaTitle: "For seller tools, prep centers, 3PLs and freight forwarders",
-    metaDescription: `Non-competing seller tools and service providers: write a guide with Rocco, swap spots on each other's partner pages, and earn ${sharePct()} of the first payment of every seller you send.`,
+    metaDescription: `Non-competing seller tools and service providers: write a guide with Rocco, swap spots on each other's partner pages, and earn ${sharePct()} of every payment for as long as each referred seller stays a paying customer.`,
     kicker: "For seller tools, prep centers, 3PLs and freight forwarders",
     h1: "Your customers sell on Amazon. Rocco runs the daily ads and stock work.",
     sub: "If you don't compete with Rocco (ads management), we can help each other's customers. Three things on offer.",
@@ -242,7 +242,7 @@ export const PARTNER_PAGES: PartnerPageCopy[] = [
     path: "/partners/communities",
     nav: "Communities",
     metaTitle: "For seller communities, newsletters and YouTube channels",
-    metaDescription: `Give your members a free money leak check for their Amazon account, and earn ${sharePct()} of the first payment of every seller who hires Rocco through you.`,
+    metaDescription: `Give your members a free money leak check for their Amazon account, and earn ${sharePct()} of every payment for as long as each seller who hires Rocco through you stays a paying customer.`,
     kicker: "For community, newsletter and YouTube owners",
     h1: "Give your members a free money leak check.",
     sub: "Free tools your members can run on their own Amazon reports today, no sign-up. If some of them later hire Rocco through your link, you earn a share.",

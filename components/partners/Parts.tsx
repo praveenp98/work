@@ -26,9 +26,9 @@ export function ToolList({ tools }: { tools: ToolLink[] }) {
 export function Offer() {
   return (
     <div className="pt-offer">
-      <div><b>{sharePct()}</b><span>of the seller&apos;s first payment</span></div>
-      <div><b>{EXAMPLE.yearlyPayout}</b><span>per yearly plan ({EXAMPLE.yearly})</span></div>
-      <div><b>{EXAMPLE.monthlyPayout}</b><span>per monthly plan ({EXAMPLE.monthly})</span></div>
+      <div><b>{sharePct()}</b><span>of every payment, for as long as the seller stays</span></div>
+      <div><b>{EXAMPLE.yearlyPayout}</b><span>on each yearly payment ({EXAMPLE.yearly})</span></div>
+      <div><b>{EXAMPLE.monthlyPayout}</b><span>on each monthly payment ({EXAMPLE.monthly})</span></div>
       <p className="fine">{PAYOUT_LINE} No fees, no paid posts, no retainers.</p>
     </div>
   );

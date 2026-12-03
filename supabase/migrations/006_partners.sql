@@ -9,7 +9,7 @@ create table if not exists partners (
   type text not null check (type in ('agency', 'tool', 'community', 'other')),
   email text not null unique,                    -- lowercased; one application per email
   website text,
-  share numeric(4,3) not null default 0.300,     -- share of the seller's first payment (lib/partners.ts PARTNER_SHARE)
+  share numeric(4,3) not null default 0.300,     -- share of each payment while the referred seller stays (PARTNER_SHARE is 0.20; 008 sets this default to 0.2)
   status text not null default 'pending' check (status in ('pending', 'approved', 'paused')),
   reach text,                                    -- how many US sellers they reach (a band, from the form)
   how text,                                      -- how they'd share Rocco (from the form)
@@ -21,7 +21,7 @@ create index if not exists partners_status on partners (status);
 create table if not exists partner_referrals (
   id bigint generated always as identity primary key,
   partner_code text not null references partners (code) on update cascade,
-  workspace_id text not null unique,             -- one referral per team: its first payment
+  workspace_id text not null unique,             -- one row per team. Offer is 20% recurring; renewals are not stored yet (flagged, not built)
   payment_id text,                               -- the Dodo payment (its metadata.partner holds the code too)
   plan text not null check (plan in ('annual', 'monthly')),
   amount numeric(10,2) not null,                 -- USD the seller paid

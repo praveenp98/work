@@ -54,7 +54,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ d
 
       <div style={{ ...card, padding: 18, display: "grid", gap: 6, background: "#fffaf0" }}>
         <b>Every payout is a marketing cost.</b>
-        <span className="fine" style={{ fontSize: 14 }}>Pay by Wise or PayPal only after the guarantee has passed (the &quot;Due now&quot; rows), then record it here and log it in docs/PROGRESS.md and marketing_costs (CLAUDE.md hard rule 4). Approve a partner only after they&apos;ve agreed to have their name on their /p/ page.</span>
+        <span className="fine" style={{ fontSize: 14 }}>Pay by Wise or PayPal only after the guarantee has passed (the &quot;Due now&quot; rows), then record it here and log it in docs/PROGRESS.md and marketing_costs (CLAUDE.md hard rule 4). The offer is {sharePct(PARTNER_SHARE)} of every payment for as long as the seller stays a paying customer. This list records the first payment only; later payments are not stored yet. Approve a partner only after they&apos;ve agreed to have their name on their /p/ page.</span>
         <span style={{ fontSize: 15 }}>Due now: <b>{$(Math.round(dueTotal * 100) / 100)}</b> across {due.length} · Paid so far: <b>{$(paidTotal)}</b></span>
       </div>
 

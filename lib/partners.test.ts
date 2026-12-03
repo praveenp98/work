@@ -6,7 +6,7 @@ import { POST as apply } from "../app/api/partners/apply/route";
 import { proxy } from "../proxy";
 import { funnelFromRows } from "./events";
 import { approvedPartner, cleanApplication, listPartners, listReferrals, markPayoutPaid, recordReferral, resetPartnersForTests, savePartnerApplication, setPartnerStatus } from "./partner-db";
-import { ALL_PARTNER_PAGES, attachPartner, cleanCode, cookieToSet, EXAMPLE, GUARANTEE_DAYS, guaranteeEnds, LANDING, makeCode, PARTNER_SHARE, payoutDue, payoutFor, readPartnerCookie, sharePct } from "./partners";
+import { ALL_PARTNER_PAGES, attachPartner, BASE_FAQ, cleanCode, cookieToSet, EXAMPLE, GUARANTEE_DAYS, guaranteeEnds, LANDING, makeCode, OFFER_LINE, PARTNER_SHARE, payoutDue, payoutFor, readPartnerCookie, sharePct } from "./partners";
 import { checkoutUrl } from "./payments";
 import { hireUrl } from "./paywall";
 import { setStoreForTests } from "./store";
@@ -125,6 +125,15 @@ describe("payouts", () => {
     expect(payoutFor(2790)).toBeCloseTo(2790 * PARTNER_SHARE);
     expect(EXAMPLE.yearlyPayout).toBe(`$${Math.round(2790 * PARTNER_SHARE).toLocaleString("en-US")}`);
     expect(sharePct()).toBe(`${Math.round(PARTNER_SHARE * 100)}%`);
+  });
+  it("the public offer is 20% recurring for as long as the seller stays", () => {
+    expect(OFFER_LINE).toMatch(/20% of every payment, for as long as the referred seller stays a paying customer/);
+    expect(OFFER_LINE).not.toMatch(/first payment/);
+    const earn = BASE_FAQ.find((x) => x.q === "How much do I earn?")!.a;
+    expect(earn).toMatch(/every later payment, until they stop paying/);
+    expect(earn).not.toMatch(/One payout per seller|first payment/);
+    for (const p of ALL_PARTNER_PAGES) expect(p.metaDescription).not.toMatch(/first payment/);
+    expect(ALL_PARTNER_PAGES.find((p) => p.slug === "")!.metaDescription).toMatch(/every payment for as long as the referred seller stays a paying customer/);
   });
   it("one referral per team; mark paid only when due", async () => {
     await approved();

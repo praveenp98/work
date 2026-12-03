@@ -109,8 +109,9 @@ export async function syncBilling(store: Store, body: { type?: string; data?: { 
         ws.tier = "agency";
       } else if ((tier === "full" && !agencyActive) || (!fullActive && !agencyActive)) ws.tier = tier;
       ws.trialEndsAt = undefined;
-      // Partner referral: stored on the team, and the first payment gets a partner_referrals row (one per team;
-      // replays and renewals are ignored). Payout is due only after the guarantee (lib/partners.ts payoutDue).
+      // Partner code is stored on the team. The offer is 20% of every payment for as long as the seller stays.
+      // recordReferral still writes one partner_referrals row per team and ignores replays and renewals (gap:
+      // later payments are not listed for payout). A recorded row is due only after the guarantee (payoutDue).
       if (partner) {
         ws.partner ??= partner;
         await recordReferral({ partner, workspaceId: ws.id, paymentId: pay.payment_id, plan: monthly ? "monthly" : "annual", amountUsd: pay.total_amount ? usdFromCode(pay.total_amount / 100, pay.currency) : (() => { if (tier === "agency") { const b = agencyBand(Math.max(qty, AGENCY.minSeats)); return ((monthly ? b.monthlyCents : b.annualCents) * qty) / 100; } const P = tier === "reseller" ? RESELLER : PLAN; return (monthly ? P.monthlyCents : P.annualCents) / 100; })(), currency: pay.currency, paidAt: paidAt.toISOString() });
