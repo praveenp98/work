@@ -1,0 +1,7 @@
+Seller SKU,ASIN,Item Name,Unit Cost,Minimum Price,Maximum Price,Rule
+HN-JOURNAL-01,1950045234,Habit journal,$8.50,$29.99,$49.99,Default
+hn-planner-02,B0SYNTH001,Planner,12.00,,$59.00,Default
+,B0HK36NFVG,Pen set,4.10,9.99,,Default
+NOT-MINE-9,B0NOTMINE1,Someone else's,3.00,5.00,9.00,Default
+HN-BAD-03,B0SYNTH002,Bad row,abc,10,20,Default
+HN-FLIP-04,B0SYNTH003,Min above max,5,30,20,Default

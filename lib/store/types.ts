@@ -129,8 +129,10 @@ export interface Workspace {
    * Free read-only audit (lib/free-audit.ts): started (once per team), how many DataDoe pulls it used (the first + a
    * retry only after a failed one), when Amazon got connected and when the first jobs were shown. Read-only: nothing
    * writes for an audit team. Paying keeps the same team, connection and data.
+   * tier "reseller": started from /reseller ("See my account free first"): Today shows reseller jobs, no ad jobs, and
+   * the hire sheet offers Rocco Reseller (lib/tier.ts tierOf). Paying sets ws.tier, which wins.
    */
-  audit?: { startedAt: string; pulls: number; lastPullAt?: string; connectedAt?: string; readyAt?: string };
+  audit?: { startedAt: string; pulls: number; lastPullAt?: string; connectedAt?: string; readyAt?: string; tier?: "reseller" };
   /** Free access granted by the founder for testing (/api/admin/tester). Never counted as a hire. */
   comp?: string;
   /** Fixes the team skipped on the dashboard (lib/memory.ts): Rocco learns what this account doesn't want. */

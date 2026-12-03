@@ -19,7 +19,13 @@ export const LISTINGS: Pull = {
 
 export interface LookItem { sku: string; name: string }
 export interface Finding { id: string; icon: string; title: string; detail: string; items: LookItem[]; severity: "high" | "medium" | "low" }
-export interface FirstLook { at: string; skus: number; active: number; findings: Finding[]; checked: number; error?: string }
+export interface FirstLook {
+  at: string; skus: number; active: number; findings: Finding[]; checked: number; error?: string;
+  /** Status of every SKU that isn't plainly active (Inactive, Incomplete…), ≤ 300: the reseller Buy Box card says why it can't win. */
+  status?: Record<string, string>;
+  /** SKU totals: out of stock at FBA with nothing inbound, with stranded stock, inactive. */
+  counts?: { oos: number; stranded: number; inactive: number };
+}
 
 const num = (v: unknown) => { const x = Number(String(v ?? "").replace(/[$,\s]/g, "")); return Number.isFinite(x) ? x : 0; };
 const yes = (v: unknown) => /^(true|1|yes|y)$/i.test(String(v ?? "").trim());
@@ -60,7 +66,9 @@ export function analyzeLook(rows: Record<string, unknown>[], checked: Listing[] 
     cogs: active.filter((r) => !yes(r.cogs_present)).length,
   };
   const findings = f.map((x) => ({ ...x, title: `${totals[x.id]} SKU${totals[x.id] === 1 ? "" : "s"} ${x.title}` })).sort((a, b) => order[a.severity] - order[b.severity]);
-  return { at: now.toISOString(), skus: all.length, active: active.length, findings, checked: checked.length };
+  const status: Record<string, string> = {};
+  for (const r of all) { const s = String(r.listing_status ?? "").trim(); if (s && !(/active/i.test(s) && !/inactive/i.test(s)) && Object.keys(status).length < 300) status[String(r.sku)] = s.slice(0, 40); }
+  return { at: now.toISOString(), skus: all.length, active: active.length, findings, checked: checked.length, status, counts: { oos: totals.oos, stranded: totals.stranded, inactive: totals.inactive } };
 }
 
 /** Live reads: one Listings export + Amazon's issue check on up to 20 active SKUs (FBA in stock first). */

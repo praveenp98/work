@@ -20,7 +20,9 @@ export async function GET(req: Request) {
   const p = u.searchParams.get("plan");
   // none: the plan is picked after sign-up. reseller_*: Rocco Reseller, picked on /reseller (straight to its checkout).
   const plan = p === "monthly" || p === "annual" || p === "reseller_annual" || p === "reseller_monthly" ? p : undefined;
-  const state = seal(JSON.stringify({ i: intent, p: plan, n, x: Date.now() + 10 * 60_000 }));
+  // tier=reseller with intent=audit: the free audit started from /reseller (lib/free-audit.ts auditTier).
+  const t = intent === "audit" && u.searchParams.get("tier") === "reseller" ? "reseller" : undefined;
+  const state = seal(JSON.stringify({ i: intent, p: plan, n, x: Date.now() + 10 * 60_000, ...(t ? { t } : {}) }));
   if (!state) return NextResponse.redirect(`${SITE.url}/?signin=off`);
   const res = NextResponse.redirect(googleAuthUrl(state));
   res.cookies.set("rocco_gstate", n, { httpOnly: true, secure: true, sameSite: "lax", path: "/api/auth/google", maxAge: 600 });

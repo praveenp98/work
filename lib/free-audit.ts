@@ -41,11 +41,20 @@ export function canStartAudit(ws: Workspace, now = new Date()): boolean {
   return !hasAccess(ws, now) && !ws.hiredAt && !ws.licensed && !ws.deletedAt && !ws.audit;
 }
 
-/** Start the audit (mutates ws; the caller saves). Returns false if it can't (already started counts as true). */
-export function startAudit(ws: Workspace, now = new Date()): boolean {
-  if (ws.audit && accessOf(ws, now) === "audit") return true;
+/** "reseller" from a query/body value (the /reseller page's "See my account free first"), else undefined. */
+export const auditTier = (v: unknown): "reseller" | undefined => (v === "reseller" ? "reseller" : undefined);
+
+/**
+ * Start the audit (mutates ws; the caller saves). Returns false if it can't (already started counts as true).
+ * tier "reseller" (started from /reseller): Today shows reseller jobs instead of ad jobs, Reseller prices.
+ */
+export function startAudit(ws: Workspace, now = new Date(), tier?: "reseller"): boolean {
+  if (ws.audit && accessOf(ws, now) === "audit") {
+    if (tier && !ws.audit.tier && !ws.tier) ws.audit = { ...ws.audit, tier }; // a second tap from /reseller on a running audit
+    return true;
+  }
   if (!canStartAudit(ws, now)) return false;
-  ws.audit = { startedAt: now.toISOString(), pulls: 0 };
+  ws.audit = { startedAt: now.toISOString(), pulls: 0, ...(tier ? { tier } : {}) };
   return true;
 }
 

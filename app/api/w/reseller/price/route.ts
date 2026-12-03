@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { checkPriceWrite, minOf, r2 } from "@/lib/reseller";
-import { setPrice } from "@/lib/reseller-amazon";
+import { readOnlyOf } from "@/lib/repricer";
+import { noteRoccoPrice, setPrice } from "@/lib/reseller-amazon";
 import { LIMIT_MSG, spend } from "@/lib/security";
 import { approvedBy } from "@/lib/team";
 import { logChange, resellerCtx } from "../ctx";
@@ -29,6 +30,8 @@ export async function POST(req: Request) {
   const price = r2(Number(b.price));
   const bad = checkPriceWrite({ approved: b.approve, price, current, min, max: rule?.max });
   if (bad) return NextResponse.json({ ok: false, error: bad }, { status: 400 });
+  // Repricer (lib/repricer.ts): a Buy Box match would be overwritten within minutes, so the card is read-only.
+  if (b.why !== "aged") { const ro = readOnlyOf(ws.reseller?.repricer?.[account.id], ws.reseller?.history?.[account.id]?.[sku]); if (ro.readOnly) return NextResponse.json({ ok: false, error: `${ro.why}. Change it in your repricer instead.` }, { status: 409 }); }
   if (current && price > current) return NextResponse.json({ ok: false, error: "Rocco only lowers prices here. Raise it in Seller Central, or Undo an earlier change." }, { status: 400 });
   // Same SKU and price in the last 10 minutes: already done (double tap, retry).
   const recent = (await store.listActions(ws.id, { limit: 100 })).find((a) => a.proposal.kind === "price" && a.proposal.target === sku && a.proposal.proposed === price && Date.now() - new Date(a.appliedAt).getTime() < 600_000);
@@ -50,5 +53,6 @@ export async function POST(req: Request) {
   const rw = f.reseller?.stock?.[account.id]?.rows.find((s) => s.sku === sku);
   if (rw) rw.price = price;
   await store.saveWorkspace(f);
+  await noteRoccoPrice(store, ws.id, account.id, [{ sku, price }]).catch(() => undefined);
   return NextResponse.json({ ok: true, id: a.id, pending: !!out.pending, from: current, to: price });
 }

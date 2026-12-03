@@ -89,7 +89,7 @@ export default function Page() {
         <ol className="pr-steps">
           <li><span>1</span><b>Pick yearly or monthly</b><p>Sign up with Google and pay on the secure checkout.</p></li>
           <li><span>2</span><b>Connect Seller Central</b><p>Amazon&apos;s own sign-in, about 2 minutes. No Ads account needed.</p></li>
-          <li><span>3</span><b>Set your min and max prices</b><p>Then approve the morning jobs you want. Every change is logged and can be undone.</p></li>
+          <li><span>3</span><b>Set your min and max prices</b><p>Then approve the morning jobs you want. Every change is logged. Price changes can be undone in one tap; a removal order can't once Amazon starts it.</p></li>
         </ol>
         <p className="fine rs-center">Brand owner running ads? <Link href="/pricing">Hire Rocco</Link> does the ads, listings and A+ too.</p>
       </section>

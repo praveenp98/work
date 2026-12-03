@@ -7,7 +7,7 @@ import { currencyOf } from "@/lib/currency";
 import { acctLabel } from "@/lib/health";
 import { hireUrl } from "@/lib/paywall";
 import { getStore } from "@/lib/store";
-import { can } from "@/lib/tier";
+import { can, tierOf } from "@/lib/tier";
 import { loadWorkspace } from "@/lib/workspace";
 
 export const dynamic = "force-dynamic";
@@ -29,7 +29,10 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       <p className="hello-lede">Paste what you&apos;re thinking of buying. Rocco asks Amazon for today&apos;s Buy Box price and Amazon&apos;s fees, then tells you the profit and ROI per unit.</p>
       {accounts.length > 1 && <nav className="rd-tabs" aria-label="Accounts">{accounts.map((a) => <Link key={a.id} href={`/w/${token}/sourcing?account=${a.id}`} className={a.id === account?.id ? "on" : ""}>{acctLabel(a)}</Link>)}</nav>}
       {!ok ? (
-        <p><a className="btn" href={hireUrl(ws)}>Hire Rocco to check ROI before you buy</a></p>
+        <>
+          <p><a className="btn" href={hireUrl(ws)}>{tierOf(ws) === "reseller" ? "Start Rocco Reseller" : "Hire Rocco"} to check ROI before you buy</a></p>
+          <p className="fine">Or try the <Link href="/free/sourcing-roi-check">free sourcing check</Link>: up to 10 ASINs, US marketplace, no login.</p>
+        </>
       ) : !account ? (
         <p className="fine">Connect Amazon first: <Link href={`/w/${token}`}>your Rocco page</Link>. Prices and fees come from your own Amazon account&apos;s marketplace.</p>
       ) : (

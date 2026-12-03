@@ -47,6 +47,7 @@ export function GET() {
     "## Free tools",
     ...liveTools().map((t) => `- [${t.name}](${SITE.url}/tools/${t.slug}): ${t.description}`),
     ...MAGNETS.map((m) => `- [${m.name}](${SITE.url}/free/${m.slug}): ${m.promise}`),
+    `- [Sourcing ROI check](${SITE.url}/free/sourcing-roi-check): free, no login. Up to 10 ASINs with a buy cost → current Buy Box price and Amazon's own FBA fee estimate (official APIs, no scraping), profit, margin, ROI and a buy / thin / skip verdict per unit. US marketplace. No sales rank.`,
     "",
     "## Rocco inside Claude and ChatGPT",
     `- [Rocco connector](${SITE.url}/connector): add Rocco to Claude or ChatGPT (MCP, OAuth 2.0 sign-in at ${SITE.url}/mcp/login). Daily brief, report analysis with a numbered approval list, change log, result checks, brand settings. Rocco never changes Amazon from a chat.`,

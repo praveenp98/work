@@ -4,7 +4,7 @@ import { hasAccess } from "@/lib/access";
 import { hireUrl } from "@/lib/paywall";
 import { clientIp, fromOurSite, looksLikeBot } from "@/lib/human";
 import { allowShared } from "@/lib/limits";
-import { AUDIT_IP_LIMIT, canStartAudit, startAudit } from "@/lib/free-audit";
+import { AUDIT_IP_LIMIT, auditTier, canStartAudit, startAudit } from "@/lib/free-audit";
 import { hostOf, identifyServer, planOf, trackServer } from "@/lib/track-server";
 import { SITE } from "@/lib/site";
 import { attachPartner, readPartnerCookie } from "@/lib/partners";
@@ -25,7 +25,7 @@ export async function POST(req: Request) {
   const why = h.get("x-rocco-tap") !== "1" ? "no tap" : !fromOurSite(h, SITE.domain) ? "not from rocco.works" : looksLikeBot(h);
   if (why) return NextResponse.json({ ok: false, error: why }, { status: 403 });
   if (!(await allowShared(`hire:${clientIp(h)}`, 6, 10 * 60_000))) return NextResponse.json({ ok: false, error: "Too many tries. Give it a minute." }, { status: 429 });
-  const body = (await req.json().catch(() => ({}))) as { email?: unknown; plan?: unknown; intent?: unknown };
+  const body = (await req.json().catch(() => ({}))) as { email?: unknown; plan?: unknown; intent?: unknown; tier?: unknown };
   const audit = body.intent === "audit"; // "See my account free first" (no Google): the free read-only audit
   const email = typeof body.email === "string" && /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/.test(body.email.trim()) ? body.email.trim().toLowerCase() : undefined;
   // Free audits cost a DataDoe export set each: a few per IP a day (checked before anything is created).
@@ -52,7 +52,8 @@ export async function POST(req: Request) {
   // Same person in PostHog as this browser's visit (lib/track-server.ts), then the signup itself.
   identifyServer(h.get("cookie"), ws.id);
   if (created) trackServer(ws.id, "signed_up", { intent: audit ? "audit" : "hire", method: "email" });
-  if (audit && canStartAudit(ws) && startAudit(ws)) trackServer(ws.id, "audit_started", { method: "email", host: hostOf(req), plan: planOf(ws) });
+  if (audit && canStartAudit(ws) && startAudit(ws, new Date(), auditTier(body.tier))) trackServer(ws.id, "audit_started", { method: "email", host: hostOf(req), plan: planOf(ws), ...(auditTier(body.tier) ? { tier: "reseller" } : {}) });
+  else if (audit && auditTier(body.tier)) startAudit(ws, new Date(), "reseller"); // running audit, tapped again from /reseller
   await store.saveWorkspace(ws);
   // Rocco Reseller (picked on /reseller): straight to its checkout, tagged with this team. Hire Rocco: the plan step.
   const reseller = !audit && (body.plan === "reseller_annual" || body.plan === "reseller_monthly") && !hasAccess(ws) ? body.plan : null;

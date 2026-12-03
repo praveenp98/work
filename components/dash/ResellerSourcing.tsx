@@ -3,7 +3,7 @@ import { useState } from "react";
 import { LoadingText } from "@/components/LoadingText";
 import { track } from "@/lib/analytics";
 import { USD, type Currency } from "@/lib/currency";
-import { parseSourcing, SOURCING_CAP, sourcingCsv, VERDICT, type SourcingResult } from "@/lib/reseller";
+import { parseSourcing, PUBLIC_SOURCING, SOURCING_CAP, sourcingCsv, VERDICT, type SourcingResult } from "@/lib/reseller";
 
 const LABEL = { buy: "Buy", thin: "Thin", skip: "Skip" } as const;
 const EXAMPLE = "B0HK36NFVG, 8.50, 0.50, 0.75\nB0BNTYW5SF, 14.00";
@@ -11,8 +11,10 @@ const EXAMPLE = "B0HK36NFVG, 8.50, 0.50, 0.75\nB0BNTYW5SF, 14.00";
 /**
  * Sourcing ROI check (lib/reseller.ts): paste or upload ASIN + buy cost (+ prep, inbound shipping per unit). Rocco asks
  * Amazon for the current Buy Box price and its own fee estimate at that price, then shows profit, ROI and a verdict.
+ * free = the public no-login tool (/free/sourcing-roi-check → /api/free/sourcing): ≤ 10 lines, US, Rocco's own account.
  */
-export function ResellerSourcing({ token, account, cur = USD }: { token: string; account: string; cur?: Currency }) {
+export function ResellerSourcing({ token, account, cur = USD, free }: { token?: string; account?: string; cur?: Currency; free?: boolean }) {
+  const cap = free ? PUBLIC_SOURCING.lines : SOURCING_CAP;
   const $ = (n?: number) => (n == null ? "–" : `${n < 0 ? "-" : ""}${cur.symbol}${Math.abs(n).toFixed(2)}`);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -26,11 +28,13 @@ export function ResellerSourcing({ token, account, cur = USD }: { token: string;
   }
   async function check() {
     setBusy(true); setErr("");
-    const d = await fetch("/api/w/reseller/sourcing", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ t: token, account, text }) }).then((r) => r.json()).catch(() => ({ ok: false, error: "No connection. Try again." }));
+    const d = free
+      ? await fetch("/api/free/sourcing", { method: "POST", headers: { "content-type": "application/json", "x-rocco-tap": "1" }, body: JSON.stringify({ text }) }).then((r) => r.json()).catch(() => ({ ok: false, error: "No connection. Try again." }))
+      : await fetch("/api/w/reseller/sourcing", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ t: token, account, text }) }).then((r) => r.json()).catch(() => ({ ok: false, error: "No connection. Try again." }));
     setBusy(false);
     if (!d.ok) { setErr(d.error ?? "Try again."); return; }
     setRes(d);
-    track("sourcing_checked", { asins: d.results.length, buy: d.results.filter((r: SourcingResult) => r.verdict === "buy").length });
+    track(free ? "free_sourcing_checked" : "sourcing_checked", { asins: d.results.length, buy: d.results.filter((r: SourcingResult) => r.verdict === "buy").length });
   }
   function download() {
     if (!res) return;
@@ -39,7 +43,7 @@ export function ResellerSourcing({ token, account, cur = USD }: { token: string;
     a.click();
     URL.revokeObjectURL(url);
   }
-  const n = parseSourcing(text).items.length; // what will actually be checked (header and bad lines left out)
+  const n = Math.min(cap, parseSourcing(text).items.length); // what will actually be checked (header and bad lines left out)
 
   return (
     <div className="rs-src">
@@ -49,7 +53,7 @@ export function ResellerSourcing({ token, account, cur = USD }: { token: string;
         <div className="rs-in-act">
           <button className="btn" disabled={busy || !text.trim()} onClick={check}>{busy ? "Checking with Amazon…" : n ? `Check ${n} ASIN${n === 1 ? "" : "s"}` : "Check ASINs"}</button>
           <label className="btn ghost small rs-file">Upload CSV<input type="file" accept=".csv,.txt,text/csv,text/plain" onChange={(e) => file(e.target.files?.[0])} hidden /></label>
-          <span className="fine">Up to {SOURCING_CAP} per check.</span>
+          <span className="fine">Up to {cap} per check{free ? ", US marketplace, 5 free checks a day" : ""}.</span>
         </div>
         {err && <p className="err" role="alert">{err}</p>}
       </div>
@@ -61,7 +65,7 @@ export function ResellerSourcing({ token, account, cur = USD }: { token: string;
             {(["buy", "thin", "skip"] as const).map((k) => <div key={k}><span>{LABEL[k]}</span><b>{res.results.filter((r) => r.verdict === k).length}</b></div>)}
             <div><span>Checked</span><b>{res.results.length}</b></div>
           </div>
-          {(res.errors.length > 0 || res.dropped > 0) && <p className="fine">{res.dropped ? `${res.dropped} line${res.dropped === 1 ? "" : "s"} over the ${SOURCING_CAP} limit were left out. ` : ""}{res.errors.join(" ")}</p>}
+          {(res.errors.length > 0 || res.dropped > 0) && <p className="fine">{res.dropped ? `${res.dropped} line${res.dropped === 1 ? "" : "s"} over the ${cap} limit were left out. ` : ""}{res.errors.join(" ")}</p>}
           <div className="ps-tw">
             <table className="ps-t rs-t">
               <thead><tr><th>ASIN</th><th>Verdict</th><th>Sell price</th><th>Amazon fees</th><th>Your cost</th><th>Profit / unit</th><th>Margin</th><th>ROI</th><th>Offers</th></tr></thead>
