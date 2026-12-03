@@ -5,6 +5,7 @@ import { LIMIT_MSG, spend } from "@/lib/security";
 import { getStore } from "@/lib/store";
 import { approvedBy } from "@/lib/team";
 import { canUndo, undoInAmazon } from "@/lib/undo";
+import { noteRoccoPrice } from "@/lib/reseller-amazon";
 import { loadWorkspace } from "@/lib/workspace";
 
 /** Undo one change Rocco made (bid or budget back to its old value in Amazon), from the change log. */
@@ -28,5 +29,7 @@ export async function POST(req: Request) {
   a.status = "reverted";
   a.note = `${a.note ? `${a.note} · ` : ""}undone in Amazon (${u.back})${await approvedBy(ws)}`;
   await store.saveAction(a);
+  // Reseller price undo: Rocco's own price, so repricer detection (lib/repricer.ts) doesn't count it as a repricer's.
+  if (a.proposal.kind === "price" && typeof a.proposal.current === "number") await noteRoccoPrice(store, ws.id, acct.id, [{ sku: a.proposal.target, price: a.proposal.current }]).catch(() => undefined);
   return NextResponse.json({ ok: true });
 }

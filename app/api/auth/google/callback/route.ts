@@ -1,7 +1,7 @@
 import { modeFor, regionFromRequest } from "@/lib/region";
 import { NextResponse } from "next/server";
 import { hasAccess } from "@/lib/access";
-import { AUDIT_IP_LIMIT, canStartAudit, startAudit } from "@/lib/free-audit";
+import { AUDIT_IP_LIMIT, auditTier, canStartAudit, startAudit } from "@/lib/free-audit";
 import { clientIp } from "@/lib/human";
 import { allowShared } from "@/lib/limits";
 import { hireUrl } from "@/lib/paywall";
@@ -26,7 +26,7 @@ const back = (why: string) => NextResponse.redirect(`${SITE.url}/?signin=${why}`
 export async function GET(req: Request) {
   const u = new URL(req.url);
   const cookie = (name: string) => req.headers.get("cookie")?.match(new RegExp(`(?:^|;\\s*)${name}=([^;]+)`))?.[1];
-  let st: { i?: string; p?: string; n?: string; x?: number } = {};
+  let st: { i?: string; p?: string; n?: string; x?: number; t?: string } = {};
   try { st = JSON.parse(unseal(u.searchParams.get("state") ?? "") ?? "{}"); } catch { /* bad state */ }
   if (!st.n || st.n !== cookie("rocco_gstate") || !st.x || st.x < Date.now()) return back("expired");
   const code = u.searchParams.get("code");
@@ -44,10 +44,10 @@ export async function GET(req: Request) {
   if (!ws.mode || tagged) { ws.mode ??= modeFor(regionFromRequest(req)); await store.saveWorkspace(ws); } // US: Claude; elsewhere: report inbox // prefilled at checkout
   // "See my account free first": start the read-only audit (once per team, a few per IP a day). Over the IP limit the
   // page still opens, with the plan step and the free-audit button (which says to try later).
-  if (st.i === "audit" && canStartAudit(ws) && (await allowShared(`audit:${clientIp(req.headers)}`, AUDIT_IP_LIMIT.max, AUDIT_IP_LIMIT.windowMs)) && startAudit(ws)) {
+  if (st.i === "audit" && canStartAudit(ws) && (await allowShared(`audit:${clientIp(req.headers)}`, AUDIT_IP_LIMIT.max, AUDIT_IP_LIMIT.windowMs)) && startAudit(ws, new Date(), auditTier(st.t))) {
     await store.saveWorkspace(ws);
-    trackServer(ws.id, "audit_started", { method: "google" });
-  }
+    trackServer(ws.id, "audit_started", { method: "google", ...(st.t ? { tier: st.t } : {}) });
+  } else if (st.i === "audit" && auditTier(st.t) && ws.audit && !ws.audit.tier && !ws.tier && startAudit(ws, new Date(), "reseller")) await store.saveWorkspace(ws); // running audit, tapped again from /reseller
   const res = NextResponse.redirect(st.i === "hire" && !hasAccess(ws) && st.p ? hireUrl(ws, st.p === "monthly" || st.p === "reseller_annual" || st.p === "reseller_monthly" ? st.p : "annual") : `${SITE.url}/w/${token}` /* no plan picked yet: the plan step */);
   setSession(res, { email: user.email, name: user.name, sub: user.sub }, token);
   res.cookies.set("rocco_gstate", "", { path: "/api/auth/google", maxAge: 0 });

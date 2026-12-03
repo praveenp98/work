@@ -40,7 +40,7 @@ export function ResellerPlans({ google, ready, annual, monthly, perMonthAnnual, 
           <button className="btn pc-cta" disabled={busy} onClick={start}>{busy ? "Opening checkout…" : label}</button>
         )}
         {err && <p className="tm-err" role="status">{err}</p>}
-        <p className="pc-alt"><AuditButton google={google} /></p>
+        <p className="pc-alt"><AuditButton google={google} tier="reseller" /></p>
         <p className="pc-guarantee">🛡️ <b>Try it for {guaranteeDays} days on your own account.</b> Not useful? Every cent back, one email, no call, no forms.</p>
         <ul className="pc-quick"><li>✓ Seller Central only, no Ads needed</li><li>✓ You approve every price change</li><li>✓ Cancel anytime</li></ul>
       </div>

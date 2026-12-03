@@ -7,6 +7,7 @@ import {
   BUYBOX_TTL_H, agedPlan, breakEven, buyBoxCandidates, buyBoxItems, dropPrice, fresh, matchPrice, minOf, parseCompetitive, parseFees, parseStock, priceBody, removalBody,
   resellerLine, sourcingResults, stockoutSoon, sellPrice, type BuyBoxItem, type Competitive, type Disposition, type ResellerState, type ReturnAddress, type SourcingInput, type SourcingResult, type StockRow,
 } from "./reseller";
+import { lossReasons, notePrices, readOnlyOf } from "./repricer";
 import type { Store, Workspace } from "./store/types";
 import { tierOf } from "./tier";
 
@@ -102,7 +103,9 @@ export async function checkBuyBox(store: Store, ws: Workspace, account: { id: st
     }
   }
   const freshWs = (await store.getWorkspaceById(ws.id)) ?? ws;
-  freshWs.reseller = { ...(freshWs.reseller ?? {}), buybox: { ...(freshWs.reseller?.buybox ?? {}), [account.id]: rec } };
+  // Live own prices → the price history repricer detection reads (lib/repricer.ts). Only offers Amazon returned as ours.
+  const hist = rec.items.length ? notePrices(freshWs.reseller?.history?.[account.id], rec.items.filter((i) => i.ownSeen).map((i) => ({ sku: i.sku, price: i.price })), rec.at) : freshWs.reseller?.history?.[account.id];
+  freshWs.reseller = { ...(freshWs.reseller ?? {}), buybox: { ...(freshWs.reseller?.buybox ?? {}), [account.id]: rec }, ...(hist ? { history: { ...(freshWs.reseller?.history ?? {}), [account.id]: hist } } : {}) };
   await store.saveWorkspace(freshWs);
   ws.reseller = freshWs.reseller;
   return rec;
@@ -132,18 +135,28 @@ export async function sourcingCheck(accountId: string, country: string, items: S
 export interface WriteOut { ok: boolean; pending?: boolean; actionId?: string; error?: string }
 
 /** Dry run (free, DataDoe validates) → live with an idempotency key → wait for Amazon. */
-async function write(accountId: string, type: string, details: Record<string, unknown>, key: string, what: "price" | "removal"): Promise<WriteOut> {
+async function write(accountId: string, type: string, details: Record<string, unknown>, key: string, what: "price" | "removal", tries = 20): Promise<WriteOut> {
   const dry = await runAction(accountId, type, details, { dryRun: true });
   if (!dry.ok) return { ok: false, error: explainWrite(dry.error, what) };
   const live = await runAction(accountId, type, details, { idempotencyKey: key });
   if (!live.ok || !live.id) return { ok: false, error: explainWrite(live.error, what) };
-  const done = await waitForAction(live.id, 20);
+  const done = await waitForAction(live.id, tries);
   if (!done) return { ok: true, pending: true, actionId: live.id };
   if (/FAIL|ERROR|REJECT/i.test(done.status)) return { ok: false, actionId: live.id, error: explainWrite(JSON.stringify(done.error ?? done.result), what) };
   return { ok: true, actionId: live.id };
 }
 
-export const setPrice = (accountId: string, sku: string, price: number, key: string) => write(accountId, "AMAZON_LISTINGS_PRICING_UPDATE", priceBody(sku, price), key, "price");
+/** `tries` = how long to wait for Amazon (×3 s) before answering "still applying" (bulk matches wait less). */
+export const setPrice = (accountId: string, sku: string, price: number, key: string, tries = 20) => write(accountId, "AMAZON_LISTINGS_PRICING_UPDATE", priceBody(sku, price), key, "price", tries);
+
+/** Remember prices Rocco itself set (match, aged drop, undo), so repricer detection can tell them from a repricer's. */
+export async function noteRoccoPrice(store: Store, wsId: string, accountId: string, changes: { sku: string; price: number }[], now = new Date()): Promise<void> {
+  const f = await store.getWorkspaceById(wsId);
+  if (!f || !changes.length) return;
+  const hist = notePrices(f.reseller?.history?.[accountId], changes, now.toISOString(), "rocco");
+  f.reseller = { ...(f.reseller ?? {}), history: { ...(f.reseller?.history ?? {}), [accountId]: hist } };
+  await store.saveWorkspace(f);
+}
 export const createRemoval = (accountId: string, o: { id: string; sku: string; qty: number; disposition: Disposition; address?: ReturnAddress }, key: string) => write(accountId, "AMAZON_FBA_REMOVAL_ORDERS_ADD", removalBody(o), key, "removal");
 
 /** What the dashboard shows: Buy Box items with the match price, aged stock with the price drop, stock running out, the min/max table. */
@@ -152,22 +165,37 @@ export function resellerView(ws: Workspace, account: { id: string; name: string;
   const stock = ws.reseller?.stock?.[account.id];
   const rows = stock?.rows ?? [];
   const bb = ws.reseller?.buybox?.[account.id];
+  const repricer = !!ws.reseller?.repricer?.[account.id];
+  const look = ws.amazon?.firstLook?.[account.id];
+  const fmt = (n: number) => `${currencyOf(account.country).symbol}${n.toFixed(2)}`;
   const buybox = bb ? {
     at: bb.at, checked: bb.checked, error: bb.error,
     items: bb.items.map((i) => {
       const m = minOf(rules[i.sku], i.breakEven);
-      return { ...i, min: m.min, minSource: m.source, max: rules[i.sku]?.max, cost: costOf(ws, account.id, i.sku), match: matchPrice({ current: i.price, featuredLanded: i.winner?.landed, ownShip: i.ownShip, min: m.min, max: rules[i.sku]?.max }) };
+      // Repricer (lib/repricer.ts): the team's toggle or evidence in the price history → read-only, with why it keeps losing.
+      const ro = readOnlyOf(repricer, ws.reseller?.history?.[account.id]?.[i.sku]);
+      const reasons = ro.readOnly && i.state !== "won" ? lossReasons({ ...i, min: m.min, listingStatus: look?.status?.[i.sku] }, fmt).map((x) => x.text) : [];
+      return { ...i, min: m.min, minSource: m.source, max: rules[i.sku]?.max, cost: costOf(ws, account.id, i.sku), match: matchPrice({ current: i.price, featuredLanded: i.winner?.landed, ownShip: i.ownShip, min: m.min, max: rules[i.sku]?.max }), readOnly: ro.readOnly, readOnlyWhy: ro.why, reasons };
     }),
   } : null;
   const aged = agedPlan(rows);
   return {
-    account, sellerKnown: !!stock?.sellerId, stockAt: stock?.at ?? null, buybox,
+    account, sellerKnown: !!stock?.sellerId, stockAt: stock?.at ?? null, buybox, repricer,
+    // Listings snapshot (first look): out of stock with nothing inbound, stranded, inactive (SKU counts + a few names).
+    look: look && !look.error ? { at: look.at, ...(look.counts ?? { oos: 0, stranded: 0, inactive: 0 }), items: Object.fromEntries(look.findings.filter((f) => ["oos", "stranded", "inactive"].includes(f.id)).map((f) => [f.id, f.items.slice(0, 6)])) as Partial<Record<"oos" | "stranded" | "inactive", { sku: string; name: string }[]>> } : null,
     aged: { units: aged.units, fees: aged.fees, next: aged.next, items: aged.items.slice(0, 25).map((a) => ({ ...a, min: rules[a.sku]?.min, drop: dropPrice(a.price, rules[a.sku]?.min) })) },
     soon: stockoutSoon(rows, 5).slice(0, 10),
-    table: rows.filter((s) => s.avail > 0 || rules[s.sku]).slice(0, 150).map((s) => ({ sku: s.sku, name: s.name, asin: s.asin, price: s.price, cost: costOf(ws, account.id, s.sku), min: rules[s.sku]?.min, max: rules[s.sku]?.max })),
+    table: rows.filter((s) => s.avail > 0 || rules[s.sku]).slice(0, 400).map((s) => ({ sku: s.sku, name: s.name, asin: s.asin, price: s.price, cost: costOf(ws, account.id, s.sku), min: rules[s.sku]?.min, max: rules[s.sku]?.max })),
     recent: recent.filter((a) => (a.proposal.kind === "price" || a.proposal.kind === "removal") && a.brand === account.name && Date.now() - new Date(a.appliedAt).getTime() < 7 * 86_400_000)
       .slice(0, 20).map((a) => ({ id: a.id, sku: a.proposal.target, kind: a.proposal.kind, from: a.proposal.current, to: a.proposal.proposed, at: a.appliedAt, status: a.status, why: a.proposal.reason })),
     line: resellerLine(ws.reseller, account.id),
   };
 }
 export type ResellerView = ReturnType<typeof resellerView>;
+
+/**
+ * The Amazon account whose API quota the free public sourcing check uses (a DataDoe sellerOrVendorId; competitive
+ * summaries and fee estimates need a seller account). Praveen sets ROCCO_PUBLIC_SOURCING_ACCOUNT (Habit Nest US for
+ * now). Unset → the free tool says "temporarily unavailable". US marketplace only (the account's own).
+ */
+export const publicSourcingAccount = () => process.env.ROCCO_PUBLIC_SOURCING_ACCOUNT?.trim() || null;

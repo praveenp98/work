@@ -293,7 +293,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <ConnectButton token={token} reconnect={a.id} label="Reconnect Amazon" className="btn" />
         </div>
       ))}
-      {audit && <AuditBanner url={hireUrl(ws)} active={audit.active} daysLeft={audit.daysLeft} />}
+      {audit && <AuditBanner url={hireUrl(ws)} active={audit.active} daysLeft={audit.daysLeft} name={reseller ? RESELLER.name : undefined} />}
       {access === "none" && (
         <div className="rd-offer">
           <div><b>{hidden ? `Your plan has ended. ${hidden} fix${hidden === 1 ? "" : "es"} worth ~${m(hiddenValue)}/mo are waiting.` : "Your plan has ended."}</b><span>Rehire me to keep the daily checks and approvals: {reseller ? RESELLER_PRICE.line : `${PRICE.short}, ${PRICE.then}.`}</span></div>
@@ -323,8 +323,9 @@ export default async function Page({ params, searchParams }: { params: Promise<{
 
       <div className="rd-grid">
         <div>
-          {paid && isDirect && account && <ResellerJobs token={token} account={account.id} cur={cur} />}
-          {jobs.length > 0 ? <JobCards locked={audit ? { url: hireUrl(ws), price: PRICE.from, found: shownValue >= 1 ? `~${m(shownValue)}/mo` : undefined } : undefined} following={!ads ? undefined : (() => { const bs = brandSettings(ws, b.brand); const g = bs.mainGoal ?? "balance"; return `${g[0].toUpperCase()}${g.slice(1)} · ${Math.round((bs.targetAcos ?? 0.3) * 100)}% target ACoS${bs.monthlyAdBudget ? ` · ad budget cap ${m(bs.monthlyAdBudget)}/mo` : ""}${strategySet(ws.brands[b.brand]) ? "" : " (my defaults: set your strategy above)"}`; })()} week={{ ...week, cooling }} token={token} brand={b.brand} jobs={JSON.parse(localize(JSON.stringify(jobs), cur))} direct={isDirect} cur={cur} restock={isDirect && account && canRestock(account.country) ? { token, account: account.id, country: account.country, from: ws.shipFrom?.[account.id], sendUrl: sendToAmazonUrl(account.country), recent: (ws.restocks ?? []).filter((r) => r.account === account.id && Date.now() - new Date(r.at).getTime() < 7 * 86_400_000).map(({ id, at, status, items, name, by }) => ({ id, at, status, items, name, by })) } : undefined} /> : <div className="rd-empty"><b>Nothing worth changing today.</b><span>I&apos;ll check again tomorrow morning.</span></div>}
+          {/* Free audit started from /reseller (ws.audit.tier): the reseller jobs, read-only, approve → Rocco Reseller sheet. */}
+          {(paid || (!!audit?.active && reseller)) && isDirect && account && <ResellerJobs token={token} account={account.id} cur={cur} locked={paid ? undefined : { url: hireUrl(ws), price: RESELLER_PRICE.from, name: RESELLER.name }} />}
+          {jobs.length > 0 ? <JobCards locked={audit ? { url: hireUrl(ws), price: reseller ? RESELLER_PRICE.from : PRICE.from, name: reseller ? RESELLER.name : undefined, found: shownValue >= 1 ? `~${m(shownValue)}/mo` : undefined } : undefined} following={!ads ? undefined : (() => { const bs = brandSettings(ws, b.brand); const g = bs.mainGoal ?? "balance"; return `${g[0].toUpperCase()}${g.slice(1)} · ${Math.round((bs.targetAcos ?? 0.3) * 100)}% target ACoS${bs.monthlyAdBudget ? ` · ad budget cap ${m(bs.monthlyAdBudget)}/mo` : ""}${strategySet(ws.brands[b.brand]) ? "" : " (my defaults: set your strategy above)"}`; })()} week={{ ...week, cooling }} token={token} brand={b.brand} jobs={JSON.parse(localize(JSON.stringify(jobs), cur))} direct={isDirect} cur={cur} restock={isDirect && account && canRestock(account.country) ? { token, account: account.id, country: account.country, from: ws.shipFrom?.[account.id], sendUrl: sendToAmazonUrl(account.country), recent: (ws.restocks ?? []).filter((r) => r.account === account.id && Date.now() - new Date(r.at).getTime() < 7 * 86_400_000).map(({ id, at, status, items, name, by }) => ({ id, at, status, items, name, by })) } : undefined} /> : <div className="rd-empty"><b>Nothing worth changing today.</b><span>I&apos;ll check again tomorrow morning.</span></div>}
           {isDirect && ads && (
             <Link className="rd-tidy" href={`/w/${token}/tidy`}>
               <span aria-hidden>🗂️</span>

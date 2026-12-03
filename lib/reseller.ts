@@ -319,6 +319,8 @@ export interface BuyBoxItem {
   sku: string; asin: string; name: string; state: BoxState; ours: number;
   /** Our own offer's price now (from the summary, else the snapshot). */
   price?: number; ownShip: number;
+  /** Our own offer in the summary: FBA or not; ownSeen false = our seller id isn't among the offers Amazon returned. */
+  ownFba?: boolean; ownSeen?: boolean;
   winner?: Offer; amazonSells?: boolean;
   /** Break-even from cost + Amazon fees at the featured price, when the cost is known. */
   breakEven?: number;
@@ -340,7 +342,7 @@ export function buyBoxItems(rows: StockRow[], comp: Map<string, Competitive>, se
     const c = comp.get(s.asin);
     const b = boxState(c, sellerId);
     const amazonSells = !!c && [...c.featured, ...c.offers].some((o) => o.sellerId === AMAZON_RETAIL);
-    return { sku: s.sku, asin: s.asin, name: s.name, state: b.state, ours: b.ours, price: b.own?.listing ?? s.price, ownShip: b.own?.ship ?? 0, ...(b.winner ? { winner: b.winner } : {}), ...(amazonSells ? { amazonSells } : {}) };
+    return { sku: s.sku, asin: s.asin, name: s.name, state: b.state, ours: b.ours, price: b.own?.listing ?? s.price, ownShip: b.own?.ship ?? 0, ...(b.own ? { ownFba: b.own.fba, ownSeen: true } : sellerId && c && !c.error ? { ownSeen: false } : {}), ...(b.winner ? { winner: b.winner } : {}), ...(amazonSells ? { amazonSells } : {}) };
   }).sort((a, b) => order[a.state] - order[b.state]);
 }
 
@@ -352,6 +354,10 @@ export interface ResellerState {
   stock?: Record<string, { at: string; sellerId?: string; rows: StockRow[] }>;
   /** Last Buy Box check per account (cached ~6h). */
   buybox?: Record<string, { at: string; items: BuyBoxItem[]; checked: number; error?: string }>;
+  /** Own price per SKU over time, per account (live Buy Box checks + Rocco's own writes), for repricer detection (lib/repricer.ts). */
+  history?: import("./repricer").PriceHistory;
+  /** "I use a repricer" per account: the Buy Box card is read-only for every SKU. */
+  repricer?: Record<string, boolean>;
 }
 export const BUYBOX_TTL_H = 6;
 export const fresh = (at: string | undefined, hours: number, now = new Date()) => !!at && now.getTime() - new Date(at).getTime() < hours * 3_600_000;
@@ -450,4 +456,15 @@ export function sourcingCsv(rows: SourcingResult[]): string {
   const esc = (v: unknown) => { const s = v === undefined ? "" : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   const head = ["asin", "buy_cost", "prep", "inbound_ship", "sell_price", "price_source", "amazon_fees", "profit_per_unit", "margin_pct", "roi_pct", "verdict", "why", "new_offers", "amazon_sells"];
   return [head.join(","), ...rows.map((r) => [r.asin, r.cost, r.prep, r.ship, r.sell, r.source, r.fees, r.profit, r.margin === undefined ? "" : Math.round(r.margin * 100), r.roi === undefined ? "" : Math.round(r.roi * 100), r.verdict, r.why, r.offers, r.amazonSells ? "yes" : "no"].map(esc).join(","))].join("\n");
+}
+
+
+// ---------------------------------------------------------------- free public sourcing check ----------
+/** /free/sourcing-roi-check (no login): ≤ 10 lines a check, 5 checks a day per IP, 200 a day for the whole site. */
+export const PUBLIC_SOURCING = { lines: 10, perIpDay: 5, globalDay: 200 } as const;
+
+/** Pasted text → at most PUBLIC_SOURCING.lines rows (same parser as the in-app check). */
+export function publicSourcingInput(text: string): { items: SourcingInput[]; errors: string[]; dropped: number } {
+  const p = parseSourcing(String(text ?? "").slice(0, 5_000));
+  return { items: p.items.slice(0, PUBLIC_SOURCING.lines), errors: p.errors.slice(0, 5), dropped: p.dropped + Math.max(0, p.items.length - PUBLIC_SOURCING.lines) };
 }

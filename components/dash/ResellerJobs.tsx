@@ -7,6 +7,7 @@ import { USD, type Currency } from "@/lib/currency";
 import { DISPOSITIONS, type Disposition } from "@/lib/reseller";
 import type { ResellerView } from "@/lib/reseller-amazon";
 import { ResellerPrices } from "./ResellerPrices";
+import { TrialSheet } from "./TrialSheet";
 
 type View = ResellerView & { ok: boolean; note?: string; error?: string };
 const post = (url: string, body: object) => fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.json()).catch(() => ({ ok: false, error: "No connection. Try again." }));
@@ -16,14 +17,20 @@ const ago = (iso?: string | null) => { if (!iso) return ""; const m = Math.round
  * Reseller jobs on the Today page (lib/reseller.ts), for both plans: Buy Box lost (one-tap match inside the seller's
  * min/max), aged stock before Amazon's surcharges (one-tap price drop or removal), and stock running out. Nothing
  * changes in Amazon without a tap; price changes are undoable, removals are not once Amazon starts them.
+ * Repricer (lib/repricer.ts): SKUs where a repricer is suspected or set are read-only (why it keeps losing, no Match).
+ * locked = free audit with Reseller intent (lib/free-audit.ts): the same jobs read-only, plus stranded and out-of-stock
+ * SKUs from the listings snapshot; every action button opens the Rocco Reseller hire sheet.
  */
-export function ResellerJobs({ token, account, cur = USD }: { token: string; account: string; cur?: Currency }) {
+export type Locked = { url: string; price: string; name: string; found?: string };
+export function ResellerJobs({ token, account, cur = USD, locked }: { token: string; account: string; cur?: Currency; locked?: Locked }) {
   const $ = (n?: number) => (n == null ? "–" : `${cur.symbol}${n.toFixed(2)}`); // prices need cents
   const [v, setV] = useState<View | null>(null);
   const [loading, setLoading] = useState<"first" | "buybox" | "stock" | null>("first");
   const [err, setErr] = useState("");
   const [table, setTable] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
+  const [sheet, setSheet] = useState(false);
+  const hire = (what: string) => { track("audit_locked_tap", { what, tier: "reseller" }); setSheet(true); };
 
   const load = useCallback(async (refresh?: "buybox" | "stock") => {
     setLoading(refresh ?? "first"); setErr("");
@@ -38,7 +45,9 @@ export function ResellerJobs({ token, account, cur = USD }: { token: string; acc
 
   const lost = v.buybox?.items.filter((i) => i.state === "lost" || i.state === "shared") ?? [];
   const none = v.buybox?.items.filter((i) => i.state === "none") ?? [];
-  const parts = [lost.length && `${lost.length} Buy Box${lost.length === 1 ? "" : "es"} lost`, v.soon.length && `${v.soon.length} running out`, v.aged.units && `${v.aged.units} units aging into fees`].filter(Boolean);
+  const matchable = lost.filter((i) => (locked || i.match.ok) && !i.readOnly);
+  const look = locked ? v.look : null; // audit: stranded / out of stock from the listings snapshot (paid teams get these as jobs)
+  const parts = [lost.length && `${lost.length} Buy Box${lost.length === 1 ? "" : "es"} lost`, v.soon.length && `${v.soon.length} running out`, v.aged.units && `${v.aged.units} units aging into fees`, look?.stranded && `${look.stranded} SKU${look.stranded === 1 ? "" : "s"} stranded`, look?.oos && `${look.oos} out of stock`].filter(Boolean);
 
   return (
     <div className="tw rs">
@@ -48,20 +57,24 @@ export function ResellerJobs({ token, account, cur = USD }: { token: string; acc
           <p className="rd-split">{parts.length ? parts.join(" · ") : "Nothing urgent on your offers or stock."}{v.buybox?.at ? ` · checked ${ago(v.buybox.at)}` : ""}</p>
         </div>
         <div className="rs-head-act">
-          <button className="btn ghost small" onClick={() => setTable((x) => !x)} aria-expanded={table}>Min / max prices</button>
-          <button className="linkbtn" disabled={!!loading} onClick={() => load("buybox")}>{loading === "buybox" ? "Checking…" : "Check now"}</button>
+          <button className="btn ghost small" onClick={() => (locked ? hire("minmax") : setTable((x) => !x))} aria-expanded={table}>Min / max prices</button>
+          {!locked && <button className="linkbtn" disabled={!!loading} onClick={() => load("buybox")}>{loading === "buybox" ? "Checking…" : "Check now"}</button>}
         </div>
       </div>
+      {locked && <TrialSheet url={locked.url} price={locked.price} name={locked.name} found={locked.found} open={sheet} audit onClose={() => setSheet(false)} />}
+      {locked && <p className="fine">Free audit: read-only, nothing changes in Amazon. Start {locked.name} and these buttons work: every change checked first, logged, and undoable.</p>}
+      {v.repricer && <p className="fine">🔁 You use a repricer, so this card is read-only: it shows why each SKU is losing. Change prices in your repricer. (Turn this off in Min / max prices.)</p>}
       {v.note && <p className="fine">{v.note}</p>}
       {err && <p className="err">{err}</p>}
-      {table && <ResellerPrices token={token} account={account} rows={v.table} cur={cur} onSaved={(d) => setV((x) => (x ? { ...x, ...d } : x))} />}
+      {table && !locked && <ResellerPrices token={token} account={account} rows={v.table} cur={cur} repricer={v.repricer} onSaved={(d) => setV((x) => (x ? { ...x, ...d } : x))} />}
 
       <ul className="tw-list">
         {lost.length > 0 && (
           <Row id="buybox" icon="🏷️" open={open} setOpen={setOpen} title={`Buy Box lost on ${lost.length} SKU${lost.length === 1 ? "" : "s"}`}
             why="Another seller wins the sale. Match their price inside your own min / max with one tap. Undo puts the old price back.">
+            {matchable.length >= 2 && <MatchAll token={token} account={account} skus={matchable.map((i) => i.sku)} $={$} reload={() => load()} onLocked={locked ? () => hire("match_all") : undefined} />}
             <ul className="tw-items">
-              {lost.map((i) => <BuyBoxLine key={i.sku} token={token} account={account} i={i} $={$} reload={() => load()} />)}
+              {lost.map((i) => <BuyBoxLine key={i.sku} token={token} account={account} i={i} $={$} reload={() => load()} onLocked={locked ? () => hire("match") : undefined} />)}
             </ul>
             <p className="tw-guard"><span>✓ Never below your min or above your max</span><span>✓ Checked by DataDoe first</span><span>↩ Undo armed</span></p>
           </Row>
@@ -76,7 +89,7 @@ export function ResellerJobs({ token, account, cur = USD }: { token: string; acc
           <Row id="aged" icon="⏳" open={open} setOpen={setOpen} title={`Aged stock: ${v.aged.units} unit${v.aged.units === 1 ? "" : "s"} past 180 days${v.aged.fees >= 1 ? `, ~${$(v.aged.fees)} in fees coming` : ""}`}
             why="Amazon charges an aged-inventory surcharge after 181 days and more as units age. Sell them faster with a price drop, or remove them.">
             <ul className="tw-items">
-              {v.aged.items.map((a) => <AgedLine key={a.sku} token={token} account={account} a={a} $={$} reload={() => load()} />)}
+              {v.aged.items.map((a) => <AgedLine key={a.sku} token={token} account={account} a={a} $={$} reload={() => load()} onLocked={locked ? () => hire("aged") : undefined} />)}
             </ul>
             {v.aged.next > 0 && <p className="fine">{v.aged.next} more unit{v.aged.next === 1 ? "" : "s"} are 91–180 days old: they cross into surcharges within 90 days.</p>}
           </Row>
@@ -87,11 +100,25 @@ export function ResellerJobs({ token, account, cur = USD }: { token: string; acc
             <ul className="tw-items">
               {v.soon.map((s) => <li key={s.sku}><span className="ji-l"><b>{s.name}</b> · {s.sku}</span><span className="ji-d">{s.daysLeft <= 0 ? "Out today" : `~${s.daysLeft} day${s.daysLeft === 1 ? "" : "s"} left`}{s.inbound ? ` · ${s.inbound} on the way` : " · nothing on the way"}</span></li>)}
             </ul>
+            {locked && <button className="btn small" onClick={() => hire("restock")}>Approve restock</button>}
+          </Row>
+        )}
+
+        {look && look.stranded > 0 && (
+          <Row id="stranded" icon="🧊" open={open} setOpen={setOpen} title={`${look.stranded} SKU${look.stranded === 1 ? "" : "s"} with stranded stock`} why="Units in Amazon's warehouse that can't sell until the listing is fixed. They still pay storage and age into surcharges.">
+            <ul className="tw-items">{(look.items.stranded ?? []).map((s) => <li key={s.sku}><span className="ji-l"><b>{s.name}</b> · {s.sku}</span></li>)}</ul>
+            <button className="btn small" onClick={() => hire("stranded")}>Approve fixes</button>
+          </Row>
+        )}
+        {look && look.oos > 0 && (
+          <Row id="oos" icon="📭" open={open} setOpen={setOpen} title={`${look.oos} SKU${look.oos === 1 ? "" : "s"} out of stock, nothing on the way`} why="Shoppers can't buy these from FBA right now: every day out of stock is lost sales and lost rank.">
+            <ul className="tw-items">{(look.items.oos ?? []).map((s) => <li key={s.sku}><span className="ji-l"><b>{s.name}</b> · {s.sku}</span></li>)}</ul>
+            <button className="btn small" onClick={() => hire("oos")}>Approve restock</button>
           </Row>
         )}
       </ul>
 
-      {v.recent.length > 0 && (
+      {!locked && v.recent.length > 0 && (
         <div className="rs-recent">
           <p className="fine"><b>Changed this week</b></p>
           <ul>
@@ -125,10 +152,11 @@ function Row({ id, icon, title, why, open, setOpen, children }: { id: string; ic
 }
 
 type BB = NonNullable<View["buybox"]>["items"][number];
-function BuyBoxLine({ token, account, i, $, reload }: { token: string; account: string; i: BB; $: (n?: number) => string; reload: () => void }) {
+function BuyBoxLine({ token, account, i, $, reload, onLocked }: { token: string; account: string; i: BB; $: (n?: number) => string; reload: () => void; onLocked?: () => void }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   async function go() {
+    if (onLocked) return onLocked();
     if (!i.match.ok || !i.match.price) return;
     setBusy(true); setMsg(null);
     track("reseller_price_match", { capped: i.match.capped ?? "none" });
@@ -138,11 +166,22 @@ function BuyBoxLine({ token, account, i, $, reload }: { token: string; account: 
     if (d.ok) { officeAct("lab", `Matched the Buy Box on ${i.sku} ✓`); reload(); }
   }
   const w = i.winner;
+  if (i.readOnly) {
+    // Repricer suspected or set: no Match button (it would be overwritten within minutes). Why it keeps losing instead.
+    return (
+      <li className="rs-line rs-ro">
+        <span className="ji-l"><b>{i.name}</b> · {i.sku}</span>
+        <span className="ji-v"><span className="rs-tag" title={i.readOnlyWhy}>Read-only · repricer</span></span>
+        <span className="ji-d">You {$(i.price)} · Buy Box {$(w?.landed)}{w ? ` (${w.fba ? "FBA" : "seller-fulfilled"})` : ""}{i.state === "shared" ? ` · you hold ${Math.round(i.ours)}%` : ""} · {i.readOnlyWhy}</span>
+        {i.reasons.length > 0 && <ul className="rs-why">{i.reasons.map((r) => <li key={r}>{r}</li>)}</ul>}
+      </li>
+    );
+  }
   return (
     <li className="rs-line">
       <span className="ji-l"><b>{i.name}</b> · {i.sku}</span>
       <span className="ji-v">
-        {i.match.ok ? <button className="btn small" disabled={busy} onClick={go}>{busy ? "Changing…" : `Match price ${$(i.match.price)}`}</button> : <button className="btn small ghost" disabled title={i.match.why}>Match price</button>}
+        {onLocked ? <button className="btn small" onClick={go}>{i.match.ok ? `Match price ${$(i.match.price)}` : "Approve match"}</button> : i.match.ok ? <button className="btn small" disabled={busy} onClick={go}>{busy ? "Changing…" : `Match price ${$(i.match.price)}`}</button> : <button className="btn small ghost" disabled title={i.match.why}>Match price</button>}
       </span>
       <span className="ji-d">
         You {$(i.price)} · Buy Box {$(w?.landed)}{w ? ` (${w.fba ? "FBA" : "seller-fulfilled"})` : ""}{i.state === "shared" ? ` · you hold ${Math.round(i.ours)}%` : ""}{i.amazonSells ? " · Amazon sells this too" : ""}
@@ -155,7 +194,7 @@ function BuyBoxLine({ token, account, i, $, reload }: { token: string; account: 
 }
 
 type AG = View["aged"]["items"][number];
-function AgedLine({ token, account, a, $, reload }: { token: string; account: string; a: AG; $: (n?: number) => string; reload: () => void }) {
+function AgedLine({ token, account, a, $, reload, onLocked }: { token: string; account: string; a: AG; $: (n?: number) => string; reload: () => void; onLocked?: () => void }) {
   const [busy, setBusy] = useState<"drop" | "remove" | null>(null);
   const [rm, setRm] = useState(false);
   const [qty, setQty] = useState(a.removeQty);
@@ -163,6 +202,7 @@ function AgedLine({ token, account, a, $, reload }: { token: string; account: st
   const [ok, setOk] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   async function drop() {
+    if (onLocked) return onLocked();
     if (!a.drop) return;
     setBusy("drop"); setMsg(null);
     const d = await post("/api/w/reseller/price", { t: token, account, sku: a.sku, price: a.drop.price, approve: true, why: "aged" });
@@ -186,9 +226,9 @@ function AgedLine({ token, account, a, $, reload }: { token: string; account: st
         {a.ais ? ` · surcharge ~${$(a.ais)}` : ""}{a.storage && a.over180 ? ` + storage ~${$(a.storage)} next month` : ""}{a.rec && !/NoExcess/i.test(a.rec) ? ` · Amazon suggests: ${a.rec}${a.recPrice ? ` at ${$(a.recPrice)}` : ""}` : ""}
       </span>
       <span className="rs-acts">
-        {a.drop ? <button className="btn small ghost" disabled={!!busy} onClick={drop}>{busy === "drop" ? "Changing…" : `Drop price to ${$(a.drop.price)}${a.drop.capped ? " (your min)" : " (−10%)"}`}</button>
+        {onLocked ? <button className="btn small ghost" onClick={drop}>Approve price drop</button> : a.drop ? <button className="btn small ghost" disabled={!!busy} onClick={drop}>{busy === "drop" ? "Changing…" : `Drop price to ${$(a.drop.price)}${a.drop.capped ? " (your min)" : " (−10%)"}`}</button>
           : <button className="btn small ghost" disabled title={a.min == null ? "Set your minimum price first" : "Already at your minimum"}>{a.min == null ? "Set your minimum price first" : "At your minimum"}</button>}
-        <button className="btn small ghost" disabled={!!busy || a.avail < 1} onClick={() => setRm((x) => !x)}>Remove…</button>
+        <button className="btn small ghost" disabled={!!busy || a.avail < 1} onClick={() => (onLocked ? onLocked() : setRm((x) => !x))}>Remove…</button>
       </span>
       {rm && (
         <div className="rs-confirm" role="group" aria-label="Removal order">
@@ -203,6 +243,38 @@ function AgedLine({ token, account, a, $, reload }: { token: string; account: st
       )}
       {msg && <span className={msg.ok ? "ji-d rs-ok" : "ji-d err"} role="status">{msg.text}</span>}
     </li>
+  );
+}
+
+/** "Match all N within your min/max": one tap approves the list; each SKU is checked, dry-run, sent and logged on its own. */
+function MatchAll({ token, account, skus, $, reload, onLocked }: { token: string; account: string; skus: string[]; $: (n?: number) => string; reload: () => void; onLocked?: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [res, setRes] = useState<{ done: { sku: string; from: number; to: number; pending: boolean }[]; failed: { sku: string; why: string }[]; skipped: { sku: string; why: string }[] } | null>(null);
+  const [err, setErr] = useState("");
+  async function go() {
+    if (onLocked) return onLocked();
+    if (!confirm(`Change ${skus.length} prices in Amazon? Each stays inside your min/max, is checked by DataDoe first, and can be undone one by one.`)) return;
+    setBusy(true); setErr(""); setRes(null);
+    track("reseller_price_match_all", { skus: skus.length });
+    const d = await post("/api/w/reseller/price/bulk", { t: token, account, approve: true, skus });
+    setBusy(false);
+    if (!d.ok) { setErr(d.error ?? "Try again."); return; }
+    setRes(d);
+    if (d.done?.length) { officeAct("lab", `Matched the Buy Box on ${d.done.length} SKUs ✓`); reload(); }
+  }
+  return (
+    <div className="rs-all">
+      <button className="btn small" disabled={busy} onClick={go}>{busy ? `Changing ${skus.length} prices…` : `Match all ${skus.length} within your min/max`}</button>
+      {busy && <LoadingText steps={["Checking each price against your min/max…", "DataDoe dry run, then Amazon…", "Logging each change with its own Undo…"]} every={4000} />}
+      {err && <p className="err" role="status">{err}</p>}
+      {res && (
+        <div className="fine" role="status">
+          {res.done.length > 0 && <p className="rs-ok">Changed {res.done.length}: {res.done.map((d) => `${d.sku} ${$(d.from)} → ${$(d.to)}${d.pending ? " (Amazon still applying)" : ""}`).join(" · ")}. Undo each one under &quot;Changed this week&quot;.</p>}
+          {res.failed.length > 0 && <p className="err">Amazon didn&apos;t take {res.failed.length}: {res.failed.map((f) => `${f.sku} (${f.why})`).join(" · ")}</p>}
+          {res.skipped.length > 0 && <p>Skipped {res.skipped.length}: {res.skipped.map((s) => `${s.sku} (${s.why})`).join(" · ")}</p>}
+        </div>
+      )}
+    </div>
   );
 }
 

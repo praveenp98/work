@@ -34,6 +34,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...MARKETS.map((m) => ({ url: `${SITE.url}/amazon-seller-calendar/${m.slug}`, lastModified: now, priority: 0.8 })),
     ...MAGNETS.map((m) => ({ url: `${SITE.url}/free/${m.slug}`, lastModified: now, priority: 0.9 })),
     { url: `${SITE.url}/free/black-friday-checklist`, lastModified: now, priority: 0.8 },
+    { url: `${SITE.url}/free/sourcing-roi-check`, lastModified: now, priority: 0.9 },
     ...ALL_PARTNER_PAGES.map((p) => ({ url: `${SITE.url}${p.path}`, lastModified: now, priority: 0.5 })), // not /p/<code> (noindex)
     { url: `${SITE.url}/help`, lastModified: now, priority: 0.7 },
     ...HELP.map((h) => ({ url: `${SITE.url}/help/${h.slug}`, lastModified: new Date(h.updated), priority: 0.6 })),

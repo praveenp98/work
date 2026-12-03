@@ -31,7 +31,7 @@ const post = (url: string, body: object) => fetch(url, { method: "POST", headers
  * "Restock 2 products". One Approve per job (untick anything you don't want). direct = Rocco makes it in Amazon;
  * otherwise exact steps + "I've made these changes". locked = free read-only audit: every approve opens the hire sheet.
  */
-export function JobCards({ token, brand, jobs, direct, cur = USD, restock, week, following, locked }: { token: string; brand: string; jobs: Job[]; direct: boolean; cur?: Currency; restock?: RestockCtx; week?: { found: number; value: number; approved: number; cooling: number }; following?: string; locked?: { url: string; price: string; found?: string } }) {
+export function JobCards({ token, brand, jobs, direct, cur = USD, restock, week, following, locked }: { token: string; brand: string; jobs: Job[]; direct: boolean; cur?: Currency; restock?: RestockCtx; week?: { found: number; value: number; approved: number; cooling: number }; following?: string; locked?: { url: string; price: string; found?: string; name?: string } }) {
   const $ = (n: number) => money(n, cur);
   const [res, setRes] = useState<Record<string, Res>>({});
   const [skipped, setSkipped] = useState<Set<string>>(new Set());
@@ -110,7 +110,7 @@ export function JobCards({ token, brand, jobs, direct, cur = USD, restock, week,
         {visible.map((j, i) => <JobCard key={j.id} restock={restock} cur={cur} job={j} first={i === 0} res={res} busy={busy === j.id} anyBusy={!!busy} direct={direct} note={note[j.id]} onApprove={(c) => approve(j, c)} onMade={(c) => made(j, c)} onSkip={(r) => skip(j, r)} />)}
       </ul>
       {thanks && <p className="tw-thanks" role="status"><span aria-hidden>🧠</span> <b>{thanks.title}</b>: {thanks.reason}</p>}
-      {locked && <TrialSheet url={locked.url} price={locked.price} found={locked.found} open={sheet} audit onClose={() => setSheet(false)} />}
+      {locked && <TrialSheet url={locked.url} price={locked.price} found={locked.found} name={locked.name} open={sheet} audit onClose={() => setSheet(false)} />}
       <p className="fine"><b>Real work without the fluff.</b> {locked ? "Free audit: read-only, nothing changes in Amazon. Hire me, tap approve, and I make these changes: checked first, logged, and undoable." : direct ? "Approve and I make the changes in Amazon: checked first, logged, and undoable. Nothing changes without you." : "Nothing changes without your approval. Every change is logged and checked a week later."}</p>
     </div>
   );

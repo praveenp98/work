@@ -25,6 +25,7 @@ export default function Page() {
       <h2 style={{ fontSize: 28, margin: "44px 0 14px" }}>Calculators and quick checks</h2>
       <div className="grid">
         {liveTools().map((t) => <Link key={t.slug} className="card mg-mini" href={`/tools/${t.slug}`}><small>CALCULATOR</small><h3>{t.name}</h3><p className="muted">{t.short}</p><span className="more">Open →</span></Link>)}
+        <Link className="card mg-mini" href="/free/sourcing-roi-check"><small>LIVE CHECK</small><h3>Sourcing ROI check</h3><p className="muted">ASINs + buy cost → Buy Box price, FBA fees, profit and ROI. No login.</p><span className="more">Check →</span></Link>
         <Link className="card mg-mini" href="/free/black-friday-checklist"><small>PDF</small><h3>Black Friday ads checklist</h3><p className="muted">Day by day, with bid and budget guardrails.</p><span className="more">Get it →</span></Link>
       </div>
       <p className="fine" style={{ marginTop: 18 }}>{SITE.disclaimer}</p>

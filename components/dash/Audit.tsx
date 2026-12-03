@@ -24,14 +24,15 @@ export function AuditStart({ token }: { token: string }) {
   );
 }
 
-export function AuditBanner({ url, active, daysLeft }: { url: string; active: boolean; daysLeft: number }) {
+/** name: the plan the button starts (Rocco Reseller for an audit started from /reseller); default Hire Rocco. */
+export function AuditBanner({ url, active, daysLeft, name }: { url: string; active: boolean; daysLeft: number; name?: string }) {
   return (
     <div className="rd-offer rd-audit" role="note">
       <div>
         <b>Free audit: this is what I&apos;d do in your account.</b>
-        <span>Hire me to make these changes (14-day money-back guarantee). {active ? `Read-only: nothing changes in Amazon. ${daysLeft} day${daysLeft === 1 ? "" : "s"} left on this free look.` : "Your free audit has ended: this view stays, but I've stopped reading new data."}</span>
+        <span>{name ? `Start ${name} and I make these changes` : "Hire me to make these changes"} (14-day money-back guarantee). {active ? `Read-only: nothing changes in Amazon. ${daysLeft} day${daysLeft === 1 ? "" : "s"} left on this free look.` : "Your free audit has ended: this view stays, but I've stopped reading new data."}</span>
       </div>
-      <a className="btn" href={url} onClick={() => track("audit_hire_clicked", { from: "banner" })}>Hire Rocco</a>
+      <a className="btn" href={url} onClick={() => track("audit_hire_clicked", { from: "banner", ...(name ? { tier: "reseller" } : {}) })}>{name ? `Start ${name}` : "Hire Rocco"}</a>
     </div>
   );
 }
