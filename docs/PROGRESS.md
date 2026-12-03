@@ -31,6 +31,7 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 - Praveen will need: two new Dodo products + env vars DODO_PRODUCT_RESELLER_MONTHLY / _ANNUAL; DataDoe Actions on for LISTINGS_PRICING_UPDATE and FBA_REMOVAL_ORDERS_ADD.
 
 ## 2026-12-03 · Praveen approved everything; no Habit Nest in public
+- PostHog: asked the analytics session (it manages project 760057's filters, shared with Arenas and App Broom) to add the Rocco internal filter (Veen's 6 workspace ids, is_bot, /admin) scoped to rocco.works, and to build the two funnels. Waiting for its reply.
 - Two helpers: (1) publish approved copy (Reseller line/menu/footer, brand-owner hero, early-access line, repricer FAQ, Hire Rocco includes Reseller jobs + Sourcing in its menu, hide free sourcing tool until a non-client account powers it); (2) build Rocco Agency (tier, seats, /agency, 6 Dodo products).
 
 ## 2026-12-03 · Praveen's full review: answers, fixes in progress, drafts
