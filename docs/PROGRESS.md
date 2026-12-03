@@ -4,6 +4,13 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## 2026-12-03 · Proposed "story in 60 seconds" homepage at /preview/home (not live)
+- Praveen: someone landing on rocco.works should understand everything in a minute and go straight to pay. Built a preview, not a change: `/preview/home` (noindex/nofollow, not in sitemap or llms.txt, no links to it). Live homepage untouched.
+- Seven one-screen sections: hero (who, promise, price, Hire Rocco + free first look, routes to Reseller and Agency) → typical leaks (no stats) → how it works in 3 steps with sample visuals → first 14 days (day 0 / 1 / 7 / 14, early-access line) → three plans side by side with one yearly/monthly switch, each button on its existing checkout path → trust → footer CTA. Prices from lib/pricing.ts + lib/tier.ts; samples labelled.
+- Files: app/preview/home/page.tsx, app/preview/home/story.css (route-only), components/preview/StoryPlans.tsx. Copy, reasons, what changes if approved and open questions: docs/STORY-REVAMP.md.
+- Checked: next build + tsc clean; desktop 1280 and iPhone 13, no horizontal scroll, no page errors; toggle shows $99 / $279 / $179 monthly. Tracker on the page via the layout.
+- **Praveen:** read docs/STORY-REVAMP.md, open /preview/home after deploy, answer the 6 open questions.
+
 ## 2026-12-03 · Rocco Agency live
 - Merged the agency build (tier "agency", seats, /agency with seat calculator, add-on accounts, "Prepared by" on client reports). Six Dodo products created via API; IDs set in Vercel (Production).
 - Agency checkout switched to Dodo Checkout Sessions (`/api/checkout/agency` → `POST /checkouts` with product_cart quantity = accounts), because Dodo's docs don't confirm `quantity` on static /buy links. API accepted a 12-account session. Still to see once: the hosted checkout total = accounts × price.
