@@ -4,6 +4,11 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## 2026-12-03 · Rocco Agency live
+- Merged the agency build (tier "agency", seats, /agency with seat calculator, add-on accounts, "Prepared by" on client reports). Six Dodo products created via API; IDs set in Vercel (Production).
+- Agency checkout switched to Dodo Checkout Sessions (`/api/checkout/agency` → `POST /checkouts` with product_cart quantity = accounts), because Dodo's docs don't confirm `quantity` on static /buy links. API accepted a 12-account session. Still to see once: the hosted checkout total = accounts × price.
+- 480 tests, build clean.
+
 ## 2026-12-03 · Approved Dec 3 drafts published: Reseller findability, brand-owner hero, honest numbers, repricer copy, Sourcing for Hire Rocco, free sourcing tool hidden
 - **Reseller findable (§16):** "Reseller" in the top menu after Pricing (desktop + phone Menu), "Rocco Reseller ($99/mo)" in the footer after Pricing, and a small line under the homepage buttons "Arbitrage or wholesale? Rocco Reseller, $99/mo →" (all from `RESELLER_PRICE`).
 - **Homepage hero (§22):** kicker "For brand owners spending $3,000+ a month on Sponsored Products", H1 "Your Amazon ads, managed every morning. You just tap approve.", sub with `PRICE` + `GUARANTEE_DAYS`, same buttons (Hire Rocco, demo, try, "See my account free first"), plus the "not for" line (free tools / Rocco Reseller). The animated HeroFlow steps were the old sub and are no longer on the homepage (component kept). Homepage now has its own title + description matching the new positioning.

@@ -6,9 +6,9 @@ Read this first in every session. Then read `docs/PROGRESS.md` (latest entries a
 Praveen's workspace for the **Ship or Die $100K Hackathon** (Nov 16 – Dec 16, 2026, profit-scored, solo entry).
 Chosen product: **Amazon Brain** — a hosted MCP server + mascot that runs an Amazon account alongside Claude/ChatGPT connectors (see STATUS below).
 
-> **STATUS (Dec 3, 2026): third product "Rocco Agency" (/agency): per Amazon account per month, 10+ $149 / 25+ $119 / 50+ $99 billed yearly ($179 / $143 / $119 monthly), min 10, `ws.tier = "agency"`, `ws.seats` = accounts paid for (Dodo checkout quantity). Six Dodo products created (IDs in docs/DODO-SETUP.md); set `DODO_PRODUCT_ID_AGENCY_*` in Vercel; quantity on static links still untested.**
+> **STATUS (Dec 3, 2026): third product "Rocco Agency" (/agency): per Amazon account per month, 10+ $149 / 25+ $119 / 50+ $99 billed yearly ($179 / $143 / $119 monthly), min 10, `ws.tier = "agency"`, `ws.seats` = accounts paid for (Dodo checkout quantity). Six Dodo products created and set in Vercel (Dec 3); agency checkout goes through Dodo Checkout Sessions (`/api/checkout/agency`) for the exact quantity.**
 >
-> **STATUS (Dec 3, 2026): second product "Rocco Reseller" $99/mo or $990/yr (/reseller, lib/tier.ts) for arbitrage and wholesale sellers; Praveen to add Dodo products `DODO_PRODUCT_ID_RESELLER_ANNUAL` / `DODO_PRODUCT_ID_RESELLER_MONTHLY` (docs/DODO-SETUP.md); until then /reseller says "opening soon".**
+> **STATUS (Dec 3, 2026): second product "Rocco Reseller" $99/mo or $990/yr (/reseller, lib/tier.ts) for arbitrage and wholesale sellers; Dodo products created and set in Vercel (Dec 3); live.**
 >
 > **STATUS (Nov 25, 2026): rocco.works sells "Hire Rocco": $2,790/yr or $279/mo (flat, no price ladder; vs Dr. PPC $299 + 2% of spend), 14-day money-back guarantee (`GUARANTEE_DAYS`, lib/guarantee.ts), pay at signup → connect Amazon (DataDoe) → today's jobs approved in one tap and made in Amazon. Left for Praveen: Dodo yearly + monthly products (docs/DODO-SETUP.md), DataDoe Settings → Actions + retention (docs/FOUNDER-TEST.md, docs/COSTS.md), LoopMessage keys, founder test on Habit Nest.**
 
