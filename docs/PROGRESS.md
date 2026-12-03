@@ -14,6 +14,8 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 **Already set in Vercel (checked Dec 3, names only):** Dodo API key, webhook secret, annual + monthly + extra-account products; DataDoe, Anthropic, Google sign-in, Supabase, PostHog, LoopMessage, cron secret. Missing: HIGGSFIELD_KEY, reseller products.
 
+**Done by Claude on Dec 3:** Supabase migrations (007 + 008 security lock + partner share default), checked all DataDoe actions Rocco needs with dry runs (all 5 valid; reads proven live), checked Vercel env names.
+
 **Waiting on Praveen**
 1. ~~Supabase migrations~~ done by Claude via the Supabase connection (Dec 3): 007 applied, 008 locks three database functions to the server key (security advisor warning), partner share default 20%. Live /api/health: all tables ok.
 2. Dodo product descriptions: say 14-day guarantee.
