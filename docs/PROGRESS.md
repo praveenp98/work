@@ -4,6 +4,11 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## 2026-12-03 · Rocco Reseller ($99/mo, $990/yr): approved, in progress
+- Praveen chose the price and name. Shared contract on main: `lib/tier.ts` (`ws.tier` full | reseller, `can()`).
+- Two helpers building in parallel: (1) plan plumbing: Dodo products, billing sets tier, gating, /reseller page, pricing card, docs; (2) features: Buy Box lost + one-tap price match inside min/max (with undo), aged stock before storage fees (price drop / removal order), sourcing ROI checker (/w/<token>/sourcing), one-line daily summary.
+- Praveen will need: two new Dodo products + env vars DODO_PRODUCT_RESELLER_MONTHLY / _ANNUAL; DataDoe Actions on for LISTINGS_PRICING_UPDATE and FBA_REMOVAL_ORDERS_ADD.
+
 ## 2026-12-03 · STATUS SNAPSHOT (read this first)
 **Live on rocco.works:** Hire Rocco $2,790/yr or $279/mo, flat (no price ladder), 14-day money-back guarantee; free read-only audit before paying (one Amazon account, one pull, instant first look in ~15 s, 14 days); partner program at 20% of the first payment; dashboard reworked per Praveen's fix list (measured value first, ROI at the real plan price, net-profit estimates, brand keywords protected, 7-day cooldown, live job counts, honest growth %, strategy first); exact search-to-product links; one-tap pause of out-of-stock ads with undo; Account page with delete; PostHog identity, internal switch and full funnel events.
 
