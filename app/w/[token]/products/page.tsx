@@ -5,7 +5,9 @@ import { ProductsStudio } from "@/components/dash/ProductsStudio";
 import { hasAccess } from "@/lib/access";
 import { currencyOf } from "@/lib/currency";
 import { acctLabel } from "@/lib/health";
-import { hireUrl } from "@/lib/paywall";
+import { hireUrl, upgradeUrl } from "@/lib/paywall";
+import { can } from "@/lib/tier";
+
 import { getStore } from "@/lib/store";
 import { loadWorkspace } from "@/lib/workspace";
 
@@ -35,7 +37,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       ) : !data?.items.length ? (
         <div className="rd-empty"><b>Profit per product fills in after the next data pull.</b><span>It needs the profit table switched on in DataDoe (Settings → Data → &ldquo;Profit by SKU &amp; Date&rdquo;). Then tap Check connection now on your Rocco page, or wait for tomorrow morning&apos;s pull.</span></div>
       ) : (
-        <ProductsStudio token={token} account={{ id: account.id, name: account.name, country: account.country }} items={data.items} at={data.at} sym={currencyOf(account.country).symbol.trim()} />
+        <ProductsStudio token={token} account={{ id: account.id, name: account.name, country: account.country }} items={data.items} at={data.at} sym={currencyOf(account.country).symbol.trim()} listings={can(ws, "listings_copy")} upgrade={upgradeUrl(ws)} />
       )}
     </section>
   );

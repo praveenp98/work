@@ -1,4 +1,5 @@
-import { extraProduct, fetchPayment, fetchSubscription, latestPaymentOf, ourProducts, type DodoSubscription } from "./payments";
+import { extraProduct, fetchPayment, fetchSubscription, latestPaymentOf, ourProducts, planOfProduct, type DodoSubscription } from "./payments";
+import { RESELLER } from "./tier";
 import type { Store, Workspace } from "./store/types";
 import { trackServer } from "./track-server";
 import { usdFromCode } from "./currency";
@@ -56,19 +57,24 @@ export async function syncBilling(store: Store, body: { type?: string; data?: { 
   if (sub) { ws.subscriptionId = sub.subscription_id; ws.subStatus = sub.status; }
   const nextBill = sub?.next_billing_date ? new Date(sub.next_billing_date) : null;
 
+  // Before this payment: does the team have a running Hire Rocco period?
+  const fullActive = ws.licensed && (ws.tier ?? "full") === "full" && !!ws.paidUntil && new Date(ws.paidUntil) > now;
   if (pay?.status === "succeeded" && (!sub || ["active", "pending", "cancelled"].includes(sub.status ?? ""))) {
     // The paid period is counted from when Dodo says the payment happened, so replaying an old webhook can't stretch
     // it: monthly covers ~a month from that payment, yearly ~a year.
-    const monthly = !!product && product === process.env.DODO_PRODUCT_ID_MONTHLY;
+    // Which product was paid for (lib/tier.ts): Rocco Reseller products → tier "reseller", Hire Rocco → "full".
+    const bought = planOfProduct(product);
+    const monthly = bought?.plan === "monthly";
+    const tier = bought?.tier ?? "full";
     const paidAt = pay.created_at ? new Date(pay.created_at) : now;
     const cover = new Date(paidAt.getTime() + (monthly ? 32 : 367) * 86_400_000);
     const until = nextBill && nextBill > now && nextBill <= cover ? nextBill : cover;
     if (until > now) {
-      if (!ws.licensed || !ws.paidUntil || new Date(ws.paidUntil) < until) { change = "paid"; trackServer(ws.id, ws.licensed ? "renewed" : "paid", { plan: monthly ? "monthly" : "annual", currency: pay.currency, usd: pay.total_amount ? usdFromCode(pay.total_amount / 100, pay.currency) : undefined });
+      if (!ws.licensed || !ws.paidUntil || new Date(ws.paidUntil) < until) { change = "paid"; trackServer(ws.id, ws.licensed ? "renewed" : "paid", { plan: monthly ? "monthly" : "annual", tier, currency: pay.currency, usd: pay.total_amount ? usdFromCode(pay.total_amount / 100, pay.currency) : undefined });
         // The funnel's last step for PostHog, same person as signed_up (distinct id = workspace id).
-        if (!ws.licensed) trackServer(ws.id, "purchase_completed", { plan: monthly ? "monthly" : "annual", amount_usd: pay.total_amount ? usdFromCode(pay.total_amount / 100, pay.currency) : undefined, currency: pay.currency });
+        if (!ws.licensed) trackServer(ws.id, "purchase_completed", { plan: monthly ? "monthly" : "annual", tier, amount_usd: pay.total_amount ? usdFromCode(pay.total_amount / 100, pay.currency) : undefined, currency: pay.currency });
         // The site showed a local price (LOCAL_PRICES): if Dodo charged something else, flag it so the table gets fixed.
-        if (pay.total_amount && priceMatches(pay.currency, pay.total_amount / 100, monthly ? "monthly" : "annual") === false) {
+        if (tier === "full" && pay.total_amount && priceMatches(pay.currency, pay.total_amount / 100, monthly ? "monthly" : "annual") === false) {
           console.warn(`[pricing] local price drift: charged ${pay.total_amount / 100} ${pay.currency} (${monthly ? "monthly" : "annual"}); update LOCAL_PRICES`);
           trackServer(ws.id, "price_mismatch", { currency: pay.currency, charged: pay.total_amount / 100, plan: monthly ? "monthly" : "annual" });
         } }
@@ -76,12 +82,15 @@ export async function syncBilling(store: Store, body: { type?: string; data?: { 
       if (!ws.paidUntil || new Date(ws.paidUntil) < until) ws.paidUntil = until.toISOString();
       ws.hiredAt ??= now.toISOString(); // for "Rocco has earned N× his price" on the dashboard
       if (product) ws.plan = monthly ? "monthly" : "annual";
+      // Paying for Hire Rocco always makes the team "full" (a reseller upgrading). A reseller payment sets "reseller",
+      // except while a Hire Rocco period is still running (an old or overlapping reseller payment never downgrades it).
+      if (tier === "full" || !fullActive) ws.tier = tier;
       ws.trialEndsAt = undefined;
       // Partner referral: stored on the team, and the first payment gets a partner_referrals row (one per team;
       // replays and renewals are ignored). Payout is due only after the guarantee (lib/partners.ts payoutDue).
       if (partner) {
         ws.partner ??= partner;
-        await recordReferral({ partner, workspaceId: ws.id, paymentId: pay.payment_id, plan: monthly ? "monthly" : "annual", amountUsd: pay.total_amount ? usdFromCode(pay.total_amount / 100, pay.currency) : (monthly ? PLAN.monthlyCents : PLAN.annualCents) / 100, currency: pay.currency, paidAt: paidAt.toISOString() });
+        await recordReferral({ partner, workspaceId: ws.id, paymentId: pay.payment_id, plan: monthly ? "monthly" : "annual", amountUsd: pay.total_amount ? usdFromCode(pay.total_amount / 100, pay.currency) : (() => { const P = tier === "reseller" ? RESELLER : PLAN; return (monthly ? P.monthlyCents : P.annualCents) / 100; })(), currency: pay.currency, paidAt: paidAt.toISOString() });
       }
     }
   } else if (sub && ["failed", "expired", "on_hold"].includes(sub.status ?? "")) {

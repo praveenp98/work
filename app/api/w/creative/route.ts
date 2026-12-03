@@ -1,5 +1,6 @@
 import { adGroupMap, termsForProduct } from "@/lib/term-products";
 import { NextResponse } from "next/server";
+import { refusal } from "@/lib/plan-gate";
 import { hasAccess } from "@/lib/access";
 import { imageSlotBody, newCreative, planCreatives, promptProblems, type Concept, type CreativeKind } from "@/lib/creative";
 import { datadoeOn } from "@/lib/datadoe";
@@ -34,6 +35,7 @@ export async function POST(req: Request) {
   const ws = store && b.t ? await loadWorkspace(store, b.t) : null;
   if (!store || !ws) return NextResponse.json({ ok: false }, { status: 400 });
   if (!hasAccess(ws)) return NextResponse.json({ ok: false, error: "Hire Rocco to make listing images." }, { status: 402 });
+  { const no = refusal(ws, "images"); if (no) return NextResponse.json(no.body, { status: no.status }); } // Rocco Reseller (lib/plan-gate.ts)
   if (!higgsfieldOn()) return NextResponse.json({ ok: false, error: "Image making isn't switched on yet (Higgsfield key missing)." }, { status: 503 });
   const account = ws.amazon?.accounts?.find((a) => a.id === b.account) ?? ws.amazon?.accounts?.[0];
   if (!account || !datadoeOn()) return NextResponse.json({ ok: false, error: "Connect an Amazon account first." }, { status: 400 });

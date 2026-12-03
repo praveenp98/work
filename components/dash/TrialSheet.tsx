@@ -70,6 +70,7 @@ export function TrialSheet({ url, price, open, found, onClose, onStart, google, 
           <li><span aria-hidden>🛡️</span>Try it 14 days on your own account. Not useful? Every cent back, one email.</li>
         </ul>
         <p className="fine sheet-human">Questions first? Email a human: <a href="mailto:human@rocco.works">human@rocco.works</a></p>
+        {!audit && <p className="fine sheet-human">Arbitrage or wholesale seller? <a href="/reseller">Rocco Reseller, $99/mo →</a></p>}
         <button className="linkbtn sheet-later" onClick={close}>Maybe later</button>
       </div>
     </div>

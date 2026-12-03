@@ -48,7 +48,7 @@ export async function GET(req: Request) {
     await store.saveWorkspace(ws);
     trackServer(ws.id, "audit_started", { method: "google" });
   }
-  const res = NextResponse.redirect(st.i === "hire" && !hasAccess(ws) && st.p ? hireUrl(ws, st.p === "monthly" ? "monthly" : "annual") : `${SITE.url}/w/${token}` /* no plan picked yet: the plan step */);
+  const res = NextResponse.redirect(st.i === "hire" && !hasAccess(ws) && st.p ? hireUrl(ws, st.p === "monthly" || st.p === "reseller_annual" || st.p === "reseller_monthly" ? st.p : "annual") : `${SITE.url}/w/${token}` /* no plan picked yet: the plan step */);
   setSession(res, { email: user.email, name: user.name, sub: user.sub }, token);
   res.cookies.set("rocco_gstate", "", { path: "/api/auth/google", maxAge: 0 });
   return res;

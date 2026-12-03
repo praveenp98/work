@@ -3,6 +3,7 @@ import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { configureAnalytics, identifyTeam, track, trackPage } from "@/lib/analytics";
 import { PLAN } from "@/lib/pricing";
+import { RESELLER } from "@/lib/tier";
 
 /** Page views on every route change, plus clicks on mailto: links (Email a human). Renders nothing. */
 export function Analytics({ apiKey, uiHost }: { apiKey?: string; uiHost?: string }) {
@@ -18,9 +19,10 @@ export function Analytics({ apiKey, uiHost }: { apiKey?: string; uiHost?: string
       // Any Dodo checkout link: the funnel step between the hire sheet and payment, with the plan and price.
       const co = t?.closest?.("a[href*='dodopayments.com']") as HTMLAnchorElement | null;
       if (co) {
-        let plan = "annual";
-        try { plan = new URL(co.href).searchParams.get("metadata_plan") === "monthly" ? "monthly" : "annual"; } catch { /* keep default */ }
-        track("checkout_started", { plan, amount_usd: (plan === "monthly" ? PLAN.monthlyCents : PLAN.annualCents) / 100, where: path.startsWith("/w/") ? "app" : path });
+        let plan = "annual", tier = "full";
+        try { const q = new URL(co.href).searchParams; plan = q.get("metadata_plan") === "monthly" ? "monthly" : "annual"; tier = q.get("metadata_tier") === "reseller" ? "reseller" : "full"; } catch { /* keep default */ }
+        const P = tier === "reseller" ? RESELLER : PLAN;
+        track("checkout_started", { plan, tier, amount_usd: (plan === "monthly" ? P.monthlyCents : P.annualCents) / 100, where: path.startsWith("/w/") ? "app" : path });
       }
     };
     document.addEventListener("click", onClick);

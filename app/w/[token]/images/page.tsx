@@ -5,7 +5,10 @@ import { ImageStudio } from "@/components/dash/ImageStudio";
 import { hasAccess } from "@/lib/access";
 import { acctLabel } from "@/lib/health";
 import { higgsfieldOn } from "@/lib/higgsfield";
-import { hireUrl } from "@/lib/paywall";
+import { hireUrl, upgradeUrl } from "@/lib/paywall";
+import { UpgradeNote } from "@/components/dash/UpgradeNote";
+import { can } from "@/lib/tier";
+
 import { getStore } from "@/lib/store";
 import { loadWorkspace } from "@/lib/workspace";
 
@@ -30,7 +33,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       <h1>Listing &amp; A+ images</h1>
       <p className="hello-lede">Rocco plans images that sell for each product, makes them from your real product photo, and puts the ones you pick on your listing.</p>
       {accounts.length > 1 && <nav className="rd-tabs" aria-label="Accounts">{accounts.map((a) => <Link key={a.id} href={`/w/${token}/images?account=${a.id}`} className={a.id === account?.id ? "on" : ""}>{acctLabel(a)}</Link>)}</nav>}
-      {!paid ? <p><a className="btn" href={hireUrl(ws)}>Hire Rocco to make listing images</a></p>
+      {!can(ws, "images") ? <UpgradeNote what="Listing and A+ images" url={upgradeUrl(ws)} />
+        : !paid ? <p><a className="btn" href={hireUrl(ws)}>Hire Rocco to make listing images</a></p>
         : !higgsfieldOn() ? <div className="rd-empty"><b>Image making is switching on soon.</b><span>It needs Rocco&apos;s image engine key. Everything else works now.</span></div>
         : !account ? <p className="fine">Connect Amazon first: <Link href={`/w/${token}`}>your Rocco page</Link>.</p>
         : !products.length ? <div className="rd-empty"><b>Your products show up after the next data pull.</b><span>Then pick one here and Rocco plans its images.</span></div>

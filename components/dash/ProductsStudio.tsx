@@ -14,7 +14,7 @@ const post = (body: object) => fetch("/api/w/products", { method: "POST", header
  * product cost netted), product costs entered once, and listing work per product: keyword fixes, listing issue
  * fixes, A+ drafts. Every Amazon change is checked by Amazon first and can be undone.
  */
-export function ProductsStudio({ token, account, items, sym, at }: { token: string; account: Acc; items: ProductProfit[]; sym: string; at?: string }) {
+export function ProductsStudio({ token, account, items, sym, at, listings = true, upgrade }: { token: string; account: Acc; items: ProductProfit[]; sym: string; at?: string; listings?: boolean; upgrade?: string }) {
   const m = (x: number) => `${x < 0 ? "−" : ""}${sym}${Math.abs(Math.round(x)).toLocaleString("en-US")}`;
   const pct = (x: number | null) => (x === null ? "—" : `${Math.round(x * 100)}%`);
   const [costs, setCosts] = useState<Record<string, { cost: string; shipping: string }>>({});
@@ -56,7 +56,7 @@ export function ProductsStudio({ token, account, items, sym, at }: { token: stri
           <thead><tr><th>Product</th><th>Sales</th><th>Units</th><th>Fees</th><th>Ads</th><th>Product cost</th><th>Profit</th><th>Margin</th><th title="Margin before ads: the most you can pay in ACoS and still break even">Break-even ACoS</th><th></th></tr></thead>
           <tbody>
             {items.map((p) => (
-              <ProductRow key={p.sku} p={p} m={m} pct={pct} sym={sym} cost={costs[p.sku]} onCost={(v) => setCosts((c) => ({ ...c, [p.sku]: v }))} open={open === p.sku} onOpen={() => setOpen(open === p.sku ? null : p.sku)} token={token} account={account} />
+              <ProductRow key={p.sku} p={p} m={m} pct={pct} sym={sym} cost={costs[p.sku]} onCost={(v) => setCosts((c) => ({ ...c, [p.sku]: v }))} open={open === p.sku} onOpen={() => setOpen(open === p.sku ? null : p.sku)} token={token} account={account} listings={listings} />
             ))}
           </tbody>
         </table>
@@ -65,11 +65,12 @@ export function ProductsStudio({ token, account, items, sym, at }: { token: stri
         <div className="ps-save"><button className="btn" disabled={busy} onClick={saveCosts}>{busy ? "Saving…" : "Save product costs"}</button>{msg && <span className="fine">{msg}</span>}</div>
       )}
       {!Object.keys(costs).length && msg && <p className="fine">{msg}</p>}
+      {!listings && upgrade && <p className="up-note"><span aria-hidden>✨</span> <b>Listing work (search terms, title and bullets, A+)</b>: included in Hire Rocco. <a href={upgrade}>Upgrade →</a></p>}
     </div>
   );
 }
 
-function ProductRow({ p, m, pct, sym, cost, onCost, open, onOpen, token, account }: { p: ProductProfit; m: (x: number) => string; pct: (x: number | null) => string; sym: string; cost?: { cost: string; shipping: string }; onCost: (v: { cost: string; shipping: string }) => void; open: boolean; onOpen: () => void; token: string; account: Acc }) {
+function ProductRow({ p, m, pct, sym, cost, onCost, open, onOpen, token, account, listings }: { listings: boolean; p: ProductProfit; m: (x: number) => string; pct: (x: number | null) => string; sym: string; cost?: { cost: string; shipping: string }; onCost: (v: { cost: string; shipping: string }) => void; open: boolean; onOpen: () => void; token: string; account: Acc }) {
   return (
     <>
       <tr className={open ? "on" : ""}>
@@ -80,9 +81,9 @@ function ProductRow({ p, m, pct, sym, cost, onCost, open, onOpen, token, account
           : m(p.cogs)}</td>
         <td className={p.profit < 0 ? "neg" : "pos"}>{m(p.profit)}{p.cogsMissing && <small className="ps-est">before cost</small>}</td>
         <td>{pct(p.margin)}</td><td>{pct(p.breakevenAcos)}</td>
-        <td><button className="linkbtn" onClick={onOpen} aria-expanded={open}>{open ? "Close" : "Listing →"}</button></td>
+        <td>{listings && <button className="linkbtn" onClick={onOpen} aria-expanded={open}>{open ? "Close" : "Listing →"}</button>}</td>
       </tr>
-      {open && <tr className="ps-panel-row"><td colSpan={10}><ListingPanel token={token} account={account} sku={p.sku} /></td></tr>}
+      {open && listings && <tr className="ps-panel-row"><td colSpan={10}><ListingPanel token={token} account={account} sku={p.sku} /></td></tr>}
     </>
   );
 }

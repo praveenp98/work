@@ -6,6 +6,8 @@ Read this first in every session. Then read `docs/PROGRESS.md` (latest entries a
 Praveen's workspace for the **Ship or Die $100K Hackathon** (Nov 16 – Dec 16, 2026, profit-scored, solo entry).
 Chosen product: **Amazon Brain** — a hosted MCP server + mascot that runs an Amazon account alongside Claude/ChatGPT connectors (see STATUS below).
 
+> **STATUS (Dec 3, 2026): second product "Rocco Reseller" $99/mo or $990/yr (/reseller, lib/tier.ts) for arbitrage and wholesale sellers; Praveen to add Dodo products `DODO_PRODUCT_ID_RESELLER_ANNUAL` / `DODO_PRODUCT_ID_RESELLER_MONTHLY` (docs/DODO-SETUP.md); until then /reseller says "opening soon".**
+>
 > **STATUS (Nov 25, 2026): rocco.works sells "Hire Rocco": $2,790/yr or $279/mo (flat, no price ladder; vs Dr. PPC $299 + 2% of spend), 14-day money-back guarantee (`GUARANTEE_DAYS`, lib/guarantee.ts), pay at signup → connect Amazon (DataDoe) → today's jobs approved in one tap and made in Amazon. Left for Praveen: Dodo yearly + monthly products (docs/DODO-SETUP.md), DataDoe Settings → Actions + retention (docs/FOUNDER-TEST.md, docs/COSTS.md), LoopMessage keys, founder test on Habit Nest.**
 
 ## Source-of-truth files
@@ -63,6 +65,7 @@ Chosen product: **Amazon Brain** — a hosted MCP server + mascot that runs an A
 | `docs/REDDIT-PLAN.md` | Reddit plan (Nov 25): 30/60/90, sub research method, compliant organic, capped ads test, agency verdict (none before Dec 16), weekly cadence, Inkstreak note. Reddit is not the Dec 16 lever. |
 | `docs/PARTNERSHIPS.md` | Partner plan (Nov 25): 30% of first payment after the 14-day guarantee, partner types in order (PPC freelancers/agencies first), how to find 30 targets, personal outreach, tracking, maths. |
 | `docs/PARTNER-PAGES-PROMPT.md` | Paste-ready build prompt: /partners hub + 3 type pages, noindex /p/[code], `partner` cookie → Dodo metadata (not `ref`), partners tables, /admin/partners payouts, rel="sponsored" links, light static pages. |
+| `lib/tier.ts` / `lib/plan-gate.ts` | Two products: "full" (Hire Rocco) vs "reseller" (Rocco Reseller, $99/mo, $990/yr). `tierOf`, `can(ws, feature)`, `FULL_ONLY`; plan-gate: `refusal()` (402 upgrade), `visibleProposals()` (no ad jobs for resellers). Billing sets `ws.tier` from the Dodo product. |
 | `lib/partners.ts` / `lib/partner-db.ts` | Partner program (live): copy + `PARTNER_SHARE` for /partners, /partners/agencies, /tools, /communities, /p/[code]; `proxy.ts` sets the `rocco_partner` cookie; `metadata.partner` at checkout → billing → `partner_referrals`; /admin/partners approves and records payouts. Migration 006. |
 | `docs/LEAD-MAGNETS.md` | 10 free tools at /free (what each does, how gating works, post copy for Reddit/LinkedIn/X). |
 | `lib/season.ts` | Seller calendar per marketplace (events, phases, actions) → dashboard SeasonCard, brief, feeds, /amazon-seller-calendar. |

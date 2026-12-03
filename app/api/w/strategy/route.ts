@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { refusal } from "@/lib/plan-gate";
 import { hasAccess } from "@/lib/access";
 import { getStore } from "@/lib/store";
 import { breakevenFromMargin, strategyLines } from "@/lib/strategy";
@@ -16,6 +17,7 @@ export async function POST(req: Request) {
   const ws = store && typeof b.t === "string" ? await loadWorkspace(store, b.t) : null;
   if (!store || !ws) return NextResponse.json({ ok: false }, { status: 400 });
   if (!hasAccess(ws)) return NextResponse.json({ ok: false, error: "Hire Rocco to set a strategy." }, { status: 402 });
+  { const no = refusal(ws, "ads"); if (no) return NextResponse.json(no.body, { status: no.status }); } // Rocco Reseller (lib/plan-gate.ts)
   const names = new Set([...Object.keys(ws.brands), ...(ws.amazon?.accounts ?? []).map((a) => a.name)]);
   const brand = typeof b.brand === "string" && names.has(b.brand) ? b.brand : Object.keys(ws.brands)[0] ?? ws.amazon?.accounts?.[0]?.name ?? "main";
 

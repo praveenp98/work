@@ -6,7 +6,7 @@ import { PricingPlans } from "@/components/PricingPlans";
 import { SpendCompare } from "@/components/SpendCompare";
 import { Urgency, ValueCalc } from "@/components/start/ValueCalc";
 import { googleOn } from "@/lib/google";
-import { PLAN, PRICE } from "@/lib/pricing";
+import { PLAN, PRICE, RESELLER_PRICE } from "@/lib/pricing";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -38,6 +38,7 @@ const FAQ = [
   { q: "Can my team use it?", a: "Yes. Add teammates by email from your dashboard: they sign in with Google and land on the same Rocco. Every approval shows who made it. Remove someone anytime, or hand the whole Rocco over." },
   { q: "How does billing work?", a: `${PRICE.line} Cancel the renewal anytime from your receipt email or by writing to us.` },
   { q: "What is the money-back guarantee?", a: `If you don't like the fixes I give you in your first ${PLAN.guaranteeDays} days, email human@rocco.works and you get a full refund, yearly or monthly. No call, no forms.` },
+  { q: "I sell arbitrage or wholesale. Which plan?", a: `Rocco Reseller: ${RESELLER_PRICE.line} It covers Buy Box price matches inside your min and max, aged stock, restock, stranded alerts, profit per SKU and a sourcing ROI check. No ad, listing or A+ work. Details at rocco.works/reseller.` },
   { q: "Is there a free plan?", a: "No plan, but a free audit: connect one Amazon account and I read it once and show you the jobs I'd do, with their value. It's read-only: nothing changes in Amazon until you hire me. Daily checks and approvals come with the plan." },
 ];
 
@@ -68,6 +69,23 @@ export default async function Page() {
       <section className="pr-sec">
         <h2>What happens after you pay</h2>
         <ol className="pr-steps">{STEPS.map((s) => <li key={s.n}><span>{s.n}</span><b>{s.t}</b><p>{s.d}</p></li>)}</ol>
+      </section>
+
+      <section className="pr-sec pr-second" aria-label="Rocco Reseller">
+        <h2>For arbitrage and wholesale sellers</h2>
+        <p>Don&apos;t run ads or own the brand? A smaller plan that covers your stock and prices.</p>
+        <div className="pr-second-card">
+          <p className="pc-name">Rocco Reseller</p>
+          <p className="pr-second-price"><b>{RESELLER_PRICE.monthly}</b>/month, or {RESELLER_PRICE.annual}/year (2 months free)</p>
+          <ul>
+            <li>Buy Box lost: one-tap price match inside your min and max</li>
+            <li>Aged stock before storage fees, restock in one tap</li>
+            <li>Out of stock and stranded alerts, profit per SKU</li>
+            <li>Sourcing check: ASINs + buy cost → fees, profit and ROI</li>
+          </ul>
+          <p className="fine">No ad jobs, listing copy, A+ or images. Same {PLAN.guaranteeDays}-day money-back guarantee.</p>
+          <a className="btn" href="/reseller">See Rocco Reseller →</a>
+        </div>
       </section>
 
       <section className="pr-sec">

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { refusal } from "@/lib/plan-gate";
 import { hasAccess } from "@/lib/access";
 import { checkPlan, newPlan, planAction, planFresh, resultText, type ActionPlan } from "@/lib/action-agent";
 import { datadoeOn, runAction, waitForAction } from "@/lib/datadoe";
@@ -28,6 +29,7 @@ export async function POST(req: Request) {
   const ws = store && b.t ? await loadWorkspace(store, b.t) : null;
   if (!store || !ws) return NextResponse.json({ ok: false }, { status: 400 });
   if (!hasAccess(ws)) return NextResponse.json({ ok: false, error: "Hire Rocco to make changes in Amazon." }, { status: 402 });
+  { const no = refusal(ws, "actions_studio"); if (no) return NextResponse.json(no.body, { status: no.status }); } // Rocco Reseller (lib/plan-gate.ts)
   if (!datadoeOn()) return NextResponse.json({ ok: false, error: "Connect Amazon first." }, { status: 400 });
   const account = ws.amazon?.accounts?.find((a) => a.id === b.account) ?? ws.amazon?.accounts?.[0];
   if (!account) return NextResponse.json({ ok: false, error: "Connect an Amazon account first." }, { status: 400 });

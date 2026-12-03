@@ -137,6 +137,7 @@ export function HireCard({ url, monthlyUrl, where }: { url: string; monthlyUrl?:
         <li>🔒 Secure checkout by Dodo Payments, in your local currency.</li>
         <li>✋ Nothing changes in Amazon without your approval. Every change is logged and undoable.</li>
       </ul>
+      <p className="fine">Arbitrage or wholesale seller? <a href="/reseller">Rocco Reseller, $99/mo →</a></p>
     </div>
   );
 }

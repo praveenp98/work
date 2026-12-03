@@ -1,4 +1,6 @@
 import { applyMany } from "../apply";
+import { isAdProposal, UPGRADE_ERROR } from "../plan-gate";
+import { can } from "../tier";
 import { strategyText } from "../strategy";
 import { LIMIT_MSG, spend } from "../security";
 import { datadoeOn } from "../datadoe";
@@ -269,6 +271,8 @@ async function core(store: Store, from: string, text: string, now: Date, attachm
         if (!ws.reminders?.approveByText) return { bubbles: [`Approving by text is off, so you see every fix before it changes anything. Approve here: ${homeUrl(revealToken(ws))}`, "(You can switch on approve-by-text there, under reminders.)"] };
         const all = runs.flatMap((r) => r.proposals.map((pp) => ({ pp, brand: r.brand })));
         const props = ok.map((c) => all.find((x) => x.pp.code === c)!).filter(Boolean);
+        // Rocco Reseller: ad changes are part of Hire Rocco (lib/plan-gate.ts).
+        if (!can(ws, "ads") && props.some((x) => isAdProposal(x.pp))) return { bubbles: [`${UPGRADE_ERROR} ${homeUrl(revealToken(ws))}`] };
         if (!(await spend(store, ws, "writes", props.length))) return { bubbles: [LIMIT_MSG.writes] };
         const results = await applyMany(account.id, props.map((x) => x.pp), `rocco:${ws.id}:text:${now.toISOString().slice(0, 13)}:${ok.join(",")}`.slice(0, 100));
         const done = results.filter((r) => r.status === "applied").map((r) => r.code);

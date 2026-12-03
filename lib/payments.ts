@@ -23,17 +23,37 @@ const validId = (v?: string) => (v && /^pdt_[A-Za-z0-9]+$/.test(v) ? v : undefin
 /** The Dodo product for a plan (yearly is the default everywhere). */
 // No fallback to the old $99/quarterly products: a missing plan product means checkout is off, never the wrong price.
 export const productFor = (plan: PlanId = "annual") => validId(plan === "monthly" ? process.env.DODO_PRODUCT_ID_MONTHLY : process.env.DODO_PRODUCT_ID_ANNUAL);
+/**
+ * Rocco Reseller (Dec 3, 2026; lib/tier.ts): $990/yr (DODO_PRODUCT_ID_RESELLER_ANNUAL) or $99/mo
+ * (DODO_PRODUCT_ID_RESELLER_MONTHLY). Unset = reseller checkout is off and its buttons say "coming soon".
+ */
+export type ResellerPlan = "reseller_annual" | "reseller_monthly";
+export type CheckoutPlan = PlanId | ResellerPlan | "extra";
+export const isResellerPlan = (p?: string): p is ResellerPlan => p === "reseller_annual" || p === "reseller_monthly";
+export const resellerProductFor = (plan: ResellerPlan = "reseller_annual") => validId(plan === "reseller_monthly" ? process.env.DODO_PRODUCT_ID_RESELLER_MONTHLY : process.env.DODO_PRODUCT_ID_RESELLER_ANNUAL);
+export const resellerProducts = () => [process.env.DODO_PRODUCT_ID_RESELLER_ANNUAL, process.env.DODO_PRODUCT_ID_RESELLER_MONTHLY].filter(Boolean) as string[];
+/** Is reseller checkout switched on (both products set)? */
+export const resellerOn = () => !!resellerProductFor("reseller_annual") && !!resellerProductFor("reseller_monthly");
+/** What a Dodo product id buys: tier (full or reseller) and billing period. Null = not one of the current plans. */
+export function planOfProduct(product?: string | null): { tier: "full" | "reseller"; plan: PlanId } | null {
+  if (!product) return null;
+  if (product === process.env.DODO_PRODUCT_ID_ANNUAL) return { tier: "full", plan: "annual" };
+  if (product === process.env.DODO_PRODUCT_ID_MONTHLY) return { tier: "full", plan: "monthly" };
+  if (product === process.env.DODO_PRODUCT_ID_RESELLER_ANNUAL) return { tier: "reseller", plan: "annual" };
+  if (product === process.env.DODO_PRODUCT_ID_RESELLER_MONTHLY) return { tier: "reseller", plan: "monthly" };
+  return null;
+}
 /** Every product whose payments count as hiring Rocco. */
 /** Only the current plans unlock Rocco (a new purchase of an old product must not grant a year). */
-export const ourProducts = () => [process.env.DODO_PRODUCT_ID_ANNUAL, process.env.DODO_PRODUCT_ID_MONTHLY].filter(Boolean) as string[];
+export const ourProducts = () => [process.env.DODO_PRODUCT_ID_ANNUAL, process.env.DODO_PRODUCT_ID_MONTHLY, ...resellerProducts()].filter(Boolean) as string[];
 /** Old products: still counted as past hires (the paying-customer count), never as new access. */
 export const pastProducts = () => [PRODUCT_ID, LEGACY_PRODUCT_ID].filter(Boolean) as string[];
 
 /** "Extra Amazon account" subscription (+$49/mo each). Unset = extra accounts are by email. */
 export const extraProduct = () => validId(process.env.DODO_PRODUCT_ID_EXTRA_ACCOUNT);
 
-export function checkoutUrl(opts: { email?: string; ref?: string; partner?: string; redirect?: string; plan?: PlanId | "extra" } = {}): string | null {
-  const product = opts.plan === "extra" ? extraProduct() : productFor(opts.plan);
+export function checkoutUrl(opts: { email?: string; ref?: string; partner?: string; redirect?: string; plan?: CheckoutPlan } = {}): string | null {
+  const product = opts.plan === "extra" ? extraProduct() : isResellerPlan(opts.plan) ? resellerProductFor(opts.plan) : productFor(opts.plan);
   if (!product) return null;
   const q = new URLSearchParams({ quantity: "1", redirect_url: opts.redirect ?? `${SITE.url}/thanks` });
   if (opts.email) q.set("email", opts.email);
@@ -42,7 +62,9 @@ export function checkoutUrl(opts: { email?: string; ref?: string; partner?: stri
   const partner = cleanCode(opts.partner);
   if (partner) q.set("metadata_partner", partner);
   // The plan rides along so the checkout_started event (and Dodo's records) know which one was picked.
-  if (opts.plan && opts.plan !== "extra") q.set("metadata_plan", opts.plan);
+  // Reseller plans: metadata_plan stays monthly/annual (what every report reads); metadata_tier says which product.
+  if (opts.plan && opts.plan !== "extra") q.set("metadata_plan", isResellerPlan(opts.plan) ? (opts.plan === "reseller_monthly" ? "monthly" : "annual") : opts.plan);
+  if (isResellerPlan(opts.plan)) q.set("metadata_tier", "reseller");
   return `${CHECKOUT_BASE}/buy/${product}?${q.toString()}`;
 }
 

@@ -58,6 +58,22 @@ Until both IDs are in Vercel, checkout falls back to the older `DODO_PRODUCT_ID`
 7. **Money-back guarantee (14 days):** refunds are manual. Dodo → Transactions → the payment → **Refund** (full), then cancel the subscription in Dodo → Subscriptions. Refunds reduce hackathon profit; log each one in docs/PROGRESS.md.
 8. **Brand (Dodo → Settings → Business / Branding):** logo https://rocco.works/rocco-avatar.png, name Rocco, brand color #1f6feb, support email human@rocco.works. The checkout layout itself is Dodo's.
 
+## Rocco Reseller products (Dec 3, 2026): Praveen to add
+Second, smaller product for arbitrage and wholesale sellers (docs/PRICING-MODEL.md). Until both IDs are in Vercel, /reseller shows "Opening very soon, email human@rocco.works" and no checkout button (never a broken link); `/api/health` says which one is missing.
+1. **Dodo → Products → Add product → Subscription.** Name **Rocco Reseller · Yearly**. Price **$990 USD**, billed **every 1 year**, no trial. Tax category: SaaS / digital services. License keys: off. Localized pricing: your call (the site shows USD only for Reseller).
+   - **Description:**
+     > Rocco Reseller: for Amazon arbitrage and wholesale sellers. Every morning: Buy Box lost with a one-tap price match inside your min and max, aged stock before storage fees, restock in one tap, out of stock and stranded alerts, profit per SKU and a sourcing ROI check. You approve every change. 2 months free vs monthly.
+     > **Not useful? Ask for your money back. 14-day guarantee.**
+     > Self-serve software, not affiliated with Amazon.
+2. **Add product → Subscription** again. Name **Rocco Reseller · Monthly**. Price **$99 USD**, billed **every 1 month**, no trial. Same description without "2 months free vs monthly".
+3. Copy each product's ID (`pdt_...`).
+4. **Vercel → rocco.works → Settings → Environment Variables (Production):**
+   - `DODO_PRODUCT_ID_RESELLER_ANNUAL` = the Reseller yearly product's ID
+   - `DODO_PRODUCT_ID_RESELLER_MONTHLY` = the Reseller monthly product's ID
+   - Then **Redeploy**.
+5. Webhook: no change. The same endpoint reads the product: Reseller products set the team's tier to "reseller", Hire Rocco products set "full" (an upgrade from Reseller). Checkout links carry `metadata_tier=reseller`; PostHog `checkout_started`, `paid` and `purchase_completed` carry `tier`. Partner referrals record what was paid ($99 or $990), share unchanged.
+6. Test: rocco.works/reseller → Yearly → Google sign-up → checkout must say $990/year; Monthly → $99/month. Pay once, check the dashboard shows Sourcing (no Images / Tidy), then refund yourself.
+
 ## Extra Amazon account product (Nov 22)
 - Dodo → Products → Add product → **Subscription**. Name **Rocco · Extra Amazon account**. Price **$49 USD every 1 month**, no trial, localized pricing on.
 - Description: "One more Amazon account (marketplace) on your Rocco plan. Cancel anytime."
