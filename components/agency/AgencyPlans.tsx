@@ -11,18 +11,13 @@ import { AGENCY, agencyPrice } from "@/lib/tier";
  */
 const usd = (c: number) => `$${Math.round(c / 100).toLocaleString("en-US")}`;
 
-export function AgencyPlans({ google, ready, guaranteeDays, soon }: { google: boolean; ready: boolean; guaranteeDays: number; soon?: boolean }) {
-  // The typed value stays as typed (so "25" can be typed through "2"); the price uses it clamped to 10–200.
-  const [raw, setRaw] = useState("10");
-  const seats = Math.max(AGENCY.minSeats, Math.min(AGENCY.maxSeats, Math.round(Number(raw)) || AGENCY.minSeats));
-  const [yearly, setYearly] = useState(true);
+/**
+ * The Rocco Agency start button (also used by the /pricing plan chooser): Google on → sign-up with intent=hire, the
+ * plan and seats; Google off → /api/hire with the plan and seats; products not set → "opening very soon" note.
+ */
+export function AgencyStart({ google, ready, plan, seats, label, soon }: { google: boolean; ready: boolean; plan: "agency_annual" | "agency_monthly"; seats: number; label: string; soon?: boolean }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-  const billing = yearly ? "annual" : "monthly";
-  const plan = yearly ? "agency_annual" : "agency_monthly";
-  const p = agencyPrice(seats, billing);
-  const set = (v: number) => setRaw(String(Math.max(AGENCY.minSeats, Math.min(AGENCY.maxSeats, Math.round(v) || AGENCY.minSeats))));
-  const label = `Start Rocco Agency · ${seats} accounts →`;
   const start = async () => {
     setBusy(true); setErr("");
     track("signup_started", { method: "email", tier: "agency", plan, seats });
@@ -30,6 +25,46 @@ export function AgencyPlans({ google, ready, guaranteeDays, soon }: { google: bo
     if (d?.url) { window.location.href = d.url; return; }
     setBusy(false); setErr(d?.error ?? "Couldn't open checkout. Try again, or email human@rocco.works.");
   };
+  return (
+    <>
+      {!ready ? (
+        <p className={`rs-soon${soon ? " on" : ""}`} role="status"><b>Opening very soon.</b> Want in first? Email a human at <a href="mailto:human@rocco.works?subject=Rocco%20Agency">human@rocco.works</a> and we&apos;ll tell you the day it opens.</p>
+      ) : google ? (
+        <a className="btn pc-cta" href={`/api/auth/google?intent=hire&plan=${plan}&seats=${seats}`} rel="nofollow" onClick={() => { setBusy(true); track("signup_started", { method: "google", tier: "agency", plan, seats }); }}>{busy ? "Opening Google…" : label}</a>
+      ) : (
+        <button className="btn pc-cta" disabled={busy} onClick={start}>{busy ? "Opening checkout…" : label}</button>
+      )}
+      {err && <p className="tm-err" role="status">{err}</p>}
+    </>
+  );
+}
+
+/** −/number/+ for the number of Amazon accounts (10–200). The typed value stays as typed; `seats` is it clamped. */
+export function useSeats(initial: number = AGENCY.minSeats) {
+  const [raw, setRaw] = useState(String(initial));
+  const seats = Math.max(AGENCY.minSeats, Math.min(AGENCY.maxSeats, Math.round(Number(raw)) || AGENCY.minSeats));
+  const set = (v: number) => setRaw(String(Math.max(AGENCY.minSeats, Math.min(AGENCY.maxSeats, Math.round(v) || AGENCY.minSeats))));
+  return { raw, setRaw, seats, set };
+}
+export function SeatStepper({ s }: { s: ReturnType<typeof useSeats> }) {
+  return (
+    <span className="ag-seats-row">
+      <button type="button" className="ag-step" aria-label="Fewer accounts" onClick={() => s.set(s.seats - 1)} disabled={s.seats <= AGENCY.minSeats}>−</button>
+      <input type="number" inputMode="numeric" min={AGENCY.minSeats} max={AGENCY.maxSeats} value={s.raw} onChange={(e) => s.setRaw(e.target.value.replace(/\D/g, "").slice(0, 3))} onBlur={() => s.setRaw(String(s.seats))} aria-label="Number of Amazon accounts" />
+      <button type="button" className="ag-step" aria-label="More accounts" onClick={() => s.set(s.seats + 1)} disabled={s.seats >= AGENCY.maxSeats}>+</button>
+    </span>
+  );
+}
+
+export function AgencyPlans({ google, ready, guaranteeDays, soon }: { google: boolean; ready: boolean; guaranteeDays: number; soon?: boolean }) {
+  // The typed value stays as typed (so "25" can be typed through "2"); the price uses it clamped to 10–200.
+  const st = useSeats();
+  const { seats } = st;
+  const [yearly, setYearly] = useState(true);
+  const billing = yearly ? "annual" : "monthly";
+  const plan = yearly ? "agency_annual" : "agency_monthly";
+  const p = agencyPrice(seats, billing);
+  const label = `Start Rocco Agency · ${seats} accounts →`;
   return (
     <div className="pc ag-pc" id="start">
       <div className="pc-toggle" role="radiogroup" aria-label="Billing">
@@ -40,23 +75,12 @@ export function AgencyPlans({ google, ready, guaranteeDays, soon }: { google: bo
         <p className="pc-name">Rocco Agency</p>
         <label className="ag-seats">
           <span>Amazon accounts</span>
-          <span className="ag-seats-row">
-            <button type="button" className="ag-step" aria-label="Fewer accounts" onClick={() => set(seats - 1)} disabled={seats <= AGENCY.minSeats}>−</button>
-            <input type="number" inputMode="numeric" min={AGENCY.minSeats} max={AGENCY.maxSeats} value={raw} onChange={(e) => setRaw(e.target.value.replace(/\D/g, "").slice(0, 3))} onBlur={() => setRaw(String(seats))} aria-label="Number of Amazon accounts" />
-            <button type="button" className="ag-step" aria-label="More accounts" onClick={() => set(seats + 1)} disabled={seats >= AGENCY.maxSeats}>+</button>
-          </span>
-          <input type="range" min={AGENCY.minSeats} max={AGENCY.maxSeats} value={seats} onChange={(e) => set(Number(e.target.value))} aria-label="Amazon accounts slider" />
+          <SeatStepper s={st} />
+          <input type="range" min={AGENCY.minSeats} max={AGENCY.maxSeats} value={seats} onChange={(e) => st.set(Number(e.target.value))} aria-label="Amazon accounts slider" />
         </label>
         <p className="pc-price"><b>{usd(p.perAccountMonth)}</b><span>/account/month</span></p>
         <p className="pc-bill">{p.band}+ accounts tier · {yearly ? <>total <b>{usd(p.total)}/year</b> ({usd(p.totalPerMonth)}/month, billed yearly)</> : <>total <b>{usd(p.total)}/month</b>, billed monthly</>}</p>
-        {!ready ? (
-          <p className={`rs-soon${soon ? " on" : ""}`} role="status"><b>Opening very soon.</b> Want in first? Email a human at <a href="mailto:human@rocco.works?subject=Rocco%20Agency">human@rocco.works</a> and we&apos;ll tell you the day it opens.</p>
-        ) : google ? (
-          <a className="btn pc-cta" href={`/api/auth/google?intent=hire&plan=${plan}&seats=${seats}`} rel="nofollow" onClick={() => { setBusy(true); track("signup_started", { method: "google", tier: "agency", plan, seats }); }}>{busy ? "Opening Google…" : label}</a>
-        ) : (
-          <button className="btn pc-cta" disabled={busy} onClick={start}>{busy ? "Opening checkout…" : label}</button>
-        )}
-        {err && <p className="tm-err" role="status">{err}</p>}
+        <AgencyStart google={google} ready={ready} plan={plan} seats={seats} label={label} soon={soon} />
         <p className="pc-guarantee">🛡️ <b>Try it for {guaranteeDays} days on your client accounts.</b> Not useful? Every cent back, one email, no call, no forms.</p>
         <ul className="pc-quick"><li>✓ Minimum {AGENCY.minSeats} accounts</li><li>✓ Add accounts any time</li><li>✓ No onboarding call</li></ul>
       </div>

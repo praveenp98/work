@@ -65,6 +65,7 @@ export default function Page() {
       </header>
 
       <AgencyPlans google={google} ready={agencyOn()} guaranteeDays={GUARANTEE_DAYS} />
+      <p className="fine rs-center pr-all-link"><Link href="/pricing#plans">Compare all plans →</Link></p>
 
       <section className="pr-sec">
         <h2>Price per Amazon account</h2>
