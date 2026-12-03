@@ -27,6 +27,8 @@ function changeWords(p: Proposal): string {
     case "harvest": return `New exact campaign for “${p.target}”`;
     case "placement": return `Placement change on ${p.campaign || p.target}`;
     case "ads_down": return `Eased ads on ${p.target} (stock running low)`;
+    case "price": return p.current != null && p.proposed != null ? `Price ${money(p.current)} → ${money(p.proposed)} on ${p.target} (${p.reason})` : `Price change on ${p.target}`;
+    case "removal": return `Removal order: ${p.proposed ?? "?"} unit${p.proposed === 1 ? "" : "s"} of ${p.target} (${p.reason}). Not undoable once Amazon starts it`;
     default: return `Cleaned up ${p.target}${where}`;
   }
 }

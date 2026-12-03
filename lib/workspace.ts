@@ -190,7 +190,8 @@ export async function buildBrief(store: Store, ws: Workspace, now = new Date()) 
   const brands = [...new Set([...Object.keys(ws.brands), ...snaps.map((s) => s.brand)])];
   if (!brands.length) brands.push(DEFAULT_BRAND);
 
-  const due = actions.filter((a) => ["applied", "not_enough_data"].includes(a.status) && new Date(a.followUpAt) <= now);
+  // Reseller price/removal writes are logged but not graded against ad reports (lib/reseller.ts).
+  const due = actions.filter((a) => ["applied", "not_enough_data"].includes(a.status) && new Date(a.followUpAt) <= now && a.proposal.kind !== "price" && a.proposal.kind !== "removal");
   const recentResults = actions.filter((a) => a.result && now.getTime() - new Date(a.result.checkedAt).getTime() < 14 * DAY);
   const sv = savingsOf(actions);
   const saved = sv.total;

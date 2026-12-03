@@ -5,6 +5,7 @@ import { currencyOf, localize } from "./currency";
 import { REPORT_HELP, type ReportKind } from "./analyze";
 import { notifyTeam } from "./notify";
 import { paywall } from "./paywall";
+import { STOCK_COLS, parseStock, resellerLine } from "./reseller";
 import type { Store, Workspace } from "./store/types";
 import { buildBrief, runAnalysis } from "./workspace";
 import Papa from "papaparse";
@@ -39,7 +40,8 @@ export const PULLS: Pull[] = [
   },
   {
     kind: "inventory", table: "amazon_fba_inventory_health", query: "fba stock", days: 3, shape: "latest_by_sku",
-    cols: { date: "_date", sku: "SKU", child_asin: "ASIN", product_name: "Product Name", available: "Available", units_shipped_t30: "Units Sold Last 30 Days", days_of_supply: "Days of Supply", inbound_quantity: "Inbound Quantity" },
+    // + the aged-stock, price and seller-id columns the reseller features read (lib/reseller.ts STOCK_COLS): same export, no extra tokens.
+    cols: { date: "_date", sku: "SKU", child_asin: "ASIN", product_name: "Product Name", available: "Available", units_shipped_t30: "Units Sold Last 30 Days", days_of_supply: "Days of Supply", inbound_quantity: "Inbound Quantity", ...STOCK_COLS },
   },
 ];
 
@@ -263,6 +265,7 @@ export async function syncGroup(store: Store, jobs: Job[], now = new Date()): Pr
   }));
 
   const products = new Map<string, ProductProfit[]>();
+  const stock = new Map<string, ReturnType<typeof parseStock>>();
   for (const job of jobs) {
     const r = res.get(job.id)!;
     const ws = await store.getWorkspaceById(job.wsId);
@@ -274,6 +277,7 @@ export async function syncGroup(store: Store, jobs: Job[], now = new Date()): Pr
       const rows = f.by.get(job.id) ?? [];
       if (!rows.length) { r.errors.push(`${f.p.kind}: no rows yet${f.progress != null && f.progress < 100 ? ` (history ${f.progress}% loaded)` : ""}`); continue; }
       if (f.p.shape === "profit_by_asin") products.set(job.id, profitBySku(rows).slice(0, 60));
+      if (f.p.table === "amazon_fba_inventory_health") stock.set(job.id, parseStock(rows));
       try { await runAnalysis(store, ws, job.name, toAmazonTable(rows, f.p)); r.kinds.push(f.p.kind); }
       catch (e) { r.errors.push(`${f.p.kind}: ${e instanceof Error ? e.message.slice(0, 160) : "failed"}`); }
     }
@@ -289,6 +293,8 @@ export async function syncGroup(store: Store, jobs: Job[], now = new Date()): Pr
     const dailyAll = days && Object.keys(days).length ? { ...(fresh.amazon?.daily ?? {}), [job.id]: mergeDaily(fresh.amazon?.daily?.[job.id], days) } : fresh.amazon?.daily;
     const prods = products.get(job.id);
     const productsAll = prods?.length ? { ...(fresh.amazon?.products ?? {}), [job.id]: { at: now.toISOString(), items: prods } } : fresh.amazon?.products;
+    const st = stock.get(job.id);
+    if (st?.rows.length) fresh.reseller = { ...(fresh.reseller ?? {}), stock: { ...(fresh.reseller?.stock ?? {}), [job.id]: { at: now.toISOString(), sellerId: st.sellerId ?? fresh.reseller?.stock?.[job.id]?.sellerId, rows: st.rows } } };
     fresh.amazon = { ...(fresh.amazon ?? { accounts: [] }), schedules, syncs, ...(dailyAll ? { daily: dailyAll } : {}), ...(productsAll ? { products: productsAll } : {}), lastSync: { at: now.toISOString(), kinds: [...new Set(all.flatMap((x) => x.kinds))], errors: all.flatMap((x) => x.errors) } };
     await store.saveWorkspace(fresh);
   }
@@ -315,7 +321,14 @@ export async function tellTeam(store: Store, ws: Workspace, r: SyncResult, now =
   const live = new Set(open.length ? (b.perBrand.find((x) => x.brand === r.account)?.open ?? []).map((p) => p.code) : []);
   const picks = (plan?.picks ?? []).filter((p) => p.codes.every((c) => live.has(c))).slice(0, 3);
   const all = b.perBrand.find((x) => x.brand === r.account)?.open ?? [];
-  if (!all.length) { if (auto) await notifyTeam(store, fresh, [`${r.account}: ${auto}`]).catch(() => 0); return; } // no work today: only the autopilot note, if any
+  // Reseller line (lib/reseller.ts): "3 Buy Boxes lost · 2 SKUs out in 5 days · 40 units aging into fees", only when there's something.
+  const acctId = fresh.amazon?.accounts?.find((a) => a.name === r.account)?.id;
+  const rl = acctId ? resellerLine(fresh.reseller, acctId, now) : null;
+  if (!all.length) { // no ad work today: the autopilot note and the reseller line, if any
+    const L0 = [auto, rl && `${rl}. Details: ${teamUrl(ws)}`].filter(Boolean);
+    if (L0.length) await notifyTeam(store, fresh, [`${rl ? "☀️ " : ""}${r.account}: ${L0.join("\n")}`]).catch(() => 0);
+    return;
+  }
   const codes = picks.length ? picks.flatMap((p) => p.codes) : open.map((o) => o.code);
   const total = Math.round(all.reduce((t, p) => t + p.valueMonthly, 0)).toLocaleString("en-US");
   const TITLE: Record<string, string> = { negative: "Block searches wasting money", harvest: "New exact campaign from proven searches", bid: "Fix bids", budget: "Raise budgets on winners", placement: "Tune placements", ads_down: "Ease ads on low stock", structure: "Clean up campaigns" };
@@ -335,5 +348,6 @@ export async function tellTeam(store: Store, ws: Workspace, r: SyncResult, now =
   if (offer) await store.saveWorkspace(fresh);
   const cur = currencyOf(ws.amazon?.accounts?.find((a) => a.name === r.account)?.country);
   if (auto) L.splice(1, 0, auto);
+  if (rl) L.splice(1, 0, `📦 ${rl}`);
   await notifyTeam(store, fresh, [localize(L.join("\n"), cur), ...(offer ? [offer.text, offer.url] : [])]).catch(() => 0);
 }

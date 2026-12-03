@@ -1,0 +1,710 @@
+{
+ "_note": "Real AMAZON_LISTINGS_COMPETITIVE_SUMMARY_FIND results (live reads on Habit Nest US, Dec 3 2026; own seller id replaced by AOWNSELLER0001, similarItems dropped). B0SYNTH001 is synthetic, same shape: our FBA offer at 34.99 lost to another FBA seller at 32.99.",
+ "status": "COMPLETED",
+ "result": {
+  "success": [
+   {
+    "index": 0,
+    "asin": "1950045226",
+    "response": {
+     "asin": "1950045226",
+     "featuredBuyingOptions": [],
+     "lowestPricedOffers": [
+      {
+       "lowestPricedOffersInput": {
+        "itemCondition": "New",
+        "offerType": "Consumer"
+       },
+       "offers": []
+      }
+     ],
+     "marketplaceId": "ATVPDKIKX0DER",
+     "referencePrices": []
+    }
+   },
+   {
+    "index": 1,
+    "asin": "1950045234",
+    "response": {
+     "asin": "1950045234",
+     "featuredBuyingOptions": [
+      {
+       "buyingOptionType": "New",
+       "segmentedFeaturedOffers": [
+        {
+         "condition": "New",
+         "featuredOfferSegments": [
+          {
+           "customerMembership": "NON_PRIME",
+           "segmentDetails": {
+            "glanceViewWeightPercentage": 5.24,
+            "sampleLocation": {
+             "postalCode": {
+              "countryCode": "US",
+              "value": "10001"
+             }
+            }
+           }
+          },
+          {
+           "customerMembership": "DEFAULT",
+           "segmentDetails": {
+            "glanceViewWeightPercentage": 37.41,
+            "sampleLocation": {
+             "postalCode": {
+              "countryCode": "US",
+              "value": "37217"
+             }
+            }
+           }
+          },
+          {
+           "customerMembership": "PRIME",
+           "segmentDetails": {
+            "glanceViewWeightPercentage": 57.34,
+            "sampleLocation": {
+             "postalCode": {
+              "countryCode": "US",
+              "value": "24175"
+             }
+            }
+           }
+          }
+         ],
+         "fulfillmentType": "AFN",
+         "listingPrice": {
+          "amount": 39.9,
+          "currencyCode": "USD"
+         },
+         "sellerId": "AOWNSELLER0001",
+         "shippingOptions": [
+          {
+           "price": {
+            "amount": 0,
+            "currencyCode": "USD"
+           },
+           "shippingOptionType": "DEFAULT"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "lowestPricedOffers": [
+      {
+       "lowestPricedOffersInput": {
+        "itemCondition": "New",
+        "offerType": "Consumer"
+       },
+       "offers": [
+        {
+         "condition": "New",
+         "fulfillmentType": "AFN",
+         "listingPrice": {
+          "amount": 39.9,
+          "currencyCode": "USD"
+         },
+         "primeDetails": {
+          "eligibility": "NATIONAL"
+         },
+         "sellerId": "AOWNSELLER0001",
+         "shippingOptions": [
+          {
+           "price": {
+            "amount": 0,
+            "currencyCode": "USD"
+           },
+           "shippingOptionType": "DEFAULT"
+          }
+         ],
+         "subCondition": "New"
+        },
+        {
+         "condition": "New",
+         "fulfillmentType": "MFN",
+         "listingPrice": {
+          "amount": 39.9,
+          "currencyCode": "USD"
+         },
+         "primeDetails": {
+          "eligibility": "NONE"
+         },
+         "sellerId": "AOWNSELLER0001",
+         "shippingOptions": [
+          {
+           "price": {
+            "amount": 0,
+            "currencyCode": "USD"
+           },
+           "shippingOptionType": "DEFAULT"
+          }
+         ],
+         "subCondition": "New"
+        }
+       ]
+      }
+     ],
+     "marketplaceId": "ATVPDKIKX0DER",
+     "referencePrices": [
+      {
+       "name": "WasPrice",
+       "price": {
+        "amount": 39.89,
+        "currencyCode": "USD"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "index": 2,
+    "asin": "B0DK24T9ZY",
+    "response": {
+     "asin": "B0DK24T9ZY",
+     "featuredBuyingOptions": [
+      {
+       "buyingOptionType": "New",
+       "segmentedFeaturedOffers": [
+        {
+         "condition": "New",
+         "featuredOfferSegments": [
+          {
+           "customerMembership": "DEFAULT",
+           "segmentDetails": {
+            "glanceViewWeightPercentage": 56.96,
+            "sampleLocation": {
+             "postalCode": {
+              "countryCode": "US",
+              "value": "37217"
+             }
+            }
+           }
+          },
+          {
+           "customerMembership": "NON_PRIME",
+           "segmentDetails": {
+            "glanceViewWeightPercentage": 8.86,
+            "sampleLocation": {
+             "postalCode": {
+              "countryCode": "US",
+              "value": "10001"
+             }
+            }
+           }
+          },
+          {
+           "customerMembership": "PRIME",
+           "segmentDetails": {
+            "glanceViewWeightPercentage": 34.18,
+            "sampleLocation": {
+             "postalCode": {
+              "countryCode": "US",
+              "value": "77836"
+             }
+            }
+           }
+          }
+         ],
+         "fulfillmentType": "AFN",
+         "listingPrice": {
+          "amount": 29.9,
+          "currencyCode": "USD"
+         },
+         "sellerId": "AOWNSELLER0001",
+         "shippingOptions": [
+          {
+           "price": {
+            "amount": 0,
+            "currencyCode": "USD"
+           },
+           "shippingOptionType": "DEFAULT"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "lowestPricedOffers": [
+      {
+       "lowestPricedOffersInput": {
+        "itemCondition": "New",
+        "offerType": "Consumer"
+       },
+       "offers": [
+        {
+         "condition": "New",
+         "fulfillmentType": "AFN",
+         "listingPrice": {
+          "amount": 29.9,
+          "currencyCode": "USD"
+         },
+         "primeDetails": {
+          "eligibility": "NATIONAL"
+         },
+         "sellerId": "AOWNSELLER0001",
+         "shippingOptions": [
+          {
+           "price": {
+            "amount": 0,
+            "currencyCode": "USD"
+           },
+           "shippingOptionType": "DEFAULT"
+          }
+         ],
+         "subCondition": "New"
+        }
+       ]
+      }
+     ],
+     "marketplaceId": "ATVPDKIKX0DER",
+     "referencePrices": [
+      {
+       "name": "WasPrice",
+       "price": {
+        "amount": 29.9,
+        "currencyCode": "USD"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "index": 3,
+    "asin": "B0HK36NFVG",
+    "response": {
+     "asin": "B0HK36NFVG",
+     "featuredBuyingOptions": [
+      {
+       "buyingOptionType": "New",
+       "segmentedFeaturedOffers": [
+        {
+         "condition": "New",
+         "featuredOfferSegments": [
+          {
+           "customerMembership": "DEFAULT",
+           "segmentDetails": {
+            "glanceViewWeightPercentage": 9.39,
+            "sampleLocation": {
+             "postalCode": {
+              "countryCode": "US",
+              "value": "37217"
+             }
+            }
+           }
+          },
+          {
+           "customerMembership": "NON_PRIME",
+           "segmentDetails": {
+            "glanceViewWeightPercentage": 11.6,
+            "sampleLocation": {
+             "postalCode": {
+              "countryCode": "US",
+              "value": "23314"
+             }
+            }
+           }
+          },
+          {
+           "customerMembership": "PRIME",
+           "segmentDetails": {
+            "glanceViewWeightPercentage": 79.01,
+            "sampleLocation": {
+             "postalCode": {
+              "countryCode": "US",
+              "value": "20762"
+             }
+            }
+           }
+          }
+         ],
+         "fulfillmentType": "AFN",
+         "listingPrice": {
+          "amount": 19.99,
+          "currencyCode": "USD"
+         },
+         "sellerId": "A3TATHROASWQUD",
+         "shippingOptions": [
+          {
+           "price": {
+            "amount": 0,
+            "currencyCode": "USD"
+           },
+           "shippingOptionType": "DEFAULT"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "lowestPricedOffers": [
+      {
+       "lowestPricedOffersInput": {
+        "itemCondition": "New",
+        "offerType": "Consumer"
+       },
+       "offers": [
+        {
+         "condition": "New",
+         "fulfillmentType": "AFN",
+         "listingPrice": {
+          "amount": 19.99,
+          "currencyCode": "USD"
+         },
+         "primeDetails": {
+          "eligibility": "NATIONAL"
+         },
+         "sellerId": "A3TATHROASWQUD",
+         "shippingOptions": [
+          {
+           "price": {
+            "amount": 0,
+            "currencyCode": "USD"
+           },
+           "shippingOptionType": "DEFAULT"
+          }
+         ],
+         "subCondition": "New"
+        }
+       ]
+      }
+     ],
+     "marketplaceId": "ATVPDKIKX0DER",
+     "referencePrices": [
+      {
+       "name": "CompetitivePrice",
+       "price": {
+        "amount": 20.99,
+        "currencyCode": "USD"
+       }
+      },
+      {
+       "name": "WasPrice",
+       "price": {
+        "amount": 19.99,
+        "currencyCode": "USD"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "index": 4,
+    "asin": "B09CG5ZBRH",
+    "response": {
+     "asin": "B09CG5ZBRH",
+     "featuredBuyingOptions": [],
+     "lowestPricedOffers": [
+      {
+       "lowestPricedOffersInput": {
+        "itemCondition": "New",
+        "offerType": "Consumer"
+       },
+       "offers": [
+        {
+         "condition": "New",
+         "fulfillmentType": "MFN",
+         "listingPrice": {
+          "amount": 38.56,
+          "currencyCode": "USD"
+         },
+         "primeDetails": {
+          "eligibility": "NONE"
+         },
+         "sellerId": "A1FA57EE88Q1P",
+         "shippingOptions": [
+          {
+           "price": {
+            "amount": 9.58,
+            "currencyCode": "USD"
+           },
+           "shippingOptionType": "DEFAULT"
+          }
+         ],
+         "subCondition": "New"
+        }
+       ]
+      }
+     ],
+     "marketplaceId": "ATVPDKIKX0DER",
+     "referencePrices": [
+      {
+       "name": "CompetitivePrice",
+       "price": {
+        "amount": 38.19,
+        "currencyCode": "USD"
+       }
+      },
+      {
+       "name": "WasPrice",
+       "price": {
+        "amount": 24.99,
+        "currencyCode": "USD"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "index": 5,
+    "asin": "B0BNTYW5SF",
+    "response": {
+     "asin": "B0BNTYW5SF",
+     "featuredBuyingOptions": [
+      {
+       "buyingOptionType": "New",
+       "segmentedFeaturedOffers": [
+        {
+         "condition": "New",
+         "featuredOfferSegments": [
+          {
+           "customerMembership": "NON_PRIME",
+           "segmentDetails": {
+            "glanceViewWeightPercentage": 4.09,
+            "sampleLocation": {
+             "postalCode": {
+              "countryCode": "US",
+              "value": "54703"
+             }
+            }
+           }
+          },
+          {
+           "customerMembership": "DEFAULT",
+           "segmentDetails": {
+            "glanceViewWeightPercentage": 20,
+            "sampleLocation": {
+             "postalCode": {
+              "countryCode": "US",
+              "value": "92109"
+             }
+            }
+           }
+          },
+          {
+           "customerMembership": "PRIME",
+           "segmentDetails": {
+            "glanceViewWeightPercentage": 75.91,
+            "sampleLocation": {
+             "postalCode": {
+              "countryCode": "US",
+              "value": "11717"
+             }
+            }
+           }
+          }
+         ],
+         "fulfillmentType": "AFN",
+         "listingPrice": {
+          "amount": 32.99,
+          "currencyCode": "USD"
+         },
+         "sellerId": "ABGVTD17BTZLW",
+         "shippingOptions": [
+          {
+           "price": {
+            "amount": 0,
+            "currencyCode": "USD"
+           },
+           "shippingOptionType": "DEFAULT"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "lowestPricedOffers": [
+      {
+       "lowestPricedOffersInput": {
+        "itemCondition": "New",
+        "offerType": "Consumer"
+       },
+       "offers": [
+        {
+         "condition": "New",
+         "fulfillmentType": "AFN",
+         "listingPrice": {
+          "amount": 32.99,
+          "currencyCode": "USD"
+         },
+         "primeDetails": {
+          "eligibility": "NATIONAL"
+         },
+         "sellerId": "ABGVTD17BTZLW",
+         "shippingOptions": [
+          {
+           "price": {
+            "amount": 0,
+            "currencyCode": "USD"
+           },
+           "shippingOptionType": "DEFAULT"
+          }
+         ],
+         "subCondition": "New"
+        }
+       ]
+      }
+     ],
+     "marketplaceId": "ATVPDKIKX0DER",
+     "referencePrices": [
+      {
+       "name": "CompetitivePrice",
+       "price": {
+        "amount": 38.99,
+        "currencyCode": "USD"
+       }
+      },
+      {
+       "name": "WasPrice",
+       "price": {
+        "amount": 32.99,
+        "currencyCode": "USD"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "index": 6,
+    "asin": "B0SYNTH001",
+    "response": {
+     "asin": "B0SYNTH001",
+     "featuredBuyingOptions": [
+      {
+       "buyingOptionType": "New",
+       "segmentedFeaturedOffers": [
+        {
+         "condition": "New",
+         "featuredOfferSegments": [
+          {
+           "customerMembership": "NON_PRIME",
+           "segmentDetails": {
+            "glanceViewWeightPercentage": 4.09,
+            "sampleLocation": {
+             "postalCode": {
+              "countryCode": "US",
+              "value": "54703"
+             }
+            }
+           }
+          },
+          {
+           "customerMembership": "DEFAULT",
+           "segmentDetails": {
+            "glanceViewWeightPercentage": 20,
+            "sampleLocation": {
+             "postalCode": {
+              "countryCode": "US",
+              "value": "92109"
+             }
+            }
+           }
+          },
+          {
+           "customerMembership": "PRIME",
+           "segmentDetails": {
+            "glanceViewWeightPercentage": 75.91,
+            "sampleLocation": {
+             "postalCode": {
+              "countryCode": "US",
+              "value": "11717"
+             }
+            }
+           }
+          }
+         ],
+         "fulfillmentType": "AFN",
+         "listingPrice": {
+          "amount": 32.99,
+          "currencyCode": "USD"
+         },
+         "sellerId": "ABGVTD17BTZLW",
+         "shippingOptions": [
+          {
+           "price": {
+            "amount": 0,
+            "currencyCode": "USD"
+           },
+           "shippingOptionType": "DEFAULT"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "lowestPricedOffers": [
+      {
+       "lowestPricedOffersInput": {
+        "itemCondition": "New",
+        "offerType": "Consumer"
+       },
+       "offers": [
+        {
+         "condition": "New",
+         "fulfillmentType": "AFN",
+         "listingPrice": {
+          "amount": 32.99,
+          "currencyCode": "USD"
+         },
+         "primeDetails": {
+          "eligibility": "NATIONAL"
+         },
+         "sellerId": "ABGVTD17BTZLW",
+         "shippingOptions": [
+          {
+           "price": {
+            "amount": 0,
+            "currencyCode": "USD"
+           },
+           "shippingOptionType": "DEFAULT"
+          }
+         ],
+         "subCondition": "New"
+        },
+        {
+         "condition": "New",
+         "fulfillmentType": "AFN",
+         "listingPrice": {
+          "amount": 34.99,
+          "currencyCode": "USD"
+         },
+         "primeDetails": {
+          "eligibility": "NATIONAL"
+         },
+         "sellerId": "AOWNSELLER0001",
+         "shippingOptions": [
+          {
+           "price": {
+            "amount": 0,
+            "currencyCode": "USD"
+           },
+           "shippingOptionType": "DEFAULT"
+          }
+         ],
+         "subCondition": "New"
+        }
+       ]
+      }
+     ],
+     "marketplaceId": "ATVPDKIKX0DER",
+     "referencePrices": [
+      {
+       "name": "CompetitivePrice",
+       "price": {
+        "amount": 38.99,
+        "currencyCode": "USD"
+       }
+      },
+      {
+       "name": "WasPrice",
+       "price": {
+        "amount": 32.99,
+        "currencyCode": "USD"
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "error": []
+ }
+}

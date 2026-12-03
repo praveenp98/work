@@ -121,6 +121,8 @@ export interface Workspace {
   plan?: "annual" | "monthly";
   /** Which product the team pays for (lib/tier.ts): "full" = Hire Rocco, "reseller" = Rocco Reseller ($99/mo, $990/yr). Unset = full. */
   tier?: "full" | "reseller";
+  /** Arbitrage / wholesale features (lib/reseller.ts): min/max prices per SKU, FBA stock snapshot, last Buy Box check. */
+  reseller?: import("../reseller").ResellerState;
   /** Partner code that sent this team (lib/partners.ts): first partner wins, set before the first payment, sent to Dodo as metadata.partner. */
   partner?: string;
   /**

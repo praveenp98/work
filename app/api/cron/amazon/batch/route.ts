@@ -6,6 +6,7 @@ import type { Priors } from "@/lib/memory";
 import { getStore } from "@/lib/store";
 import { autopilotLine, runAutopilot } from "@/lib/autopilot";
 import { scheduledPullOk } from "@/lib/free-audit";
+import { morningBuyBox } from "@/lib/reseller-amazon";
 
 /** One batch of the daily pull (≤ 10 accounts sharing one export per report), started by /api/cron/amazon. Answers at once, works after the response. */
 export const dynamic = "force-dynamic";
@@ -33,6 +34,7 @@ export async function POST(req: Request) {
       await refreshManager(store, j.wsId, { priors: b.priors }).catch(() => 0); // Claude's pick of today's fixes + brief
       // Autonomy ladder (lib/autopilot.ts): teams on "inside guardrails" or "fully autonomous" get changes made now.
       const auto = await runAutopilot(store, j.wsId, { id: j.id, name: j.name }).catch(() => ({ made: [], failed: 0 }));
+      await morningBuyBox(store, j.wsId, j.id).catch(() => {}); // Rocco Reseller teams: today's Buy Box check for the morning line (≤ 90 s)
       const ws = await store.getWorkspaceById(j.wsId);
       if (ws) await tellTeam(store, ws, r, new Date(), autopilotLine(auto, ws)).catch(() => {});
     }));

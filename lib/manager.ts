@@ -25,7 +25,7 @@ const MODEL = "claude-opus-5-5";
 let client: Anthropic | null = null;
 const getClient = () => (client ??= new Anthropic());
 
-export const KIND_TITLE: Record<Proposal["kind"], string> = { negative: "Cut a money-burner", harvest: "Promote a winner to exact", bid: "Adjust a bid", budget: "Raise a budget", placement: "Tune a placement", ads_down: "Ease ads, stock is low", structure: "Clean up structure" };
+export const KIND_TITLE: Record<Proposal["kind"], string> = { negative: "Cut a money-burner", harvest: "Promote a winner to exact", bid: "Adjust a bid", budget: "Raise a budget", placement: "Tune a placement", ads_down: "Ease ads, stock is low", structure: "Clean up structure", price: "Change a price", removal: "Remove aged stock" };
 
 const Plan = z.object({
   brief: z.string(),

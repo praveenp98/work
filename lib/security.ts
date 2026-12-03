@@ -38,6 +38,8 @@ export const LIMITS = {
   images: { max: 24, hours: 24 }, // Higgsfield renders (paid per image)
   imagePlans: { max: 10, hours: 24 }, // Opus image plans
   actionPlans: { max: 30, hours: 24 }, // Opus action plans ("tell Rocco what to change")
+  resellerReads: { max: 8, hours: 24 }, // Buy Box checks + FBA stock refreshes (lib/reseller-amazon.ts), DataDoe tokens each
+  sourcing: { max: 10, hours: 24 }, // sourcing checks, ≤ 50 ASINs each (2 DataDoe read actions)
 } as const;
 export type LimitKey = keyof typeof LIMITS;
 
@@ -77,6 +79,8 @@ export const LIMIT_MSG: Record<LimitKey, string> = {
   images: "That's today's image limit. Make more tomorrow.",
   imagePlans: "I've planned a lot of images today. Try again tomorrow.",
   actionPlans: "That's a lot of requests for one day. Try again tomorrow.",
+  resellerReads: "I've checked a few times today already. The morning check brings it up to date.",
+  sourcing: "That's today's sourcing checks. Paste the rest tomorrow.",
 };
 
 /**
