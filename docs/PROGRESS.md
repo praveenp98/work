@@ -30,6 +30,9 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 - Two helpers building in parallel: (1) plan plumbing: Dodo products, billing sets tier, gating, /reseller page, pricing card, docs; (2) features: Buy Box lost + one-tap price match inside min/max (with undo), aged stock before storage fees (price drop / removal order), sourcing ROI checker (/w/<token>/sourcing), one-line daily summary.
 - Praveen will need: two new Dodo products + env vars DODO_PRODUCT_RESELLER_MONTHLY / _ANNUAL; DataDoe Actions on for LISTINGS_PRICING_UPDATE and FBA_REMOVAL_ORDERS_ADD.
 
+## 2026-12-03 · Praveen approved everything; no Habit Nest in public
+- Two helpers: (1) publish approved copy (Reseller line/menu/footer, brand-owner hero, early-access line, repricer FAQ, Hire Rocco includes Reseller jobs + Sourcing in its menu, hide free sourcing tool until a non-client account powers it); (2) build Rocco Agency (tier, seats, /agency, 6 Dodo products).
+
 ## 2026-12-03 · Praveen's full review: answers, fixes in progress, drafts
 - **Merged and pushed:** fixes 7–15 + 25–26 (431 tests) and Reseller 17–20 (462 tests, build clean). Marketplace claims everywhere now say changes are verified live in the US only. /reseller no longer says removal orders can be undone.
 - **Needs Praveen:** decide which account powers the free sourcing tool (`ROCCO_PUBLIC_SOURCING_ACCOUNT`; it uses that account's Amazon quota); review drafts in docs/DRAFTS-DEC3.md + repricer copy in docs/RESELLER.md; save the PostHog internal filter (docs/ANALYTICS.md); insights broken down by `plan` on purchase_completed must switch to `billing`.
