@@ -4,6 +4,12 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## 2026-12-05 · Recurring partner payouts recorded; pricing + preview live
+- Merged the partner PR (copy: 20% of every payment while the seller stays) and closed its gap: billing now writes one `partner_referrals` row per payment (keyed by Dodo payment id, replays ignored). First payment is due after the 14-day guarantee; renewals are due as soon as they're paid. Migration 009 applied on Supabase (table was empty). /admin/partners lists each payment as its own payout.
+- /pricing one-chooser (Reseller · Hire Rocco · Agency, one Yearly/Monthly switch, comparison table) is live on rocco.works; /api/health shows reseller + agency products set.
+- /preview/home (proposed 60-second homepage, noindex) is deployed for review; live homepage unchanged until Praveen approves (docs/STORY-REVAMP.md).
+- 489 tests pass, build ok.
+
 ## 2026-12-03 · Partner commission copy: 20% recurring
 - Praveen confirmed the partner offer is **20% of every payment for as long as the referred seller stays a paying customer**, not 20% of the first payment only. Copy updated in `lib/partners.ts` (offer line, FAQ, meta/OG, which also feeds llms.txt and the WebPage JSON-LD), `components/partners/Parts.tsx`, `/admin/partners`, `docs/PARTNERSHIPS.md`, `docs/PARTNER-PAGES-PROMPT.md`, `CLAUDE.md`. The worked examples in PARTNERSHIPS.md that said $837 / $84 were the old 30% math; they now match 20% ($558 a year, about $56 a month).
 - **Flag, not built:** `lib/billing.ts` / `recordReferral` still write one `partner_referrals` row per team and ignore renewals (`workspace_id` is unique). Later payments are not listed for payout, and no renewal payout date was invented. Cookie window (60 days), first-partner-wins, and "due after the guarantee" are unchanged. `docs/PARTNERSHIPS.md` still says "Paid by Praveen after day 8", which does not match the 14-day guarantee the code uses; left as written.
