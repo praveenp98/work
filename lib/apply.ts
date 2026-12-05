@@ -1,4 +1,6 @@
 import { pauseSkuAds } from "./stock-ads";
+import { applyBudgetRule } from "./budget-rules";
+import { placementKey, placementList } from "./rules/placement";
 import { runAction, type ActionResult } from "./datadoe";
 import type { Proposal } from "./rules/types";
 
@@ -6,7 +8,9 @@ import type { Proposal } from "./rules/types";
  * Approve → Rocco makes the change in Amazon (DataDoe write Actions, formats checked with DataDoe dry runs Nov 22):
  *  - negative exact keyword    AMAZON_ADS_TARGETS_ADD     (negative: true)
  *  - keyword/target bid        AMAZON_ADS_TARGETS_UPDATE
- *  - campaign daily budget     AMAZON_ADS_CAMPAIGNS_UPDATE (budgets: MONETARY / DAILY)
+ *  - campaign daily budget     AMAZON_ADS_CAMPAIGNS_UPDATE (budgets: MONETARY / DAILY), also budget-capped pacing
+ *  - placement adjustment      AMAZON_ADS_CAMPAIGNS_UPDATE (placementBidAdjustments: the full list, one changed)
+ *  - day-of-week schedule      AMAZON_ADS_SP_BUDGET_RULES_ADD → _ASSOCIATE (lib/budget-rules.ts)
  * A job's changes go out as one Action per type (≤100 items: 3 DataDoe tokens instead of 3 per change). Each batch is
  * dry-run first (free); if DataDoe rejects the batch, each change is tried on its own so one bad item doesn't block
  * the rest. New campaigns from winners: lib/create-campaign.ts.
@@ -22,7 +26,11 @@ const item = (p: Proposal): { type: string; field: string; value: Record<string,
   if (p.kind === "bid" && ids.keywordId && typeof p.proposed === "number" && p.proposed > 0) {
     return { type: "AMAZON_ADS_TARGETS_UPDATE", field: "targets", value: { targetId: ids.keywordId, adProduct: "SPONSORED_PRODUCTS", bid: Math.round(p.proposed * 100) / 100 } };
   }
-  if (p.kind === "budget" && ids.campaignId && typeof p.proposed === "number" && p.proposed >= 1) {
+  if (p.kind === "placement" && ids.campaignId && p.placementAdj && typeof p.proposed === "number" && typeof p.current === "number") {
+    const k = placementKey(p.target);
+    if (k) return { type: "AMAZON_ADS_CAMPAIGNS_UPDATE", field: "campaigns", value: { campaignId: ids.campaignId, placementBidAdjustments: placementList(p.placementAdj, { key: k, to: p.proposed }) } };
+  }
+  if ((p.kind === "budget" || p.kind === "pacing") && ids.campaignId && typeof p.proposed === "number" && p.proposed >= 1) {
     return { type: "AMAZON_ADS_CAMPAIGNS_UPDATE", field: "campaigns", value: { campaignId: ids.campaignId, budgets: [{ budgetType: "MONETARY", recurrenceTimePeriod: "DAILY", budgetValue: { monetaryBudgetValue: { monetaryBudget: { value: Math.round(p.proposed * 100) / 100 } } } }] } };
   }
   return null;
@@ -68,6 +76,13 @@ export async function applyMany(accountId: string, ps: Proposal[], key: string):
       const r = await pauseSkuAds(accountId, p.target, `${key}:${p.code}`).catch((e) => ({ ok: false as const, error: String(e) }));
       if (r.ok) { p.ids = { ...(p.ids ?? {}), adIds: r.adIds }; out.set(p.code, { code: p.code, status: "applied", paused: r.adIds.length }); }
       else out.set(p.code, "none" in r && r.none ? { code: p.code, status: "manual", reason: r.error } : liveFailure(p.code, r.error));
+      continue;
+    }
+    if (p.kind === "daypart") {
+      // Create the schedule rule, then attach it (two steps, each dry-run first); its ID rides on the proposal for undo.
+      const r = await applyBudgetRule(accountId, p, `${key}:${p.code}`).catch((e) => ({ ok: false as const, error: String(e) }));
+      if (r.ok) { p.ids = { ...(p.ids ?? {}), budgetRuleId: r.ruleId }; out.set(p.code, { code: p.code, status: "applied" }); }
+      else out.set(p.code, "disabled" in r && r.disabled ? { code: p.code, status: "manual", reason: "Budget rules are switched off in DataDoe (Settings → Actions)." } : !p.rule || !p.ids?.campaignId ? { code: p.code, status: "manual", reason: manualReason(p) } : liveFailure(p.code, r.error));
       continue;
     }
     const i = item(p);

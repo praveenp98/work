@@ -33,7 +33,7 @@ describe("negatives", () => {
   });
   it("states the math: expected orders, confidence, or junk intent", () => {
     const n = neg.find((x) => x.keyword === "plastic cutting board dishwasher safe")!;
-    expect(n.reason).toMatch(/64 clicks, 0 orders\. At (your|this ad group's) [\d.]+% conversion rate that's [\d.]+ orders expected \(\d+% sure/);
+    expect(n.reason).toMatch(/64 clicks, 0 orders\. (Your account|This ad group) converts 1 order per [\d.]+ clicks, so 2× that (= |≈ [\d.]+, so )\d+ clicks with no order is the line[^.]*\. At (your|this ad group's) [\d.]+% conversion rate that's [\d.]+ orders expected \(\d+% sure/);
     expect(n.confidence).toBeGreaterThan(0.85);
     expect(neg.find((x) => x.keyword === "bamboo board used")?.why).toBe("junk_intent");
   });

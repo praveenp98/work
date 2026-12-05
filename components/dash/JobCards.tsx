@@ -157,7 +157,7 @@ function JobCard({ restock, cur, job, first, res, busy, anyBusy, direct, note, o
       {exp && (
         <div className="tw-body">
           {job.manualWhy && !rsOn && <p className="tw-manual">{job.manualWhy}</p>}
-          {job.mode !== "manual" && <p className="tw-guard"><span>✓ Checked with Amazon first</span><span>⏱ Measured in 7 days</span><span>{["bids_down", "bids_up", "budget_up", "budget_down"].includes(job.kind) ? "↩ Undo armed" : "↩ Logged with undo steps"}</span></p>}
+          {job.mode !== "manual" && <p className="tw-guard"><span>✓ Checked with Amazon first</span><span>⏱ Measured in 7 days</span><span>{["bids_down", "bids_up", "budget_up", "budget_down", "pacing", "daypart", "placement"].includes(job.kind) ? "↩ Undo armed" : "↩ Logged with undo steps"}</span></p>}
           {job.mode === "create" && <p className="fine">New Sponsored Products campaign, $10–50/day, exact match. The searches stop in the old campaign.</p>}
           {rsOn && <RestockPanel ctx={restock!} items={job.items} />}
           {!rsOn && job.items.length > 0 && (
@@ -169,6 +169,7 @@ function JobCard({ restock, cur, job, first, res, busy, anyBusy, direct, note, o
                   ) : <span className="ji-l">{it.label}</span>}
                   {it.tag && it.tag !== "new" && <span className={`ji-tag t-${it.tag}`}>{it.tag === "repeat" ? "suggested before" : "follow-up: changed before, still off target"}</span>}
                   {it.detail && <span className="ji-d">{it.detail}</span>}
+                  {it.why && <span className="ji-why">{it.why}</span>}
                   {it.value > 0 && <span className="ji-v">~{$(it.value)}</span>}
                 </li>
               ))}

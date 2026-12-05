@@ -144,6 +144,19 @@ export const HELP: HelpArticle[] = [
     q: "What's the midday budget alert?",
     short: "Around 1 PM in your marketplace, if a profitable campaign is on pace to run out of budget hours before midnight, Rocco messages your team (iMessage, WhatsApp or Slack) with the campaign, spend so far, when it runs dry and its ACoS. One message per account per day, only if reminders are on.",
   },
+  {
+    slug: "placements-pacing-schedules", section: "Daily work", updated: "2026-12-05",
+    q: "What are the placement, budget pacer and schedule jobs?",
+    short: "Three ad jobs on Hire Rocco and Rocco Agency, from your Amazon Ads data. Placements: raises the top-of-search or product-page bid adjustment where it converts under your target, lowers it where it's above break-even, at most 20 points a step (never above 900% or below 0%). Budget pacer: a profitable campaign that hits its daily budget on many days gets up to +30%, inside your monthly ad budget limit. Day-of-week schedule: when some weekdays convert clearly better, an Amazon budget rule adds 20% budget on those days for 8 weeks. Each one you approve, it's checked with Amazon first, logged, and Undo puts it back.",
+    more: [
+      "Honest limits: the pacer works from daily totals, so it knows a campaign ran out of budget, not the hour (unless Amazon's hourly data is on for your account). The schedule is by day of week; it adds hours only with that hourly data.",
+      "Placements need your connected account's current placement settings to be one tap. From an uploaded placement report the change is given in points and you make it in Campaign Manager.",
+      "One placement change per campaign per day, so each result is measured on its own.",
+      "The dashboard also splits your ad spend into branded searches (your brand's own words) and everything else, with an ACoS for each and the non-branded share of ad sales.",
+      "Every wasted-search block says the line it used: your conversion rate as clicks per order, and 2× that with no order (never under 10 clicks).",
+      "Honest status (Dec 5): placement and budget-rule changes pass Amazon's dry-run check first, but haven't yet been run on a live customer account. The pacer sends the same budget change as the regular budget job.",
+    ],
+  },
   // Team & reminders
   {
     slug: "add-teammates", section: "Team & reminders", updated: U,

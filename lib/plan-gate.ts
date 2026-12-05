@@ -9,7 +9,7 @@ import type { Workspace } from "./store/types";
 export const UPGRADE_ERROR = "This is part of Hire Rocco. Upgrade to use it.";
 
 /** Ad proposals: a reseller team doesn't see or approve these. ads_down (pause the ads of an out-of-stock product) stays. */
-export const AD_KINDS: readonly ProposalKind[] = ["negative", "harvest", "bid", "budget", "placement", "structure"];
+export const AD_KINDS: readonly ProposalKind[] = ["negative", "harvest", "bid", "budget", "placement", "structure", "pacing", "daypart"];
 export const isAdProposal = (p: Pick<Proposal, "kind">) => AD_KINDS.includes(p.kind);
 
 /** Proposals this team may see: everything on Hire Rocco; no ad jobs on Rocco Reseller. */

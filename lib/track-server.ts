@@ -16,7 +16,8 @@ export function planOf(ws: { tier?: "full" | "reseller" | "agency"; licensed?: b
 /** The host a request came in on (rocco.works, a preview URL…), from a Request or its Headers. */
 export function hostOf(r: Request | Pick<Headers, "get"> | null | undefined): string | undefined {
   if (!r) return undefined;
-  const h: Pick<Headers, "get"> = "headers" in r ? r.headers : r;
+  // Headers first: Next's dev headers() object answers `"headers" in h` with true, and then h.headers isn't Headers.
+  const h: Pick<Headers, "get"> = typeof (r as Pick<Headers, "get">).get === "function" ? (r as Pick<Headers, "get">) : (r as Request).headers;
   let v = h.get("x-forwarded-host") || h.get("host");
   if (!v && "url" in r) { try { v = new URL(r.url).host; } catch { v = null; } }
   return v ? v.split(",")[0].trim().toLowerCase().slice(0, 100) : undefined;

@@ -1,12 +1,16 @@
 import { runAction } from "./datadoe";
 import { adsState } from "./stock-ads";
 import { priceBody } from "./reseller";
+import { removeBody } from "./budget-rules";
+import { placementList } from "./rules/placement";
 import type { Proposal } from "./rules/types";
 import type { Action } from "./store/types";
 
 /**
  * Undo a change Rocco made in Amazon: put the old value back.
- *  - budget → the campaign's previous daily budget (exact)
+ *  - budget / pacing → the campaign's previous daily budget (exact)
+ *  - placement → the campaign's previous placement adjustments (the whole list, exact)
+ *  - day-of-week schedule → the budget rule Rocco attached is detached from the campaign
  *  - bid    → the target's previous cost per click (the price it was paying before the change)
  *  - low-stock ad pause → the same ads back on
  *  - price (reseller Buy Box match / aged price drop) → the SKU's old listing price
@@ -16,7 +20,13 @@ export interface UndoPlan { type: string; details: Record<string, unknown[]>; ba
 
 export function reversePlan(p: Proposal): UndoPlan | null {
   const ids = p.ids ?? {};
-  if (p.kind === "budget" && ids.campaignId && typeof p.current === "number" && p.current >= 1) {
+  if (p.kind === "placement" && ids.campaignId && p.placementAdj && typeof p.current === "number") {
+    return { type: "AMAZON_ADS_CAMPAIGNS_UPDATE", details: { campaigns: [{ campaignId: ids.campaignId, placementBidAdjustments: placementList(p.placementAdj) }] }, back: `${p.target} adjustment back to ${p.current}%` };
+  }
+  if (p.kind === "daypart" && ids.campaignId && ids.budgetRuleId) {
+    return { type: "AMAZON_ADS_SP_BUDGET_RULES_REMOVE", details: removeBody(ids.campaignId, ids.budgetRuleId), back: "schedule rule removed from the campaign" };
+  }
+  if ((p.kind === "budget" || p.kind === "pacing") && ids.campaignId && typeof p.current === "number" && p.current >= 1) {
     const v = Math.round(p.current * 100) / 100;
     return { type: "AMAZON_ADS_CAMPAIGNS_UPDATE", details: { campaigns: [{ campaignId: ids.campaignId, budgets: [{ budgetType: "MONETARY", recurrenceTimePeriod: "DAILY", budgetValue: { monetaryBudgetValue: { monetaryBudget: { value: v } } } }] }] }, back: `budget back to $${v.toFixed(2)}/day` };
   }

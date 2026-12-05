@@ -9,10 +9,11 @@ import type { ManagerView, Snapshot } from "./store/types";
  * Each job is approved once (all its changes, or the ones left ticked). Claude's picks decide the order and the
  * "why now" line; without them, risks first, then money.
  */
-export type JobKind = "negatives" | "bids_down" | "bids_up" | "new_campaign" | "budget_up" | "budget_down" | "placement" | "stock_ads" | "structure" | "restock" | "listings" | "buybox";
+export type JobKind = "negatives" | "bids_down" | "bids_up" | "new_campaign" | "budget_up" | "budget_down" | "placement" | "pacing" | "daypart" | "stock_ads" | "structure" | "restock" | "listings" | "buybox";
 export type JobMode = "auto" | "create" | "manual";
 
-export interface JobItem { code: string; label: string; detail: string; value: number; picked?: boolean; sku?: string; qty?: number; tag?: "new" | "repeat" | "follow-up" }
+/** why: the rule's own reason in plain words (the numbers it used), shown under the item. */
+export interface JobItem { code: string; label: string; detail: string; value: number; picked?: boolean; sku?: string; qty?: number; tag?: "new" | "repeat" | "follow-up"; why?: string }
 export interface Job {
   id: string;
   kind: JobKind;
@@ -37,9 +38,15 @@ const money = (n?: number) => (typeof n === "number" ? `$${n.toFixed(2)}` : "?")
 function itemOf(p: Proposal): JobItem {
   const where = p.campaign && !p.campaign.startsWith("(") ? p.campaign : "";
   // Low-stock items: the product name (from the reason, "Name: N days of stock…"), not the SKU code.
-  const label = p.kind === "budget" || p.kind === "placement" ? p.campaign : p.kind === "ads_down" && p.reason.includes(": ") ? p.reason.split(": ")[0] : `“${p.target}”`;
-  const change = p.kind === "bid" || p.kind === "budget" ? `${money(p.current)} → ${money(p.proposed)}` : p.kind === "harvest" && p.proposed ? `exact, bid ${money(p.proposed)}` : "";
-  return { code: p.code, label, detail: [change, p.kind === "budget" ? "" : where].filter(Boolean).join(" · "), value: p.valueMonthly };
+  const perCampaign = p.kind === "budget" || p.kind === "placement" || p.kind === "pacing" || p.kind === "daypart";
+  const label = perCampaign ? p.campaign : p.kind === "ads_down" && p.reason.includes(": ") ? p.reason.split(": ")[0] : `“${p.target}”`;
+  const change = p.kind === "bid" || p.kind === "budget" || p.kind === "pacing" ? `${money(p.current)} → ${money(p.proposed)}`
+    : p.kind === "placement" ? (typeof p.current === "number" && typeof p.proposed === "number" ? `${p.target}: ${p.current}% → ${p.proposed}%` : `${p.target}: ${(p.changePct ?? 0) > 0 ? "+" : ""}${p.changePct ?? 0} points`)
+    : p.kind === "daypart" && p.rule ? `+${p.rule.raisePct}% budget on ${p.rule.days.map((d) => d.slice(0, 1) + d.slice(1, 3).toLowerCase()).join(", ")}${p.rule.hours ? `, ${p.rule.hours.start.slice(0, 5)}–${p.rule.hours.end.slice(0, 5)}` : ""}`
+    : p.kind === "harvest" && p.proposed ? `exact, bid ${money(p.proposed)}` : "";
+  // The rule's reason with its numbers (e.g. a negative's clicks-per-order line), for the jobs where it's the "why".
+  const why = ["negative", "placement", "pacing", "daypart"].includes(p.kind) ? p.reason : undefined;
+  return { code: p.code, label, detail: [change, perCampaign ? "" : where].filter(Boolean).join(" · "), value: p.valueMonthly, ...(why ? { why } : {}) };
 }
 
 const META: Record<Exclude<JobKind, "restock" | "listings" | "buybox">, { icon: string; title: (n: number, v: number) => string; summary: (n: number, v: number) => string; mode: JobMode }> = {
@@ -49,7 +56,9 @@ const META: Record<Exclude<JobKind, "restock" | "listings" | "buybox">, { icon: 
   new_campaign: { icon: "🌱", mode: "create", title: (n) => `New exact campaign: ${s(n, "proven search", "proven searches")}`, summary: () => `These searches already sell. I'll give them their own exact campaign and stop paying twice for them in the old one.` },
   budget_up: { icon: "💰", mode: "auto", title: (n) => `Raise ${s(n, "budget")} on profitable campaigns`, summary: (_, v) => `They run out of money while under target ACoS. ~${$(v)}/mo more sales.` },
   budget_down: { icon: "🧯", mode: "auto", title: (n) => `Cut ${s(n, "budget")} on losing campaigns`, summary: (_, v) => `Spending above breakeven. ~${$(v)}/mo back while bids get fixed.` },
-  placement: { icon: "🎯", mode: "manual", title: (n) => `Tune placements on ${s(n, "campaign")}`, summary: () => `Top-of-search vs product pages: shift money to where it converts.` },
+  placement: { icon: "🎯", mode: "auto", title: (n) => `Tune ${s(n, "placement")}: top of search vs product pages`, summary: (_, v) => v > 0 ? `Raise the placement that converts under target, lower the one above break-even (±20 points max). ~${$(v)}/mo (est.).` : `Raise the placement that converts under target, lower the one above break-even (±20 points max).` },
+  pacing: { icon: "⏱️", mode: "auto", title: (n) => `Keep ${s(n, "winner")} running all day`, summary: (_, v) => `Profitable, but they hit their daily budget on many days and stop showing (from daily totals). ~${$(v)}/mo more sales (est.).` },
+  daypart: { icon: "📅", mode: "auto", title: (n) => `Day-of-week schedule: more budget on your best days (${s(n, "campaign")})`, summary: (_, v) => `An Amazon budget rule raises the budget only on the days that convert best. ~${$(v)}/mo more sales (est.).` },
   stock_ads: { icon: "📦", mode: "manual", title: (n) => `Ease ads on ${s(n, "low-stock product")}`, summary: () => `Don't pay for clicks you can't ship.` },
   structure: { icon: "🧹", mode: "manual", title: (n) => `Clean up ${s(n, "structure issue")}`, summary: () => `Overlaps and leaks between campaigns.` },
 };
@@ -60,7 +69,7 @@ function kindOf(p: Proposal): keyof typeof META {
   if (p.kind === "harvest") return "new_campaign";
   if (p.kind === "budget") return (p.proposed ?? 0) < (p.current ?? 0) ? "budget_down" : "budget_up";
   if (p.kind === "ads_down") return "stock_ads";
-  return p.kind as "placement" | "structure";
+  return p.kind as "placement" | "structure" | "pacing" | "daypart";
 }
 
 export function restockTitle(n: number, out: number): string {
@@ -94,7 +103,7 @@ export const MANUAL_WHY: Partial<Record<JobKind, string>> = {
   listings: "You do this one: fixing a suppressed listing means editing it in Seller Central.",
   buybox: "You do this one: price and offer changes stay with you.",
   stock_ads: "It still has some stock, so I don't pause its ads: lower its bids by hand until the shipment lands. Once it's out of stock, pausing is one tap.",
-  placement: "You do this one for now: placement changes aren't one-tap yet.",
+  placement: "You do this one: this report has no current placement %s, so I give the change in points. Connect Amazon directly and it's one tap.",
   structure: "You do this one for now: structure fixes need a look before anything moves.",
 };
 
@@ -112,8 +121,8 @@ export function buildJobs(proposals: Proposal[], o: { plan?: ManagerView | null;
     const pick = sorted.map((p) => picked.get(p.code)).filter(Boolean).sort((a, b) => a!.order - b!.order)[0];
     jobs.push({
       // Out of stock: pausing that SKU's own ads is one tap (lib/stock-ads.ts). Still some stock: steps for you.
-      id: k, kind: k, icon: m.icon, mode: k === "stock_ads" && ps.every((p) => p.current === 0) ? "auto" : m.mode,
-      title: k === "stock_ads" && ps.every((p) => p.current === 0) ? `Pause ads on ${s(ps.length, "out-of-stock product")}` : m.title(ps.length, value),
+      id: k, kind: k, icon: m.icon, mode: k === "stock_ads" && ps.every((p) => p.current === 0) ? "auto" : k === "placement" && !ps.every((p) => p.placementAdj && typeof p.current === "number" && typeof p.proposed === "number") ? "manual" : m.mode,
+      title: k === "stock_ads" && ps.every((p) => p.current === 0) ? `Pause ads on ${s(ps.length, "out-of-stock product")}` : k === "daypart" && ps.some((p) => p.rule?.hours) ? `Day-and-hour schedule: more budget when you convert best (${s(ps.length, "campaign")})` : m.title(ps.length, value),
       summary: k === "stock_ads" && ps.every((p) => p.current === 0) ? "Clicks can't turn into sales until stock lands. I pause its own product ads; Undo turns them back on." : m.summary(ps.length, value), value,
       codes: sorted.map((p) => p.code), items: sorted.map((p) => ({ ...itemOf(p), picked: picked.has(p.code) })), why: pick?.why,
       rank: pick ? pick.order : 100 + (RISK.includes(k) ? -50 : 0) - Math.min(value, 49_999) / 1000,

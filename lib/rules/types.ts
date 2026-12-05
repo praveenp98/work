@@ -14,7 +14,24 @@ export interface Finding {
 }
 
 /** price / removal: reseller writes (lib/reseller.ts), logged in the change log, never graded against ad reports. */
-export type ProposalKind = "negative" | "harvest" | "bid" | "budget" | "placement" | "ads_down" | "structure" | "price" | "removal";
+/** pacing = daily budget raise for a profitable campaign that hits its budget on many days (lib/rules/pacing.ts);
+ *  daypart = an Amazon schedule-based budget rule on the days (and hours, with hourly data) that convert best
+ *  (lib/rules/daypart.ts). */
+export type ProposalKind = "negative" | "harvest" | "bid" | "budget" | "placement" | "ads_down" | "structure" | "price" | "removal" | "pacing" | "daypart";
+
+/** A schedule-based Sponsored Products budget rule (AMAZON_ADS_SP_BUDGET_RULES_ADD → _ASSOCIATE; undo = _REMOVE). */
+export interface BudgetRuleSpec {
+  name: string;
+  /** Percent added to the daily budget while the rule is on. */
+  raisePct: number;
+  /** YYYYMMDD, inclusive. */
+  startDate: string;
+  endDate: string;
+  /** Empty = every day. */
+  days: ("MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY")[];
+  /** One window in the Ads profile's time zone, HH:mm:ss (only when hourly data chose it). */
+  hours?: { start: string; end: string };
+}
 
 export interface Metrics {
   spendPerDay: number;
@@ -39,9 +56,13 @@ export interface Proposal {
   before?: Metrics;
   undo: string;
   /** Amazon IDs when known (data pulled through the Ads API), so the change can be applied by Amazon's connector. */
-  ids?: { campaignId?: string; adGroupId?: string; keywordId?: string; /** ads Rocco paused (low stock), for undo */ adIds?: string[] };
-  /** Bid moves as a % so the AI can apply them to the live bid. */
+  ids?: { campaignId?: string; adGroupId?: string; keywordId?: string; /** ads Rocco paused (low stock), for undo */ adIds?: string[]; /** budget rule Rocco created and attached (daypart), for undo */ budgetRuleId?: string };
+  /** Bid moves as a % so the AI can apply them to the live bid. Placement moves: the change in points. */
   changePct?: number;
+  /** Placement jobs: the campaign's current adjustments (%) before the change, so apply sends the full list and undo restores it. */
+  placementAdj?: Partial<Record<"top" | "product" | "rest", number>>;
+  /** Daypart jobs: the budget rule to create and attach. */
+  rule?: BudgetRuleSpec;
 }
 
 export interface Analysis {

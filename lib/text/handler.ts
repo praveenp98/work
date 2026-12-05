@@ -276,7 +276,9 @@ async function core(store: Store, from: string, text: string, now: Date, attachm
         if (!(await spend(store, ws, "writes", props.length))) return { bubbles: [LIMIT_MSG.writes] };
         const results = await applyMany(account.id, props.map((x) => x.pp), `rocco:${ws.id}:text:${now.toISOString().slice(0, 13)}:${ok.join(",")}`);
         const done = results.filter((r) => r.status === "applied").map((r) => r.code);
-        if (done.length) await applyChanges(store, ws, done, { brand, note: `made by Rocco in Amazon, approved by text (${maskPhone(phone)})` });
+        // IDs Amazon gave back (paused ads, a budget rule Rocco attached) ride on the logged change so Undo can reverse it.
+        const patch = Object.fromEntries(props.filter((x) => done.includes(x.pp.code) && (x.pp.ids?.adIds || x.pp.ids?.budgetRuleId)).map((x) => [x.pp.code, { ids: x.pp.ids }]));
+        if (done.length) await applyChanges(store, ws, done, { brand, note: `made by Rocco in Amazon, approved by text (${maskPhone(phone)})`, patch });
         const notDone = results.filter((r) => r.status !== "applied");
         return { bubbles: [[done.length ? `Done in Amazon ✅ ${done.join(", ")}. I'll check the results in a week.` : "", notDone.length ? `Couldn't make ${notDone.map((r) => r.code).join(", ")}: ${"reason" in notDone[0] ? notDone[0].reason : ""} Details: ${homeUrl(revealToken(ws))}` : "", unknown.length ? `🤔 Don't recognize ${unknown.join(", ")}.` : ""].filter(Boolean).join("\n")] };
       }

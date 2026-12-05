@@ -7,7 +7,7 @@ export interface FixCard { code: string; codes?: string[]; title: string; target
 type Result = { status: "applied" | "manual" | "failed" | "queued"; how?: string; reason?: string };
 
 const $ = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
-const ICON: Record<string, string> = { negative: "✂️", harvest: "🌱", bid: "📈", budget: "💰", placement: "🎯", ads_down: "📦", structure: "🧹" };
+const ICON: Record<string, string> = { negative: "✂️", harvest: "🌱", bid: "📈", budget: "💰", placement: "🎯", pacing: "⏱️", daypart: "📅", ads_down: "📦", structure: "🧹" };
 const sure = (reason: string) => Number(reason.match(/\((\d{1,2})% sure/)?.[1] ?? 0);
 const all = (f: FixCard) => f.codes?.length ? f.codes : [f.code];
 /** A group's state: done when every change is done; any failure or manual step shows. */

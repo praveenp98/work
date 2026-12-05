@@ -2,7 +2,7 @@ import { isBulkSheet, parseBulkRows } from "./parsers/bulk";
 import { isBusinessReport, parseBusinessReport, type BusinessRow } from "./parsers/business";
 import { isCampaignReport, parseCampaignReport, type CampaignRow } from "./parsers/campaign";
 import { isInventoryReport, parseInventoryReport } from "./parsers/inventory";
-import { isPlacementReport, parsePlacementReport } from "./parsers/placement";
+import { isPlacementReport, parsePlacementTable } from "./parsers/placement";
 import { analyzePlacements } from "./rules/placement";
 import { detectReport, parseSearchTermReport, type ParsedReport } from "./parsers/searchTerm";
 import { analyzeBudgets } from "./rules/budget";
@@ -15,6 +15,8 @@ import { analyzeStructure } from "./rules/structure";
 import { isListingsReport, parseListingsReport } from "./parsers/listings";
 import { analyzeListings } from "./rules/listings";
 import type { Analysis } from "./rules/types";
+import { aggregateTerms } from "./rules/aggregate";
+import { brandPhrases, brandSplit, isBrandText, splitStats } from "./rules/brand-split";
 
 export type ReportKind = "sp_search_term" | "sp_campaign" | "sp_placement" | "business_report" | "inventory" | "listing_health" | "bulk";
 
@@ -67,18 +69,8 @@ export interface AnalyzeOutput {
   business?: BusinessRow[];
 }
 
-/** "Habit Nest US" → ["habit nest", "habitnest"]: brand phrases without the marketplace suffix. */
-export function brandPhrases(names: string[]): string[] {
-  const out = new Set<string>();
-  for (const n of names) {
-    const p = n.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\b(us|usa|uk|ca|de|fr|it|es|mx|jp|au|in|ae|sa|nl|se|pl|be|br|sg|tr|eg|ie)\b\s*$/, "").replace(/\s+/g, " ").trim();
-    if (p.length < 3) continue;
-    out.add(p);
-    if (p.includes(" ")) out.add(p.replace(/ /g, ""));
-  }
-  return [...out];
-}
-export const isBrandText = (text: string, brands: string[]) => { const t = ` ${text.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ")} `; return brands.some((b) => t.includes(` ${b} `) || t.includes(` ${b}`)); };
+/** Brand phrases (also used by the branded vs non-branded score): lib/rules/brand-split.ts. */
+export { brandPhrases, isBrandText };
 
 export function analyze(table: unknown[][], s: AnalyzeSettings = {}): AnalyzeOutput {
   const kind = detectKind(table);
@@ -103,13 +95,16 @@ export function analyze(table: unknown[][], s: AnalyzeSettings = {}): AnalyzeOut
       r.fixes.negatives = r.fixes.negatives.filter((n) => !isBrand(n.keyword));
       if (!s.allowBrandCuts) r.fixes.bids = r.fixes.bids.filter((b) => b.changePct > 0 || !isBrand(b.targeting));
     }
-    return { kind, analysis: roastAnalysis(r, report), roast: r, report };
+    const analysis = roastAnalysis(r, report);
+    // Branded vs non-branded score (dashboard card): same brand phrases as the protection above.
+    Object.assign(analysis.stats, splitStats(brandSplit(aggregateTerms(report.rows), s.brandTerms ?? [])));
+    return { kind, analysis, roast: r, report };
   }
   if (kind === "sp_campaign") {
     const { rows, days } = parseCampaignReport(table);
     return { kind, analysis: analyzeBudgets(rows, days, { targetAcos: target, breakevenAcos: breakeven, goals: s.goals, monthlyAdBudget: s.monthlyAdBudget }), campaigns: { rows, days } };
   }
-  if (kind === "sp_placement") return { kind, analysis: analyzePlacements(parsePlacementReport(table), { targetAcos: target, breakevenAcos: breakeven }) };
+  if (kind === "sp_placement") { const { rows, days } = parsePlacementTable(table); return { kind, analysis: analyzePlacements(rows, { targetAcos: target, breakevenAcos: breakeven, days }) }; }
   if (kind === "business_report") { const rows = parseBusinessReport(table); return { kind, analysis: analyzeBusiness(rows, { adSpend: s.adSpend, adSales: s.adSales }), business: rows }; }
   if (kind === "inventory") return { kind, analysis: analyzeStock(parseInventoryReport(table)) };
   if (kind === "listing_health") return { kind, analysis: analyzeListings(parseListingsReport(table)) };

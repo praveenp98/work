@@ -68,4 +68,5 @@ The %-of-spend model is their soft spot: the biggest spenders pay the most, and 
 ## Parity+ (Nov 24, later)
 - Matched (Nov 24, later): strategy at onboarding (main goal, target, margin → break-even, monthly ad budget limit, never-cut, product goals, autonomy, notes) said back as a plain-English plan; feeds the rules and every AI answer.
 - Matched: autonomy ladder (3 levels), per-product goals, midday budget pacing (hourly, every marketplace), measurement window + undo on every change, a 2-minute demo film + clickable demo account (/demo).
-- Still theirs: dayparting, a full analytics suite (Orbit), agency logos/portfolio numbers, founder on camera. Our counter: flat price, Seller Central jobs (restock plans), team + messaging, every marketplace.
+- Dec 5 (docs/AD-DEPTH.md): Placement Boost (one tap, ±20 points), budget pacer (from daily totals), day-of-week budget schedule (Amazon budget rule; day-and-hour only with Marketing Stream on), branded vs non-branded card, clicks-per-order line on every negative. Placement and budget-rule actions not yet run live.
+- Still theirs: true hour-by-hour dayparting until Marketing Stream is on per account, a full analytics suite (Orbit), agency logos/portfolio numbers, founder on camera. Our counter: flat price, Seller Central jobs (restock plans), team + messaging, every marketplace.

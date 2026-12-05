@@ -4,6 +4,17 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## 2026-12-05 · Ad depth: placements, budget pacer, schedule job, branded split, negative line (docs/AD-DEPTH.md)
+- After the Dr. PPC check, Praveen asked for five ad features. All on Hire Rocco / Agency only (`AD_KINDS` adds `pacing`, `daypart`; cards behind `can(ws, "ads")`), all through approve → dry run → live (idempotency key) → log → undo.
+- **Placement Boost** (`lib/rules/placement.ts`): Top of search / Product pages vs target, rest of search as baseline; ±20 points a step, 0–900%; one change per campaign per day. Daily pull now exports `amazon_ads_placement_by_campaign_by_date` and the current %s from `amazon_ads_campaigns_raw`, so it's one tap (`AMAZON_ADS_CAMPAIGNS_UPDATE` with the full list; undo restores it). Uploaded reports: change in points, manual.
+- **Budget pacer** (`lib/rules/budget-pacer.ts`, C codes): profitable campaigns that hit their budget on ≥ 3 days and ≥ 25% of days, under 90% average use (no overlap with the G budget job), +30% max inside the monthly limit. From daily totals, and the reason says so; names the run-out hour only with Marketing Stream hourly data.
+- **Branded vs non-branded** (`lib/rules/brand-split.ts`): stored on each search term snapshot; dashboard card with both ACoS figures and the non-branded share.
+- **Negatives:** each reason now states the real line, which is **2× clicks-per-order** (expected orders ≥ 2, floor 10 clicks), not 3×. Rule unchanged.
+- **Schedule job** (`lib/rules/daypart.ts`, D codes): "Day-of-week schedule" from daily totals; "Day-and-hour schedule" only with ≥ 14 days of hourly data. Amazon SP budget rule +20% on the best days for 8 weeks (`lib/budget-rules.ts`: ADD → ASSOCIATE, undo REMOVE). Weekday/hour ACoS card on the dashboard.
+- Fixed on the way: `hostOf` (lib/track-server.ts) crashed the dashboard in `next dev` (Next's dev headers object says it has `.headers`); it now checks for `.get` first.
+- **Praveen to do:** DataDoe Settings → Actions: switch on `AMAZON_ADS_SP_BUDGET_RULES_ADD`, `…_ASSOCIATE`, `…_REMOVE` (CAMPAIGNS_UPDATE is already needed). Optional: Amazon Marketing Stream (AMS Traffic + Conversion) per account for hourly data. Then run one placement change and one schedule rule on Habit Nest: neither write shape has been run live yet.
+- Cost: up to +6 DataDoe tokens a day per account group (placement, campaigns raw, hourly). Marketing cost this session: $0.
+
 ## 2026-12-05 · Recurring partner payouts recorded; pricing + preview live
 - Merged the partner PR (copy: 20% of every payment while the seller stays) and closed its gap: billing now writes one `partner_referrals` row per payment (keyed by Dodo payment id, replays ignored). First payment is due after the 14-day guarantee; renewals are due as soon as they're paid. Migration 009 applied on Supabase (table was empty). /admin/partners lists each payment as its own payout.
 - /pricing one-chooser (Reseller · Hire Rocco · Agency, one Yearly/Monthly switch, comparison table) is live on rocco.works; /api/health shows reseller + agency products set.

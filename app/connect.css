@@ -1034,6 +1034,7 @@ h1, h2, .display { font-family: var(--display); }
 .tw-items input { accent-color: var(--accent); width: 16px; height: 16px; flex: none; }
 .ji-l { overflow-wrap: anywhere; }
 .ji-d { grid-column: 1; color: var(--muted); font-size: 12.5px; overflow-wrap: anywhere; }
+.ji-why { grid-column: 1 / -1; color: var(--ink, #1c2433); font-size: 12.5px; line-height: 1.45; margin-top: 3px; padding: 6px 9px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 5%, #fff); overflow-wrap: anywhere; }
 .ji-v { grid-column: 2; grid-row: 1; color: #1f7a4f; font-weight: 600; font-size: 13px; white-space: nowrap; }
 .tw-items > li.tw-more { border-bottom: 0; padding-bottom: 0; }
 .tw-more .linkbtn { font-size: 13.5px; }
@@ -2234,3 +2235,37 @@ h1, h2, .display { font-family: var(--display); }
 .ag-table th { font-size: 13px; color: var(--muted); font-weight: 600; }
 .ag-table td small { display: block; color: var(--muted); font-size: 13px; }
 @media (max-width: 420px) { .ag-table { font-size: 14px; } .ag-table th, .ag-table td { padding: 10px 6px; } }
+
+/* Ad depth cards (Dec 5): branded vs non-branded, day-of-week / day-and-hour schedule */
+.ad-depth { margin: 14px 0; padding: 16px 18px; border-radius: 20px; background: var(--card, #fff); border: 1px solid var(--line); box-shadow: var(--shadow); min-width: 0; }
+.ad-depth header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; margin-bottom: 10px; }
+.ad-k { font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.ad-depth header small { color: var(--muted); font-size: 12.5px; }
+.ad-note { margin: 10px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.bs-grid { display: grid; grid-template-columns: 1fr 1fr 1.1fr; gap: 10px; }
+.bs-lane, .bs-share { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 14px; background: var(--soft); min-width: 0; }
+.bs-lane > span, .bs-share > span { font-size: 13px; font-weight: 600; }
+.bs-lane b, .bs-share b { font-size: 28px; line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.bs-lane b small { font-size: 13px; color: var(--muted); font-weight: 600; letter-spacing: 0; }
+.bs-lane > small { color: var(--muted); font-size: 12.5px; overflow-wrap: anywhere; }
+.bs-lane.good b { color: var(--accent-deep); }
+.bs-lane.bad b { color: var(--warn); }
+.bs-bar { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; margin-top: 6px; }
+.bs-bar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+.sch-bars { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; height: 150px; align-items: end; padding-top: 18px; }
+.sch-bars.hourly { grid-template-columns: repeat(24, 1fr); gap: 2px; }
+.sch-col { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; padding-bottom: 18px; }
+.sch-col i { display: block; width: 100%; max-width: 44px; border-radius: 6px 6px 2px 2px; background: color-mix(in srgb, var(--muted) 35%, transparent); }
+.sch-col.best i { background: var(--accent); }
+.sch-col.none i { background: var(--line); }
+.sch-col > span { position: absolute; bottom: 0; font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+.sch-v { position: relative; z-index: 2; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; line-height: 1; margin-bottom: 3px; padding: 1px 3px; border-radius: 4px; background: var(--card, #fff); }
+.sch-col.best .sch-v { color: var(--accent-deep); font-weight: 700; }
+.sch-target { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--warn); z-index: 1; pointer-events: none; }
+.sch-target em { position: absolute; right: 0; top: -17px; font-size: 11px; font-style: normal; color: var(--warn); background: var(--card, #fff); padding: 0 4px; }
+@media (max-width: 640px) {
+  .bs-grid { grid-template-columns: 1fr 1fr; }
+  .bs-share { grid-column: 1 / -1; }
+  .bs-lane b, .bs-share b { font-size: 24px; }
+  .sch-bars { gap: 5px; }
+}

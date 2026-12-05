@@ -74,7 +74,7 @@ export function evaluateAction(action: Action, report: ParsedReport, targetAcos:
 /** Budget change check against a newer campaign report (rows after the change). */
 export function evaluateBudget(action: Action, camp: { rows: CampaignRow[]; days: number }, targetAcos: number): ActionResult | null {
   const p = action.proposal;
-  if (p.kind !== "budget" || !p.before) return null;
+  if (!["budget", "pacing", "daypart"].includes(p.kind) || !p.before) return null;
   const a = day(new Date(action.appliedAt));
   const rows = camp.rows.filter((r) => r.date && day(r.date) > a && lc(r.campaign) === lc(p.campaign));
   if (!rows.length) return null;

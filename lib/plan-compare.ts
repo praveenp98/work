@@ -27,6 +27,8 @@ export const COMPARE_ROWS: CompareRow[] = [
   } },
   { label: "Ad jobs: bids, negatives, budgets", cells: tick("ads") },
   { label: "New exact campaigns from searches that sell", cells: tick("ads") },
+  { label: "Placements (top of search vs product pages), budget pacing, day-of-week budget schedules", cells: tick("ads") },
+  { label: "Branded vs non-branded ACoS", cells: tick("ads") },
   { label: "Listing copy, A+ and listing images", cells: tick("listings_copy") },
   { label: "Tidy campaigns and the Actions studio", cells: tick("tidy") },
   { label: "Buy Box lost: price match inside your min and max", cells: tick("buybox") },

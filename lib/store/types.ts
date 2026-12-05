@@ -88,6 +88,8 @@ export interface Workspace {
     lastSync?: { at: string; kinds: string[]; errors: string[] };
     /** Same, per connected account (id → last pull). */
     syncs?: Record<string, { at: string; kinds: string[]; errors: string[] }>;
+    /** Ad depth (lib/ad-depth.ts): weekday / hour-of-day ACoS per account for the schedule card; source says which. */
+    depth?: Record<string, { at: string; view: import("../rules/daypart").DaypartView }>;
   };
   /** Midday budget alert sent today, per account id (YYYY-MM-DD; one message a day). */
   pacedOn?: Record<string, string>;

@@ -55,6 +55,8 @@ import { hireUrl, upgradeUrl } from "@/lib/paywall";
 import { visibleProposals } from "@/lib/plan-gate";
 import { can, tierOf } from "@/lib/tier";
 import { UpgradeNote } from "@/components/dash/UpgradeNote";
+import { BrandSplitCard, ScheduleCard } from "@/components/dash/AdDepthCards";
+import { splitFromStats } from "@/lib/rules/brand-split";
 import { monthlyCost, PRICE, RESELLER_PRICE } from "@/lib/pricing";
 import { RESELLER } from "@/lib/tier";
 import type { Proposal } from "@/lib/rules/types";
@@ -334,6 +336,15 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       {dailyNums && Object.keys(dailyNums).length >= 3 ? <Numbers daily={dailyNums} sym={cur.symbol.trim()} target={brandSettings(ws, b.brand).targetAcos} costs={{ href: `/w/${token}/products${account ? `?account=${account.id}` : ""}`, missing: (account ? ws.amazon?.products?.[account.id]?.items ?? [] : []).filter((x) => x.cogsMissing).map((x) => x.title.slice(0, 40)) }} /> : <ul className="rd-kpis">{kpis.map((x) => <li key={x.k}><span>{x.k}</span><b>{x.v}</b>{x.d && <small className={x.d.good ? "good" : "bad"}>{x.d.text}</small>}</li>)}</ul>}
 
 
+      {ads && access !== "none" && (() => {
+        // Ad depth (Dec 5): branded vs non-branded from the latest search term report; the schedule view from the daily pull.
+        const split = splitFromStats(st?.stats);
+        const depth = account ? ws.amazon?.depth?.[account.id]?.view : undefined;
+        return <>
+          {split && <BrandSplitCard split={split} target={b.settings.targetAcos} fmt={m} />}
+          {depth && <ScheduleCard view={depth} target={b.settings.targetAcos} />}
+        </>;
+      })()}
       {access !== "none" && <SeasonCard market={marketOf(account?.country)} token={token} jobKinds={jobs.map((j) => j.kind)} />}
 
       <div className="rd-grid">

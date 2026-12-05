@@ -8,6 +8,8 @@ import { paywall } from "./paywall";
 import { STOCK_COLS, parseStock, resellerLine } from "./reseller";
 import type { Store, Workspace } from "./store/types";
 import { buildBrief, runAnalysis } from "./workspace";
+import { runAdDepth } from "./ad-depth";
+import { parseAdjustments } from "./rules/placement";
 import Papa from "papaparse";
 
 /**
@@ -19,8 +21,9 @@ import Papa from "papaparse";
 const BASE = (process.env.DATADOE_API_URL || "https://api.datadoe.com/api/v1").replace(/\/$/, "");
 const H = (body?: unknown) => ({ "datadoe-api-key": process.env.DATADOE_API_KEY ?? "", ...(body ? { "content-type": "application/json" } : {}) }); // no content-type on bodiless calls: DataDoe rejects a JSON DELETE with no body
 
-type Shape = "daily" | "sum_by_asin" | "latest_by_sku" | "sum_by_campaign" | "profit_by_asin";
-export interface Pull { kind: ReportKind; table: string; query: string; days: number; shape: Shape; cols: Record<string, string> }
+type Shape = "daily" | "sum_by_asin" | "latest_by_sku" | "sum_by_campaign" | "profit_by_asin" | "placement";
+/** optional: a table the account may not have switched on (placements): missing table or no rows is not an error. */
+export interface Pull { kind: ReportKind; table: string; query: string; days: number; shape: Shape; cols: Record<string, string>; optional?: boolean }
 
 /** DataDoe column → Amazon report header, per table. Only these columns are exported. */
 export const PULLS: Pull[] = [
@@ -30,7 +33,15 @@ export const PULLS: Pull[] = [
   },
   {
     kind: "sp_campaign", table: "amazon_ads_performance_by_campaign_by_date", query: "campaign", days: 30, shape: "sum_by_campaign",
-    cols: { date: "_date", ad_campaign_name: "Campaign Name", ad_campaign_status: "Campaign Status", ad_campaign_budget_amount: "Budget", ad_impressions: "Impressions", ad_clicks: "Clicks", ad_spend: "Spend", ad_sales: "7 Day Total Sales", ad_orders: "7 Day Total Orders", ad_campaign_id: "Campaign Id", ad_campaign_type: "_type" },
+    cols: { date: "_date", ad_campaign_name: "Campaign Name", ad_campaign_status: "Campaign Status", ad_campaign_budget_amount: "Budget", ad_impressions: "Impressions", ad_clicks: "Clicks", ad_spend: "Spend", ad_sales: "7 Day Total Sales", ad_orders: "7 Day Total Orders", ad_campaign_id: "Campaign Id", ad_campaign_type: "_type",
+      // Ad depth (Dec 5): the budget a budget rule raised it to that day, and the rule Amazon says applied (budget pacer / schedule jobs).
+      ad_campaign_rule_based_budget_amount: "_rb", ad_campaign_applicable_budget_rule_id: "_rule" },
+  },
+  {
+    // Placement Boost (Dec 5): Sponsored Products performance per placement per day (DataDoe "Ad Placement Performance",
+    // refreshed 2am marketplace time). Joined with each campaign's current placement adjustments before the engine reads it.
+    kind: "sp_placement", table: "amazon_ads_placement_by_campaign_by_date", query: "placement", days: 30, shape: "placement", optional: true,
+    cols: { date: "_date", ad_campaign_name: "Campaign Name", ad_campaign_id: "Campaign Id", ad_placement_classification: "Placement", ad_clicks: "Clicks", ad_spend: "Spend", ad_sales: "7 Day Total Sales", ad_orders: "7 Day Total Orders", ad_campaign_type: "_type", ad_campaign_site: "_site" },
   },
   {
     // Nov 22, 2026: DataDoe retired amazon_sales_and_traffic_with_cogs. The profit table carries the same Sales &
@@ -50,6 +61,14 @@ const DAILY: { pull: Pull; cols: Record<string, keyof Day> }[] = [
   { pull: { kind: "business_report", table: "amazon_profit_by_date", query: "profit by date", days: 35, shape: "daily", cols: { date: "_d", ordered_product_sales: "_s", units_ordered: "_u", total_sessions: "_se", total_page_views: "_pv", profit: "_p", cogs_present: "_cp" } }, cols: SALES_COLS },
   { pull: { kind: "sp_campaign", table: "amazon_ads_performance_by_campaign_by_date", query: "campaign", days: 35, shape: "daily", cols: { date: "_d", ad_spend: "_as", ad_sales: "_asa", ad_orders: "_ao", ad_clicks: "_ac", ad_impressions: "_ai" } }, cols: ADS_COLS },
 ];
+
+/**
+ * Ad depth (Dec 5), both optional and only for accounts with Ads: each campaign's current placement adjustments
+ * (Ads (raw), a snapshot table, exported only when placement rows came in) and hour-of-day performance (Amazon Marketing
+ * Stream; only exists once AMS Traffic + Conversion are switched on in DataDoe). 2 DataDoe tokens per export.
+ */
+const ADJUSTMENTS: Pull = { kind: "sp_placement", table: "amazon_ads_campaigns_raw", query: "campaigns raw", days: 1, shape: "daily", optional: true, cols: { ad_campaign_id: "_id", ad_campaign_type: "_type", ad_campaign_optimization_placement_bid_adjustments: "_adj" } };
+const HOURLY: Pull = { kind: "sp_campaign", table: "amazon_ads_performance_by_campaign_by_hour", query: "campaign by hour", days: 28, shape: "daily", optional: true, cols: { ad_campaign_id: "_id", ad_campaign_type: "_type", date: "_d", local_hour: "_h", weekday: "_w", ad_spend: "_s", ad_clicks: "_c", ad_click_attributed_sales: "_sa", ad_click_attributed_conversions: "_o" } };
 
 interface Source { id: string; name: string; tableName?: string; requiresDatePeriod: boolean; initialLoadProgress?: number | null }
 
@@ -128,12 +147,27 @@ export async function deleteSchedule(id: string): Promise<boolean> {
 
 const num = (v: unknown) => { const n = Number(String(v ?? "").replace(/[$,%\s]/g, "")); return Number.isFinite(n) ? n : 0; };
 
+export type Adjustments = Partial<Record<"top" | "product" | "rest", number>>;
+
 /** Export rows → an Amazon-shaped table Rocco's readers recognise. */
-export function toAmazonTable(rows: Record<string, unknown>[], p: Pull): unknown[][] {
+export function toAmazonTable(rows: Record<string, unknown>[], p: Pull, ctx: { adjustments?: Map<string, Adjustments>; from?: string; to?: string } = {}): unknown[][] {
   // Sponsored Products only for the ads reports (Rocco's ad rules are SP rules).
   const sp = rows.filter((r) => !("ad_campaign_type" in r) || !r.ad_campaign_type || /PRODUCT/i.test(String(r.ad_campaign_type)));
   const out = Object.entries(p.cols).filter(([, h]) => !h.startsWith("_"));
   if (p.shape === "daily") return [out.map(([, h]) => h), ...sp.map((r) => out.map(([c]) => r[c] ?? ""))];
+
+  if (p.shape === "placement") {
+    // Amazon Business rows are a split of the same traffic: left out so nothing is counted twice. The report period
+    // (Start/End Date) gives the $ estimate its days; the current adjustments (blank = unknown) make a change one tap.
+    const ok = sp.filter((r) => !/AMAZON_BUSINESS/i.test(String(r.ad_campaign_site ?? "")));
+    const dates = ok.map((r) => String(r.date ?? "").slice(0, 10)).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+    const from = ctx.from ?? dates[0] ?? "", to = ctx.to ?? dates.at(-1) ?? "";
+    const head = ["Start Date", "End Date", ...out.map(([, h]) => h), "Top of Search Adjustment (%)", "Product Pages Adjustment (%)", "Rest of Search Adjustment (%)"];
+    return [head, ...ok.map((r) => {
+      const a = ctx.adjustments?.get(String(r.ad_campaign_id ?? ""));
+      return [from, to, ...out.map(([c]) => r[c] ?? ""), a?.top ?? "", a?.product ?? "", a?.rest ?? ""];
+    })];
+  }
 
   if (p.shape === "profit_by_asin") {
     // Sales & Traffic columns repeat on every SKU row of an ASIN and date: one row per ASIN and date first, then sum.
@@ -227,7 +261,7 @@ export async function syncGroup(store: Store, jobs: Job[], now = new Date()): Pr
     if (!these.length) return { p, by: new Map<string, Record<string, unknown>[]>(), errs: skipped };
     try {
       const src = await findSource(these[0], p);
-      if (!src) return { p, error: "table not available yet" };
+      if (!src) return p.optional ? { p, by: new Map<string, Record<string, unknown>[]>(), errs: skipped } : { p, error: "table not available yet" };
       try {
         return { p, by: splitBySeller(rowsOf(await exportCsv(these, src, p, now)), these), progress: src.initialLoadProgress, errs: skipped };
       } catch (e) {
@@ -264,6 +298,34 @@ export async function syncGroup(store: Store, jobs: Job[], now = new Date()): Pr
     } catch (e) { console.warn(`[sync] daily ${pull.kind}: ${msg(e)}`); }
   }));
 
+  // Optional ad-depth exports (see ADJUSTMENTS / HOURLY). Failures are logged, never block the morning jobs.
+  const adIds = ids.filter((id) => !noAds.has(id));
+  const optionalExport = async (pull: Pull, group: string[], range?: { from: string; to: string }) => {
+    const out = new Map<string, Record<string, unknown>[]>();
+    if (!group.length) return out;
+    try {
+      const src = await findSource(group[0], pull);
+      if (!src) return out;
+      try { return splitBySeller(rowsOf(await exportCsv(group, src, pull, now, range)), group); }
+      catch (e) {
+        if (!(group.length > 1 && needsAdsEverywhere(msg(e)))) throw e;
+        for (const id of group) { try { out.set(id, splitBySeller(rowsOf(await exportCsv([id], src, pull, now, range)), [id]).get(id) ?? []); } catch { /* this account has no Ads */ } }
+      }
+    } catch (e) { console.warn(`[sync] ${pull.table}: ${msg(e)}`); }
+    return out;
+  };
+  const placementFile = files.find((f) => f.p.shape === "placement");
+  const withPlacements = placementFile && !("error" in placementFile) ? adIds.filter((id) => (placementFile.by.get(id) ?? []).length) : [];
+  const placementRange = { from: dayStr(new Date(now.getTime() - (placementFile?.p.days ?? 30) * 86_400_000)), to: dayStr(new Date(now.getTime() - 86_400_000)) };
+  const [rawAdj, hourly] = await Promise.all([optionalExport(ADJUSTMENTS, withPlacements), optionalExport(HOURLY, adIds)]);
+  const adjustments = new Map<string, Map<string, Adjustments>>();
+  for (const [id, rows] of rawAdj) {
+    const m = new Map<string, Adjustments>();
+    for (const r of rows) { const a = parseAdjustments(r.ad_campaign_optimization_placement_bid_adjustments); if (a && r.ad_campaign_id) m.set(String(r.ad_campaign_id), a); }
+    adjustments.set(id, m);
+  }
+  const depth = new Map<string, { at: string; view: import("./rules/daypart").DaypartView }>();
+
   const products = new Map<string, ProductProfit[]>();
   const stock = new Map<string, ReturnType<typeof parseStock>>();
   for (const job of jobs) {
@@ -271,15 +333,24 @@ export async function syncGroup(store: Store, jobs: Job[], now = new Date()): Pr
     const ws = await store.getWorkspaceById(job.wsId);
     if (!ws) { r.errors.push("team not found"); continue; }
     for (const f of files) {
-      if ("error" in f) { r.errors.push(`${f.p.kind}: ${f.error}`); continue; }
+      if ("error" in f) { if (!f.p.optional) r.errors.push(`${f.p.kind}: ${f.error}`); continue; }
       const err = f.errs?.get(job.id);
-      if (err) { r.errors.push(`${f.p.kind}: ${err}`); continue; }
+      if (err) { if (!f.p.optional) r.errors.push(`${f.p.kind}: ${err}`); continue; }
       const rows = f.by.get(job.id) ?? [];
+      if (!rows.length && f.p.optional) continue;
       if (!rows.length) { r.errors.push(`${f.p.kind}: no rows yet${f.progress != null && f.progress < 100 ? ` (history ${f.progress}% loaded)` : ""}`); continue; }
       if (f.p.shape === "profit_by_asin") products.set(job.id, profitBySku(rows).slice(0, 60));
       if (f.p.table === "amazon_fba_inventory_health") stock.set(job.id, parseStock(rows));
-      try { await runAnalysis(store, ws, job.name, toAmazonTable(rows, f.p)); r.kinds.push(f.p.kind); }
+      const ctx = f.p.shape === "placement" ? { adjustments: adjustments.get(job.id), ...placementRange } : {};
+      try { await runAnalysis(store, ws, job.name, toAmazonTable(rows, f.p, ctx)); r.kinds.push(f.p.kind); }
       catch (e) { r.errors.push(`${f.p.kind}: ${e instanceof Error ? e.message.slice(0, 160) : "failed"}`); }
+    }
+    // Ad depth: budget pacer + day-of-week / day-and-hour schedule, from the campaign rows already exported.
+    const campRows = files.find((f) => f.p.kind === "sp_campaign" && !("error" in f));
+    const cr = campRows && !("error" in campRows) ? campRows.by.get(job.id) ?? [] : [];
+    if (cr.length && job.ads !== false) {
+      try { const d = await runAdDepth(store, ws, job.name, { campaignRows: cr, hourly: hourly.get(job.id), daily: daily.get(job.id) ? mergeDaily(ws.amazon?.daily?.[job.id], daily.get(job.id)!) : ws.amazon?.daily?.[job.id], now }); if (d) depth.set(job.id, { at: d.at, view: d.view }); }
+      catch (e) { console.warn(`[sync] ad depth ${job.id}: ${msg(e)}`); }
     }
     // Save the result; retire this account's old per-account recurring exports.
     const fresh = (await store.getWorkspaceById(job.wsId)) ?? ws;
@@ -295,7 +366,9 @@ export async function syncGroup(store: Store, jobs: Job[], now = new Date()): Pr
     const productsAll = prods?.length ? { ...(fresh.amazon?.products ?? {}), [job.id]: { at: now.toISOString(), items: prods } } : fresh.amazon?.products;
     const st = stock.get(job.id);
     if (st?.rows.length) fresh.reseller = { ...(fresh.reseller ?? {}), stock: { ...(fresh.reseller?.stock ?? {}), [job.id]: { at: now.toISOString(), sellerId: st.sellerId ?? fresh.reseller?.stock?.[job.id]?.sellerId, rows: st.rows } } };
-    fresh.amazon = { ...(fresh.amazon ?? { accounts: [] }), schedules, syncs, ...(dailyAll ? { daily: dailyAll } : {}), ...(productsAll ? { products: productsAll } : {}), lastSync: { at: now.toISOString(), kinds: [...new Set(all.flatMap((x) => x.kinds))], errors: all.flatMap((x) => x.errors) } };
+    const dv = depth.get(job.id);
+    const depthAll = dv ? { ...(fresh.amazon?.depth ?? {}), [job.id]: dv } : fresh.amazon?.depth;
+    fresh.amazon = { ...(fresh.amazon ?? { accounts: [] }), schedules, syncs, ...(dailyAll ? { daily: dailyAll } : {}), ...(productsAll ? { products: productsAll } : {}), ...(depthAll ? { depth: depthAll } : {}), lastSync: { at: now.toISOString(), kinds: [...new Set(all.flatMap((x) => x.kinds))], errors: all.flatMap((x) => x.errors) } };
     await store.saveWorkspace(fresh);
   }
   return res;
@@ -331,7 +404,7 @@ export async function tellTeam(store: Store, ws: Workspace, r: SyncResult, now =
   }
   const codes = picks.length ? picks.flatMap((p) => p.codes) : open.map((o) => o.code);
   const total = Math.round(all.reduce((t, p) => t + p.valueMonthly, 0)).toLocaleString("en-US");
-  const TITLE: Record<string, string> = { negative: "Block searches wasting money", harvest: "New exact campaign from proven searches", bid: "Fix bids", budget: "Raise budgets on winners", placement: "Tune placements", ads_down: "Ease ads on low stock", structure: "Clean up campaigns" };
+  const TITLE: Record<string, string> = { negative: "Block searches wasting money", harvest: "New exact campaign from proven searches", bid: "Fix bids", budget: "Raise budgets on winners", placement: "Tune placements", pacing: "Keep winners running all day", daypart: "Budget boost on your best days", ads_down: "Ease ads on low stock", structure: "Clean up campaigns" };
   const heads = picks.length ? picks.map((p) => ({ codes: p.codes, title: p.title })) : open.map((o) => ({ codes: [o.code], title: `${TITLE[o.kind] ?? "Fix"}: ${o.target.slice(0, 40)}` }));
   const style = rem?.style ?? (rem?.approveByText ? "approve" : "nudge");
   const head = `☀️ ${r.account}: ${all.length} job${all.length === 1 ? "" : "s"} today, worth ~$${total}/mo.`;

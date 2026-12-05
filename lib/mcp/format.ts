@@ -17,7 +17,9 @@ export function proposalLine(p: Proposal): string {
     : p.kind === "harvest" ? `add "${p.target}" as ${p.matchType} keyword, start bid $${p.proposed}`
     : p.kind === "bid" ? `${p.target} (${p.matchType}) in ${p.campaign} / ${p.adGroup}: bid → $${p.proposed} (avg CPC $${p.current})`
     : p.kind === "budget" ? `${p.campaign}: daily budget $${p.current} → $${p.proposed}`
-    : p.kind === "placement" ? `${p.campaign}: ${p.target} placement adjustment ${p.proposed ? `+${p.proposed} points` : "→ 0%"}`
+    : p.kind === "placement" ? `${p.campaign}: ${p.target} placement adjustment ${typeof p.current === "number" && typeof p.proposed === "number" ? `${p.current}% → ${p.proposed}%` : `${(p.changePct ?? 0) > 0 ? "+" : ""}${p.changePct ?? 0} points`}`
+    : p.kind === "pacing" ? `${p.campaign}: daily budget $${p.current} → $${p.proposed} (hits its budget while profitable)`
+    : p.kind === "daypart" ? `${p.campaign}: Amazon budget rule +${p.rule?.raisePct}% on ${(p.rule?.days ?? []).join(", ")}${p.rule?.hours ? ` ${p.rule.hours.start}–${p.rule.hours.end}` : ""}`
     : p.kind === "ads_down" ? `ease ads on SKU ${p.target}`
     : `${p.target}`;
   return `- **${p.code}** ${change}. ${p.reason}${p.valueMonthly ? ` (~${$(p.valueMonthly)}/mo)` : ""}`;

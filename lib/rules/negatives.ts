@@ -13,6 +13,35 @@ export interface NegativeFix {
   confidence: number;
   /** Which test made the call: statistics (expected orders) or economics (one sale can't pay for it). */
   why: "expected_orders" | "unprofitable" | "both" | "junk_intent";
+  /**
+   * The line the term crossed, in clicks (shown in the reason so a human can check it): at the conversion rate used
+   * (this ad group's, else the account's) one order takes `clicksPerOrder` clicks; the statistics test fires at
+   * EXPECTED_ORDERS_LINE × that many clicks with no order, and never under the team's minimum clicks.
+   */
+  line?: { clicksPerOrder: number; multiple: number; clicks: number; minClicks: number; scope: "ad group" | "account" };
+}
+
+/**
+ * A term with no order after this many "orders' worth" of clicks counts as a dud (Poisson: ≈86% sure a real buyer
+ * term would have sold at least once). This is the rule's real line: 2× clicks-per-order, not 3×.
+ */
+export const EXPECTED_ORDERS_LINE = 2;
+
+/** The numbers the rule uses, for the reason text (rounded for reading; the rule itself compares unrounded). */
+export function negativeLine(cvr: number, minClicks: number, scope: "ad group" | "account"): NegativeFix["line"] {
+  if (!(cvr > 0)) return undefined;
+  const clicksPerOrder = 1 / cvr;
+  return { clicksPerOrder: Math.round(clicksPerOrder * 10) / 10, multiple: EXPECTED_ORDERS_LINE, clicks: Math.max(minClicks, Math.ceil(EXPECTED_ORDERS_LINE * clicksPerOrder - 1e-9)), minClicks, scope };
+}
+
+/** "Your account converts 1 order per 9 clicks, so 2× that = 18 clicks with no order is the line." */
+export function lineText(l: NonNullable<NegativeFix["line"]>): string {
+  const cpo = Math.round(l.clicksPerOrder * 10) / 10; // one decimal, so "2× that" adds up on the page
+  const raw = Math.ceil(l.multiple * l.clicksPerOrder - 1e-9);
+  const floor = raw < l.minClicks ? ` (I never call one before ${l.minClicks} clicks)` : "";
+  const exact = Math.round(l.multiple * cpo * 10) / 10;
+  const math = exact === raw ? `= ${raw} clicks` : `≈ ${exact}, so ${raw} clicks`;
+  return `${l.scope === "ad group" ? "This ad group converts" : "Your account converts"} 1 order per ${cpo} clicks, so ${l.multiple}× that ${math} with no order is the line${floor}.`;
 }
 
 const ASIN = /^b0[a-z0-9]{8}$/i;
@@ -76,18 +105,21 @@ export function findNegatives(terms: TermStats[], s: RoastSettings, ctx: Negativ
     if (clicks < s.minClicksNegative) continue;
 
     const g = groups.get(`${t.campaign}\u0001${t.adGroup}`);
-    const cvr = g && g.clicks >= 50 && g.orders > 0 ? g.orders / g.clicks : accountCvr;
+    const groupCvr = !!(g && g.clicks >= 50 && g.orders > 0);
+    const cvr = groupCvr ? g!.orders / g!.clicks : accountCvr;
     const expected = clicks * cvr;
     const confidence = 1 - Math.exp(-expected);
-    const stat = expected >= 2;
+    const stat = expected >= EXPECTED_ORDERS_LINE;
     const econ = aov > 0 && t.spend >= aov * breakeven;
     const junk = isJunk(t.searchTerm);
     if (!stat && !econ && !junk) continue;
 
     const lag = mature && ctx.lagDays ? ` (not counting the last ${ctx.lagDays} days, orders can still land)` : "";
+    const line = negativeLine(cvr, s.minClicksNegative, groupCvr ? "ad group" : "account");
     const parts = [`${clicks} clicks, 0 orders${lag}.`];
-    if (cvr > 0) parts.push(`At ${g && g.clicks >= 50 && g.orders > 0 ? "this ad group's" : "your"} ${pct(cvr)} conversion rate that's ${expected.toFixed(1)} orders expected (${Math.min(99, Math.round(confidence * 100))}% sure it's a dud).`);
-    if (econ) parts.push(`It spent ${money(t.spend)}; even one ${money(aov)} sale would be ${pct(t.spend / aov)} ACoS, over your ${pct(breakeven)} break-even.`);
+    if (line && stat) parts.push(lineText(line));
+    if (cvr > 0) parts.push(`At ${groupCvr ? "this ad group's" : "your"} ${pct(cvr)} conversion rate that's ${expected.toFixed(1)} orders expected (${Math.min(99, Math.round(confidence * 100))}% sure it's a dud).`);
+    if (econ) parts.push(`It spent ${money(t.spend)}; even one ${money(aov)} sale would be ${pct(t.spend / aov)} ACoS, over your ${pct(breakeven)} break-even (the money line: ${money(aov * breakeven)} spent with no order).`);
     if (junk) parts.push(stat || econ ? "Junk intent too." : "The search itself shows the shopper isn't buying new (junk intent).");
     out.push({
       campaign: t.campaign, adGroup: t.adGroup, keyword: t.searchTerm,
@@ -95,6 +127,7 @@ export function findNegatives(terms: TermStats[], s: RoastSettings, ctx: Negativ
       clicks, spend: round2(t.spend), reason: parts.join(" "),
       confidence: Math.min(0.99, Math.round(Math.max(confidence, econ ? 0.9 : 0, junk ? 0.8 : 0) * 100) / 100),
       why: stat && econ ? "both" : stat ? "expected_orders" : econ ? "unprofitable" : "junk_intent",
+      ...(line ? { line } : {}),
     });
   }
   return out.sort((a, b) => b.spend - a.spend);

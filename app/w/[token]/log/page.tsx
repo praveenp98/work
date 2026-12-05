@@ -25,7 +25,9 @@ function changeWords(p: Proposal): string {
     case "bid": return p.current != null && p.proposed != null ? `Bid ${money(p.current)} → ${money(p.proposed)} on “${p.target}”${where}` : `Bid change on “${p.target}”${where}`;
     case "budget": return p.current != null && p.proposed != null ? `Daily budget ${money(p.current)} → ${money(p.proposed)} on ${p.campaign || p.target}` : `Budget change on ${p.campaign || p.target}`;
     case "harvest": return `New exact campaign for “${p.target}”`;
-    case "placement": return `Placement change on ${p.campaign || p.target}`;
+    case "placement": return p.current != null && p.proposed != null ? `${p.target} adjustment ${p.current}% → ${p.proposed}% on ${p.campaign || p.target}` : `Placement change on ${p.campaign || p.target}`;
+    case "pacing": return p.current != null && p.proposed != null ? `Daily budget ${money(p.current)} → ${money(p.proposed)} on ${p.campaign || p.target} (it kept running out)` : `Budget change on ${p.campaign || p.target}`;
+    case "daypart": return `Budget rule on ${p.campaign || p.target}: +${p.rule?.raisePct ?? "?"}% on ${(p.rule?.days ?? []).map((d) => d.slice(0, 3).toLowerCase()).join(", ") || "every day"}${p.rule?.hours ? ` ${p.rule.hours.start.slice(0, 5)}–${p.rule.hours.end.slice(0, 5)}` : ""}`;
     case "ads_down": return `Eased ads on ${p.target} (stock running low)`;
     case "price": return p.current != null && p.proposed != null ? `Price ${money(p.current)} → ${money(p.proposed)} on ${p.target} (${p.reason})` : `Price change on ${p.target}`;
     case "removal": return `Removal order: ${p.proposed ?? "?"} unit${p.proposed === 1 ? "" : "s"} of ${p.target} (${p.reason}). Not undoable once Amazon starts it`;
