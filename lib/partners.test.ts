@@ -135,18 +135,22 @@ describe("payouts", () => {
     for (const p of ALL_PARTNER_PAGES) expect(p.metaDescription).not.toMatch(/first payment/);
     expect(ALL_PARTNER_PAGES.find((p) => p.slug === "")!.metaDescription).toMatch(/every payment for as long as the referred seller stays a paying customer/);
   });
-  it("one referral per team; mark paid only when due", async () => {
+  it("one referral row per payment (recurring); mark paid only when due", async () => {
     await approved();
     const sale = { partner: "acme-ppc", workspaceId: "ws-1", paymentId: "pay_1", plan: "annual" as const, amountUsd: 2790, paidAt: paid.toISOString() };
     expect(await recordReferral(sale)).toBe("recorded");
-    expect(await recordReferral({ ...sale, paymentId: "pay_2" })).toBe("duplicate");
+    expect(await recordReferral(sale)).toBe("duplicate"); // webhook replay
+    const next = new Date(paid.getTime() + 365 * DAY).toISOString();
+    expect(await recordReferral({ ...sale, paymentId: "pay_2", paidAt: next })).toBe("recorded"); // renewal: recurring share
+    const renewal = (await listReferrals()).referrals.find((r) => r.payment_id === "pay_2")!;
+    expect(renewal.guarantee_ends_at).toBe(next); // renewals are due right away, no second guarantee wait
     expect(await recordReferral({ ...sale, workspaceId: "ws-2", partner: "nobody" })).toBe("unknown_partner");
-    const ref = (await listReferrals()).referrals[0];
+    const ref = (await listReferrals()).referrals.find((r) => r.payment_id === "pay_1")!;
     expect(await markPayoutPaid(ref.id!, 837, "2026-12-03", new Date(paid.getTime() + 2 * DAY))).toMatchObject({ ok: false, error: "not_due" });
     expect(await markPayoutPaid(ref.id!, 837, "2026-12-09", new Date(paid.getTime() + 8 * DAY))).toMatchObject({ ok: false, error: "not_due" }); // day 8: still inside the 14-day guarantee
     expect(await markPayoutPaid(ref.id!, -5, "2026-12-16", new Date(paid.getTime() + 15 * DAY))).toMatchObject({ ok: false });
     expect(await markPayoutPaid(ref.id!, 837, "2026-12-16", new Date(paid.getTime() + 15 * DAY))).toMatchObject({ ok: true });
-    expect((await listReferrals()).referrals[0]).toMatchObject({ payout_status: "paid", payout_amount: 837 });
+    expect((await listReferrals()).referrals.find((r) => r.payment_id === "pay_1")).toMatchObject({ payout_status: "paid", payout_amount: 837 });
     expect(await markPayoutPaid(ref.id!, 837, "2026-12-16", new Date(paid.getTime() + 15 * DAY))).toMatchObject({ ok: false }); // not twice
   });
 });

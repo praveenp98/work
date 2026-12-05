@@ -229,8 +229,8 @@ create index if not exists partners_status on partners (status);
 create table if not exists partner_referrals (
   id bigint generated always as identity primary key,
   partner_code text not null references partners (code) on update cascade,
-  workspace_id text not null unique,             -- one row per team. Offer is 20% recurring; renewals are not stored yet (flagged, not built)
-  payment_id text,                               -- the Dodo payment (its metadata.partner holds the code too)
+  workspace_id text not null,                     -- the referred team (one row per payment: commission is recurring)
+  payment_id text not null unique,               -- the Dodo payment (replays ignored)
   plan text not null check (plan in ('annual', 'monthly')),
   amount numeric(10,2) not null,                 -- USD the seller paid
   currency text,                                 -- what Dodo charged in
@@ -243,6 +243,7 @@ create table if not exists partner_referrals (
   created_at timestamptz not null default now()
 );
 create index if not exists partner_referrals_code on partner_referrals (partner_code);
+create index if not exists partner_referrals_ws on partner_referrals (workspace_id, paid_at);
 create index if not exists partner_referrals_due on partner_referrals (guarantee_ends_at) where payout_status = 'due' and refunded = false;
 
 -- Server only (service role key), like marketing_leads.

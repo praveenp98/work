@@ -154,26 +154,28 @@ export async function listReferrals(): Promise<{ referrals: Referral[]; ok: bool
 export interface Sale { partner: string; workspaceId: string; paymentId?: string | null; plan: "annual" | "monthly"; amountUsd: number; currency?: string | null; paidAt: string }
 
 /**
- * A team that came from a partner paid (called from lib/billing.ts on a succeeded payment).
- * The offer is 20% of every payment for as long as the referred seller stays a paying customer.
- * This function still stores one row per team and ignores replays and renewals. Later payments are not
- * recorded here, so do not treat a missing renewal row as "no commission owed". Only codes that belong
- * to a partner are recorded.
+ * A referred team paid (called from lib/billing.ts on every succeeded payment, first and renewals). The offer is
+ * 20% of every payment while the seller stays (Dec 3), so each payment gets its own row, keyed by the Dodo
+ * payment id (webhook replays are ignored). The first payment waits for the money-back guarantee; renewals are
+ * due as soon as they're paid. Only codes that belong to an approved or paused partner are recorded.
  */
 export async function recordReferral(s: Sale): Promise<"recorded" | "duplicate" | "unknown_partner" | "failed"> {
   try {
     const code = cleanCode(s.partner);
     const p = code ? await getPartnerByCode(code) : null;
     if (!code || !p || p.status === "pending") return "unknown_partner";
+    const paymentId = s.paymentId || `${s.workspaceId}:${s.paidAt}`;
+    const earlier = await firstPaidAt(s.workspaceId);
+    const renewal = !!earlier && earlier < s.paidAt;
     const row: Referral = {
-      partner_code: code, workspace_id: s.workspaceId, payment_id: s.paymentId ?? null, plan: s.plan, amount: Math.round(s.amountUsd * 100) / 100, currency: s.currency ?? null,
-      paid_at: s.paidAt, guarantee_ends_at: guaranteeEnds(s.paidAt), refunded: false, payout_status: "due", payout_paid_at: null, payout_amount: null,
+      partner_code: code, workspace_id: s.workspaceId, payment_id: paymentId, plan: s.plan, amount: Math.round(s.amountUsd * 100) / 100, currency: s.currency ?? null,
+      paid_at: s.paidAt, guarantee_ends_at: renewal ? s.paidAt : guaranteeEnds(s.paidAt), refunded: false, payout_status: "due", payout_paid_at: null, payout_amount: null,
     };
     let fresh = false;
     if (!partnersPersistent()) {
-      if (!memR().some((r) => r.workspace_id === row.workspace_id)) { memR().push({ ...row, id: memR().length + 1, created_at: new Date().toISOString() }); fresh = true; }
+      if (!memR().some((r) => r.payment_id === paymentId)) { memR().push({ ...row, id: memR().length + 1, created_at: new Date().toISOString() }); fresh = true; }
     } else {
-      const r = await sb("partner_referrals?on_conflict=workspace_id", { method: "POST", body: JSON.stringify(row), headers: { Prefer: "resolution=ignore-duplicates,return=representation" } });
+      const r = await sb("partner_referrals?on_conflict=payment_id", { method: "POST", body: JSON.stringify(row), headers: { Prefer: "resolution=ignore-duplicates,return=representation" } });
       if (!r?.ok) return "failed";
       fresh = Array.isArray(r.json) && r.json.length > 0;
     }
@@ -181,6 +183,13 @@ export async function recordReferral(s: Sale): Promise<"recorded" | "duplicate" 
     trackServer(s.workspaceId, "partner_sale", { code, plan: s.plan, usd: row.amount });
     return "recorded";
   } catch { return "failed"; }
+}
+
+/** When this team's first referred payment was made (renewals skip the guarantee wait). */
+async function firstPaidAt(workspaceId: string): Promise<string | null> {
+  if (!partnersPersistent()) return memR().filter((r) => r.workspace_id === workspaceId).map((r) => r.paid_at).sort()[0] ?? null;
+  const r = await sb(`partner_referrals?workspace_id=eq.${q(workspaceId)}&select=paid_at&order=paid_at.asc&limit=1`, { method: "GET" });
+  return r?.ok && Array.isArray(r.json) && r.json[0] ? String((r.json[0] as { paid_at: string }).paid_at) : null;
 }
 
 /** The seller refunded or disputed: no payout (a payout already sent stays "paid" and shows as refunded in admin). */
