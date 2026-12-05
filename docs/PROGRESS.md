@@ -4,6 +4,11 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## 2026-12-05 · Kling model cost test (listing studio)
+- Praveen's Kling price: $6.99 for 660 credits = ~1.06 cents/credit. Same "what's in the box" prompt on three cheaper models: Nano Banana 2 = 15 cr ($0.16), every label and size right; Kling 4.0 = 4 cr ($0.04), good photo but wrong labels (9/2", 15/16") and all wrenches the same size; Kling 3.0 = 1 cr ($0.01), garbled text and 10 wrenches. Nano Banana Pro (first test) = 20 cr ($0.21).
+- Proposed design: Rocco draws all on-image text itself (exact sizes/claims, brand font); the model makes text-free scenes and product shots (Kling 4.0 for scenes, Nano Banana 2 where product detail must be exact). Seller's own white main photo kept; scenes made once and reused; re-renders only on the seller's request.
+- Cost per full listing (6 images + ~7 A+ images): ~$0.55 to ~$2.10 in Kling app credits plus a few cents of Claude. Kling API pricing still to confirm. Pricing of the separate product: Praveen to decide.
+
 ## 2026-12-05 · Listing + A+ studio test with Kling (private, WORKPRO B0B6YVS93C)
 - Praveen allowed a one-off read of one Amazon listing for a private test (hard rule 6 unchanged unless the test convinces him). Read the listing page + workprotools.com, rewrote title/bullets/search terms, and made 3 images with Kling (model: Nano Banana Pro via Kling, 2K): lifestyle hero, feature infographic, A+ header (970x600). 60 Kling credits (340 → ~280). Outputs in the session scratchpad only; not published, not a case study.
 - Learned: Kling's model takes public image URLs directly (no upload needed); about 30s a render; text on images comes out clean; small product-detail slips need a review step (infographic size row shows two open-end-up wrenches). Environment now allows workprotools.com, www.amazon.com, kling.ai, s15-kling.klingai.com.
