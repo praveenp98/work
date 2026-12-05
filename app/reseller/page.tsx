@@ -64,6 +64,7 @@ export default function Page() {
       </header>
 
       <ResellerPlans google={google} ready={resellerOn()} annual={RESELLER_PRICE.annual} monthly={RESELLER_PRICE.monthly} perMonthAnnual={RESELLER_PRICE.perMonthAnnual} guaranteeDays={GUARANTEE_DAYS} />
+      <p className="fine rs-center pr-all-link"><Link href="/pricing#plans">Compare all plans →</Link></p>
 
       <section className="pr-sec">
         <h2>What it does</h2>
