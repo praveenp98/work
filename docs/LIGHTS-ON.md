@@ -21,9 +21,13 @@ What's left before Rocco can take real money and run real accounts. In order. Ch
 **Signup flow (Nov 25):** two paths. *Hire Rocco* → sign in → plan → Dodo checkout → /welcome → connect Amazon. *See my account free first* → sign in (Google `intent=audit`, or email) → connect one Amazon account → one pull → read-only jobs with a "Hire me to make these changes" banner; paying later keeps the same team and connection. Details: `lib/free-audit.ts`, docs/COSTS.md (cost per audit), docs/ROUTINE.md (delete expired audit accounts weekly).
 
 ## 🟠 Blocks "Rocco makes the change in Amazon"
-4. **DataDoe → Settings → Actions**: turn on `AMAZON_ADS_TARGETS_ADD`, `AMAZON_ADS_TARGETS_UPDATE`, `AMAZON_ADS_CAMPAIGNS_UPDATE`, `AMAZON_ADS_CAMPAIGNS_ADD`, `AMAZON_ADS_AD_GROUPS_ADD`, `AMAZON_ADS_ADS_ADD`, `AMAZON_ADS_PORTFOLIOS_ADD`. (All are off by default; approvals fail without them.)
-5. **DataDoe → Settings → Data** (checked against the code: Rocco reads exactly these **9 tables**, nothing else):
-   - Fastest way: turn **everything off**, then switch **on** only these 9, each with **6-month retention**:
+4. **DataDoe → Settings → Actions** (all off by default; an approval fails without its action). Full list, by product:
+   - **Ads (Hire Rocco, Agency):** `AMAZON_ADS_TARGETS_ADD`, `AMAZON_ADS_TARGETS_UPDATE`, `AMAZON_ADS_CAMPAIGNS_UPDATE`, `AMAZON_ADS_CAMPAIGNS_ADD`, `AMAZON_ADS_AD_GROUPS_ADD`, `AMAZON_ADS_ADS_ADD`, `AMAZON_ADS_ADS_UPDATE`, `AMAZON_ADS_PORTFOLIOS_ADD`, `AMAZON_ADS_SP_BUDGET_RULES_ADD`, `AMAZON_ADS_SP_BUDGET_RULES_ASSOCIATE`, `AMAZON_ADS_SP_BUDGET_RULES_REMOVE`, plus reads `AMAZON_ADS_CAMPAIGNS_FIND`, `AMAZON_ADS_TARGETS_FIND`, `AMAZON_ADS_SP_BID_RECOMMENDATIONS_FIND` (docs/AD-DEPTH.md).
+   - **Reseller:** `AMAZON_LISTINGS_PRICING_UPDATE`, `AMAZON_LISTINGS_COMPETITIVE_SUMMARY_FIND`, `AMAZON_LISTINGS_FEATURED_PRICE_ESTIMATE`, `AMAZON_LISTINGS_FEES_ESTIMATE`, `AMAZON_FBA_REMOVAL_ORDERS_ADD` (docs/RESELLER.md).
+   - **Restock:** `AMAZON_FBA_INBOUND_PLANS_ADD`, `_GET`, `_FIND`, `_CANCEL`, `AMAZON_FBA_INBOUND_OPERATIONS_GET`, `AMAZON_FBA_INBOUND_PREP_DETAILS_FIND`, `AMAZON_FBA_ELIGIBILITY_FIND` (docs/RESTOCK.md).
+   - **Listings / A+ (later, with the listing studio):** `AMAZON_LISTINGS_UPDATE`, `AMAZON_LISTINGS_DETAILS_UPDATE`, `AMAZON_APLUS_CONTENT_ADD`, `_VALIDATE`, `_PUBLISH`, `_ASINS_UPDATE`.
+5. **DataDoe → Settings → Data** (checked against the code: Rocco reads exactly these **10 tables** (+1 optional), nothing else):
+   - Fastest way: turn **everything off**, then switch **on** only these 10, each with **6-month retention**:
      1. `amazon_ads_search_terms_by_campaign_by_date` (search terms: negatives, new exact campaigns)
      2. `amazon_ads_performance_by_campaign_by_date` (campaign results: bids, budgets)
      3. `amazon_ads_campaigns_raw` (campaign names, state, portfolios: Tidy)
@@ -34,6 +38,8 @@ What's left before Rocco can take real money and run real accounts. In order. Ch
      8. `amazon_profit_by_sku_and_date` (sales, sessions, Buy Box AND profit per product; replaces `amazon_sales_and_traffic_with_cogs`, which DataDoe retired on Nov 22, 2026). Premium table.
      8b. `amazon_profit_by_date` (daily account profit for the date-range numbers). Premium table.
      9. `amazon_fba_inventory_health` (stock: restock jobs)
+     10. `amazon_ads_placement_by_campaign_by_date` (Placement Boost; added Dec 5 with the ad-depth jobs)
+   - Optional, per account: **Amazon Marketing Stream "AMS Traffic" + "AMS Conversion"** → `amazon_ads_performance_by_campaign_by_hour` (run-out hour in the pacer, day-and-hour schedule). Off = those jobs fall back to daily data.
    - If DataDoe asks "delete existing data?" for the ones you turn off, yes is fine: Rocco never reads them.
    - Saves the row bill: ~$440–1,420/mo → ~$100–350/mo at 100 sellers.
 6. **Habit Nest**: reconnect with read & write (the founder test does this).

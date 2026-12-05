@@ -4,6 +4,9 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 5, 2026: DataDoe switch-on list
+- docs/LIGHTS-ON.md step 4 now lists every DataDoe Action Rocco calls, grouped by product (ads, reseller, restock, listings/A+); step 5 adds `amazon_ads_placement_by_campaign_by_date` (10 tables) and the optional Marketing Stream (AMS Traffic + Conversion) for hourly data.
+
 ## 2026-12-05 · Kling model cost test (listing studio)
 - Praveen's Kling price: $6.99 for 660 credits = ~1.06 cents/credit. Same "what's in the box" prompt on three cheaper models: Nano Banana 2 = 15 cr ($0.16), every label and size right; Kling 4.0 = 4 cr ($0.04), good photo but wrong labels (9/2", 15/16") and all wrenches the same size; Kling 3.0 = 1 cr ($0.01), garbled text and 10 wrenches. Nano Banana Pro (first test) = 20 cr ($0.21).
 - Proposed design: Rocco draws all on-image text itself (exact sizes/claims, brand font); the model makes text-free scenes and product shots (Kling 4.0 for scenes, Nano Banana 2 where product detail must be exact). Seller's own white main photo kept; scenes made once and reused; re-renders only on the seller's request.
