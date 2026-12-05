@@ -4,6 +4,11 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## 2026-12-05 · Listing + A+ studio test with Kling (private, WORKPRO B0B6YVS93C)
+- Praveen allowed a one-off read of one Amazon listing for a private test (hard rule 6 unchanged unless the test convinces him). Read the listing page + workprotools.com, rewrote title/bullets/search terms, and made 3 images with Kling (model: Nano Banana Pro via Kling, 2K): lifestyle hero, feature infographic, A+ header (970x600). 60 Kling credits (340 → ~280). Outputs in the session scratchpad only; not published, not a case study.
+- Learned: Kling's model takes public image URLs directly (no upload needed); about 30s a render; text on images comes out clean; small product-detail slips need a review step (infographic size row shows two open-end-up wrenches). Environment now allows workprotools.com, www.amazon.com, kling.ai, s15-kling.klingai.com.
+- For Rocco: needs a Kling developer API key (access + secret) and a decision on rule 6 (paste-a-link reading of Amazon pages) vs official-only (seller's own listing via DataDoe + brand site).
+
 ## 2026-12-05 · Ad depth: placements, budget pacer, schedule job, branded split, negative line (docs/AD-DEPTH.md)
 - After the Dr. PPC check, Praveen asked for five ad features. All on Hire Rocco / Agency only (`AD_KINDS` adds `pacing`, `daypart`; cards behind `can(ws, "ads")`), all through approve → dry run → live (idempotency key) → log → undo.
 - **Placement Boost** (`lib/rules/placement.ts`): Top of search / Product pages vs target, rest of search as baseline; ±20 points a step, 0–900%; one change per campaign per day. Daily pull now exports `amazon_ads_placement_by_campaign_by_date` and the current %s from `amazon_ads_campaigns_raw`, so it's one tap (`AMAZON_ADS_CAMPAIGNS_UPDATE` with the full list; undo restores it). Uploaded reports: change in points, manual.
