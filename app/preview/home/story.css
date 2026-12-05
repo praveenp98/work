@@ -1,0 +1,110 @@
+/* /preview/home: proposed homepage (docs/STORY-REVAMP.md). Only this route imports it; every class starts with sv-.
+   Uses the site's tokens (globals.css :root) and existing pieces (.lh-*, .pc-toggle, .btn, .hire-cta, .kicker). */
+.sv { display: grid; }
+.sv-sec { position: relative; padding: 72px 0; border-top: 1px solid var(--line); display: grid; align-content: center; gap: 28px; }
+.sv-sec:first-child { border-top: 0; }
+@media (min-width: 901px) and (min-height: 640px) { .sv-sec { min-height: calc(100svh - 64px); } }
+.sv-soft { background: #f8f6f2; box-shadow: 0 0 0 100vmax #f8f6f2; clip-path: inset(0 -100vmax); }
+.sv-head { text-align: center; max-width: 760px; margin: 0 auto; }
+.sv-head .kicker { margin-bottom: 10px; }
+.sv-h { font-family: var(--display); font-weight: 500; font-size: clamp(32px, 4.4vw, 54px); line-height: 1.05; letter-spacing: -.03em; margin: 0 0 14px; }
+.sv-sub { color: var(--muted); font-size: 18px; line-height: 1.5; margin: 0 auto; max-width: 600px; }
+.sv-ic { font-size: 24px; line-height: 1; }
+
+/* 1 hero */
+.sv-hero { grid-template-columns: minmax(0, 1fr) minmax(0, .95fr); gap: 48px; align-items: center; padding-top: 40px; }
+.sv-hero h1 { font-family: var(--display); font-weight: 500; font-size: clamp(38px, 5vw, 62px); line-height: 1.03; letter-spacing: -.035em; margin: 0 0 16px; }
+.sv-lede { color: var(--muted); font-size: clamp(17px, 1.6vw, 19px); line-height: 1.5; margin: 0 0 14px; max-width: 540px; }
+.sv-priceline { margin: 0 0 20px; font-size: 16px; }
+.sv-priceline b { font-size: 18px; }
+.sv-ctas { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.sv-ctas .hire-cta { min-width: 0; }
+.sv-audit { padding: 15px 22px; }
+.sv-under { margin: 10px 0 0; }
+.sv-routes { display: grid; gap: 6px; margin: 18px 0 0; font-size: 15px; }
+.sv-routes a { text-decoration: none; color: var(--muted); }
+.sv-routes a b { color: var(--accent-deep); font-weight: 600; }
+.sv-routes a:hover b { text-decoration: underline; }
+.sv-board .lh-jobs { min-height: 0; }
+.sv-board .lh-job.s-open, .sv-mini .lh-job { opacity: 1; transform: none; }
+.sv-next { grid-column: 1 / -1; justify-self: center; font-size: 14px; color: var(--muted); text-decoration: none; }
+@media (max-width: 900px) { .sv-hero { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-top: 20px; } .sv-next { display: none; } }
+
+/* 2 problem */
+.sv-leaks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.sv-leaks li, .sv-trust li { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 20px; display: grid; gap: 8px; align-content: start; }
+.sv-leaks b, .sv-trust b { font-size: 17px; line-height: 1.25; }
+.sv-leaks p, .sv-trust p { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.45; }
+.sv-leaks .sv-fix { color: var(--accent-deep); font-weight: 600; }
+@media (max-width: 1000px) { .sv-leaks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* 3 how */
+.sv-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; counter-reset: none; }
+.sv-steps > li { background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 22px; display: grid; gap: 8px; align-content: start; position: relative; }
+.sv-steps > li > b { font-size: 19px; line-height: 1.25; }
+.sv-steps > li > p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.45; }
+.sv-n { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; font-weight: 700; }
+.sv-mini { margin-top: 8px; padding: 12px; border-radius: 16px; background: #f8f6f2; border: 1px dashed var(--line); display: grid; gap: 8px; }
+.sv-connect span { font-weight: 600; font-size: 14px; color: #1f8a52; }
+.sv-mini small { font-size: 12px; color: var(--muted); }
+.sv-sample { justify-self: end; font-size: 11px !important; padding: 1px 7px; border-radius: 99px; background: #fff4e0; color: #8a5a00 !important; }
+.sv-log-ok { font-weight: 700; color: #1f8a52; }
+.sv-log u { color: var(--accent-deep); }
+@media (min-width: 901px) { .sv-steps > li:not(:last-child)::after { content: "→"; position: absolute; right: -14px; top: 26px; font-size: 18px; color: var(--muted); } }
+
+/* 4 days */
+.sv-days { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; position: relative; }
+.sv-days::before { content: ""; position: absolute; left: 4%; right: 4%; top: 15px; height: 2px; background: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+.sv-days li { position: relative; display: grid; gap: 6px; align-content: start; }
+.sv-day { justify-self: start; position: relative; z-index: 1; font-weight: 700; font-size: 13px; letter-spacing: .04em; padding: 6px 12px; border-radius: 99px; background: var(--accent); color: #fff; }
+.sv-days b { font-size: 18px; margin-top: 6px; }
+.sv-days p { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.45; }
+.sv-honest { text-align: center; margin: 0; }
+@media (max-width: 900px) {
+  .sv-days { grid-template-columns: minmax(0, 1fr); gap: 18px; padding-left: 4px; }
+  .sv-days::before { left: 34px; right: auto; top: 10px; bottom: 10px; width: 2px; height: auto; }
+}
+
+/* 5 plans */
+.sv-plans { display: grid; gap: 18px; justify-items: center; }
+.sv-cards { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+.sv-card { position: relative; background: #fff; border: 1px solid var(--line); border-radius: 24px; padding: 24px 22px; display: grid; gap: 8px; align-content: start; grid-template-rows: auto auto auto auto 1fr auto auto; }
+.sv-card h3 { margin: 0; font-size: 22px; }
+.sv-for { margin: 0; font-size: 12.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.sv-price { margin: 4px 0 0; display: flex; align-items: baseline; gap: 4px; }
+.sv-price b { font-size: 46px; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.sv-price span, .sv-price small { color: var(--muted); font-weight: 600; font-size: 15px; }
+.sv-bill { margin: 0; color: var(--muted); font-size: 14px; }
+.sv-card ul { margin: 8px 0 4px; padding: 0 0 0 18px; display: grid; gap: 5px; font-size: 14.5px; }
+.sv-cta { width: 100%; justify-content: center; margin-top: 6px; }
+.sv-card .hire-cta { min-width: 0; font-size: 17px; padding: 15px 20px; }
+.sv-note { margin: 0; text-align: center; }
+.sv-main { border: 1.5px solid #1f6feb; box-shadow: 0 30px 60px -40px rgba(28,36,51,.45), 0 0 0 4px rgba(31,111,235,.10); }
+.sv-badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 99px; background: #1f6feb; color: #fff; white-space: nowrap; }
+.sv-soon { margin: 6px 0 0; font-size: 14px; color: var(--muted); text-align: center; }
+.sv-guarantee { margin: 0; text-align: center; font-size: 15px; color: var(--muted); max-width: 720px; }
+@media (max-width: 900px) { .sv-cards { grid-template-columns: minmax(0, 1fr); max-width: 480px; } .sv-main { order: -1; margin-top: 10px; } }
+
+/* 6 trust */
+.sv-trust { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 900px) { .sv-trust { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) {
+  .sv-sec { padding: 52px 0; gap: 22px; }
+  .sv-leaks, .sv-trust, .sv-steps { grid-template-columns: minmax(0, 1fr); }
+  .sv-ctas > * { width: 100%; justify-content: center; }
+  .sv-leaks li, .sv-trust li { padding: 16px; }
+}
+
+/* 7 end */
+.sv-end { justify-items: center; text-align: center; }
+.sv-end .sv-h { max-width: 760px; }
+.sv-big { font-size: 20px; padding: 19px 40px; }
+.sv-end-alt { margin: 0; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: baseline; }
+.sv-end .fine { margin: 0; }
+
+/* fixes after the first screenshots */
+.sv-card ul { align-content: start; }
+.sv-mini .lh-job { grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; padding: 8px; }
+.sv-mini .lh-job b { font-size: 13px; }
+#price { gap: 20px; padding: 48px 0; }
+#price .sv-h { font-size: clamp(30px, 3.6vw, 44px); margin-bottom: 0; }
