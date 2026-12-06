@@ -54,8 +54,9 @@ export function JobCards({ token, brand, jobs, direct, cur = USD, restock, week,
       setRes((x) => ({ ...x, ...Object.fromEntries(codes.map((c) => [c, r])) }));
       officeAct(r.status === "applied" ? "lab" : "bell", r.status === "applied" ? `Created “${job.title}” in Amazon ✓ I'll check it in a week.` : `Couldn't make “${job.title}”: ${r.reason ?? "try again"}`);
     } else {
-      const d = (await post("/api/w/approve", { t: token, brand, codes, kind: job.kind, mode: job.mode })) as { results?: ({ code: string } & Res)[]; approved?: string[]; locked?: string[] } | null;
-      if (!d) setNote((n) => ({ ...n, [job.id]: "Couldn't reach Rocco. Try again." }));
+      const d = (await post("/api/w/approve", { t: token, brand, codes, keys: job.keys, kind: job.kind, mode: job.mode })) as { results?: ({ code: string } & Res)[]; approved?: string[]; locked?: string[]; stale?: boolean; error?: string } | null;
+      if (!d) setNote((n) => ({ ...n, [job.id]: "The connection dropped before Amazon answered. Some changes may already be made: refresh in a minute and check the change log before trying again." }));
+      else if (d.error && !d.results) setNote((n) => ({ ...n, [job.id]: d.error! }));
       else setRes((x) => {
         const n = { ...x };
         for (const r of d.results ?? []) n[r.code] = { status: r.status, how: r.how, reason: r.reason };

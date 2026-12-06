@@ -47,7 +47,7 @@ import { howTo } from "@/lib/howto";
 import { allow } from "@/lib/human";
 import { inboxAddress } from "@/lib/inbox-address";
 import { buildJobs } from "@/lib/jobs";
-import { basisOf, refreshManager } from "@/lib/manager";
+import { basisKey, basisOf, refreshManager } from "@/lib/manager";
 import { accountMemory, applyTuning, tuning } from "@/lib/memory";
 import { brainOn } from "@/lib/brain";
 import { amazonNote } from "@/lib/messages";
@@ -221,14 +221,19 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const week = weekTotal(allRuns.map((r) => ({ ...r, proposals: visibleProposals(ws, r.proposals) })), brandActions); // resellers: no ad fixes in the weekly count
   const byCode = new Map(shown.map((p) => [p.code, p]));
   const plan = ws.manager?.[b.brand];
-  const planOk = plan && plan.picks.length > 0 && plan.picks.every((pk) => pk.codes.every((c) => byCode.has(c)));
-  if (paid && brainOn() && shown.length && (!plan || plan.basis !== basisOf(shown)) && allow(`mgr:${ws.id}`, 1, 30 * 60_000)) {
+  const stratAt = ws.brands[b.brand]?.strategySetAt;
+  // AI notes written before the owner changed the strategy quote the old target: drop them until the next pass.
+  const planBasis = new Set((plan?.basis ?? "").split(","));
+  const planOk = plan && plan.picks.length > 0 && (!stratAt || plan.at >= stratAt) && plan.picks.every((pk) => pk.codes.every((c) => byCode.has(c) && planBasis.has(basisKey(byCode.get(c)!))));
+  if (paid && brainOn() && shown.length && (!plan || plan.basis !== basisOf(shown) || (!!stratAt && plan.at < stratAt)) && allow(`mgr:${ws.id}`, 1, 30 * 60_000)) {
     after(() => refreshManager(store, ws.id).catch(() => 0)); // fresh plan for the next visit
   }
   // Today's work as jobs (lib/jobs.ts): grouped the way a manager works, ordered by Claude's picks, then risks, then money.
   const jobs = buildJobs(shown, { plan: planOk ? plan : null, inv, biz, lh })
     .map((j) => (j.mode === "manual" && !j.steps && j.codes[0] && byCode.get(j.codes[0]) ? { ...j, steps: howTo(byCode.get(j.codes[0])!) } : j))
-    .map((j) => ({ ...j, items: j.items.map((it) => (tags[it.code] ? { ...it, tag: tags[it.code] } : it)) }));
+    .map((j) => ({ ...j, items: j.items.map((it) => (tags[it.code] ? { ...it, tag: tags[it.code] } : it)) }))
+    // What each code meant when this page was drawn, so a tap on an old page can't approve a different keyword.
+    .map((j) => ({ ...j, keys: Object.fromEntries(j.codes.filter((c) => byCode.has(c)).map((c) => [c, basisKey(byCode.get(c)!)])) }));
   const fixCount = shown.length;
   // The plan this account actually pays for; unknown counts as monthly (the higher monthly price, so ROI is never flattered).
   const billingPlan = ws.plan ?? "monthly";

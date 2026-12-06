@@ -73,6 +73,16 @@ export function ScheduleCard({ view, target }: { view: DaypartView; target: numb
           ? "From Amazon's hourly data (Marketing Stream), in your ads account's time zone."
           : "From daily totals. I can't see hours until Amazon's hourly data (Marketing Stream) is switched on for your account."}
       </p>
+      {view.pacer && (
+        <p className="ad-note">
+          <b>Budget pacer:</b>{" "}
+          {view.pacer.jobs
+            ? `${view.pacer.jobs} winning campaign${view.pacer.jobs === 1 ? "" : "s"} ran out of budget early: see "Keep winners running all day" in today's jobs.`
+            : view.pacer.capped
+              ? `${view.pacer.capped} of ${view.pacer.campaigns} campaigns ran out of budget on 3+ days, but none is under your ${Math.round(target * 100)}% target with enough orders, so I don't raise them.`
+              : `none of your ${view.pacer.campaigns} campaigns ran out of budget often enough to matter. I check every day.`}
+        </p>
+      )}
     </section>
   );
 }

@@ -26,6 +26,8 @@ export interface DaypartView {
   window: { start: number; end: number } | null; // local hours, end exclusive
   acos: number | null; // overall
   days: number;
+  /** Budget pacer check (lib/ad-depth.ts): enabled campaigns checked, and how many ran out of budget on 3+ days. */
+  pacer?: { campaigns: number; capped: number; jobs: number };
 }
 
 const acosOf = (s: Slot) => (s.sales > 0 ? s.spend / s.sales : Infinity);

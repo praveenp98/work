@@ -33,7 +33,10 @@ const Plan = z.object({
 });
 type RawPlan = z.infer<typeof Plan>;
 
-export const basisOf = (ps: Proposal[]) => ps.map((p) => p.code).sort().join(",");
+/** Which fixes a plan was written for. Codes restart every run (B13 can be a different keyword tomorrow), so the
+ *  target rides along: a note is only shown next to the exact keywords it was written about. */
+export const basisKey = (p: Pick<Proposal, "code" | "target">) => `${p.code}:${String(p.target ?? "").replace(/,/g, " ")}`;
+export const basisOf = (ps: Proposal[]) => ps.map(basisKey).sort().join(",");
 const $ = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
 export const fixLine = (p: Proposal) => [p.code, p.kind, p.target, p.campaign || "-", `~${$(p.valueMonthly)}/mo`, p.reason.replace(/\s+/g, " ").slice(0, 240)].join(" | ");
 

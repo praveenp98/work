@@ -25,6 +25,8 @@ export interface Job {
   /** Approvable codes (empty for Seller Central jobs that are steps only). */
   codes: string[];
   items: JobItem[];
+  /** code → what it meant when the page was drawn (lib/manager basisKey); approve refuses a code that changed. */
+  keys?: Record<string, string>;
   why?: string;
   steps?: string;
   /** Manual jobs: why Rocco can't do this one for you (shown on the card). */

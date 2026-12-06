@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { analyzePacing } from "./rules/budget-pacer";
+import { isCapped } from "./rules/hourly";
 import { analyzeDaypart, type DaypartView } from "./rules/daypart";
 import type { CampDay, HourRow } from "./rules/hourly";
 import type { Proposal } from "./rules/types";
@@ -75,5 +76,8 @@ export async function runAdDepth(store: Store, ws: Workspace, brand: string, o: 
   const at = now.toISOString();
   const run: Run = { id: randomUUID(), workspaceId: ws.id, brand, kind: DEPTH_KIND, createdAt: at, proposals };
   await store.addRun(run);
-  return { run, view: daypart.view, at };
+  const camps = new Map<string, number>();
+  for (const d of days) if (!/paused|archived/i.test(d.status ?? "")) camps.set(d.campaignId ?? d.campaign, (camps.get(d.campaignId ?? d.campaign) ?? 0) + (isCapped(d) ? 1 : 0));
+  const pacer = { campaigns: camps.size, capped: [...camps.values()].filter((n) => n >= 3).length, jobs: pacing.proposals.length };
+  return { run, view: { ...daypart.view, pacer }, at };
 }

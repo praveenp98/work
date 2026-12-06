@@ -4,6 +4,13 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 6, 2026: first live approval on Habit Nest + review fixes
+- Praveen approved "Lower 53 bids". DataDoe made 50 of them in Amazon in 1 s (action 2680a72d, 50/50 success, all 50 = the "lower" bids of the 10%-target run), but Rocco logged each change in its own write, ran past the 60 s limit and showed "Couldn't reach Rocco". The 50 were not in the change log (no Undo, no 7-day check). Also the route cut approvals at 50 codes.
+- Fixed: one log write per approval; 300 codes; 300 s limit; a clear message if the connection drops ("some changes may already be made, check the change log").
+- Fixed: codes restart every run (B13 can be another keyword tomorrow). The page now sends what each code meant; approve refuses (409, nothing changed) if the run moved on. Rocco's AI notes are tied to the exact keywords (basisKey) and hidden if written before a strategy change: that's where "against a 30% target", "room to win more sales" on a lower-bids card and "Both keywords" on a 14-bid card came from.
+- Budget pacer now says what it checked on the schedule card (it found no winner running out of budget, so it had no job to show).
+- To do: Praveen re-approves the bid job once so the 50 are logged with Undo (re-sending the same bids changes nothing in Amazon).
+
 ## Dec 5, 2026: DataDoe switch-on list
 - docs/LIGHTS-ON.md step 4 now lists every DataDoe Action Rocco calls, grouped by product (ads, reseller, restock, listings/A+); step 5 adds `amazon_ads_placement_by_campaign_by_date` (10 tables) and the optional Marketing Stream (AMS Traffic + Conversion) for hourly data.
 

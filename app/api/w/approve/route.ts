@@ -11,6 +11,7 @@ import { LIMIT_MSG, spend } from "@/lib/security";
 import { getStore } from "@/lib/store";
 import { hostOf, planOf, trackServer } from "@/lib/track-server";
 import { approvedBy } from "@/lib/team";
+import { basisKey } from "@/lib/manager";
 import { applyChanges, clearPending, FREE_PROPOSALS, latestRuns, loadWorkspace, queuePending } from "@/lib/workspace";
 
 /**
@@ -20,13 +21,13 @@ import { applyChanges, clearPending, FREE_PROPOSALS, latestRuns, loadWorkspace, 
  *  - Otherwise (Claude / report inbox teams): queued like texting "YES N1".
  * The top fix of each check is free; the rest need a plan.
  */
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 export async function POST(req: Request) {
-  const b = (await req.json().catch(() => ({}))) as { t?: string; brand?: string; codes?: unknown; cancel?: boolean; kind?: string; mode?: string };
+  const b = (await req.json().catch(() => ({}))) as { t?: string; brand?: string; codes?: unknown; keys?: Record<string, string>; cancel?: boolean; kind?: string; mode?: string };
   const store = getStore();
   const ws = store && b.t ? await loadWorkspace(store, b.t) : null;
-  const codes = Array.isArray(b.codes) ? b.codes.map(String).map((c) => c.toUpperCase()).filter((c) => /^[A-Z]\d{1,3}$/.test(c)).slice(0, 50) : [];
+  const codes = Array.isArray(b.codes) ? b.codes.map(String).map((c) => c.toUpperCase()).filter((c) => /^[A-Z]\d{1,3}$/.test(c)).slice(0, 300) : [];
   if (!store || !ws || !codes.length) return NextResponse.json({ ok: false }, { status: 400 });
   // Free audit: read-only, nothing is made or logged as made (hard rule 6).
   if (isAudit(ws)) return NextResponse.json({ ok: false, audit: true, error: AUDIT_READ_ONLY }, { status: 402 });
@@ -43,6 +44,11 @@ export async function POST(req: Request) {
   if (!can(ws, "ads")) {
     const ads = codes.filter((c) => { const x = props.get(c); return !!x && isAdProposal(x.p); });
     if (ads.length) return NextResponse.json({ ok: false, error: UPGRADE_ERROR, upgrade: true, refused: ads }, { status: 402 });
+  }
+  // Codes restart every run. If the page was drawn from an older run, a code can mean another keyword now: refuse.
+  const keys = b.keys && typeof b.keys === "object" ? b.keys : null;
+  if (keys && codes.some((c) => { const x = props.get(c); return typeof keys[c] === "string" && (!x || basisKey(x.p) !== keys[c]); })) {
+    return NextResponse.json({ ok: false, stale: true, error: "Today's jobs just refreshed with new numbers. Reload the page and approve again: nothing was changed." }, { status: 409 });
   }
   const locked = codes.filter((c) => allowed.get(c) === false);
   const ok = codes.filter((c) => allowed.get(c));
@@ -61,11 +67,19 @@ export async function POST(req: Request) {
     const by = await approvedBy(ws);
     // One job = one batch per change type (lib/apply.ts).
     const results = await applyMany(account.id, todo.map((c) => props.get(c)!.p), `rocco:${ws.id}:${todo.map((c) => `${props.get(c)!.runId.slice(0, 8)}${c}`).join(",")}`);
+    // Log every applied change in one write per note (one write each took 50 bids past the time limit on Dec 6).
+    const byNote = new Map<string, { codes: string[]; patch: Record<string, Partial<Proposal>> }>();
     for (const r of results) {
       const { p } = props.get(r.code)!;
-      if (r.status === "applied") await applyChanges(store, ws, [r.code], { brand, note: `made by Rocco in Amazon${r.actionId ? ` (action ${r.actionId})` : ""}${r.paused ? `: paused ${r.paused} ad${r.paused === 1 ? "" : "s"}` : ""}${by}`, patch: p.ids?.adIds || p.ids?.budgetRuleId ? { [r.code]: { ids: p.ids } } : undefined });
       out.push(r.status === "applied" ? r : { ...r, how: howTo(p) });
+      if (r.status !== "applied") continue;
+      const note = `made by Rocco in Amazon${r.actionId ? ` (action ${r.actionId})` : ""}${r.paused ? `: paused ${r.paused} ad${r.paused === 1 ? "" : "s"}` : ""}${by}`;
+      const g = byNote.get(note) ?? { codes: [], patch: {} };
+      g.codes.push(r.code);
+      if (p.ids?.adIds || p.ids?.budgetRuleId) g.patch[r.code] = { ids: p.ids };
+      byNote.set(note, g);
     }
+    for (const [note, g] of byNote) await applyChanges(store, ws, g.codes, { brand, note, patch: Object.keys(g.patch).length ? g.patch : undefined });
     trackServer(ws.id, "changes_made", { made: out.filter((x) => x.status === "applied").length, failed: out.filter((x) => x.status === "failed").length });
     return NextResponse.json({ ok: true, direct: true, results: out, locked });
   }
