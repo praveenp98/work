@@ -74,7 +74,7 @@ Chosen product: **Amazon Brain** — a hosted MCP server + mascot that runs an A
 | `lib/season.ts` | Seller calendar per marketplace (events, phases, actions) → dashboard SeasonCard, brief, feeds, /amazon-seller-calendar. |
 | `content/sell/*.json` | Beginner guides per marketplace (/sell-on-amazon), live; how they were checked + URLs in `docs/BEGINNER-GUIDES.md`. Switch: `SELL_PUBLISHED` in lib/sell.ts. |
 | `lib/doe-actions-data.ts` | All 103 DataDoe Action types (area, read/write, risk, details field). Actions page + planner use it. |
-| `lib/creative.ts` / `lib/higgsfield.ts` | Listing & A+ image studio: Opus plans, Higgsfield renders from the product photo, DataDoe puts it in a listing slot. Needs HIGGSFIELD_KEY. |
+| `lib/creative.ts` / `lib/higgsfield.ts` | Listing & A+ image studio: Opus plans, a model renders text-free scenes, Rocco draws the text, DataDoe puts it in a slot. **Decided Dec 6:** switch to Nano Banana Pro via Google's Gemini API (Higgsfield has no public API); $19 per listing, 10 free in Hire Rocco. |
 | `docs/AD-DEPTH.md` | Placement Boost, budget pacer, day-of-week / day-and-hour schedule (budget rules), branded vs non-branded card, negatives' 2× line: data used, DataDoe actions to switch on, limits. |
 | `docs/RESELLER.md` | Rocco Reseller features: Buy Box check + one-tap price match (min/max, undo), aged stock (price drop / removal order), sourcing ROI check at /w/<token>/sourcing, morning line; DataDoe actions to switch on; costs. |
 | `docs/PROGRESS.md` | Running history log. **Append an entry at the end of every session.** |
@@ -86,7 +86,7 @@ Chosen product: **Amazon Brain** — a hosted MCP server + mascot that runs an A
 3. **Profit = revenue − refunds − chargebacks − payment fees − paid marketing.** AI/API, hosting and software costs are not deducted. Annual upfront plans count in full, so prefer annual plans.
 4. **Log every marketing cost** (lead DB, ads, commissions, Apollo credits) in `marketing_costs` / `docs/PROGRESS.md`.
 5. Payments only via providers TrustMRR supports (Dodo Payments for USD; Razorpay for INR). The hackathon traffic tracker must be installed on every page before traffic.
-6. No scraping Amazon. Inputs are user uploads or official Amazon APIs. Any account change needs explicit user approval, is logged, and is reversible. Follow Amazon's Agent Policy.
+6. No scraping Amazon. Inputs are user uploads or official Amazon APIs; reading the public listing page is allowed only as a fallback when official data is incomplete (decided Dec 6). Any account change needs explicit user approval, is logged, and is reversible. Follow Amazon's Agent Policy.
 7. Don't put Amazon trademarks (Amazon, Rufus, FBA, Sponsored Prompts) in the brand or domain.
 8. Don't use the Shopify connector for this project (it's tied to an unrelated store).
 

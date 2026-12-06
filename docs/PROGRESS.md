@@ -4,6 +4,12 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 6, 2026: listing studio decisions + first A+ makeover test (Habit Nest Weightlifting, private)
+- Decisions (Praveen): listing makeover = **$19 per listing**, **10 free makeovers included in Hire Rocco**. Image model = **Nano Banana Pro through Google's own Gemini API** (~$0.134 per 1K/2K image, ~$0.24 at 4K, half price in batch). Higgsfield is out for the product: it has Nano Banana Pro at ~2 credits but no public API (MCP/CLI only), so Rocco's server can't call it. Rule 6 relaxed: official Amazon data first; the public listing page may be read only as a fallback when official data is missing fields.
+- Test (private, not a case study; nothing published): A+ only, Weightlifting journal only (ASIN 0998656186), per Praveen. Found in the live A+: carousel card 1 says "bodyweight home workouts" (wrong product), alt text is keyword-stuffed and ends in "card deck", the Workout 21 spread repeats, no gym imagery, no "needs a full gym" message (refunds ~5.5%).
+- Draft made: new hero (real cover cutout on a generated gym scene), 4 rebuilt carousel cards from real Weightlifting spreads only (habitnest.com's Workout 10/30/65 images are bodyweight circuits and were rejected), an in-gym module, and a "built for a full gym / training at home?" module; plain alt text. Rocco draws all text; models make text-free scenes. Kling spend on the test: 19 credits (~$0.20). Files kept in the session scratchpad, not in the repo.
+- Next: Praveen reviews the draft → if approved, publish through DataDoe A+ actions (needs his explicit OK). Then build the studio in Rocco: Gemini key via the secure form (host generativelanguage.googleapis.com), replace the Higgsfield path in lib/creative.ts, $19 checkout + 10 free credits for Hire Rocco.
+
 ## Dec 6, 2026: first live approval on Habit Nest + review fixes
 - Praveen approved "Lower 53 bids". DataDoe made 50 of them in Amazon in 1 s (action 2680a72d, 50/50 success, all 50 = the "lower" bids of the 10%-target run), but Rocco logged each change in its own write, ran past the 60 s limit and showed "Couldn't reach Rocco". The 50 were not in the change log (no Undo, no 7-day check). Also the route cut approvals at 50 codes.
 - Fixed: one log write per approval; 300 codes; 300 s limit; a clear message if the connection drops ("some changes may already be made, check the change log").
