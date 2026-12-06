@@ -28,6 +28,7 @@
 | 2026-12-06 | Listing makeover priced **$19 per listing**; **10 free makeovers included in Hire Rocco** | Praveen's call: a cheap add-on that sells on its own and adds value to the main plan | Bundled unlimited; higher one-off price |
 | 2026-12-06 | Listing studio image model = **Nano Banana Pro via Google's Gemini API** (~$0.134/image); Higgsfield dropped from the product path | Best quality; Higgsfield has no public API so the server can't call it | Higgsfield (MCP/CLI only), Kling app credits |
 | 2026-12-06 | Hard rule 6 relaxed: official Amazon data first; public listing page read only as a fallback when official data is incomplete | Praveen's call; the official DataDoe listing read already returned everything for the test | Keep strict official-only |
+| 2026-12-06 | Rocco builds new campaigns: ASIN winners → product-targeting campaign; "Launch ads" for products with no ads (auto + keyword campaign from Amazon's suggested keywords/bids) | Praveen: "yes build 1 and 2"; launching ads is the job sellers most often pay someone for | Sponsored Brands/Display first (needs creative approval) |
 | 2026-11-16 | New brand; ShelfPilot/FBAmz kept fully separate | Hackathon requires a new business; agencies excluded | Rebrand the agency kit |
 
 ## 2026-11-17 · New numbers get their own Rocco on the first text

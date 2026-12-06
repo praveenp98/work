@@ -2,11 +2,12 @@ import { pauseSkuAds } from "./stock-ads";
 import { applyBudgetRule } from "./budget-rules";
 import { placementKey, placementList } from "./rules/placement";
 import { runAction, type ActionResult } from "./datadoe";
+import { targetBody } from "./create-campaign";
 import type { Proposal } from "./rules/types";
 
 /**
  * Approve → Rocco makes the change in Amazon (DataDoe write Actions, formats checked with DataDoe dry runs Nov 22):
- *  - negative exact keyword    AMAZON_ADS_TARGETS_ADD     (negative: true)
+ *  - negative exact keyword    AMAZON_ADS_TARGETS_ADD     (negative: true); negative product (ASIN) the same way
  *  - keyword/target bid        AMAZON_ADS_TARGETS_UPDATE
  *  - campaign daily budget     AMAZON_ADS_CAMPAIGNS_UPDATE (budgets: MONETARY / DAILY), also budget-capped pacing
  *  - placement adjustment      AMAZON_ADS_CAMPAIGNS_UPDATE (placementBidAdjustments: the full list, one changed)
@@ -20,8 +21,10 @@ export interface ActionPlan { type: string; details: Record<string, unknown[]> }
 
 const item = (p: Proposal): { type: string; field: string; value: Record<string, unknown> } | null => {
   const ids = p.ids ?? {};
-  if (p.kind === "negative" && ids.campaignId && ids.adGroupId && p.matchType !== "negative product") {
-    return { type: "AMAZON_ADS_TARGETS_ADD", field: "targets", value: { campaignId: ids.campaignId, adGroupId: ids.adGroupId, adProduct: "SPONSORED_PRODUCTS", negative: true, state: "ENABLED", targetType: "KEYWORD", targetDetails: { keywordTarget: { keyword: p.target, matchType: "EXACT" } } } };
+  if (p.kind === "negative" && ids.campaignId && ids.adGroupId) {
+    // Negative exact keyword, or negative product (an ASIN that gets clicks and no orders; format checked Dec 6).
+    const asin = p.matchType === "negative product" ? p.target : undefined;
+    return { type: "AMAZON_ADS_TARGETS_ADD", field: "targets", value: targetBody(asin ? { asin } : { keyword: p.target, match: "EXACT" }, { campaignId: ids.campaignId, adGroupId: ids.adGroupId }, { negative: true }) };
   }
   if (p.kind === "bid" && ids.keywordId && typeof p.proposed === "number" && p.proposed > 0) {
     return { type: "AMAZON_ADS_TARGETS_UPDATE", field: "targets", value: { targetId: ids.keywordId, adProduct: "SPONSORED_PRODUCTS", bid: Math.round(p.proposed * 100) / 100 } };

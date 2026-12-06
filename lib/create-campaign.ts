@@ -4,7 +4,8 @@ import { exportCsv, findSource, type Pull } from "./datadoe-sync";
 import type { Proposal } from "./rules/types";
 
 /**
- * One click: "New exact campaign from proven searches" (harvest), the way a manager does it by hand:
+ * One click: "New exact campaign from proven searches" (harvest), plus a product-targeting campaign for competitor
+ * ASINs that sell (Dec 6), the way a manager does it by hand:
  *   1. find the product (SKU) the searches sell through today (ads raw table: source ad group → product)
  *   2. AMAZON_ADS_CAMPAIGNS_ADD   Sponsored Products, manual, daily budget
  *   3. AMAZON_ADS_AD_GROUPS_ADD   default bid = average of the suggested bids
@@ -44,17 +45,54 @@ export function skusByAdGroup(rows: Record<string, unknown>[]): Map<string, Prod
   return out;
 }
 
-export interface CreateResult { status: "applied" | "manual" | "failed"; reason?: string; campaignId?: string; done: string[] }
+export interface CreateResult { status: "applied" | "manual" | "failed"; reason?: string; campaignId?: string; campaignIds?: string[]; done: string[] }
 
 const BUDGET = { min: 10, max: 50 };
 const money = (n: number) => Math.round(n * 100) / 100;
+const isProduct = (p: Proposal) => p.matchType === "product";
 
+/**
+ * One target in Amazon's format (DataDoe AMAZON_ADS_TARGETS_ADD, checked with dry runs Dec 6):
+ *  keyword: targetType KEYWORD, keywordTarget { keyword, matchType EXACT|PHRASE|BROAD }
+ *  product: targetType PRODUCT, productTarget { matchType PRODUCT_EXACT, productIdType ASIN, product { productId } }
+ * Negatives carry no bid.
+ */
+export function targetBody(t: { keyword?: string; asin?: string; match?: "EXACT" | "PHRASE" | "BROAD" }, where: { campaignId: string; adGroupId: string }, o: { negative?: boolean; bid?: number } = {}): Record<string, unknown> {
+  const base = { campaignId: where.campaignId, adGroupId: where.adGroupId, adProduct: "SPONSORED_PRODUCTS", negative: !!o.negative, state: "ENABLED", ...(o.negative || !o.bid ? {} : { bid: money(o.bid) }) };
+  if (t.asin) return { ...base, targetType: "PRODUCT", targetDetails: { productTarget: { matchType: "PRODUCT_EXACT", productIdType: "ASIN", product: { productId: t.asin.toUpperCase() } } } };
+  return { ...base, targetType: "KEYWORD", targetDetails: { keywordTarget: { keyword: t.keyword ?? "", matchType: t.match ?? "EXACT" } } };
+}
+
+export function budgetBody(value: number) {
+  return [{ budgetType: "MONETARY", recurrenceTimePeriod: "DAILY", budgetValue: { monetaryBudgetValue: { monetaryBudget: { value } } } }];
+}
+
+type Step = (type: string, details: Record<string, unknown>, idKey?: string) => Promise<{ ok: boolean; id?: string; error?: string }>;
+
+/** Dry run (free) → live → wait. Shared by winner campaigns and product launches. */
+export function stepper(accountId: string, key: string): Step {
+  return async (type, details, idKey) => {
+    const dry = await runAction(accountId, type, details, { dryRun: true }).catch((e) => ({ ok: false, error: String(e) }));
+    if (!dry.ok) return { ok: false, error: `checked first, rejected: ${dry.error}` };
+    const live = await runAction(accountId, type, details, { idempotencyKey: `${key}:${type}:${JSON.stringify(details).length}` }).catch((e) => ({ ok: false, error: String(e), id: undefined }));
+    if (!live.ok || !live.id) return { ok: false, error: live.error ?? "no action id" };
+    const fin = await waitForAction(live.id);
+    if (!fin || /FAIL|ERROR|REJECT|CANCEL/i.test(fin.status)) return { ok: false, error: fin ? `${fin.status} ${JSON.stringify(fin.error ?? "").slice(0, 160)}` : "timed out" };
+    return { ok: true, id: idKey ? findId(fin.result, idKey) : live.id };
+  };
+}
+
+/**
+ * Winners → their own campaign(s). Searches become an exact keyword campaign; competitor ASINs that sell become a
+ * product-targeting campaign (Amazon doesn't mix keyword and product targets in one ad group). Each winner is then
+ * blocked in its old ad group (negative exact / negative product) so the campaigns don't bid against each other.
+ */
 export async function createExactCampaign(account: { id: string; country: string }, winners: Proposal[], key: string, now = new Date()): Promise<CreateResult> {
   const done: string[] = [];
-  const ws = winners.filter((p) => p.kind === "harvest" && p.ids?.adGroupId && p.matchType !== "product");
+  const ws = winners.filter((p) => p.kind === "harvest" && p.ids?.adGroupId);
   if (!ws.length) return { status: "manual", reason: "These searches don't have Amazon IDs in the data yet.", done };
 
-  // 1. Product(s) the searches already sell through.
+  // 1. Product(s) the winners already sell through.
   let skus: Product[] = [];
   try {
     const src = await findSource(account.id, ADS_MAP);
@@ -66,40 +104,44 @@ export async function createExactCampaign(account: { id: string; country: string
       skus = pick.filter((p, i) => pick.findIndex((q) => q.id === p.id) === i).slice(0, 10);
     }
   } catch { /* falls through to manual */ }
-  if (!skus.length) return { status: "manual", reason: "I couldn't tell which product these searches sell through yet.", done };
+  if (!skus.length) return { status: "manual", reason: "I couldn't tell which product these winners sell through yet.", done };
 
+  const step = stepper(account.id, key);
+  const ids: string[] = [];
+  const groups = [ws.filter((p) => !isProduct(p)), ws.filter(isProduct)].filter((g) => g.length);
+  for (const g of groups) {
+    const product = isProduct(g[0]);
+    const r = await oneWinnerCampaign(account, g, skus, product, step, done, now);
+    if (r.campaignId) ids.push(r.campaignId);
+    if (r.status !== "applied") return { ...r, campaignIds: ids, done };
+  }
+  return { status: "applied", campaignId: ids[0], campaignIds: ids, done };
+}
+
+async function oneWinnerCampaign(account: { id: string; country: string }, ws: Proposal[], skus: Product[], product: boolean, step: Step, done: string[], now: Date): Promise<CreateResult> {
   const bids = ws.map((p) => p.proposed ?? 0).filter((b) => b > 0);
   const defaultBid = money(bids.length ? bids.reduce((a, b) => a + b, 0) / bids.length : 0.75);
   const budget = Math.min(BUDGET.max, Math.max(BUDGET.min, Math.round(ws.length * 5)));
-  const name = `Rocco · Exact winners · ${now.toISOString().slice(0, 10)}`;
-  const step = async (type: string, details: Record<string, unknown>, idKey?: string): Promise<{ ok: boolean; id?: string; error?: string }> => {
-    const dry = await runAction(account.id, type, details, { dryRun: true }).catch((e) => ({ ok: false, error: String(e) }));
-    if (!dry.ok) return { ok: false, error: `checked first, rejected: ${dry.error}` };
-    const live = await runAction(account.id, type, details, { idempotencyKey: `${key}:${type}` }).catch((e) => ({ ok: false, error: String(e), id: undefined }));
-    if (!live.ok || !live.id) return { ok: false, error: live.error ?? "no action id" };
-    const fin = await waitForAction(live.id);
-    if (!fin || /FAIL|ERROR|REJECT|CANCEL/i.test(fin.status)) return { ok: false, error: fin ? `${fin.status} ${JSON.stringify(fin.error ?? "").slice(0, 160)}` : "timed out" };
-    return { ok: true, id: idKey ? findId(fin.result, idKey) : live.id };
-  };
+  const label = product ? "Product winners" : "Exact winners";
+  const name = `Rocco · ${label} · ${now.toISOString().slice(0, 10)}`;
   const stop = (what: string, e?: string, campaignId?: string): CreateResult => ({ status: done.length ? "failed" : "manual", reason: `${what} didn't go through (${(e ?? "").slice(0, 160)}).${done.length ? ` Done so far: ${done.join(", ")}. Finish the rest in the Ads console.` : ""}`, campaignId, done });
 
-  // 2-4. Campaign, ad group, product ad.
-  const c = await step("AMAZON_ADS_CAMPAIGNS_ADD", { campaigns: [{ name, adProduct: "SPONSORED_PRODUCTS", state: "ENABLED", startDateTime: now.toISOString(), marketplaceScope: "SINGLE_MARKETPLACE", marketplaces: [account.country], budgets: [{ budgetType: "MONETARY", recurrenceTimePeriod: "DAILY", budgetValue: { monetaryBudgetValue: { monetaryBudget: { value: budget } } } }] }] }, "campaignId");
-  if (!c.ok || !c.id) return stop("Creating the campaign", c.error);
+  const c = await step("AMAZON_ADS_CAMPAIGNS_ADD", { campaigns: [{ name, adProduct: "SPONSORED_PRODUCTS", state: "ENABLED", startDateTime: now.toISOString(), marketplaceScope: "SINGLE_MARKETPLACE", marketplaces: [account.country], budgets: budgetBody(budget) }] }, "campaignId");
+  if (!c.ok || !c.id) return stop(`Creating the ${label.toLowerCase()} campaign`, c.error);
   done.push(`campaign "${name}" ($${budget}/day)`);
-  const g = await step("AMAZON_ADS_AD_GROUPS_ADD", { adGroups: [{ campaignId: c.id, name: "Exact winners", adProduct: "SPONSORED_PRODUCTS", state: "ENABLED", defaultBid }] }, "adGroupId");
+  const g = await step("AMAZON_ADS_AD_GROUPS_ADD", { adGroups: [{ campaignId: c.id, name: label, adProduct: "SPONSORED_PRODUCTS", state: "ENABLED", defaultBid }] }, "adGroupId");
   if (!g.ok || !g.id) return stop("Adding the ad group", g.error, c.id);
   done.push("ad group");
   const a = await step("AMAZON_ADS_ADS_ADD", { ads: skus.map((sku) => ({ adProduct: "SPONSORED_PRODUCTS", adGroupId: g.id, state: "ENABLED", adType: "PRODUCT_AD", creative: { productCreative: { productCreativeSettings: { advertisedProduct: { productIdType: sku.type, productId: sku.id } } } } })) });
   if (!a.ok) return stop("Adding the product ad", a.error, c.id);
   done.push(`${skus.length} product ad${skus.length === 1 ? "" : "s"}`);
 
-  // 5. Exact keywords. 6. Negative exact in the old ad groups.
-  const k = await step("AMAZON_ADS_TARGETS_ADD", { targets: ws.map((p) => ({ campaignId: c.id, adGroupId: g.id, adProduct: "SPONSORED_PRODUCTS", negative: false, state: "ENABLED", targetType: "KEYWORD", bid: money(p.proposed && p.proposed > 0 ? p.proposed : defaultBid), targetDetails: { keywordTarget: { keyword: p.target, matchType: "EXACT" } } })) });
-  if (!k.ok) return stop("Adding the exact keywords", k.error, c.id);
-  done.push(`${ws.length} exact keyword${ws.length === 1 ? "" : "s"}`);
-  const n = await step("AMAZON_ADS_TARGETS_ADD", { targets: ws.map((p) => ({ campaignId: p.ids!.campaignId, adGroupId: p.ids!.adGroupId, adProduct: "SPONSORED_PRODUCTS", negative: true, state: "ENABLED", targetType: "KEYWORD", targetDetails: { keywordTarget: { keyword: p.target, matchType: "EXACT" } } })) });
-  if (!n.ok) return stop("Blocking the searches in the old campaigns", n.error, c.id);
-  done.push("negatives in the old ad groups");
+  const t = (p: Proposal) => (product ? { asin: p.target } : { keyword: p.target, match: "EXACT" as const });
+  const k = await step("AMAZON_ADS_TARGETS_ADD", { targets: ws.map((p) => targetBody(t(p), { campaignId: c.id!, adGroupId: g.id! }, { bid: p.proposed && p.proposed > 0 ? p.proposed : defaultBid })) });
+  if (!k.ok) return stop(product ? "Adding the product targets" : "Adding the exact keywords", k.error, c.id);
+  done.push(product ? `${ws.length} product target${ws.length === 1 ? "" : "s"}` : `${ws.length} exact keyword${ws.length === 1 ? "" : "s"}`);
+  const n = await step("AMAZON_ADS_TARGETS_ADD", { targets: ws.map((p) => targetBody(t(p), { campaignId: p.ids!.campaignId!, adGroupId: p.ids!.adGroupId! }, { negative: true })) });
+  if (!n.ok) return stop("Blocking the winners in the old campaigns", n.error, c.id);
+  done.push(product ? "negative products in the old ad groups" : "negatives in the old ad groups");
   return { status: "applied", campaignId: c.id, done };
 }

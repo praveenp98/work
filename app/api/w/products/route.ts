@@ -3,7 +3,9 @@ import { refusal } from "@/lib/plan-gate";
 import { hasAccess } from "@/lib/access";
 import { aplusProblems, canAplus, draftAplus, hasAplus, newAplus, submitAplus, type AplusDraft } from "@/lib/aplus";
 import { currencyOf } from "@/lib/currency";
-import { datadoeOn, missingCogs, upsertCogs } from "@/lib/datadoe";
+import { datadoeOn, missingCogs, runAction, upsertCogs } from "@/lib/datadoe";
+import { LAUNCH, launchProduct, planLaunch, suggestKeywords } from "@/lib/launch";
+import { randomUUID } from "node:crypto";
 import { allow } from "@/lib/human";
 import { adGroupMap, termsForProduct } from "@/lib/term-products";
 import { attributeBody, checkCopy, fetchListings, isSuppressed, keywordPlan, newEdit, updateBody, verifiedWrite, type Listing } from "@/lib/listings";
@@ -24,10 +26,12 @@ import type { TermLite } from "@/lib/rules/terms";
  *  { t, account, op: "attribute", sku, productType, attribute, value }   fix one Amazon listing issue
  *  { t, account, op: "undo", edit }                                      put the old value back
  *  { t, account, op: "aplus_draft", sku } · { op: "aplus_submit", sku, asin, draft }
+ *  { t, account, op: "launch_plan", sku } · { op: "launch", sku, budget, keywords } · { op: "launch_pause", launch }
+ *     Launch ads for a product with no ads (lib/launch.ts): Amazon's suggested keywords + bids, one tap, pause = undo.
  */
-export const maxDuration = 180;
+export const maxDuration = 300;
 
-type Body = { t?: string; account?: string; op?: string; sku?: string; asin?: string; value?: unknown; items?: unknown; productType?: string; attribute?: string; edit?: string; draft?: AplusDraft };
+type Body = { t?: string; account?: string; op?: string; sku?: string; asin?: string; value?: unknown; items?: unknown; productType?: string; attribute?: string; edit?: string; draft?: AplusDraft; budget?: unknown; keywords?: unknown; launch?: string };
 
 export async function POST(req: Request) {
   const b = (await req.json().catch(() => ({}))) as Body;
@@ -36,7 +40,7 @@ export async function POST(req: Request) {
   if (!store || !ws) return NextResponse.json({ ok: false }, { status: 400 });
   if (!hasAccess(ws)) return NextResponse.json({ ok: false, error: "Hire Rocco to work on your listings." }, { status: 402 });
   // Rocco Reseller: profit per product and product costs stay; listing edits and A+ are Hire Rocco (lib/plan-gate.ts).
-  { const no = b.op === "cogs" || b.op === "missing" ? null : refusal(ws, String(b.op).startsWith("aplus") ? "aplus" : "listings_copy"); if (no) return NextResponse.json(no.body, { status: no.status }); }
+  { const no = b.op === "cogs" || b.op === "missing" ? null : refusal(ws, String(b.op).startsWith("launch") ? "ads" : String(b.op).startsWith("aplus") ? "aplus" : "listings_copy"); if (no) return NextResponse.json(no.body, { status: no.status }); }
   if (!datadoeOn()) return NextResponse.json({ ok: false, error: "Connect Amazon first." }, { status: 400 });
   const account = ws.amazon?.accounts?.find((a) => a.id === b.account);
   if (!account) return NextResponse.json({ ok: false, error: "Pick an Amazon account." }, { status: 400 });
@@ -114,6 +118,37 @@ export async function POST(req: Request) {
     const res = await verifiedWrite(account.id, updateBody(e.sku, account.country, e.field as "keywords" | "title" | "bullets", e.before), `rocco:${ws.id}:undo:${e.id}`);
     if (res.ok) { e.status = "undone"; await save(); }
     return NextResponse.json({ ok: res.ok, error: res.error });
+  }
+
+  // ---- launch ads for a product with no ads (lib/launch.ts) ----
+  if (b.op === "launch_plan" || b.op === "launch") {
+    const p = ws.amazon?.products?.[account.id]?.items.find((x) => x.sku === sku);
+    if (!sku || !p?.asin) return NextResponse.json({ ok: false, error: "Which product? (It needs an ASIN in the profit data.)" }, { status: 400 });
+    if (account.ads === false) return NextResponse.json({ ok: false, error: "Connect your Amazon Ads account first (Connect page)." }, { status: 400 });
+    const map = await adGroupMap(store, ws, account.id);
+    const live = map ? Object.values(map).filter((list) => list.includes(sku) || list.includes(p.asin)).length : 0;
+    if (live) return NextResponse.json({ ok: false, error: `This product already has ads running (${live} ad group${live === 1 ? "" : "s"}). Rocco's daily jobs tune those instead.` });
+    const sug = await suggestKeywords(account.id, p.asin, `rocco:${ws.id}:launchrec:${p.asin}:${new Date().toISOString().slice(0, 10)}`);
+    if (!sug.ok && b.op === "launch_plan") return NextResponse.json({ ok: false, error: `Amazon didn't give keyword suggestions right now (${sug.error}). Try again in a minute.` });
+    if (b.op === "launch_plan") return NextResponse.json({ ok: true, plan: planLaunch({ sku, asin: p.asin, title: p.title }, sug.keywords), breakevenAcos: p.breakevenAcos });
+    // Keep only keywords Amazon suggested (the seller can untick, never add made-up ones or change bids blind).
+    const picked = new Set((Array.isArray(b.keywords) ? b.keywords : []).map((k) => String(k).toLowerCase()));
+    const plan = planLaunch({ sku, asin: p.asin, title: p.title }, sug.keywords.filter((k) => picked.has(k.keyword)), Number(b.budget) || LAUNCH.budget);
+    if (!(await spend(store, ws, "campaigns", 2))) return NextResponse.json({ ok: false, error: LIMIT_MSG.campaigns }, { status: 429 });
+    const id = randomUUID();
+    trackServer(ws.id, "job_approved", { kind: "launch", mode: "create", changes: plan.keywords.length });
+    const r = await launchProduct({ id: account.id, country: account.country }, plan, `rocco:${ws.id}:launch:${id}`);
+    const rec = { id, at: new Date().toISOString(), account: account.id, sku, asin: p.asin, by, budget: plan.budget, keywords: plan.keywords.map((k) => k.keyword), campaignIds: r.campaignIds, status: r.status === "applied" ? ("applied" as const) : ("failed" as const), done: r.done, reason: r.reason, checkAt: new Date(Date.now() + 14 * 86_400_000).toISOString() };
+    if (r.campaignIds.length) { ws.amazon = { ...(ws.amazon ?? { accounts: [] }), launches: [...(ws.amazon?.launches ?? []), rec].slice(-100) }; await save(); }
+    return NextResponse.json({ ok: r.status === "applied", launch: rec, error: r.status === "applied" ? undefined : r.reason });
+  }
+  if (b.op === "launch_pause") {
+    const l = ws.amazon?.launches?.find((x) => x.id === b.launch && x.account === account.id);
+    if (!l || l.status === "paused" || !l.campaignIds.length) return NextResponse.json({ ok: false, error: "Nothing to pause." }, { status: 400 });
+    if (!(await spend(store, ws, "writes", 1))) return NextResponse.json({ ok: false, error: LIMIT_MSG.writes }, { status: 429 });
+    const r = await runAction(account.id, "AMAZON_ADS_CAMPAIGNS_UPDATE", { campaigns: l.campaignIds.map((campaignId) => ({ campaignId, state: "PAUSED" })) }, { idempotencyKey: `rocco:${ws.id}:launchpause:${l.id}` }).catch((e) => ({ ok: false, error: String(e) }));
+    if (r.ok) { l.status = "paused"; await save(); }
+    return NextResponse.json({ ok: r.ok, error: r.ok ? undefined : "Amazon didn't take the pause. Pause the two campaigns in the Ads console." });
   }
 
   if (b.op === "aplus_draft") {

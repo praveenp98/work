@@ -75,6 +75,8 @@ export interface Workspace {
     firstLook?: Record<string, import("../first-look").FirstLook>;
     /** Listing edits Rocco made, with the old values for undo (lib/listings.ts). */
     listingEdits?: import("../listings").ListingEdit[];
+    /** Ad launches Rocco made for products with no ads (lib/launch.ts): campaign IDs for pause/undo, 14-day check. */
+    launches?: { id: string; at: string; account: string; sku: string; asin: string; by: string; budget: number; keywords: string[]; campaignIds: string[]; status: "applied" | "failed" | "paused"; done: string[]; reason?: string; checkAt: string }[];
     /** A+ drafts and submissions (lib/aplus.ts). */
     aplus?: import("../aplus").AplusRecord[];
     /** Images Rocco made with Higgsfield (lib/creative.ts). */

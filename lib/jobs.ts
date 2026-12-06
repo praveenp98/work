@@ -41,11 +41,11 @@ function itemOf(p: Proposal): JobItem {
   const where = p.campaign && !p.campaign.startsWith("(") ? p.campaign : "";
   // Low-stock items: the product name (from the reason, "Name: N days of stock…"), not the SKU code.
   const perCampaign = p.kind === "budget" || p.kind === "placement" || p.kind === "pacing" || p.kind === "daypart";
-  const label = perCampaign ? p.campaign : p.kind === "ads_down" && p.reason.includes(": ") ? p.reason.split(": ")[0] : `“${p.target}”`;
+  const label = perCampaign ? p.campaign : p.kind === "ads_down" && p.reason.includes(": ") ? p.reason.split(": ")[0] : `“${p.matchType === "product" || p.matchType === "negative product" ? p.target.toUpperCase() : p.target}”`;
   const change = p.kind === "bid" || p.kind === "budget" || p.kind === "pacing" ? `${money(p.current)} → ${money(p.proposed)}`
     : p.kind === "placement" ? (typeof p.current === "number" && typeof p.proposed === "number" ? `${p.target}: ${p.current}% → ${p.proposed}%` : `${p.target}: ${(p.changePct ?? 0) > 0 ? "+" : ""}${p.changePct ?? 0} points`)
     : p.kind === "daypart" && p.rule ? `+${p.rule.raisePct}% budget on ${p.rule.days.map((d) => d.slice(0, 1) + d.slice(1, 3).toLowerCase()).join(", ")}${p.rule.hours ? `, ${p.rule.hours.start.slice(0, 5)}–${p.rule.hours.end.slice(0, 5)}` : ""}`
-    : p.kind === "harvest" && p.proposed ? `exact, bid ${money(p.proposed)}` : "";
+    : p.kind === "harvest" && p.proposed ? `${p.matchType === "product" ? "product target" : "exact"}, bid ${money(p.proposed)}` : "";
   // The rule's reason with its numbers (e.g. a negative's clicks-per-order line), for the jobs where it's the "why".
   const why = ["negative", "placement", "pacing", "daypart"].includes(p.kind) ? p.reason : undefined;
   return { code: p.code, label, detail: [change, perCampaign ? "" : where].filter(Boolean).join(" · "), value: p.valueMonthly, ...(why ? { why } : {}) };
@@ -72,6 +72,12 @@ function kindOf(p: Proposal): keyof typeof META {
   if (p.kind === "budget") return (p.proposed ?? 0) < (p.current ?? 0) ? "budget_down" : "budget_up";
   if (p.kind === "ads_down") return "stock_ads";
   return p.kind as "placement" | "structure" | "pacing" | "daypart";
+}
+
+/** New campaign job with competitor ASINs among the winners (they go into a product-targeting campaign). */
+export function winnersTitle(ps: Proposal[]): string {
+  const prod = ps.filter((p) => p.matchType === "product").length, kw = ps.length - prod;
+  return kw ? `New campaigns: ${s(kw, "proven search", "proven searches")} + ${s(prod, "competitor product")}` : `New product-targeting campaign: ${s(prod, "competitor product")} that ${prod === 1 ? "sells" : "sell"}`;
 }
 
 export function restockTitle(n: number, out: number): string {
@@ -124,8 +130,8 @@ export function buildJobs(proposals: Proposal[], o: { plan?: ManagerView | null;
     jobs.push({
       // Out of stock: pausing that SKU's own ads is one tap (lib/stock-ads.ts). Still some stock: steps for you.
       id: k, kind: k, icon: m.icon, mode: k === "stock_ads" && ps.every((p) => p.current === 0) ? "auto" : k === "placement" && !ps.every((p) => p.placementAdj && typeof p.current === "number" && typeof p.proposed === "number") ? "manual" : m.mode,
-      title: k === "stock_ads" && ps.every((p) => p.current === 0) ? `Pause ads on ${s(ps.length, "out-of-stock product")}` : k === "daypart" && ps.some((p) => p.rule?.hours) ? `Day-and-hour schedule: more budget when you convert best (${s(ps.length, "campaign")})` : m.title(ps.length, value),
-      summary: k === "stock_ads" && ps.every((p) => p.current === 0) ? "Clicks can't turn into sales until stock lands. I pause its own product ads; Undo turns them back on." : m.summary(ps.length, value), value,
+      title: k === "new_campaign" && ps.some((p) => p.matchType === "product") ? winnersTitle(ps) : k === "stock_ads" && ps.every((p) => p.current === 0) ? `Pause ads on ${s(ps.length, "out-of-stock product")}` : k === "daypart" && ps.some((p) => p.rule?.hours) ? `Day-and-hour schedule: more budget when you convert best (${s(ps.length, "campaign")})` : m.title(ps.length, value),
+      summary: k === "new_campaign" && ps.some((p) => p.matchType === "product") ? "These already sell. Searches get their own exact campaign, competitor products their own product-targeting campaign, and I stop paying twice for them in the old ones." : k === "stock_ads" && ps.every((p) => p.current === 0) ? "Clicks can't turn into sales until stock lands. I pause its own product ads; Undo turns them back on." : m.summary(ps.length, value), value,
       codes: sorted.map((p) => p.code), items: sorted.map((p) => ({ ...itemOf(p), picked: picked.has(p.code) })), why: pick?.why,
       rank: pick ? pick.order : 100 + (RISK.includes(k) ? -50 : 0) - Math.min(value, 49_999) / 1000,
     });

@@ -4,6 +4,12 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 6, 2026: new campaigns: ASIN winners + Launch ads
+- Built (1): competitor ASINs that sell now get their own product-targeting campaign inside the "New campaigns" job (searches still go to exact), each blocked as negative product in its old ad group. Wasted ASINs (negative product) are now one tap too.
+- Built (2): "Launch ads" on the Products page for products with no ads: Amazon's suggested keywords + bids for the ASIN, seller unticks / sets budget, one tap makes an auto campaign + a keyword campaign (exact + top 5 broad). Pause = undo; 14-day check date saved.
+- Formats checked with DataDoe dry runs on Habit Nest + one live read of keyword suggestions (no changes made). Not yet run live. Details: docs/NEW-CAMPAIGNS.md. Tests 523 pass.
+- Gemini key: Praveen adds `GEMINI_API_KEY` in Vercel (Production) himself; the studio code switch is next.
+
 ## Dec 6, 2026: listing studio decisions + first A+ makeover test (Habit Nest Weightlifting, private)
 - Decisions (Praveen): listing makeover = **$19 per listing**, **10 free makeovers included in Hire Rocco**. Image model = **Nano Banana Pro through Google's own Gemini API** (~$0.134 per 1K/2K image, ~$0.24 at 4K, half price in batch). Higgsfield is out for the product: it has Nano Banana Pro at ~2 credits but no public API (MCP/CLI only), so Rocco's server can't call it. Rule 6 relaxed: official Amazon data first; the public listing page may be read only as a fallback when official data is missing fields.
 - Test (private, not a case study; nothing published): A+ only, Weightlifting journal only (ASIN 0998656186), per Praveen. Found in the live A+: carousel card 1 says "bodyweight home workouts" (wrong product), alt text is keyword-stuffed and ends in "card deck", the Workout 21 spread repeats, no gym imagery, no "needs a full gym" message (refunds ~5.5%).

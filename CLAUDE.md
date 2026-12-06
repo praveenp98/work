@@ -75,6 +75,7 @@ Chosen product: **Amazon Brain** — a hosted MCP server + mascot that runs an A
 | `content/sell/*.json` | Beginner guides per marketplace (/sell-on-amazon), live; how they were checked + URLs in `docs/BEGINNER-GUIDES.md`. Switch: `SELL_PUBLISHED` in lib/sell.ts. |
 | `lib/doe-actions-data.ts` | All 103 DataDoe Action types (area, read/write, risk, details field). Actions page + planner use it. |
 | `lib/creative.ts` / `lib/higgsfield.ts` | Listing & A+ image studio: Opus plans, a model renders text-free scenes, Rocco draws the text, DataDoe puts it in a slot. **Decided Dec 6:** switch to Nano Banana Pro via Google's Gemini API (Higgsfield has no public API); $19 per listing, 10 free in Hire Rocco. |
+| `docs/NEW-CAMPAIGNS.md` / `lib/launch.ts` | New campaigns Rocco builds: winners → exact + product-targeting campaigns (`lib/create-campaign.ts`), Launch ads for products with no ads (Products page). Formats dry-run checked Dec 6; not yet run live. |
 | `docs/AD-DEPTH.md` | Placement Boost, budget pacer, day-of-week / day-and-hour schedule (budget rules), branded vs non-branded card, negatives' 2× line: data used, DataDoe actions to switch on, limits. |
 | `docs/RESELLER.md` | Rocco Reseller features: Buy Box check + one-tap price match (min/max, undo), aged stock (price drop / removal order), sourcing ROI check at /w/<token>/sourcing, morning line; DataDoe actions to switch on; costs. |
 | `docs/PROGRESS.md` | Running history log. **Append an entry at the end of every session.** |
