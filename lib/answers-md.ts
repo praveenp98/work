@@ -5,12 +5,13 @@
  *   ---
  *   slug: kebab-case (= file name)
  *   question: "The question, as people ask it?"
- *   buyer: brand | reseller | agency | vendor        (the hub groups by this)
+ *   buyer: all | brand | reseller | agency | vendor  (the hub groups by this)
  *   topic: "Ads" | "Listings" | "Inventory" | "AI & Amazon" | ...
  *   updated: YYYY-MM-DD
  *   ask: "what to text Rocco about this"            (optional)
  *   author: Veen
  *   published: true                                  (false = drafted, never served)
+ *   must_be_true / waiting_for: "..."                (objection pages, docs/OBJECTIONS.md: what has to be true to publish)
  *   ---
  *   # The question (must equal `question`)
  *
@@ -23,8 +24,9 @@
  * A page is live only when every "Must be true" check passes (mustBeTrue); otherwise it is left out of the site,
  * the sitemap and llms.txt, and lib/answers.test.ts names the file and the failed check.
  */
-export type Buyer = "brand" | "reseller" | "agency" | "vendor";
+export type Buyer = "all" | "brand" | "reseller" | "agency" | "vendor";
 export const BUYERS: Record<Buyer, { label: string; blurb: string }> = {
+  all: { label: "Every buyer", blurb: "Trust, control, data and price: what everyone asks first." },
   brand: { label: "Brand owners", blurb: "Private label and brand sellers: ads, listings, profit, stock." },
   reseller: { label: "Resellers", blurb: "Arbitrage and wholesale: Buy Box, pricing, aged stock, account health." },
   agency: { label: "Agencies", blurb: "Running many client accounts: approvals, reports, white-label." },
@@ -110,7 +112,7 @@ export function mustBeTrue(a: Answer & { h1: string }, file: string, now = new D
   if (a.h1 !== a.q) bad.push("H1 must equal the question");
   const n = words(a.short);
   if (n < 40 || n > 60) bad.push(`first paragraph must be 40-60 words (is ${n})`);
-  if (!(a.buyer in BUYERS)) bad.push("buyer must be brand, reseller, agency or vendor");
+  if (!(a.buyer in BUYERS)) bad.push("buyer must be all, brand, reseller, agency or vendor");
   if (!a.topic) bad.push("topic is required");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(a.updated) || Number.isNaN(Date.parse(a.updated)) || Date.parse(a.updated) > now.getTime() + 86_400_000) bad.push("updated must be a real date, not in the future");
   if (!a.faq.length || a.faq.some((f) => !f.q.endsWith("?") || !f.a)) bad.push("at least one FAQ, each a question with an answer");

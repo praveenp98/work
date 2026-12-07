@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Action, Workspace, WriteLog } from "./store/types";
-import { ANSWERS, readAnswerFiles } from "./answers";
+import { ANSWERS, ANSWERS_DIR, answerBySlug, readAnswerFiles } from "./answers";
 import { frontMatter, mustBeTrue, parseAnswer } from "./answers-md";
 import { logCsv, logPdf, logRows } from "./log-export";
 import { parseCommand } from "./text/commands";
@@ -42,11 +42,15 @@ Yes.
 `;
 
 describe("answer pages from Markdown", () => {
-  it("every file in content/answers passes the Must be true checks, and all are live", () => {
+  it("every live file passes the Must be true checks; drafts are only held back by published: false and say what they wait for", () => {
     const files = readAnswerFiles();
-    expect(files.length).toBeGreaterThanOrEqual(47);
-    expect(files.filter((f) => f.problems.length).map((f) => `${f.file}: ${f.problems.join("; ")}`)).toEqual([]);
-    expect(ANSWERS.length).toBe(files.length);
+    expect(files.length).toBeGreaterThanOrEqual(87);
+    const drafts = files.filter((f) => f.answer && !f.answer.published);
+    expect(files.filter((f) => f.answer?.published && f.problems.length).map((f) => `${f.file}: ${f.problems.join("; ")}`)).toEqual([]);
+    for (const d of drafts) expect(readFileSync(join(ANSWERS_DIR, d.file), "utf8")).toMatch(/^waiting_for: ".+"$/m);
+    expect(ANSWERS.length).toBe(files.length - drafts.length);
+    expect(answerBySlug("who-built-rocco")).toBeUndefined(); // no company name yet
+    expect(answerBySlug("rocco-kill-switch")?.buyer).toBe("agency");
     expect(new Set(ANSWERS.map((a) => a.slug)).size).toBe(ANSWERS.length);
   });
   it("parses front matter, the answer paragraph, steps, details and FAQ", () => {
@@ -64,7 +68,7 @@ describe("answer pages from Markdown", () => {
     expect(mustBeTrue(parseAnswer(md({ h1: "Something else?" }))!, "test-answer.md")).toContain("H1 must equal the question");
     expect(mustBeTrue(parseAnswer(md({ short: words(61) }))!, "test-answer.md")[0]).toMatch(/40-60 words \(is 61\)/);
     expect(mustBeTrue(parseAnswer(md({ short: words(39) }))!, "test-answer.md")[0]).toMatch(/is 39/);
-    expect(mustBeTrue(parseAnswer(md({ buyer: "everyone" }))!, "test-answer.md")).toContain("buyer must be brand, reseller, agency or vendor");
+    expect(mustBeTrue(parseAnswer(md({ buyer: "everyone" }))!, "test-answer.md")).toContain("buyer must be all, brand, reseller, agency or vendor");
     expect(mustBeTrue(parseAnswer(md())!, "other-name.md")).toContain("slug must match the file name");
   });
   it("only passing files from a folder are read as live", () => {

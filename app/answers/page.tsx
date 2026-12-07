@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/answers" },
 };
 
-const ORDER: Buyer[] = ["brand", "reseller", "agency", "vendor"];
+const ORDER: Buyer[] = ["all", "brand", "reseller", "agency", "vendor"];
 
 export default function Page() {
   return (

@@ -48,7 +48,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           { "@type": "FAQPage", "@id": `${url}#faq`, dateModified: a.updated, author: { "@id": `${SITE.url}/#veen` }, mainEntity: [{ "@type": "Question", name: a.q, acceptedAnswer: { "@type": "Answer", text: a.short } }, ...a.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } }))] },
           ...(a.steps ? [{ "@type": "HowTo", name: a.q, step: a.steps.map((s, i) => ({ "@type": "HowToStep", position: i + 1, text: s })) }] : []),
           { "@type": "Organization", "@id": `${SITE.url}/#org`, name: SITE.name, url: SITE.url, logo: `${SITE.url}/icon.svg` },
-          { "@type": "Person", "@id": `${SITE.url}/#veen`, name: a.author, worksFor: { "@id": `${SITE.url}/#org` } },
+          { "@type": "Person", "@id": `${SITE.url}/#veen`, name: a.author, description: "Seven years running Amazon seller accounts; builds Rocco.", worksFor: { "@id": `${SITE.url}/#org` } },
           { "@type": "WebPage", "@id": url, url, name: a.q, dateModified: a.updated, author: { "@id": `${SITE.url}/#veen` }, publisher: { "@id": `${SITE.url}/#org` }, about: BUYERS[a.buyer].label },
           { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Answers", item: `${SITE.url}/answers` }, { "@type": "ListItem", position: 2, name: a.q, item: url }] },
         ],

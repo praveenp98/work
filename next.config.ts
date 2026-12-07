@@ -42,6 +42,9 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/connect", destination: "/", permanent: true },
+      // Answer pages merged into the objections set (docs/OBJECTIONS.md, Dec 7).
+      { source: "/answers/why-am-i-losing-the-buy-box", destination: "/answers/why-did-i-lose-the-buy-box", permanent: true },
+      { source: "/answers/what-happens-to-amazon-ads-when-out-of-stock", destination: "/answers/pause-amazon-ads-out-of-stock", permanent: true },
       { source: "/setup", destination: "/", permanent: true },
       { source: "/tools", destination: "/free", permanent: true },
       { source: "/free/claude-vs-rocco", destination: "/free/ai-ad-advice-second-opinion", permanent: true },
