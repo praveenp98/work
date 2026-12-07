@@ -251,8 +251,11 @@ async function core(store: Store, from: string, text: string, now: Date, attachm
     }
     case "approve":
     case "undo": {
-      const brand = Object.keys(ws.brands)[0] ?? DEFAULT_BRAND;
-      const wanted = expandCodes(cmd.codes);
+      // "1": the batch Rocco offered in the morning text (its own account), if it was offered in the last 20 hours.
+      const offer = cmd.kind === "approve" && cmd.last ? ws.textOffer : undefined;
+      if (cmd.kind === "approve" && cmd.last && (!offer || now.getTime() - new Date(offer.at).getTime() > 20 * 3_600_000 || !offer.codes.length)) return bubbles(`Nothing is waiting for a "1" right now. Text “brief” for today's fixes, or approve them here: ${homeUrl(revealToken(ws))}`);
+      const brand = offer?.brand ?? Object.keys(ws.brands)[0] ?? DEFAULT_BRAND;
+      const wanted = offer ? offer.codes : expandCodes(cmd.codes);
       if (cmd.kind === "undo") {
         await queuePending(store, ws, { type: "undo", codes: wanted, brand, at: now.toISOString(), by: maskPhone(phone) });
         return bubbles(`Queued undo for ${wanted.join(", ")} ↩️ It's reversed in Amazon once your account is connected; details on your Rocco.`);

@@ -68,6 +68,7 @@ export default async function Page({ params }: { params: Promise<{ token: string
     <section className="dash">
       <h1 className="dash-h1">Change log</h1>
       <p className="muted">Every change in your Amazon: what changed, who approved it, and whether it worked when I checked a week later.</p>
+      <p className="fine">Download it all: <a href={`/api/w/log-export?t=${token}&format=csv`}>CSV</a> · <a href={`/api/w/log-export?t=${token}&format=pdf`}>PDF</a>{accounts.length > 1 && <> · one account (CSV): {accounts.map((a, i) => <span key={a.id}>{i ? ", " : ""}<a href={`/api/w/log-export?t=${token}&format=csv&account=${encodeURIComponent(a.id)}`}>{a.name}</a></span>)}</>}</p>
 
       {actions.length > 0 && (
         <p className="log-tally">

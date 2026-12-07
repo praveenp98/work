@@ -4,6 +4,14 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 7, 2026: Agent Policy, controls, modes, agency, brand/reseller/vendor, trust, billing, answer pages (built)
+- Shipped all 8 phases of docs/build-plan.md on branch `claude/compassionate-babbage-rmf5ud` (6 commits). Every Amazon write now goes through one gateway (stop, own-account check, approval, pause, listing compliance, price min/max, daily cap, logged with old/new values and a 7-day check).
+- New pages: /w/<token>/queue (all clients), /health (account health + brand defense), /vendor, client portal /c/…, client invite /i/…; change log export (CSV/PDF); "Reply 1 to approve"; answer pages now Markdown in content/answers with a "Must be true" publish gate.
+- Tests: 621 pass (was 593 before Phase 5). `next build` passes.
+- Not built / needs Praveen: see docs/build-plan.md section 12 (DataDoe self-ID + sync pause, Ask Veen, pricing decisions incl. starter plan / GBP / CAD / UPI / wire, Seller Performance switch in DataDoe, RESEND_API_KEY + EMAIL_FROM, objections doc).
+- DataDoe Agent Policy email drafted in Gmail (not sent).
+- Marketing cost this session: $0.
+
 ## Dec 7, 2026: build plan for Agent Policy, controls, modes and buyer-type features (plan only)
 - Read the repo and wrote `docs/build-plan.md`: what exists, what each of the 9 builds needs, order, and 11 open decisions (D1–D11). No feature code yet; waiting for Praveen's OK.
 - Found: Amazon writes go through 15 separate `runAction` call sites (no single gateway); the change log is keyed by account *name*; the kill switch is an env var (needs a redeploy); no per-account pause; no self-identification on DataDoe calls.

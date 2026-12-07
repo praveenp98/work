@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Answer pages read content/answers/*.md (lib/answers.ts): keep the files with every server bundle.
+  outputFileTracingIncludes: { "/**": ["./content/answers/**"] },
   // PostHog through rocco.works/ingest so ad blockers don't drop the funnel (lib/analytics.ts).
   skipTrailingSlashRedirect: true,
   // Server-only parsers for emailed reports: load from node_modules at runtime instead of bundling

@@ -1,7 +1,7 @@
 /** Understands what a teammate texted Rocco. Plain rules, no LLM needed. */
 export type Command =
   | { kind: "link"; code: string }
-  | { kind: "approve"; codes: string[] }
+  | { kind: "approve"; codes: string[]; /** "1": approve the batch Rocco last offered by text (ws.textOffer) */ last?: boolean }
   | { kind: "undo"; codes: string[] }
   | { kind: "made"; codes: string[] }
   | { kind: "brief" }
@@ -30,6 +30,7 @@ export function parseCommand(raw: string): Command {
   if (/^cancel( (my )?(trial|subscription|plan))?\s*[.!]?$/.test(lc)) return { kind: "cancel_sub" };
   if (/^(stop|unsubscribe|quit|end)\b/.test(lc)) return { kind: "stop" };
   if (/^(start|unstop|resume)\b/.test(lc)) return { kind: "start" };
+  if (/^1\s*[.!✅👍]?$/u.test(t)) return { kind: "approve", codes: [], last: true };
   const codes = codesIn(t);
   if (codes.length && /\b(undo|revert|roll ?back)\b/.test(lc)) return { kind: "undo", codes };
   if (codes.length && /\b(done|made|did it|applied|changed)\b/.test(lc)) return { kind: "made", codes };

@@ -68,3 +68,19 @@ export function uniqueAccountName(accounts: { id: string; name: string }[], id: 
   if (!taken.has(withCountry.toLowerCase())) return withCountry;
   for (let i = 2; ; i++) { const n = `${withCountry} ${i}`; if (!taken.has(n.toLowerCase())) return n; }
 }
+
+/**
+ * What a disconnect deletes: Rocco's cached copies of one account's Amazon data (daily numbers, products, ad groups,
+ * stock and Buy Box, health / vendor / brand data, tidy plans) plus its client portal link and report schedule.
+ * Other accounts are untouched; the change log stays.
+ */
+export function forgetAccountData(ws: Workspace, id: string): void {
+  const drop = <T,>(m: Record<string, T> | undefined) => { if (m) delete m[id]; };
+  drop(ws.amazon?.daily); drop(ws.amazon?.products); drop(ws.amazon?.adGroups);
+  drop(ws.reseller?.stock); drop(ws.reseller?.buybox); drop(ws.reseller?.rules); drop(ws.reseller?.repricer);
+  if (ws.reseller?.history) drop(ws.reseller.history as Record<string, unknown>);
+  drop(ws.extra); drop(ws.tidy); drop(ws.portals); drop(ws.clientReports);
+}
+
+/** How to take Rocco's access away at the source too (Amazon's own app authorisation, and DataDoe). */
+export const REVOKE_STEPS = "To also revoke access at the source: Seller Central → Settings → User Permissions → Manage Your Apps (and Amazon Ads → Settings → Manage API access) → remove DataDoe; or ask DataDoe to delete the connection.";

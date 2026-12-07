@@ -1,6 +1,6 @@
 # Build plan: Agent Policy, controls, modes, agency/brand/reseller/vendor, trust, billing, answer pages
 
-Written Dec 7, 2026, after reading the repo. **Status: waiting for Praveen's OK. No feature code written yet.**
+Written Dec 7, 2026, after reading the repo. **Status (Dec 7, end of day): Phases 1–8 built and pushed on `claude/compassionate-babbage-rmf5ud`, except what section 12 lists as not built or held. 621 tests pass; `next build` passes.**
 Order follows the brief: Agent Policy → Controls → Modes → Agency → Brand/Reseller/Vendor → Trust → Billing → Answer pages.
 
 ---
@@ -195,3 +195,17 @@ Work:
 | 6 Trust | Medium | Export + disconnect + data policy page |
 | 7 Billing | Small–medium once D4 is decided | The pricing fix yes |
 | 8 Answer pages | Medium | As features ship |
+
+## 12. What was built, and what wasn't (Dec 7)
+Built: every phase, as in CHANGELOG.md (2026-12-07). Not built as described, and why:
+- **Self-identification reaching Amazon (D1).** Rocco sends `User-Agent: Rocco/1.0 (automated agent)` and `x-rocco-agent` on every DataDoe call; whether DataDoe passes that on to Amazon is DataDoe's to confirm (email drafted: docs/DATADOE-AGENT-POLICY-EMAIL.md, not sent).
+- **Stopping DataDoe's own syncing (D2).** The global stop halts every Rocco read and write and deletes Rocco's export schedules; DataDoe's own sync of the seller's data can't be paused by API.
+- **Ask Veen (D3).** Held: a person answering sellers' questions reads as a service (hard rule 2). Needs Praveen's call.
+- **Pricing (D4).** Agency cliffs shown, prices unchanged; Hire Rocco + $49 extras is still far cheaper per account than Agency at 10 accounts. A starter plan, GBP/CAD prices, UPI (Razorpay) and wire need Praveen's decisions and new products (D5, D6). GST/VAT: Dodo is the merchant of record and handles it.
+- **Vendor chargebacks.** DataDoe's vendor data has no chargeback reason codes or dispute status: Rocco lists deductions with a dispute suggestion; it can't file disputes.
+- **Account health** needs Seller Performance switched on in DataDoe per account (it's off on Habit Nest).
+- **Per-product ACoS.** The profit table has ad spend per product but not ad-attributed sales, so Products shows per-product TACoS; ACoS stays account-level.
+- **Custom domains for client portals.** Portals live on rocco.works/c/…, agency-branded, no Rocco name.
+- **Weekly client emails** need `RESEND_API_KEY` and `EMAIL_FROM` in Vercel.
+- **Objections doc (D7).** Not available; the answer pages use the 47 existing answers, moved to Markdown.
+

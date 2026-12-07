@@ -415,7 +415,9 @@ export async function tellTeam(store: Store, ws: Workspace, r: SyncResult, now =
   const head = `☀️ ${r.account}: ${all.length} job${all.length === 1 ? "" : "s"} today, worth ~$${total}/mo.`;
   let L: string[];
   if (style === "approve" && rem?.approveByText && codes.length) {
-    L = [head, ...heads.map((h) => `• ${h.codes.join("+")}: ${h.title}`), `Reply YES ${codes.join(" ")} and I'll make ${codes.length === 1 ? "it" : "them"} in Amazon. All of today's work: ${teamUrl(ws)}`];
+    L = [head, ...heads.map((h) => `• ${h.codes.join("+")}: ${h.title}`), `Reply 1 to approve ${codes.length === 1 ? "it" : `all ${codes.length}`} and I'll make ${codes.length === 1 ? "it" : "them"} in Amazon (or YES ${codes[0]} to pick). All of today's work: ${teamUrl(ws)}`];
+    fresh.textOffer = { brand: r.account, codes, at: now.toISOString() };
+    await store.saveWorkspace(fresh);
   } else if (style === "top3") {
     L = [head, ...heads.slice(0, 3).map((h) => `• ${h.title}`), `Review and approve: ${teamUrl(ws)}`];
   } else {

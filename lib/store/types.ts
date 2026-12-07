@@ -199,6 +199,8 @@ export interface Workspace {
   manager?: Record<string, ManagerView>;
   /** How Rocco nudges the team after payment (dashboard card): cadence, channel, and whether fixes can be approved by text. */
   reminders?: { cadence: "daily" | "weekly" | "off"; weekday?: number; channel?: "imessage" | "whatsapp" | "slack"; approveByText: boolean; style?: "nudge" | "top3" | "approve"; setAt: string };
+  /** The batch the last morning text offered ("Reply 1 to approve"), per team: one account's codes (lib/datadoe-sync.ts). */
+  textOffer?: { brand: string; codes: string[]; at: string };
   /** First time the team saw today's work on the dashboard (approve-by-text unlocks after this). */
   seenJobsAt?: string;
   /** First time the Today page showed at least one job (PostHog first_job_shown is sent once, then this is set). */
