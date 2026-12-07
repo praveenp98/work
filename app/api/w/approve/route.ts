@@ -1,4 +1,5 @@
-import { asPerson } from "@/lib/amazon/approve";
+import { asPerson, personApproval } from "@/lib/amazon/approve";
+import { permit } from "@/lib/roles";
 import { NextResponse } from "next/server";
 import { isAdProposal, UPGRADE_ERROR } from "@/lib/plan-gate";
 import { can } from "@/lib/tier";
@@ -32,6 +33,7 @@ export async function POST(req: Request) {
   if (!store || !ws || !codes.length) return NextResponse.json({ ok: false }, { status: 400 });
   // Free audit: read-only, nothing is made or logged as made (hard rule 6).
   if (isAudit(ws)) return NextResponse.json({ ok: false, audit: true, error: AUDIT_READ_ONLY }, { status: 402 });
+  if (!b.cancel) { const no = await permit(ws, "approve"); if (no) return NextResponse.json({ ok: false, error: no }, { status: 403 }); } // proposers and viewers can't approve (lib/roles.ts)
   const brand = b.brand || Object.keys(ws.brands)[0] || "main";
   if (b.cancel) {
     await clearPending(store, ws, "apply", codes);
@@ -77,10 +79,11 @@ export async function POST(req: Request) {
       const note = `made by Rocco in Amazon${r.actionId ? ` (action ${r.actionId})` : ""}${r.paused ? `: paused ${r.paused} ad${r.paused === 1 ? "" : "s"}` : ""}${by}`;
       const g = byNote.get(note) ?? { codes: [], patch: {} };
       g.codes.push(r.code);
-      if (p.ids?.adIds || p.ids?.budgetRuleId) g.patch[r.code] = { ids: p.ids };
+      if (p.ids?.adIds || p.ids?.budgetRuleId || p.ids?.targetId) g.patch[r.code] = { ids: p.ids };
       byNote.set(note, g);
     }
-    for (const [note, g] of byNote) await applyChanges(store, ws, g.codes, { brand, note, patch: Object.keys(g.patch).length ? g.patch : undefined });
+    const who = (await personApproval(ws)) as { who: string };
+    for (const [note, g] of byNote) await applyChanges(store, ws, g.codes, { brand, note, patch: Object.keys(g.patch).length ? g.patch : undefined, meta: { accountId: account.id, proposedBy: "Rocco", approvedBy: who.who } });
     trackServer(ws.id, "changes_made", { made: out.filter((x) => x.status === "applied").length, failed: out.filter((x) => x.status === "failed").length });
     return NextResponse.json({ ok: true, direct: true, results: out, locked });
   }

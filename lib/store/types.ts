@@ -116,6 +116,12 @@ export interface Workspace {
   /** Autonomy ladder (lib/autopilot.ts): approve every move (default) / inside guardrails / fully autonomous. */
   autonomy?: "approve" | "guardrails" | "auto";
   autonomySetAt?: string;
+  /** Auto-approve rules per account (lib/controls.ts). Unset = derived from `autonomy` (old ladder). */
+  /** the private link alone can't approve or change anything; people sign in (lib/roles.ts) */
+  signInRequired?: boolean;
+  autoRules?: import("../controls").AutoRule[];
+  /** Pause / resume and rule changes, newest first (shown on the Log page). */
+  controlLog?: { at: string; by: string; what: string; accountId?: string; account?: string }[];
   /** Opt-in: undo a bid/budget change in Amazon when its one-week check says it made things worse (lib/undo.ts). */
   autoUndo?: boolean;
   /** One-tap restock: ship-from address per Amazon account, and the plans Rocco created (lib/restock.ts). */

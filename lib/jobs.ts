@@ -1,5 +1,6 @@
 import type { Proposal } from "./rules/types";
 import type { ManagerView, Snapshot } from "./store/types";
+import { capLine } from "./amazon/caps";
 
 /**
  * Today's work, the way an Amazon manager actually works: a few jobs, not 20 cards of single bid tweaks.
@@ -31,6 +32,19 @@ export interface Job {
   steps?: string;
   /** Manual jobs: why Rocco can't do this one for you (shown on the card). */
   manualWhy?: string;
+  /** Every job says why (the data behind it), the expected effect, and the cap applied (Build 2). */
+  explain?: JobExplain;
+}
+export interface JobExplain { why: string; effect: string; cap: string }
+
+/** Why / expected effect / cap for a job of proposals (pure; lib/jobs.test.ts checks every kind fills all three). */
+export function explainJob(kind: JobKind, ps: Proposal[], value: number): JobExplain {
+  const top = [...ps].sort((a, b) => b.valueMonthly - a.valueMonthly)[0];
+  const why = top ? `${top.reason}${ps.length > 1 ? ` (and ${ps.length - 1} more like it)` : ""}` : "From your latest Amazon reports.";
+  const dir = kind === "bids_up" || kind === "budget_up" || kind === "pacing" || kind === "daypart" || kind === "new_campaign" ? "more sales" : "less wasted spend";
+  const effect = value > 0 ? `~${$(value)}/mo ${dir} (estimate). Measured against the 7 days before, a week after it's made.` : `Brings these back to your target. Measured against the 7 days before, a week after it's made.`;
+  const cap = top ? capLine(top.kind) ?? "" : "";
+  return { why, effect, cap: `${cap.charAt(0).toUpperCase()}${cap.slice(1)}. Nothing changes until you approve (or an auto-approve rule you set matches).` };
 }
 
 const $ = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
@@ -132,10 +146,10 @@ export function buildJobs(proposals: Proposal[], o: { plan?: ManagerView | null;
       id: k, kind: k, icon: m.icon, mode: k === "stock_ads" && ps.every((p) => p.current === 0) ? "auto" : k === "placement" && !ps.every((p) => p.placementAdj && typeof p.current === "number" && typeof p.proposed === "number") ? "manual" : m.mode,
       title: k === "new_campaign" && ps.some((p) => p.matchType === "product") ? winnersTitle(ps) : k === "stock_ads" && ps.every((p) => p.current === 0) ? `Pause ads on ${s(ps.length, "out-of-stock product")}` : k === "daypart" && ps.some((p) => p.rule?.hours) ? `Day-and-hour schedule: more budget when you convert best (${s(ps.length, "campaign")})` : m.title(ps.length, value),
       summary: k === "new_campaign" && ps.some((p) => p.matchType === "product") ? "These already sell. Searches get their own exact campaign, competitor products their own product-targeting campaign, and I stop paying twice for them in the old ones." : k === "stock_ads" && ps.every((p) => p.current === 0) ? "Clicks can't turn into sales until stock lands. I pause its own product ads; Undo turns them back on." : m.summary(ps.length, value), value,
-      codes: sorted.map((p) => p.code), items: sorted.map((p) => ({ ...itemOf(p), picked: picked.has(p.code) })), why: pick?.why,
+      codes: sorted.map((p) => p.code), items: sorted.map((p) => ({ ...itemOf(p), picked: picked.has(p.code) })), why: pick?.why, explain: explainJob(k, ps, value),
       rank: pick ? pick.order : 100 + (RISK.includes(k) ? -50 : 0) - Math.min(value, 49_999) / 1000,
     });
   }
-  for (const j of sellerJobs(o)) jobs.push({ ...j, rank: 40 + RISK.indexOf(j.kind) });
+  for (const j of sellerJobs(o)) jobs.push({ ...j, explain: { why: j.summary, effect: j.value > 0 ? `~${$(j.value)}/mo at stake (estimate).` : "Keeps the product selling.", cap: "Steps for you, or one tap with approval: nothing changes in Amazon on its own." }, rank: 40 + RISK.indexOf(j.kind) });
   return jobs.sort((a, b) => a.rank - b.rank).map(({ rank: _rank, ...j }) => (j.mode === "manual" && MANUAL_WHY[j.kind] ? { ...j, manualWhy: MANUAL_WHY[j.kind] } : j));
 }

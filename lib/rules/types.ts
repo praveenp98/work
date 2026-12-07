@@ -56,7 +56,7 @@ export interface Proposal {
   before?: Metrics;
   undo: string;
   /** Amazon IDs when known (data pulled through the Ads API), so the change can be applied by Amazon's connector. */
-  ids?: { campaignId?: string; adGroupId?: string; keywordId?: string; /** ads Rocco paused (low stock), for undo */ adIds?: string[]; /** budget rule Rocco created and attached (daypart), for undo */ budgetRuleId?: string };
+  ids?: { campaignId?: string; adGroupId?: string; keywordId?: string; /** ads Rocco paused (low stock), for undo */ adIds?: string[]; /** budget rule Rocco created and attached (daypart), for undo */ budgetRuleId?: string; /** negative target Rocco created (for undo: AMAZON_ADS_TARGETS_REMOVE) */ targetId?: string };
   /** Bid moves as a % so the AI can apply them to the live bid. Placement moves: the change in points. */
   changePct?: number;
   /** Placement jobs: the campaign's current adjustments (%) before the change, so apply sends the full list and undo restores it. */

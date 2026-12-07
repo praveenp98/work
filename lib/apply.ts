@@ -1,7 +1,7 @@
 import { pauseSkuAds } from "./stock-ads";
 import { applyBudgetRule } from "./budget-rules";
 import { placementKey, placementList } from "./rules/placement";
-import { runAction, type ActionResult } from "./datadoe";
+import { runAction, waitForAction, type ActionResult } from "./datadoe";
 import { targetBody } from "./create-campaign";
 import type { Proposal } from "./rules/types";
 import { capCheck } from "./amazon/caps";
@@ -39,6 +39,17 @@ const item = (p: Proposal): { type: string; field: string; value: Record<string,
   }
   return null;
 };
+
+/** Every value of one key in a nested result, in order (e.g. the targetIds of a TARGETS_ADD batch). */
+export function allIds(x: unknown, key: string, out: string[] = []): string[] {
+  if (Array.isArray(x)) { for (const v of x) allIds(v, key, out); return out; }
+  if (!x || typeof x !== "object") return out;
+  for (const [k, v] of Object.entries(x as Record<string, unknown>)) {
+    if (k === key && (typeof v === "string" || typeof v === "number")) out.push(String(v));
+    else allIds(v, key, out);
+  }
+  return out;
+}
 
 export function planFor(p: Proposal): ActionPlan | null {
   const i = item(p);
@@ -119,6 +130,12 @@ export async function applyMany(accountId: string, ps: Proposal[], key: string):
       const previous = chunk.map((x) => ({ code: x.p.code, target: x.p.target, from: x.p.current ?? null, to: x.p.proposed ?? null }));
       const live = await runAction(accountId, type, details, { idempotencyKey: `${key}:${type}:${k}`, previous, code: chunk.map((x) => x.p.code).join(",") }).catch(err);
       for (const x of chunk) out.set(x.p.code, live.ok ? { code: x.p.code, status: "applied", actionId: live.id } : live.refused ? { code: x.p.code, status: "failed", reason: live.error ?? "Refused." } : liveFailure(x.p.code, live.error));
+      // Negatives: keep the IDs Amazon gave the new negative targets (same order as sent) so the change can be undone.
+      if (live.ok && live.id && type === "AMAZON_ADS_TARGETS_ADD" && !process.env.VITEST) {
+        const done = await waitForAction(live.id, 10).catch(() => null);
+        const ids = allIds(done?.result, "targetId");
+        if (ids.length === chunk.length) chunk.forEach((x, n) => { x.p.ids = { ...(x.p.ids ?? {}), targetId: ids[n] }; });
+      }
     }
   }
   return ps.map((p) => out.get(p.code)!);

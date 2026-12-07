@@ -12,7 +12,7 @@ import { rememberToken } from "./workspace";
  * Removing someone also resets the private link, so a copy of the old link stops working.
  */
 export type Role = "owner" | "member";
-export interface Member { email: string; role: "member"; addedAt: string; addedBy: string; joinedAt?: string; name?: string }
+export interface Member { email: string; role: "member"; addedAt: string; addedBy: string; joinedAt?: string; name?: string; /** what they may do (lib/roles.ts); missing = approver */ access?: "approver" | "proposer" | "viewer" }
 export interface Person { email: string; role: Role; name?: string; joined: boolean }
 
 export const MAX_MEMBERS = 25;

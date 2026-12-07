@@ -2295,3 +2295,19 @@ h1, h2, .display { font-family: var(--display); }
   .bs-lane b, .bs-share b { font-size: 24px; }
   .sch-bars { gap: 5px; }
 }
+
+/* Job card: why / expected effect / cap (Build 2) */
+.tw-explain { display: grid; gap: 4px; margin: 10px 0 0; font-size: 13px; }
+.tw-explain div { display: grid; grid-template-columns: 74px 1fr; gap: 8px; }
+.tw-explain dt { color: #6b6b6b; font-weight: 600; }
+.tw-explain dd { margin: 0; color: #2b2b2b; }
+
+/* Controls card (account page): pause per client, auto-approve rules */
+.ctl h3 { margin: 8px 0 0; font-size: 15px; }
+.ctl-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ctl-list li { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid var(--line); padding-top: 8px; }
+.ctl-form { display: grid; gap: 10px; border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+.ctl-form label { display: grid; gap: 4px; font-size: 14px; }
+.ctl-form fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 4px; }
+.ctl-chk { display: flex !important; align-items: center; gap: 6px; }
+.log-tally { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; margin: 8px 0; }

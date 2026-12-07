@@ -3,6 +3,12 @@
 Newest first. One short entry per shipped item (see docs/build-plan.md for the plan, docs/PROGRESS.md for the log).
 
 ## 2026-12-07
+- **Controls: auto-approve rules.** `lib/controls.ts` + `/api/w/rules` + Controls card on the account page: per account or all accounts, which kinds (negatives, bids, budgets, pacing, placement, out-of-stock ad pause), cuts only or raises within a size, a daily cap per rule; limits clamped to the hard caps. Listing, price, new-campaign and removal changes always need a person. Autopilot now runs on rules (the old autonomy ladder reads as equivalent rules); each change names the rule as approver.
+- **Controls: per-client pause.** `/api/w/pause`; the gateway refuses every write for a paused account; logged with who and when (control log on the change log page).
+- **Controls: every job says why, expected effect and cap** (job cards).
+- **Controls: undo.** Negatives are now undoable (Amazon's target ID is kept, removed with `AMAZON_ADS_TARGETS_REMOVE`); a "What can't be undone" list on the change log.
+- **Controls: 7-day measurement shown as Kept / Reversed / Inconclusive with $** on each change and as a tally.
+- **Roles (start of agency roles).** `lib/roles.ts`: owner, approver, proposer, viewer (existing members = approver); approve, undo, rules and pause need approver or owner; "sign-in required" option makes the bare link view-only.
 - **Agent Policy: one Amazon gateway.** Every DataDoe call goes through `runAction` / `call` / `ddFetch`, which run the gateway (`lib/amazon/gateway.ts`): stop check, own-account check, approval, per-account pause, listing changes need a person, 300 changes per account per day. Every live write is logged (`amazon_writes`: old + new values, approver, 7-day measure date). Test fails if another file posts to DataDoe's Actions endpoint.
 - **Agent Policy: global stop.** `amazon_stops` table + `/api/admin/stop`: halts reads and writes for one account, one organisation or everyone within 30 s on every server; deletes Rocco's recurring DataDoe exports in scope; cron skips stopped accounts.
 - **Agent Policy: self-identification.** Every DataDoe call sends `User-Agent: Rocco/1.0 (automated agent; +https://rocco.works/agent)` and `x-rocco-agent` (pending DataDoe's confirmation of how it reaches Amazon). New /agent page.

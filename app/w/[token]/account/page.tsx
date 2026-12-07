@@ -12,6 +12,9 @@ import { AgencyName } from "@/components/dash/AgencyName";
 import { getStore } from "@/lib/store";
 import { actor, displayName, peopleOf, roleOf } from "@/lib/team";
 import { loadWorkspace } from "@/lib/workspace";
+import { ControlsCard } from "@/components/dash/ControlsCard";
+import { ruleActivity, rulesOf } from "@/lib/controls";
+import { allows, personRole } from "@/lib/roles";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Account · Rocco", robots: { index: false, follow: false } };
@@ -32,6 +35,9 @@ export default async function Page({ params }: { params: Promise<{ token: string
   const cancelled = /cancel/i.test(ws.subStatus ?? "");
   const agency = tierOf(ws) === "agency";
   const slots = slotState(ws);
+  const rules = rulesOf(ws);
+  const activity = ruleActivity(await store.listActions(ws.id), rules);
+  const canEdit = allows(me ? personRole(ws, me.email) ?? "link" : "link", "approve", !!ws.signInRequired);
   const addLinks = agency ? [5, 10, 25].map((n) => ({ n, url: agencyAddUrl(ws, n) })).filter((l): l is { n: number; url: string } => !!l.url) : [];
   return (
     <section className="ps-page acc">
@@ -71,6 +77,8 @@ export default async function Page({ params }: { params: Promise<{ token: string
         )}
         <Link className="btn ghost small" href={`/w/${token}#settings`}>Team, accounts, goals &amp; messages →</Link>
       </div>
+
+      {access !== "none" && access !== "audit" && <ControlsCard token={token} accounts={accounts.map((a) => ({ id: a.id, name: a.name, pausedAt: a.pausedAt, pausedBy: a.pausedBy }))} rules={rules} activity={activity} canEdit={canEdit} />}
 
       <div className="acc-card">
         <h2>Help</h2>

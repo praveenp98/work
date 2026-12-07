@@ -126,7 +126,7 @@ export async function latestRuns(store: Store, ws: Workspace, brand: string): Pr
 }
 
 /** Record approved proposals as applied changes with a follow-up date. */
-export async function applyChanges(store: Store, ws: Workspace, codes: string[], opts: { runId?: string; brand?: string; note?: string; freeLimit?: number; patch?: Record<string, Partial<Proposal>> } = {}) {
+export async function applyChanges(store: Store, ws: Workspace, codes: string[], opts: { runId?: string; brand?: string; note?: string; freeLimit?: number; patch?: Record<string, Partial<Proposal>>; /** account id, who proposed, who approved (person or rule) */ meta?: Pick<Action, "accountId" | "proposedBy" | "approvedBy" | "ruleId"> } = {}) {
   // Free audit teams are read-only (lib/free-audit.ts): nothing is ever logged as made for them.
   if (isAudit(ws)) throw new Error("This is a free audit, so it's read-only. Hire Rocco to make changes.");
   const brand = opts.brand || DEFAULT_BRAND;
@@ -151,6 +151,10 @@ export async function applyChanges(store: Store, ws: Workspace, codes: string[],
         appliedAt: new Date(now).toISOString(),
         followUpAt: new Date(now + (p.kind === "harvest" ? 14 : 7) * DAY).toISOString(),
         status: "applied", note: opts.note,
+        accountId: opts.meta?.accountId ?? ws.amazon?.accounts?.find((a) => a.name === run.brand)?.id,
+        proposedBy: opts.meta?.proposedBy ?? "Rocco",
+        ...(opts.meta?.approvedBy ? { approvedBy: opts.meta.approvedBy } : {}),
+        ...(opts.meta?.ruleId ? { ruleId: opts.meta.ruleId } : {}),
       });
     }
   }

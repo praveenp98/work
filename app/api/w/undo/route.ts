@@ -1,4 +1,5 @@
 import { asUndo } from "@/lib/amazon/approve";
+import { permit } from "@/lib/roles";
 import { NextResponse } from "next/server";
 import { hasAccess } from "@/lib/access";
 import { datadoeOn } from "@/lib/datadoe";
@@ -18,6 +19,7 @@ export async function POST(req: Request) {
   const ws = store && b.t ? await loadWorkspace(store, b.t) : null;
   if (!store || !ws || !b.id) return NextResponse.json({ ok: false }, { status: 400 });
   if (!hasAccess(ws)) return NextResponse.json({ ok: false, error: "Hire Rocco to make changes in Amazon." }, { status: 402 });
+  { const no = await permit(ws, "approve"); if (no) return NextResponse.json({ ok: false, error: no }, { status: 403 }); } // roles (lib/roles.ts)
   if (!datadoeOn()) return NextResponse.json({ ok: false, error: "Connect Amazon first." }, { status: 400 });
   const a = (await store.listActions(ws.id, {})).find((x) => x.id === b.id);
   if (!a) return NextResponse.json({ ok: false, error: "I can't find that change." }, { status: 404 });
