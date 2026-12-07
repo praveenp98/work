@@ -207,5 +207,5 @@ Built: every phase, as in CHANGELOG.md (2026-12-07). Not built as described, and
 - **Per-product ACoS.** The profit table has ad spend per product but not ad-attributed sales, so Products shows per-product TACoS; ACoS stays account-level.
 - **Custom domains for client portals.** Portals live on rocco.works/c/…, agency-branded, no Rocco name.
 - **Weekly client emails** need `RESEND_API_KEY` and `EMAIL_FROM` in Vercel.
-- **Objections doc (D7).** Not available; the answer pages use the 47 existing answers, moved to Markdown.
+- **Objections doc (D7).** Received later on Dec 7 (docs/OBJECTIONS.md). 42 answer pages written; 25 live, 17 drafts waiting on their "Must be true" (list in docs/PROGRESS.md). Versus pages not built yet.
 

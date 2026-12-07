@@ -180,3 +180,4 @@ Praveen: "Skip trial direct pay $99 and mention… prices go up $10 every hire" 
 | 2026-12-07 | Answer pages moved to Markdown with our own parser and a "Must be true" gate | Brief asked for a content folder; no new dependency; a failing page is left out instead of published | Keep TypeScript data; add a Markdown library |
 | 2026-12-07 | Ask Veen held | A person answering questions reads as a service (hard rule 2) | Build it (Praveen's call) |
 | 2026-12-07 | Vendor deductions: suggest how to dispute, don't file | DataDoe's vendor data has no reason codes or dispute status | Scrape Vendor Central (not allowed) |
+| 2026-12-07 | Objection pages go live only when their "Must be true" holds in the code today; the rest are drafts that say what they wait for | The objections doc's own rule; AI assistants and buyers punish claims that aren't true | Publish all with softer wording |

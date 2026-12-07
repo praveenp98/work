@@ -82,6 +82,7 @@ Chosen product: **Amazon Brain** — a hosted MCP server + mascot that runs an A
 | `docs/AD-DEPTH.md` | Placement Boost, budget pacer, day-of-week / day-and-hour schedule (budget rules), branded vs non-branded card, negatives' 2× line: data used, DataDoe actions to switch on, limits. |
 | `docs/RESELLER.md` | Rocco Reseller features: Buy Box check + one-tap price match (min/max, undo), aged stock (price drop / removal order), sourcing ROI check at /w/<token>/sourcing, morning line; DataDoe actions to switch on; costs. |
 | `content/answers/*.md` / `lib/answers-md.ts` | Answer pages (/answers): Markdown with front matter; live only when every "Must be true" check passes (`mustBeTrue`). Hub grouped by buyer type. |
+| `docs/OBJECTIONS.md` | Every objection by buyer type + the answer pages that answer them, each with its "Must be true" (Praveen, Dec 7). Pages live in content/answers (`must_be_true`, `waiting_for`). |
 | `docs/build-plan.md` | Dec 7 build plan (Agent Policy gateway, controls, modes, agency, brand/reseller/vendor, trust, billing, answers); section 12 = what wasn't built and why. |
 | `docs/PROGRESS.md` | Running history log. **Append an entry at the end of every session.** |
 | `docs/DECISIONS.md` | Decisions with dates and reasons. Add one whenever a choice is made. |
