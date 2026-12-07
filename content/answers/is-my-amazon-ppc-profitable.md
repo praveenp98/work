@@ -7,6 +7,7 @@ updated: 2026-12-07
 author: Veen
 must_be_true: "COGS input and profit view"
 published: true
+versus: amazon-ads-agent
 source: docs/OBJECTIONS.md
 ---
 

@@ -8,6 +8,7 @@ author: Veen
 must_be_true: "Auto-approve limits; WhatsApp and iMessage alerts"
 waiting_for: "WhatsApp and iMessage alerts live (LoopMessage keys)"
 published: false
+versus: amazon-ppc-va
 source: docs/OBJECTIONS.md
 ---
 

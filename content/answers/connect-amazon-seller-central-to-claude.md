@@ -7,6 +7,7 @@ updated: 2026-11-17
 ask: "how did my sales do last week?"
 author: Veen
 published: true
+versus: datadoe-claude
 ---
 
 # How do I connect Amazon Seller Central to Claude?

@@ -7,6 +7,7 @@ updated: 2026-12-07
 author: Veen
 must_be_true: "Clear coverage list"
 published: true
+versus: perpetua
 source: docs/OBJECTIONS.md
 ---
 

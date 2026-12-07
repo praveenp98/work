@@ -7,6 +7,7 @@ updated: 2026-12-07
 author: Veen
 must_be_true: "White-label PDFs and portal; no Rocco branding in client view"
 published: true
+versus: dr-ppc
 source: docs/OBJECTIONS.md
 ---
 

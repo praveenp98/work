@@ -4,6 +4,14 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 7, 2026: versus pages (objections doc, last table)
+- New /compare pages: amazon-ads-agent, datadoe-claude, amazon-ppc-autopilot, amazon-ppc-va, pacvue. Each states who should pick the other option, with a sourced price (checked Dec 7 via web search: Ads Agent is a closed beta with no published price; Pacvue quote-only, ~$500/mo or ~3% of spend estimates; m19 Autopilot EUR 49/mo, Daniks.AI Lite $49/mo; PPC VA $1,000-1,700/mo).
+- Already existed and kept at their URLs: dr-ppc, claude, chatgpt, helium-10-ads, teikametrics, perpetua, amazon-ppc-agency. The doc's /compare/rocco-vs-<slug> paths 301 to them; /answers/chatgpt-for-amazon-ppc 301s to /compare/chatgpt.
+- Left out on purpose: "Veen on call" on the agency page (Ask Veen is held, hard rule 2); "autopilots hide decisions" reworded so we don't claim what a competitor lacks.
+- Answers now link their versus page (`versus:` front matter, 11 answers). 623 tests pass; build OK.
+- Next: flip draft answers as their conditions come true; re-check competitor prices before quoting them in outreach.
+- Marketing cost this session: $0.
+
 ## Dec 7, 2026: objection answer pages (from Praveen's objections doc)
 - Saved the doc as docs/OBJECTIONS.md. Wrote all 42 Part 2 answer pages in content/answers/. Each page carries its "Must be true"; a page is live only if that holds in the code today.
 - Live (25): can-ai-tools-get-amazon-account-suspended, does-rocco-need-approval, undo-rocco-changes, rocco-results, rocco-free-trial, what-if-rocco-shuts-down, white-label-amazon-ppc-ai, manage-multiple-amazon-ad-accounts, amazon-ppc-approval-workflow, rocco-kill-switch, custom-ppc-strategy-per-client, approval-fatigue, rocco-vs-agency-tools, connect-client-amazon-account, is-my-amazon-ppc-profitable, amazon-ppc-autopilot-wasted-money, amazon-ppc-small-budget, pause-amazon-ads-out-of-stock, amazon-brand-defense, rocco-for-amazon-resellers, why-did-i-lose-the-buy-box, amazon-aged-inventory-what-to-liquidate, rocco-and-repricers, should-wholesale-sellers-run-amazon-ads, rocco-reseller-pricing.

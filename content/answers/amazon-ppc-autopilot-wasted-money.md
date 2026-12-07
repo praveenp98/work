@@ -7,6 +7,7 @@ updated: 2026-12-07
 author: Veen
 must_be_true: "Reason shown on every job"
 published: true
+versus: amazon-ppc-autopilot
 source: docs/OBJECTIONS.md
 ---
 

@@ -7,6 +7,7 @@ updated: 2026-11-17
 ask: "which search terms are wasting money?"
 author: Veen
 published: true
+versus: datadoe-claude
 ---
 
 # How do I connect Amazon Ads to Claude or ChatGPT?

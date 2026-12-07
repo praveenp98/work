@@ -7,6 +7,7 @@ import { PRICE } from "@/lib/pricing";
 import { JsonLd } from "@/components/JsonLd";
 import { RoccoHead } from "@/components/Rocco";
 import { ANSWERS, BUYERS, answerBySlug } from "@/lib/answers";
+import { VERSUS } from "@/lib/answers-md";
 import { SITE } from "@/lib/site";
 
 export const dynamicParams = false;
@@ -41,6 +42,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
       </div>
       <h2>More questions</h2>
       <dl className="answer-faq">{a.faq.map((f) => <div key={f.q}><dt>{f.q}</dt><dd>{f.a}</dd></div>)}</dl>
+      {a.versus && <p className="answer-vs">Comparing options? <Link href={`/compare/${a.versus}`}>Rocco vs {VERSUS[a.versus]}</Link>, including who should pick {VERSUS[a.versus].replace(/^an? /, "")} instead.</p>}
       {related.length > 0 && (<><h2>Related</h2><ul className="answer-related">{related.map((r) => <li key={r.slug}><Link href={`/answers/${r.slug}`}>{r.q}</Link></li>)}</ul></>)}
       <JsonLd data={{
         "@context": "https://schema.org",

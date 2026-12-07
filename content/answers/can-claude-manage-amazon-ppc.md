@@ -7,6 +7,7 @@ updated: 2026-11-25
 ask: "what would you change in my ads today, and why?"
 author: Veen
 published: true
+versus: claude
 ---
 
 # Can Claude (or ChatGPT) manage my Amazon PPC?

@@ -7,6 +7,7 @@ updated: 2026-12-07
 author: Veen
 must_be_true: "Measurement job live; public anonymised results once available"
 published: true
+versus: amazon-ppc-agency
 source: docs/OBJECTIONS.md
 ---
 

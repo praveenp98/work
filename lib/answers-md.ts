@@ -11,6 +11,7 @@
  *   ask: "what to text Rocco about this"            (optional)
  *   author: Veen
  *   published: true                                  (false = drafted, never served)
+ *   versus: compare-slug                             (optional: links /compare/<slug>; must be a real comparison)
  *   must_be_true / waiting_for: "..."                (objection pages, docs/OBJECTIONS.md: what has to be true to publish)
  *   ---
  *   # The question (must equal `question`)
@@ -24,6 +25,11 @@
  * A page is live only when every "Must be true" check passes (mustBeTrue); otherwise it is left out of the site,
  * the sitemap and llms.txt, and lib/answers.test.ts names the file and the failed check.
  */
+import { COMPETITORS } from "./compare";
+
+/** Every /compare/<slug> page: the hand-built ones plus lib/compare.ts. */
+export const VERSUS: Record<string, string> = { claude: "Claude", chatgpt: "ChatGPT", "dr-ppc": "Dr. PPC", ...Object.fromEntries(COMPETITORS.map((c) => [c.slug, c.name.replace(/ \(.*\)$/, "")])) };
+
 export type Buyer = "all" | "brand" | "reseller" | "agency" | "vendor";
 export const BUYERS: Record<Buyer, { label: string; blurb: string }> = {
   all: { label: "Every buyer", blurb: "Trust, control, data and price: what everyone asks first." },
@@ -46,6 +52,7 @@ export interface Answer {
   updated: string;
   author: string;
   published: boolean;
+  versus?: string;
 }
 
 /** Front matter: `key: value` lines; values may be "double-quoted" (JSON string rules) or bare. */
@@ -98,7 +105,7 @@ export function parseAnswer(src: string): (Answer & { h1: string }) | null {
   const s = (k: string) => (typeof d[k] === "string" ? (d[k] as string) : "");
   return {
     slug: s("slug"), q: s("question"), short, ...(steps.length ? { steps } : {}), details, faq, ask: s("ask"),
-    topic: s("topic"), buyer: s("buyer") as Buyer, updated: s("updated"), author: s("author") || "Veen", published: d.published === true, h1,
+    topic: s("topic"), buyer: s("buyer") as Buyer, updated: s("updated"), author: s("author") || "Veen", published: d.published === true, ...(s("versus") ? { versus: s("versus") } : {}), h1,
   };
 }
 
@@ -114,6 +121,7 @@ export function mustBeTrue(a: Answer & { h1: string }, file: string, now = new D
   if (n < 40 || n > 60) bad.push(`first paragraph must be 40-60 words (is ${n})`);
   if (!(a.buyer in BUYERS)) bad.push("buyer must be all, brand, reseller, agency or vendor");
   if (!a.topic) bad.push("topic is required");
+  if (a.versus && !(a.versus in VERSUS)) bad.push(`versus must be a comparison page (${a.versus} isn't)`);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(a.updated) || Number.isNaN(Date.parse(a.updated)) || Date.parse(a.updated) > now.getTime() + 86_400_000) bad.push("updated must be a real date, not in the future");
   if (!a.faq.length || a.faq.some((f) => !f.q.endsWith("?") || !f.a)) bad.push("at least one FAQ, each a question with an answer");
   return bad;

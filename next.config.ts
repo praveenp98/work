@@ -43,6 +43,10 @@ const nextConfig: NextConfig = {
     return [
       { source: "/connect", destination: "/", permanent: true },
       // Answer pages merged into the objections set (docs/OBJECTIONS.md, Dec 7).
+      { source: "/compare/rocco-vs-amazon-agency", destination: "/compare/amazon-ppc-agency", permanent: true },
+      { source: "/compare/rocco-vs-helium-10", destination: "/compare/helium-10-ads", permanent: true },
+      { source: "/compare/rocco-vs-:slug", destination: "/compare/:slug", permanent: true },
+      { source: "/answers/chatgpt-for-amazon-ppc", destination: "/compare/chatgpt", permanent: true },
       { source: "/answers/why-am-i-losing-the-buy-box", destination: "/answers/why-did-i-lose-the-buy-box", permanent: true },
       { source: "/answers/what-happens-to-amazon-ads-when-out-of-stock", destination: "/answers/pause-amazon-ads-out-of-stock", permanent: true },
       { source: "/setup", destination: "/", permanent: true },

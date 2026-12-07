@@ -136,3 +136,24 @@ describe("disconnect", () => {
     expect(ws.portals).toEqual({});
   });
 });
+
+describe("versus pages (docs/OBJECTIONS.md)", () => {
+  it("every versus page in the doc exists and says who should pick the other option", async () => {
+    const { COMPETITORS, competitor } = await import("./compare");
+    for (const s of ["amazon-ads-agent", "datadoe-claude", "amazon-ppc-autopilot", "amazon-ppc-va", "pacvue", "amazon-ppc-agency", "perpetua"]) {
+      const c = competitor(s);
+      expect(c, s).toBeDefined();
+      expect(c!.pickThem.length).toBeGreaterThan(0);
+      expect(c!.source.length).toBeGreaterThan(10);
+    }
+    expect(competitor("amazon-ppc-autopilot")!.pickThem.join(" ")).toMatch(/under \$1,000/);
+    expect(new Set(COMPETITORS.map((c) => c.slug)).size).toBe(COMPETITORS.length);
+  });
+  it("an answer's versus link must point at a real comparison", () => {
+    const withVs = (v: string) => md().replace("published: true", `published: true\nversus: ${v}`);
+    expect(parseAnswer(withVs("pacvue"))!.versus).toBe("pacvue");
+    expect(mustBeTrue(parseAnswer(withVs("pacvue"))!, "test-answer.md")).toEqual([]);
+    expect(mustBeTrue(parseAnswer(withVs("nope"))!, "test-answer.md")[0]).toMatch(/versus must be a comparison page/);
+    expect(answerBySlug("amazon-ppc-small-budget")?.versus).toBe("amazon-ppc-autopilot");
+  });
+});

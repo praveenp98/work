@@ -7,6 +7,7 @@ updated: 2026-11-25
 ask: "which search terms are wasting money?"
 author: Veen
 published: true
+versus: chatgpt
 ---
 
 # Can ChatGPT read my Amazon search term report?
