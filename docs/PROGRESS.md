@@ -4,6 +4,13 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 7, 2026: build plan for Agent Policy, controls, modes and buyer-type features (plan only)
+- Read the repo and wrote `docs/build-plan.md`: what exists, what each of the 9 builds needs, order, and 11 open decisions (D1–D11). No feature code yet; waiting for Praveen's OK.
+- Found: Amazon writes go through 15 separate `runAction` call sites (no single gateway); the change log is keyed by account *name*; the kill switch is an env var (needs a redeploy); no per-account pause; no self-identification on DataDoe calls.
+- Pricing bug found: 10 accounts on Hire Rocco + extras = $62/account/mo vs $179 on Agency monthly; and 24 agency accounts cost more in total than 25. Options in the plan (section 8).
+- Blockers for Praveen: DataDoe agent-identification + schedule pause (D1, D2), Ask Veen vs hard rule 2 (D3), pricing (D4), UPI/wire/GST (D5, D6), objections doc link (D7), PDF + email libraries (D8), DataDoe vendor/account-health data (D9, D10), scope before Dec 16 (D11).
+- Marketing cost this session: $0.
+
 ## Dec 7, 2026: connect-first onboarding + image studio on Gemini
 - **Every CTA is now "Connect your Amazon · free"** (home hero/bottom/sticky/stage, /pricing chooser, /reseller, /agency, answers, preview, partner pages). Each starts the free first look with the plan the visitor picked (annual/monthly/reseller/agency + seats) remembered on `ws.audit.plan`; `hireUrl()` uses it, so the paywall at the first approval opens the right checkout. A DataDoe line sits under each CTA ("Secure connection through DataDoe, an Amazon-approved data partner"). Home shows "1 Connect · 2 See everything · 3 Pay when you approve the first change".
 - **The first look loads everything:** change history import (was paid only), Rocco's plan/brief (refreshManager now runs for audit), Products & profit, analytics charts, the client report, the log's history. All writes still answer 402 and open checkout (Products studio writes included; read ops listing/missing/launch_plan allowed).
