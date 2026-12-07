@@ -11,6 +11,9 @@ import { buildBrief, runAnalysis } from "./workspace";
 import { runAdDepth } from "./ad-depth";
 import { parseAdjustments } from "./rules/placement";
 import Papa from "papaparse";
+import { accountIdsOf, doeHeaders } from "./datadoe";
+import { currentGuard } from "./amazon/guard";
+import { assertAmazonOpen } from "./amazon/stops";
 
 /**
  * The daily pull (direct Amazon connection through DataDoe). For each connected account: export the DataDoe tables
@@ -19,7 +22,7 @@ import Papa from "papaparse";
  * One export per report covers a whole group of accounts: 2 DataDoe AI Tokens per export at any size (docs/COSTS.md). Read-only.
  */
 const BASE = (process.env.DATADOE_API_URL || "https://api.datadoe.com/api/v1").replace(/\/$/, "");
-const H = (body?: unknown) => ({ "datadoe-api-key": process.env.DATADOE_API_KEY ?? "", ...(body ? { "content-type": "application/json" } : {}) }); // no content-type on bodiless calls: DataDoe rejects a JSON DELETE with no body
+const H = (body?: unknown) => doeHeaders(!!body); // no content-type on bodiless calls: DataDoe rejects a JSON DELETE with no body
 
 type Shape = "daily" | "sum_by_asin" | "latest_by_sku" | "sum_by_campaign" | "profit_by_asin" | "placement";
 /** optional: a table the account may not have switched on (placements): missing table or no rows is not an error. */
@@ -83,6 +86,8 @@ async function j<T>(path: string, init: RequestInit = {}): Promise<T> {
  * with growing, jittered delays, so 100 accounts pulling at once slow down instead of failing.
  */
 export async function ddFetch(url: string, init: RequestInit = {}, tries = 6): Promise<Response> {
+  // Global stop (lib/amazon/stops.ts): exports for a stopped organisation or account never start.
+  await assertAmazonOpen({ workspaceId: currentGuard()?.workspaceId, accountIds: accountIdsOf(url, init.body) });
   for (let i = 0; ; i++) {
     const res = await fetch(url, { ...init, headers: { ...H(init.body), ...(init.headers ?? {}) }, cache: "no-store", redirect: "follow" });
     if (res.status !== 429 || i >= tries - 1) return res;

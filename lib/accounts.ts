@@ -54,3 +54,17 @@ export function slotState(ws: Workspace, now = new Date()) {
   const nextFree = held.map((r) => new Date(new Date(r.removedAt).getTime() + SWAP_COOLDOWN_DAYS * DAY)).sort((a, b) => a.getTime() - b.getTime())[0];
   return { connected, held: held.length, used, limit, canAdd: used < limit, nextFree: nextFree?.toISOString() };
 }
+
+/**
+ * Each connected account gets a name no other account in the team has. Jobs, settings and the change log are keyed by
+ * this name, so two accounts called "Habit Nest" (US and UK) would otherwise share one log: a cross-account leak.
+ * The second gets its marketplace added ("Habit Nest (GB)"), then a number if that's taken too.
+ */
+export function uniqueAccountName(accounts: { id: string; name: string }[], id: string, name: string, country: string): string {
+  const taken = new Set(accounts.filter((a) => a.id !== id).map((a) => a.name.toLowerCase()));
+  const base = (name || "Amazon account").trim().slice(0, 70);
+  if (!taken.has(base.toLowerCase())) return base;
+  const withCountry = `${base} (${country})`;
+  if (!taken.has(withCountry.toLowerCase())) return withCountry;
+  for (let i = 2; ; i++) { const n = `${withCountry} ${i}`; if (!taken.has(n.toLowerCase())) return n; }
+}

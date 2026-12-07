@@ -1,3 +1,4 @@
+import { approved } from "./test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildTidy, familyName, humanPart, isReadable, shortProduct } from "./rules/tidy";
 import { applyTidy, undoTidy } from "./tidy-apply";
@@ -62,7 +63,7 @@ describe("tidy: apply in Amazon and undo", () => {
       { id: "1", oldName: "a_1", newName: "SP | Journal | Exact", product: "Journal", targeting: "Exact" as const, state: "ENABLED", rename: true, portfolio: "Journal", spend: 1, sales: 2 },
       { id: "2", oldName: "b_2", newName: "SP | Journal | Auto", product: "Journal", targeting: "Auto" as const, state: "ENABLED", rename: true, portfolio: "Journal", issue: "idle" as const, spend: 0, sales: 0 },
     ] };
-    const done = await applyTidy("acct", plan, { rename: true, portfolios: true, pauseIdle: true }, "k");
+    const done = await approved(["acct"], () => applyTidy("acct", plan, { rename: true, portfolios: true, pauseIdle: true }, "k"));
     expect(done.errors).toEqual([]);
     expect(done.renamed).toEqual([{ id: "1", from: "a_1", to: "SP | Journal | Exact" }, { id: "2", from: "b_2", to: "SP | Journal | Auto" }]);
     expect(done.portfolios).toEqual([{ name: "Journal", id: "PF1", campaigns: ["1", "2"] }]);
@@ -72,7 +73,7 @@ describe("tidy: apply in Amazon and undo", () => {
     expect(live.some((l) => l.startsWith("AMAZON_ADS_PORTFOLIOS_ADD"))).toBe(true);
     expect(sent.filter((s) => s.dry).length).toBe(sent.filter((s) => !s.dry).length); // every live call was dry-run first
     sent.length = 0;
-    expect(await undoTidy("acct", done, "k")).toEqual([]);
+    expect(await approved(["acct"], () => undoTidy("acct", done, "k"))).toEqual([]);
     expect(JSON.stringify(sent.filter((s) => !s.dry)[0].details)).toContain("\"name\":\"a_1\"");
     expect(JSON.stringify(sent.filter((s) => !s.dry)[1].details)).toContain("\"state\":\"ENABLED\"");
   });

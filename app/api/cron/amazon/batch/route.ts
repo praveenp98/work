@@ -7,6 +7,7 @@ import { getStore } from "@/lib/store";
 import { autopilotLine, runAutopilot } from "@/lib/autopilot";
 import { scheduledPullOk } from "@/lib/free-audit";
 import { morningBuyBox } from "@/lib/reseller-amazon";
+import { activeStops, stoppedFor } from "@/lib/amazon/stops";
 
 /** One batch of the daily pull (≤ 10 accounts sharing one export per report), started by /api/cron/amazon. Answers at once, works after the response. */
 export const dynamic = "force-dynamic";
@@ -21,7 +22,9 @@ export async function POST(req: Request) {
   const jobs0 = (b.jobs ?? []).slice(0, 10);
   // Checked again here (not only in the dispatcher): a team that isn't paying (free audit, lapsed) never gets a scheduled pull.
   const ok = store ? await Promise.all(jobs0.map(async (j) => { const ws = await store.getWorkspaceById(j.wsId).catch(() => null); return !!ws && scheduledPullOk(ws); })) : [];
-  const jobs = jobs0.filter((_, i) => ok[i]);
+  // Agent Policy stop: stopped organisations/accounts are left out before any export starts (lib/amazon/stops.ts).
+  const stops = await activeStops(store);
+  const jobs = jobs0.filter((j, i) => ok[i] && !stoppedFor(stops, { workspaceId: j.wsId, accountIds: [j.id] }));
   if (!store || !jobs.length) return NextResponse.json({ ok: false }, { status: 400 });
   after(async () => {
     await new Promise((r) => setTimeout(r, Math.min(Math.max(b.delaySec ?? 0, 0), 60) * 1000));

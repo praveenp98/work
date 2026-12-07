@@ -6,7 +6,8 @@ import { hasAccess, isAudit } from "./access";
 import { askRocco, brainOn } from "./brain";
 import { historyFor, historyText } from "./history";
 import { currencyOf, localize, type Currency } from "./currency";
-import { accountMemory, applyTuning, memoryText, tuning, type Priors } from "./memory";
+import { accountMemory, applyTuning, forAccount, memoryText, tuning, type Priors } from "./memory";
+import { savingsOf } from "./savings";
 import { ASK_SYSTEM, MANAGER_SYSTEM, MANAGER_VERSION } from "./prompts/manager";
 import type { Proposal } from "./rules/types";
 import type { ManagerView, Store, Workspace } from "./store/types";
@@ -122,11 +123,14 @@ export async function refreshManager(store: Store, wsId: string, o: { priors?: P
   const ws = await store.getWorkspaceById(wsId);
   if (!ws || !brainOn() || (!hasAccess(ws) && !isAudit(ws))) return 0;
   const [brief, actions] = await Promise.all([buildBrief(store, ws), store.listActions(ws.id, { limit: 500 })]);
-  const mem = accountMemory(actions, ws.skips);
-  const tune = tuning(mem, ws.skips);
-  const memory = memoryText(mem, tune, o.priors);
   const updates: Record<string, ManagerView> = {};
+  const n = Math.max(ws.amazon?.accounts?.length ?? 0, brief.perBrand.length);
   for (const b of brief.perBrand.filter((x) => x.open.length).slice(0, 5)) {
+    // This account's own changes and skips only: one client's history never reaches another client's prompt.
+    const skips = forAccount(ws.skips, b.brand, n);
+    const mem = accountMemory(forAccount(actions, b.brand, n), skips);
+    const tune = tuning(mem, skips);
+    const memory = memoryText(mem, tune, o.priors);
     const { shown } = applyTuning(b.open, tune);
     if (!shown.length || (!o.force && ws.manager?.[b.brand]?.basis === basisOf(shown))) continue;
     const view = await curate({ cur: currencyOf(ws.amazon?.accounts?.find((a) => a.name === b.brand)?.country), proposals: shown, facts: factsFor(b, accountName(ws, b.brand)), memory: [memory, historyText(historyFor(ws, b.brand))].filter(Boolean).join("\n\n") });
@@ -145,17 +149,21 @@ const accountName = (ws: Workspace, brand: string) => ws.amazon?.accounts?.find(
 export async function askAccount(store: Store, ws: Workspace, question: string, brand?: string): Promise<string | null> {
   const [brief, actions] = await Promise.all([buildBrief(store, ws), store.listActions(ws.id, { limit: 200 })]);
   const b = brief.perBrand.find((x) => x.brand === brand) ?? brief.perBrand.find((x) => x.trends.length) ?? brief.perBrand[0];
-  const mem = accountMemory(actions, ws.skips);
-  const past = actions.slice(0, 15).map((a) => `${a.code} ${a.proposal.kind} "${a.proposal.target}" on ${a.appliedAt.slice(0, 10)}: ${a.status}${a.result ? ` (${a.result.summary.slice(0, 120)})` : ""}`);
+  // This account's own changes and skips only (an agency's other clients never appear in this answer).
+  const n = Math.max(ws.amazon?.accounts?.length ?? 0, brief.perBrand.length);
+  const mine = forAccount(actions, b.brand, n);
+  const skips = forAccount(ws.skips, b.brand, n);
+  const mem = accountMemory(mine, skips);
+  const past = mine.slice(0, 15).map((a) => `${a.code} ${a.proposal.kind} "${a.proposal.target}" on ${a.appliedAt.slice(0, 10)}: ${a.status}${a.result ? ` (${a.result.summary.slice(0, 120)})` : ""}`);
   const plan = ws.manager?.[b.brand];
   const context = [
     factsFor(b, accountName(ws, b.brand)),
     plan?.brief ? `Today's brief: ${plan.brief}` : "",
     `Today's fixes:\n${[...b.open].sort((x, y) => y.valueMonthly - x.valueMonthly).slice(0, 25).map(fixLine).join("\n") || "none"}`,
     past.length ? `Past changes:\n${past.join("\n")}` : "Past changes: none yet.",
-    memoryText(mem, tuning(mem, ws.skips)),
+    memoryText(mem, tuning(mem, skips)),
     historyText(historyFor(ws, b.brand)),
-    brief.savedMeasured || brief.savedEstimated ? `Results so far: measured ${$(brief.savedMeasured)}, estimated ${$(brief.savedEstimated)}.` : "",
+    ((sv) => (sv.measured || sv.estimated ? `Results so far: measured ${$(sv.measured)}, estimated ${$(sv.estimated)}.` : ""))(savingsOf(mine)),
   ].filter(Boolean).join("\n\n").slice(0, 14000);
   const cur = currencyOf(ws.amazon?.accounts?.find((x) => x.name === b.brand)?.country);
   return askRocco({ question, context: localize(cur.code === "USD" ? context : `Currency: ${cur.code} (${cur.symbol.trim()})\n${context}`, cur), system: ASK_SYSTEM, maxChars: 900, label: "Their question" });

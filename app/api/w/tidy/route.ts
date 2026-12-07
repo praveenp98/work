@@ -1,3 +1,4 @@
+import { asPerson, asUndo } from "@/lib/amazon/approve";
 import { NextResponse } from "next/server";
 import { refusal } from "@/lib/plan-gate";
 import { hasAccess } from "@/lib/access";
@@ -43,7 +44,8 @@ export async function POST(req: Request) {
     if (!cur.plan) return NextResponse.json({ ok: false, error: "Scan first." }, { status: 400 });
     if (!(await spend(store, ws, "tidyApply"))) return NextResponse.json({ ok: false, error: LIMIT_MSG.tidyApply }, { status: 429 });
     const ids = Array.isArray(b.ids) ? b.ids.map(String).filter((x) => /^\d{1,24}$/.test(x)) : undefined;
-    const done = await applyTidy(account.id, cur.plan, { rename: !!b.rename, portfolios: !!b.portfolios, pauseIdle: !!b.pauseIdle, ids }, `rocco:${ws.id}:tidy:${cur.plan.at}`);
+    const plan = cur.plan;
+    const done = await asPerson(store, ws, () => applyTidy(account.id, plan, { rename: !!b.rename, portfolios: !!b.portfolios, pauseIdle: !!b.pauseIdle, ids }, `rocco:${ws.id}:tidy:${plan.at}`));
     const who = (await approvedBy(ws)).replace(/^ · approved by /, "");
     if (who) done.by = who;
     await save({ ...cur, done });
@@ -51,7 +53,8 @@ export async function POST(req: Request) {
   }
   if (b.action === "undo") {
     if (!cur.done) return NextResponse.json({ ok: false, error: "Nothing to undo." }, { status: 400 });
-    const errors = await undoTidy(account.id, cur.done, `rocco:${ws.id}:tidy-undo:${cur.done.at}`);
+    const last = cur.done;
+    const errors = await asUndo(store, ws, () => undoTidy(account.id, last, `rocco:${ws.id}:tidy-undo:${last.at}`));
     if (!errors.length) await save({ ...cur, done: undefined });
     return NextResponse.json({ ok: !errors.length, errors });
   }

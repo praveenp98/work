@@ -1,3 +1,4 @@
+import { asPerson } from "@/lib/amazon/approve";
 import { NextResponse } from "next/server";
 import { refusal } from "@/lib/plan-gate";
 import { hasAccess } from "@/lib/access";
@@ -27,7 +28,7 @@ export async function POST(req: Request) {
   const runs = await latestRuns(store, ws, brand);
   const props = runs.flatMap((r) => r.proposals.map((p) => ({ p, runId: r.id }))).filter((x) => codes.includes(x.p.code));
   if (props.length) trackServer(ws.id, "job_approved", { kind: "new_campaign", mode: "create", changes: props.length, host: hostOf(req), plan: planOf(ws) });
-  const r = await createExactCampaign({ id: account.id, country: account.country }, props.map((x) => x.p), `rocco:${ws.id}:create:${codes.join(",")}`);
+  const r = await asPerson(store, ws, () => createExactCampaign({ id: account.id, country: account.country }, props.map((x) => x.p), `rocco:${ws.id}:create:${codes.join(",")}`));
   if (r.status === "applied") await applyChanges(store, ws, props.map((x) => x.p.code), { brand, note: `new exact campaign made by Rocco in Amazon (${r.done.join(", ")})${await approvedBy(ws)}` });
   return NextResponse.json({ ok: true, ...r, codes: props.map((x) => x.p.code) });
 }

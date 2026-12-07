@@ -7,6 +7,10 @@ import type { Action, Skip } from "./store/types";
  *  - tuning: per-account thresholds that follow from that (skip a type often → only show big ones; a type keeps
  *    failing → hold it back)
  *  - priorsFrom: anonymized cross-account success rates per fix type (counts only, no names, terms or numbers)
+ *
+ * NO MODEL TRAINING (Amazon Agent Policy, docs/data-policy.md): nothing here, or anywhere in Rocco, trains or fine-tunes
+ * an AI model on Amazon data. "Rocco improves with every account" = these rules, thresholds and aggregate counts from
+ * measured outcomes, with no account identifiers. Never add names, keywords, ASINs, prices or ids to Priors.
  * The manager prompt reads all three; the dashboard applies `tuning` even when Claude is off.
  */
 export type KindMemory = { approved: number; skipped: number; worked: number; failed: number; reasons?: Partial<Record<string, number>> };
@@ -91,3 +95,11 @@ export function memoryText(mem: Memory, t: Tuning, priors: Priors = {}): string 
 
 /** Keep the newest 200 skips. */
 export const addSkips = (prev: Skip[] = [], add: Skip[]) => [...add, ...prev.filter((s) => !add.some((a) => a.code === s.code))].slice(0, 200);
+
+/**
+ * One account's own history only (no cross-account leakage): its changes and its skips. Skips made before Dec 7 carry
+ * no account; they count only when the team has a single account.
+ */
+export function forAccount<T extends { brand?: string }>(items: T[] | undefined, brand: string, accountCount: number): T[] {
+  return (items ?? []).filter((x) => x.brand === brand || (x.brand === undefined && accountCount <= 1));
+}

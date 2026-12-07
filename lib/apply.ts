@@ -4,6 +4,7 @@ import { placementKey, placementList } from "./rules/placement";
 import { runAction, type ActionResult } from "./datadoe";
 import { targetBody } from "./create-campaign";
 import type { Proposal } from "./rules/types";
+import { capCheck } from "./amazon/caps";
 
 /**
  * Approve → Rocco makes the change in Amazon (DataDoe write Actions, formats checked with DataDoe dry runs Nov 22):
@@ -73,6 +74,9 @@ export async function applyMany(accountId: string, ps: Proposal[], key: string):
   const out = new Map<string, ApplyOutcome>();
   const groups = new Map<string, { field: string; items: { p: Proposal; value: Record<string, unknown> }[] }>();
   for (const p of ps) {
+    // Hard caps (lib/amazon/caps.ts): enforced here whatever the UI, a rule or the planner asked for.
+    const over = capCheck(p);
+    if (over) { out.set(p.code, { code: p.code, status: "failed", reason: over }); continue; }
     if (p.kind === "ads_down" && (p.current ?? 1) > 0) { out.set(p.code, { code: p.code, status: "manual", reason: "It still has stock, so I don't pause its ads: lower its bids by hand until the shipment lands." }); continue; }
     if (p.kind === "ads_down") {
       // Pause this SKU's own product ads (lib/stock-ads.ts); the ad IDs ride on the proposal for undo.
@@ -99,6 +103,8 @@ export async function applyMany(accountId: string, ps: Proposal[], key: string):
       const chunk = g.items.slice(k, k + 100);
       const details = { [g.field]: chunk.map((x) => x.value) };
       const dry = await runAction(accountId, type, details, { dryRun: true }).catch(err);
+      // Refused by Rocco's own gateway (stop, pause, no approval, daily cap): say exactly why; nothing reached Amazon.
+      if (dry.refused) { for (const x of chunk) out.set(x.p.code, { code: x.p.code, status: "failed", reason: dry.error ?? "Refused." }); continue; }
       if (!dry.ok) {
         if (chunk.length === 1) {
           console.warn(`[apply] ${chunk[0].p.code} dry run refused: ${dry.error}`);
@@ -110,8 +116,9 @@ export async function applyMany(accountId: string, ps: Proposal[], key: string):
         for (const x of chunk) out.set(x.p.code, (await applyMany(accountId, [x.p], `${key}:${x.p.code}`))[0]); // isolate the bad one
         continue;
       }
-      const live = await runAction(accountId, type, details, { idempotencyKey: `${key}:${type}:${k}` }).catch(err);
-      for (const x of chunk) out.set(x.p.code, live.ok ? { code: x.p.code, status: "applied", actionId: live.id } : liveFailure(x.p.code, live.error));
+      const previous = chunk.map((x) => ({ code: x.p.code, target: x.p.target, from: x.p.current ?? null, to: x.p.proposed ?? null }));
+      const live = await runAction(accountId, type, details, { idempotencyKey: `${key}:${type}:${k}`, previous, code: chunk.map((x) => x.p.code).join(",") }).catch(err);
+      for (const x of chunk) out.set(x.p.code, live.ok ? { code: x.p.code, status: "applied", actionId: live.id } : live.refused ? { code: x.p.code, status: "failed", reason: live.error ?? "Refused." } : liveFailure(x.p.code, live.error));
     }
   }
   return ps.map((p) => out.get(p.code)!);

@@ -34,6 +34,24 @@ export interface InboxItem {
   note?: "link_only" | "no_report";
 }
 
+/** One connected Amazon account (DataDoe Seller or Vendor). The organisation is the workspace. */
+export interface ConnectedAccount {
+  id: string;
+  name: string;
+  country: string;
+  connectedAt: string;
+  ads?: boolean;
+  /** SELLER (Seller Central) or VENDOR (Vendor Central), from DataDoe's accountType. Unset = SELLER. */
+  accountType?: "SELLER" | "VENDOR";
+  /** Per-client pause (lib/controls.ts): nothing is changed in this account while set. Logged. */
+  pausedAt?: string;
+  pausedBy?: string;
+  /** Mode override for this account (lib/modes.ts). Unset = the organisation's mode. */
+  mode?: import("../modes").AccountMode;
+  /** Connected inside an agency organisation: Rocco never markets to this brand directly (lib/channel.ts). */
+  viaAgency?: boolean;
+}
+
 export interface Workspace {
   id: string;
   createdAt: string;
@@ -64,7 +82,7 @@ export interface Workspace {
   reportsAt?: string;
   /** Direct Amazon connection through DataDoe (lib/datadoe.ts): connected accounts + the open invite. */
   amazon?: {
-    accounts: { id: string; name: string; country: string; connectedAt: string; ads?: boolean }[];
+    accounts: ConnectedAccount[];
     /** Daily totals per account (lib/daily.ts) for the dashboard's date-range numbers. */
     daily?: Record<string, import("../daily").Daily>;
     /** Profit per product (last 30 days) per account, from DataDoe's profit table (lib/profit.ts). */
@@ -106,6 +124,9 @@ export interface Workspace {
   /** The account email (entered at Hire Rocco, prefilled at checkout). */
   ownerEmail?: string;
   brands: Record<string, BrandSettings>;
+  /** What best describes the team (lib/modes.ts): picks the first screen and default jobs. Accounts can override. */
+  accountMode?: import("../modes").AccountMode;
+  accountModeSetAt?: string;
   /** 6-char code teammates text to link their phone ("link R7K2QX"). */
   linkCode?: string;
   /** Approvals/undos sent by text, waiting for the team's AI (with Amazon's connector) to apply. */
@@ -228,6 +249,55 @@ export interface Action {
   status: ActionStatus;
   note?: string;
   result?: ActionResult;
+  /** DataDoe sellerOrVendorId of the Amazon account (brand is its display name). Set since Dec 7, 2026. */
+  accountId?: string;
+  /** Who proposed it ("Rocco" for the daily jobs, or a teammate) and who approved it (person or auto-approve rule). */
+  proposedBy?: string;
+  approvedBy?: string;
+  /** Auto-approve rule that approved it (lib/controls.ts), if any. */
+  ruleId?: string;
+}
+
+/**
+ * Agent Policy stop (lib/amazon/stops.ts): halts all Amazon access (reads and writes) for one Amazon account, one
+ * organisation (workspace) or everyone. Used if Amazon asks us to stop. Every stop and lift is kept (never deleted).
+ */
+export interface AmazonStop {
+  id: string;
+  scope: "all" | "org" | "account";
+  /** workspace id (org) or DataDoe sellerOrVendorId (account); "*" for all. */
+  target: string;
+  reason: string;
+  requestedBy: string;
+  createdAt: string;
+  liftedAt?: string;
+  liftedBy?: string;
+}
+
+/**
+ * One live Amazon write, recorded by the gateway (lib/amazon/gateway.ts) whatever feature made it: what changed, the
+ * old and new values, who proposed and who approved (person or auto-approve rule), and when it gets measured.
+ */
+export interface WriteLog {
+  id: string;
+  workspaceId: string;
+  accountId: string;
+  type: string;
+  at: string;
+  items: number;
+  /** The payload sent (new values). Trimmed to ~8 KB. */
+  next: unknown;
+  /** What it replaced, when the caller knew it (bids, budgets, prices, listing fields). */
+  previous?: unknown;
+  approval: import("../amazon/guard").Approval;
+  proposedBy?: string;
+  ok: boolean;
+  actionId?: string;
+  error?: string;
+  /** When the result gets checked (7 days on). */
+  measureAt: string;
+  /** Change-log entry this write belongs to (proposal-based jobs), if any. */
+  code?: string;
 }
 
 export interface Store {
@@ -260,12 +330,18 @@ export interface Store {
   addActions(a: Action[]): Promise<void>;
   listActions(workspaceId: string, opts?: { brand?: string; status?: ActionStatus[]; limit?: number }): Promise<Action[]>; // newest first
   saveAction(a: Action): Promise<void>;
+  /** Agent Policy stops: every stop ever made (active ones have no liftedAt), newest first. */
+  listStops(): Promise<AmazonStop[]>;
+  saveStop(s: AmazonStop): Promise<void>;
+  /** Gateway write log (one row per live Amazon write). */
+  addWrite(w: WriteLog): Promise<void>;
+  listWrites(workspaceId: string, opts?: { accountId?: string; since?: string; limit?: number }): Promise<WriteLog[]>; // newest first
 }
 
 /** A fix the team skipped (newest first, capped at 200). */
 /** Why a fix was skipped (asked in one tap). Teaches Rocco this team's style (lib/memory.ts). */
 export type SkipReason = "done" | "strategy" | "risky" | "numbers" | "later";
-export interface Skip { code: string; kind: import("../rules/types").ProposalKind; target: string; value: number; at: string; reason?: SkipReason; note?: string }
+export interface Skip { code: string; kind: import("../rules/types").ProposalKind; target: string; value: number; at: string; reason?: SkipReason; note?: string; /** account (brand) it was skipped in; older skips have none */ brand?: string }
 
 /** Today's plan from Claude: a one-line brief and 3-5 picks (groups of existing fix codes) with a why-now line. */
 export interface ManagerView {

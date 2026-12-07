@@ -1,3 +1,4 @@
+import { asPerson } from "@/lib/amazon/approve";
 import { NextResponse } from "next/server";
 import { isAdProposal, UPGRADE_ERROR } from "@/lib/plan-gate";
 import { can } from "@/lib/tier";
@@ -66,7 +67,7 @@ export async function POST(req: Request) {
     if (todo.length && !(await spend(store, ws, "writes", todo.length))) return NextResponse.json({ ok: false, error: LIMIT_MSG.writes }, { status: 429 });
     const by = await approvedBy(ws);
     // One job = one batch per change type (lib/apply.ts).
-    const results = await applyMany(account.id, todo.map((c) => props.get(c)!.p), `rocco:${ws.id}:${todo.map((c) => `${props.get(c)!.runId.slice(0, 8)}${c}`).join(",")}`);
+    const results = await asPerson(store, ws, () => applyMany(account.id, todo.map((c) => props.get(c)!.p), `rocco:${ws.id}:${todo.map((c) => `${props.get(c)!.runId.slice(0, 8)}${c}`).join(",")}`));
     // Log every applied change in one write per note (one write each took 50 bids past the time limit on Dec 6).
     const byNote = new Map<string, { codes: string[]; patch: Record<string, Partial<Proposal>> }>();
     for (const r of results) {

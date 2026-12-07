@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { randomUUID } from "node:crypto";
 import { brainOn } from "./brain";
-import { runAction, waitForAction } from "./datadoe";
+import { runAction, validateAction, waitForAction } from "./datadoe";
 import { actionByType, catalogueText, isWrite } from "./doe-actions";
 import { ACTIONS_SYSTEM, ACTIONS_VERSION } from "./prompts/actions";
 
@@ -48,12 +48,9 @@ export async function checkPlan(account: string, type: string, details: Record<s
 
 async function dryRun(account: string, type: string, details: Record<string, unknown>): Promise<string> {
   if (!actionByType(type)) return "NOT VALID: unknown type; use one from the list.";
-  const res = await fetch(`${(process.env.DATADOE_API_URL || "https://api.datadoe.com/api/v1").replace(/\/$/, "")}/actions`, {
-    method: "POST", headers: { "datadoe-api-key": process.env.DATADOE_API_KEY ?? "", "content-type": "application/json" },
-    body: JSON.stringify({ type, sellerOrVendorId: account, details, dryRun: true }), cache: "no-store",
-  }).catch(() => null);
-  if (!res) return "NOT VALID: DataDoe didn't answer; try again.";
-  const body = (await res.json().catch(() => ({}))) as { status?: string; message?: unknown; validation?: { valid?: boolean; issues?: { message?: string }[] } };
+  const { res, body: raw } = await validateAction(account, type, details);
+  if (!res) return `NOT VALID: ${String(raw.message ?? "DataDoe didn't answer; try again.")}`;
+  const body = raw as { status?: string; message?: unknown; validation?: { valid?: boolean; issues?: { message?: string }[] } };
   if (res.ok && body.validation?.valid !== false && /VALID/i.test(String(body.status))) return "VALIDATED";
   const msgs = body.validation?.issues?.map((i) => i.message).filter(Boolean) ?? (Array.isArray(body.message) ? body.message : [body.message ?? body.status]);
   return `NOT VALID: ${JSON.stringify(msgs).slice(0, 900)}`;

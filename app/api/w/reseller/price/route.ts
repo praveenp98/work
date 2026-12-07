@@ -1,3 +1,4 @@
+import { asPerson } from "@/lib/amazon/approve";
 import { NextResponse } from "next/server";
 import { checkPriceWrite, minOf, r2 } from "@/lib/reseller";
 import { readOnlyOf } from "@/lib/repricer";
@@ -38,7 +39,7 @@ export async function POST(req: Request) {
   if (recent) return NextResponse.json({ ok: true, id: recent.id, already: true });
   if (!(await spend(store, ws, "writes", 1))) return NextResponse.json({ ok: false, error: LIMIT_MSG.writes }, { status: 429 });
 
-  const out = await setPrice(account.id, sku, price, `rocco:${ws.id}:price:${sku}:${price}:${new Date().toISOString().slice(0, 10)}`);
+  const out = await asPerson(store, ws, () => setPrice(account.id, sku, price, `rocco:${ws.id}:price:${sku}:${price}:${new Date().toISOString().slice(0, 10)}`));
   if (!out.ok) return NextResponse.json({ ok: false, error: out.error });
   const why = b.why === "aged" ? "aged stock price drop" : "Buy Box price match";
   const a = await logChange(store, ws, account, {

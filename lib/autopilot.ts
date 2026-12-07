@@ -1,6 +1,7 @@
 import { hasAccess } from "./access";
 import { can } from "./tier";
 import { applyMany } from "./apply";
+import { withAmazon } from "./amazon/guard";
 import { datadoeOn } from "./datadoe";
 import { applyTuning, accountMemory, tuning } from "./memory";
 import type { Proposal } from "./rules/types";
@@ -50,7 +51,8 @@ export async function runAutopilot(store: Store, wsId: string, account: { id: st
   if (!todo.length) return { made: [], failed: 0 };
   if (!(await spend(store, ws, "writes", todo.length))) return { made: [], failed: 0 };
   const day = new Date().toISOString().slice(0, 10);
-  const results = await applyMany(account.id, todo.map((x) => x.p), `rocco:${ws.id}:auto:${day}`);
+  const rule = level === "auto" ? "Fully autonomous" : "Inside guardrails";
+  const results = await withAmazon(store, ws, { by: "rule", ruleId: `ladder:${level}`, rule }, () => applyMany(account.id, todo.map((x) => x.p), `rocco:${ws.id}:auto:${day}`));
   const made: Proposal[] = [];
   let failed = 0;
   for (const r of results) {

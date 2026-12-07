@@ -1,3 +1,4 @@
+import { asUndo } from "@/lib/amazon/approve";
 import { NextResponse } from "next/server";
 import { hasAccess } from "@/lib/access";
 import { datadoeOn } from "@/lib/datadoe";
@@ -24,7 +25,7 @@ export async function POST(req: Request) {
   const acct = ws.amazon?.accounts?.find((x) => x.name === a.brand) ?? (ws.amazon?.accounts?.length === 1 ? ws.amazon.accounts[0] : undefined);
   if (!acct) return NextResponse.json({ ok: false, error: "That Amazon account isn't connected anymore." }, { status: 400 });
   if (!(await spend(store, ws, "writes", 1))) return NextResponse.json({ ok: false, error: LIMIT_MSG.writes }, { status: 429 });
-  const u = await undoInAmazon(acct.id, a);
+  const u = await asUndo(store, ws, () => undoInAmazon(acct.id, a));
   if (!u.ok) return NextResponse.json({ ok: false, error: u.error });
   a.status = "reverted";
   a.note = `${a.note ? `${a.note} · ` : ""}undone in Amazon (${u.back})${await approvedBy(ws)}`;

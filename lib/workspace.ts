@@ -1,6 +1,7 @@
 import { marketOf, seasonLine } from "./season";
 import { targetFor } from "./rules/settings";
 import { reversePlan, undoInAmazon } from "./undo";
+import { withAmazon } from "./amazon/guard";
 import { sortFindings } from "./rules/types";
 import { savingsOf } from "./savings";
 import { randomUUID } from "node:crypto";
@@ -100,7 +101,7 @@ export async function runAnalysis(store: Store, ws: Workspace, brand: string, ta
       // Opt-in: a bid or budget change that made things worse is put back in Amazon by itself (and says so in the log).
       const acct = ws.amazon?.accounts?.find((x) => x.name === brand) ?? (ws.amazon?.accounts?.length === 1 ? ws.amazon.accounts[0] : undefined);
       if (res.status === "worse" && ws.autoUndo && acct && reversePlan(a.proposal)) {
-        const u = await undoInAmazon(acct.id, a).catch(() => ({ ok: false as const, error: "undo failed" }));
+        const u = await withAmazon(store, ws, { by: "system", why: "auto_undo" }, () => undoInAmazon(acct.id, a)).catch(() => ({ ok: false as const, error: "undo failed" }));
         if (u.ok) { a.status = "reverted"; a.note = `${a.note ? `${a.note} · ` : ""}undone automatically (${u.back}): it made things worse`; }
       }
       await store.saveAction(a);
