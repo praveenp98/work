@@ -65,6 +65,9 @@ import { cooldown, tagAll, weekTotal } from "@/lib/job-history";
 import { getStore } from "@/lib/store";
 import type { Snapshot } from "@/lib/store/types";
 import { brandSettings, buildBrief, loadWorkspace, rememberToken } from "@/lib/workspace";
+import { jobsForMode, modeOf, suggestMode } from "@/lib/modes";
+import { ModeQuestion } from "@/components/dash/ModeQuestion";
+import { ModeFirstScreen } from "@/components/dash/ModeFirstScreen";
 
 export const dynamic = "force-dynamic";
 
@@ -153,6 +156,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       <section className="rc-page">
         <RememberTeam t={token} />
         <IdentifyTeam team={ws.id} paid={paid} accounts={accounts.length} plan={planOf(ws)} />
+        {!ws.accountModeSetAt && access !== "none" && <ModeQuestion token={token} suggest={suggestMode({ tier: ws.tier, accounts: ws.amazon?.accounts })} />}
         {access === "none" || (audit && !audit.active && !accounts.length) ? <>
           {direct && canStartAudit(ws) ? <>
             <AuditStart token={token} />
@@ -231,11 +235,15 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     after(() => refreshManager(store, ws.id).catch(() => 0)); // fresh plan for the next visit
   }
   // Today's work as jobs (lib/jobs.ts): grouped the way a manager works, ordered by Claude's picks, then risks, then money.
-  const jobs = buildJobs(shown, { plan: planOk ? plan : null, inv, biz, lh })
+  const allJobs = buildJobs(shown, { plan: planOk ? plan : null, inv, biz, lh })
     .map((j) => (j.mode === "manual" && !j.steps && j.codes[0] && byCode.get(j.codes[0]) ? { ...j, steps: howTo(byCode.get(j.codes[0])!) } : j))
     .map((j) => ({ ...j, items: j.items.map((it) => (tags[it.code] ? { ...it, tag: tags[it.code] } : it)) }))
     // What each code meant when this page was drawn, so a tap on an old page can't approve a different keyword.
     .map((j) => ({ ...j, keys: Object.fromEntries(j.codes.filter((c) => byCode.has(c)).map((c) => [c, basisKey(byCode.get(c)!)])) }));
+  // Mode (lib/modes.ts): this account's mode orders today's jobs and tucks the ones it doesn't lead with under More.
+  const modeAcct = ws.amazon?.accounts?.find((a) => a.name === b.brand);
+  const mode = modeOf(ws, modeAcct);
+  const { shown: jobs, hidden: moreJobs } = jobsForMode(allJobs, mode);
   const fixCount = shown.length;
   // The plan this account actually pays for; unknown counts as monthly (the higher monthly price, so ROI is never flattered).
   const billingPlan = ws.plan ?? "monthly";
@@ -294,6 +302,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     actions: actions.filter((a) => a.brand === b.brand).map((a) => ({ code: a.code, appliedAt: a.appliedAt, followUpAt: a.followUpAt, status: a.status, target: a.proposal?.target, result: a.result })),
     nextRunAt: nextRun.toISOString(),
   });
+  const cards = (list: typeof jobs) => <JobCards locked={audit ? { url: hireUrl(ws), price: reseller ? RESELLER_PRICE.from : PRICE.from, name: reseller ? RESELLER.name : undefined, found: shownValue >= 1 ? `~${m(shownValue)}/mo` : undefined } : undefined} following={!ads ? undefined : (() => { const bs = brandSettings(ws, b.brand); const g = bs.mainGoal ?? "balance"; return `${g[0].toUpperCase()}${g.slice(1)} · ${Math.round((bs.targetAcos ?? 0.3) * 100)}% target ACoS${bs.monthlyAdBudget ? ` · ad budget cap ${m(bs.monthlyAdBudget)}/mo` : ""}${strategySet(ws.brands[b.brand]) ? "" : " (my defaults: set your strategy above)"}`; })()} week={{ ...week, cooling }} token={token} brand={b.brand} jobs={JSON.parse(localize(JSON.stringify(list), cur))} direct={isDirect} cur={cur} restock={isDirect && account && canRestock(account.country) ? { token, account: account.id, country: account.country, from: ws.shipFrom?.[account.id], sendUrl: sendToAmazonUrl(account.country), recent: (ws.restocks ?? []).filter((r) => r.account === account.id && Date.now() - new Date(r.at).getTime() < 7 * 86_400_000).map(({ id, at, status, items, name, by }) => ({ id, at, status, items, name, by })) } : undefined} />;
   return (
     <section className="rd">
       <RememberTeam t={token} />
@@ -358,7 +367,9 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         <div>
           {/* Free audit started from /reseller (ws.audit.tier): the reseller jobs, read-only, approve → Rocco Reseller sheet. */}
           {(paid || (!!audit?.active && reseller)) && isDirect && account && <ResellerJobs token={token} account={account.id} cur={cur} locked={paid ? undefined : { url: hireUrl(ws), price: RESELLER_PRICE.from, name: RESELLER.name }} />}
-          {jobs.length > 0 ? <JobCards locked={audit ? { url: hireUrl(ws), price: reseller ? RESELLER_PRICE.from : PRICE.from, name: reseller ? RESELLER.name : undefined, found: shownValue >= 1 ? `~${m(shownValue)}/mo` : undefined } : undefined} following={!ads ? undefined : (() => { const bs = brandSettings(ws, b.brand); const g = bs.mainGoal ?? "balance"; return `${g[0].toUpperCase()}${g.slice(1)} · ${Math.round((bs.targetAcos ?? 0.3) * 100)}% target ACoS${bs.monthlyAdBudget ? ` · ad budget cap ${m(bs.monthlyAdBudget)}/mo` : ""}${strategySet(ws.brands[b.brand]) ? "" : " (my defaults: set your strategy above)"}`; })()} week={{ ...week, cooling }} token={token} brand={b.brand} jobs={JSON.parse(localize(JSON.stringify(jobs), cur))} direct={isDirect} cur={cur} restock={isDirect && account && canRestock(account.country) ? { token, account: account.id, country: account.country, from: ws.shipFrom?.[account.id], sendUrl: sendToAmazonUrl(account.country), recent: (ws.restocks ?? []).filter((r) => r.account === account.id && Date.now() - new Date(r.at).getTime() < 7 * 86_400_000).map(({ id, at, status, items, name, by }) => ({ id, at, status, items, name, by })) } : undefined} /> : <div className="rd-empty"><b>Nothing worth changing today.</b><span>I&apos;ll check again tomorrow morning.</span></div>}
+          <ModeFirstScreen token={token} mode={mode} account={accounts.length > 1 ? b.brand : undefined} hiddenJobs={moreJobs.length} />
+          {jobs.length > 0 ? cards(jobs) : <div className="rd-empty"><b>Nothing worth changing today.</b><span>I&apos;ll check again tomorrow morning.</span></div>}
+          {moreJobs.length > 0 && <details className="mode-more"><summary>More: {moreJobs.length} job{moreJobs.length === 1 ? "" : "s"} {mode} mode doesn&apos;t lead with</summary>{cards(moreJobs)}</details>}
           {isDirect && ads && (
             <Link className="rd-tidy" href={`/w/${token}/tidy`}>
               <span aria-hidden>🗂️</span>

@@ -2311,3 +2311,16 @@ h1, h2, .display { font-family: var(--display); }
 .ctl-form fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 4px; }
 .ctl-chk { display: flex !important; align-items: center; gap: 6px; }
 .log-tally { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; margin: 8px 0; }
+
+/* Modes (lib/modes.ts): onboarding question + first screen */
+.mode-q { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 18px 20px; display: grid; gap: 10px; margin: 12px 0; }
+.mode-q h2 { margin: 0; font-size: 18px; }
+.mode-q.compact { padding: 12px 14px; }
+.mode-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+.mode-opt { text-align: left; display: grid; gap: 4px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: #fff; cursor: pointer; font: inherit; }
+.mode-opt.on { border-color: var(--ink, #111); box-shadow: 0 0 0 2px rgba(0,0,0,.08); }
+.mode-first { border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; margin: 10px 0; display: grid; gap: 6px; background: #fff; }
+.mode-first h2 { margin: 0; font-size: 17px; }
+.mode-k { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; opacity: .7; }
+.mode-hint { margin: 0; font-size: 14px; }
+.mode-more { margin: 10px 0; }

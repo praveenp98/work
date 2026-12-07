@@ -3,6 +3,7 @@
 Newest first. One short entry per shipped item (see docs/build-plan.md for the plan, docs/PROGRESS.md for the log).
 
 ## 2026-12-07
+- **Modes: brand, reseller, agency, vendor.** `lib/modes.ts`: one per team, override per account (vendor connections default to vendor). The one onboarding question (before connecting), a first-screen card per mode (focus, what it leads with, one hint), today's jobs ordered by mode with the ones it doesn't lead with under More, suggestions from the connection (vendor account, 3+ accounts, plan). `/api/w/mode` takes `accountMode` (+ `accountId`), owner/approver only, logged. Mode never widens what the plan allows.
 - **Controls: auto-approve rules.** `lib/controls.ts` + `/api/w/rules` + Controls card on the account page: per account or all accounts, which kinds (negatives, bids, budgets, pacing, placement, out-of-stock ad pause), cuts only or raises within a size, a daily cap per rule; limits clamped to the hard caps. Listing, price, new-campaign and removal changes always need a person. Autopilot now runs on rules (the old autonomy ladder reads as equivalent rules); each change names the rule as approver.
 - **Controls: per-client pause.** `/api/w/pause`; the gateway refuses every write for a paused account; logged with who and when (control log on the change log page).
 - **Controls: every job says why, expected effect and cap** (job cards).

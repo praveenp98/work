@@ -13,6 +13,8 @@ import { getStore } from "@/lib/store";
 import { actor, displayName, peopleOf, roleOf } from "@/lib/team";
 import { loadWorkspace } from "@/lib/workspace";
 import { ControlsCard } from "@/components/dash/ControlsCard";
+import { ModeQuestion } from "@/components/dash/ModeQuestion";
+import { modeOf } from "@/lib/modes";
 import { ruleActivity, rulesOf } from "@/lib/controls";
 import { allows, personRole } from "@/lib/roles";
 
@@ -77,6 +79,8 @@ export default async function Page({ params }: { params: Promise<{ token: string
         )}
         <Link className="btn ghost small" href={`/w/${token}#settings`}>Team, accounts, goals &amp; messages →</Link>
       </div>
+
+      <div className="acc-card"><ModeQuestion compact token={token} current={modeOf(ws)} accounts={accounts.map((a) => ({ id: a.id, name: a.name, mode: a.mode }))} /></div>
 
       {access !== "none" && access !== "audit" && <ControlsCard token={token} accounts={accounts.map((a) => ({ id: a.id, name: a.name, pausedAt: a.pausedAt, pausedBy: a.pausedBy }))} rules={rules} activity={activity} canEdit={canEdit} />}
 
