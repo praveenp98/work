@@ -3,15 +3,18 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { brainOn } from "./brain";
-import { ASPECTS, type Aspect } from "./higgsfield";
+import { ASPECTS, higgsfieldOn, type Aspect } from "./higgsfield";
+import { generateImage, geminiOn } from "./gemini";
+import { storeImage } from "./image-store";
 import { MARKETPLACE } from "./restock";
 import { CREATIVE_SYSTEM, CREATIVE_VERSION } from "./prompts/creative";
 import type { Listing } from "./listings";
 import type { TermLite } from "./rules/terms";
 
 /**
- * Listing and A+ images on demand: Claude Opus plans each image from the listing (lib/prompts/creative.ts), Higgsfield
- * renders it from the seller's real product photo (lib/higgsfield.ts), the seller picks, and Rocco puts a listing image
+ * Listing and A+ images on demand: Claude Opus plans each image from the listing (lib/prompts/creative.ts), Nano Banana
+ * Pro renders it from the seller's real product photo (lib/gemini.ts, Dec 7; Higgsfield (lib/higgsfield.ts) only when no
+ * GEMINI_API_KEY is set), Rocco stores it (lib/image-store.ts), the seller picks, and Rocco puts a listing image
  * into its slot through DataDoe (other_product_image_locator_N, Amazon checks it first). A+ images are downloaded and
  * added in A+ Content Manager. Pure helpers tested in lib/creative.test.ts.
  */
@@ -81,6 +84,20 @@ export function imageSlotBody(sku: string, productType: string, country: string,
 
 export function newCreative(o: Omit<Creative, "id" | "at" | "status" | "images">): Creative {
   return { ...o, id: randomUUID(), at: new Date().toISOString(), status: "rendering", images: [], expiresAt: new Date(Date.now() + 7 * 86_400_000).toISOString() };
+}
+
+/** Which renderer is on: Gemini (Nano Banana Pro) first, Higgsfield as the fallback. */
+export const imageEngine = (): "gemini" | "higgsfield" | null => (geminiOn() ? "gemini" : higgsfieldOn() ? "higgsfield" : null);
+
+/**
+ * Render one concept now with Gemini and store the results. Returns the public URLs (Higgsfield stays async and is
+ * handled by the route's submit/status path).
+ */
+export async function renderWithGemini(wsId: string, c: Pick<Concept, "prompt" | "negative" | "aspect">, refs: string[]): Promise<{ ok: boolean; images: string[]; error?: string }> {
+  const r = await generateImage({ prompt: c.prompt, negative: c.negative, refs, aspect: c.aspect, size: "2K" });
+  if (!r.ok) return { ok: false, images: [], error: r.error };
+  const urls = (await Promise.all(r.images.slice(0, 4).map((im) => storeImage(wsId, im.data, im.mimeType)))).filter((u): u is string => !!u);
+  return urls.length ? { ok: true, images: urls } : { ok: false, images: [], error: "The image was made but couldn't be saved. Try again." };
 }
 
 export { listingImages } from "./listings";

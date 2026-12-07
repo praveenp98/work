@@ -27,10 +27,10 @@ export function StoryPlans({ google, hire, reseller, agency, guaranteeDays, rese
 
   const start = async (tier: "reseller" | "agency", plan: string, extra: Record<string, unknown> = {}) => {
     setBusy(tier); setErr("");
-    track("signup_started", { method: "email", tier, plan, ...extra, from: "preview_home" });
-    const d = (await fetch("/api/hire", { method: "POST", headers: { "content-type": "application/json", "x-rocco-tap": "1" }, body: JSON.stringify({ plan, ...extra }) }).then((r) => r.json()).catch(() => null)) as { url?: string; error?: string } | null;
+    track("audit_clicked", { method: "email", tier, plan, ...extra, from: "preview_home" });
+    const d = (await fetch("/api/hire", { method: "POST", headers: { "content-type": "application/json", "x-rocco-tap": "1" }, body: JSON.stringify({ intent: "audit", ...(tier === "reseller" ? { tier } : {}), plan, ...extra }) }).then((r) => r.json()).catch(() => null)) as { url?: string; error?: string } | null;
     if (d?.url) { window.location.href = d.url; return; }
-    setBusy(""); setErr(d?.error ?? "Couldn't open checkout. Try again, or email human@rocco.works.");
+    setBusy(""); setErr(d?.error ?? "Couldn't start. Try again, or email human@rocco.works.");
   };
 
   const soon = (href: string) => <p className="sv-soon" role="status"><b>Opening very soon.</b> <Link href={href}>Details →</Link></p>;
@@ -55,9 +55,9 @@ export function StoryPlans({ google, hire, reseller, agency, guaranteeDays, rese
             <li>Sourcing check: fees, profit and ROI</li>
           </ul>
           {!resellerReady ? soon("/reseller") : google ? (
-            <a className="btn ghost sv-cta" href={`/api/auth/google?intent=hire&plan=${rPlan}`} rel="nofollow" onClick={() => { setBusy("reseller"); track("signup_started", { method: "google", tier: "reseller", plan: rPlan, from: "preview_home" }); }}>{busy === "reseller" ? "Opening Google…" : "Start Rocco Reseller →"}</a>
+            <a className="btn ghost sv-cta" href={`/api/auth/google?intent=audit&tier=reseller&plan=${rPlan}`} rel="nofollow" onClick={() => { setBusy("reseller"); track("audit_clicked", { method: "google", tier: "reseller", plan: rPlan, from: "preview_home" }); }}>{busy === "reseller" ? "Opening Google…" : "Connect Amazon · free →"}</a>
           ) : (
-            <button className="btn ghost sv-cta" disabled={!!busy} onClick={() => start("reseller", rPlan)}>{busy === "reseller" ? "Opening checkout…" : "Start Rocco Reseller →"}</button>
+            <button className="btn ghost sv-cta" disabled={!!busy} onClick={() => start("reseller", rPlan)}>{busy === "reseller" ? "One moment…" : "Connect Amazon · free →"}</button>
           )}
           <p className="fine sv-note">No ad, listing or A+ work. <Link href="/reseller">More →</Link></p>
         </article>
@@ -75,7 +75,7 @@ export function StoryPlans({ google, hire, reseller, agency, guaranteeDays, rese
             <li>Everything in Rocco Reseller too</li>
             <li>Whole team, 3 Amazon accounts</li>
           </ul>
-          <HireButton google={google} price={yearly ? `${hire.annual}/yr` : `${hire.monthly}/mo`} label="Hire Rocco →" className="btn hire-cta sv-cta" />
+          <HireButton google={google} price={yearly ? `${hire.annual}/yr` : `${hire.monthly}/mo`} plan={yearly ? "annual" : "monthly"} label="Connect your Amazon · free →" className="btn hire-cta sv-cta" />
           <p className="fine sv-note">Flat price. Not a cut of your ad spend. <Link href="/pricing">More →</Link></p>
         </article>
 
@@ -91,9 +91,9 @@ export function StoryPlans({ google, hire, reseller, agency, guaranteeDays, rese
             <li>Minimum {agency.minSeats} accounts, add more any time</li>
           </ul>
           {!agencyReady ? soon("/agency") : google ? (
-            <a className="btn ghost sv-cta" href={`/api/auth/google?intent=hire&plan=${aPlan}&seats=${seats}`} rel="nofollow" onClick={() => { setBusy("agency"); track("signup_started", { method: "google", tier: "agency", plan: aPlan, seats, from: "preview_home" }); }}>{busy === "agency" ? "Opening Google…" : `Start with ${seats} accounts →`}</a>
+            <a className="btn ghost sv-cta" href={`/api/auth/google?intent=audit&plan=${aPlan}&seats=${seats}`} rel="nofollow" onClick={() => { setBusy("agency"); track("audit_clicked", { method: "google", tier: "agency", plan: aPlan, seats, from: "preview_home" }); }}>{busy === "agency" ? "Opening Google…" : "Connect Amazon · free →"}</a>
           ) : (
-            <button className="btn ghost sv-cta" disabled={!!busy} onClick={() => start("agency", aPlan, { seats })}>{busy === "agency" ? "Opening checkout…" : `Start with ${seats} accounts →`}</button>
+            <button className="btn ghost sv-cta" disabled={!!busy} onClick={() => start("agency", aPlan, { seats })}>{busy === "agency" ? "One moment…" : "Connect Amazon · free →"}</button>
           )}
           <p className="fine sv-note">More accounts? <Link href="/agency">Pick the number →</Link></p>
         </article>

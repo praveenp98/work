@@ -1,5 +1,4 @@
-import { HireButton } from "@/components/home/HireButton";
-import { AuditButton } from "@/components/home/AuditButton";
+import { ConnectNote, HireButton } from "@/components/home/HireButton";
 import { BrandLogo } from "@/components/BrandLogo";
 import { LiveHero } from "@/components/home/LiveHero";
 import { ChatPlay, CountUp, PriceBars, Reveal } from "@/components/home/Reveal";
@@ -67,11 +66,12 @@ export default async function Home() {
           <h1 className="h5-h1">Your Amazon ads, managed every morning. You just tap approve.</h1>
           <p className="h5-sub">Rocco reads your ads, stock and listings daily, finds the money leaks, and makes each fix in Amazon when you approve it. Every change is logged and can be undone. {PRICE.annual}/year or {PRICE.monthly}/month, {GUARANTEE_DAYS}-day money-back guarantee.</p>
           <div className="h5-cta">
-            <HireButton google={google} price={PRICE.from} label="Hire Rocco →" className="btn hire-cta" />
+            <HireButton google={google} label="Connect your Amazon · free →" className="btn hire-cta" />
             <DemoVideo className="btn ghost" />
             <TryDemo />
           </div>
-          <p className="h5-alt"><AuditButton google={google} /><span className="fine">Connect Amazon, see what I&apos;d do. Read-only, no card.</span></p>
+          <p className="h5-alt"><ConnectNote /></p>
+          <ol className="h5-flow" aria-label="How it starts"><li><b>Connect</b> Amazon in 2 minutes</li><li><b>See everything</b>: every job, your account history, profit per product, my plan</li><li><b>Pay</b> when you approve the first change</li></ol>
           <p className="h5-reseller"><Link href="/reseller">Arbitrage or wholesale? Rocco Reseller, {RESELLER_PRICE.from} →</Link></p>
           <p className="fine h5-notfor">Spending under ~$2,000 a month on ads, or reselling other brands? Start with the <Link href="/free">free tools</Link> or <Link href="/reseller">Rocco Reseller, {RESELLER_PRICE.from}</Link>.</p>
           <ul className="h5-proof">
@@ -192,7 +192,7 @@ export default async function Home() {
               <li>Text me questions on iMessage, WhatsApp or Slack</li>
               <li>Seller Central + Amazon Ads, any marketplace</li>
             </ul>
-            <HireButton google={google} price={PRICE.from} label="Hire Rocco →" className="btn hire-cta" />
+            <HireButton google={google} label="Connect your Amazon · free →" className="btn hire-cta" />
             <p className="hire-try">🛡️ <b>{PRICE.tryIt}</b></p>
           </div>
           <ValueCalc />
@@ -204,7 +204,7 @@ export default async function Home() {
         <div className="hfaq">
           {FAQ.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
         </div>
-        <div className="center-cta"><HireButton google={google} price={PRICE.from} label="Hire Rocco →" className="btn hire-cta" /><p className="fine">Not affiliated with Amazon.</p></div>
+        <div className="center-cta"><HireButton google={google} label="Connect your Amazon · free →" className="btn hire-cta" /><p className="fine">Not affiliated with Amazon.</p></div>
       </section>
 
       <StickyHire price={PRICE.from} google={google} />

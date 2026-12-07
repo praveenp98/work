@@ -1,4 +1,5 @@
-import { extraProduct, fetchPayment, fetchSubscription, latestPaymentOf, ourProducts, planOfProduct, type DodoSubscription } from "./payments";
+import { applyMakeoverPayment } from "./makeover";
+import { extraProduct, makeoverProduct, fetchPayment, fetchSubscription, latestPaymentOf, ourProducts, planOfProduct, type DodoSubscription } from "./payments";
 import { AGENCY, agencyBand, RESELLER } from "./tier";
 import { activeAgencySeats } from "./accounts";
 import type { Store, Workspace } from "./store/types";
@@ -38,6 +39,14 @@ export async function syncBilling(store: Store, body: { type?: string; data?: { 
   // Only our own products unlock Rocco (another product on the same Dodo account must never grant access).
   const product = sub?.product_id ?? pay?.product_cart?.[0]?.product_id;
   if (product && product === extraProduct()) return { ws: await syncExtra(store, ws, sub, pay, now), change: null };
+  // $19 listing makeover (lib/makeover.ts): +1 per succeeded payment, taken back on refund or dispute. Never access.
+  if (product && product === makeoverProduct()) {
+    if (!pay?.payment_id) return { ws: null, change: null };
+    const bad = (pay.refunds ?? []).some((r) => /succeed/i.test(r.status ?? "")) || (pay.disputes ?? []).some((d) => !/won|cancel|expired/i.test(d.dispute_status ?? d.status ?? ""));
+    applyMakeoverPayment(ws, pay.payment_id, pay.status === "succeeded" && !bad);
+    await store.saveWorkspace(ws);
+    return { ws, change: null };
+  }
   if (!product || !ourProducts().includes(product)) return { ws: null, change: null };
 
   let change: BillingChange = null;

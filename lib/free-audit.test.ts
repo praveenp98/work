@@ -141,7 +141,7 @@ describe("audit pulls: one, a retry only after a failure, never scheduled", () =
 });
 
 describe("free audit end to end: start, connect, one pull, read-only", () => {
-  it("connect + first pull work for an audit team; Check now can't pull again after a good pull; no history read", async () => {
+  it("connect + first pull work for an audit team; Check now can't pull again after a good pull; the change history is read too (connect-first, Dec 7)", async () => {
     vi.stubEnv("DATADOE_API_KEY", "k");
     const store = new MemoryStore(); setStoreForTests(store);
     const { ws, token } = await createWorkspace(store);
@@ -158,7 +158,7 @@ describe("free audit end to end: start, connect, one pull, read-only", () => {
     expect(back.headers.get("location")).toMatch(/amazon=connected/);
     await Promise.all(pending);
     expect(pulls).toEqual([ACC]);
-    expect(history).not.toHaveBeenCalled();
+    expect(history).toHaveBeenCalledTimes(1); // the first look shows the whole management history
     const after1 = (await store.getWorkspaceById(ws.id))!;
     expect(after1.audit).toMatchObject({ pulls: 1 });
     expect(after1.audit!.connectedAt).toBeTruthy();

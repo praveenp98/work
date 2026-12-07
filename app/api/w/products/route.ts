@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { refusal } from "@/lib/plan-gate";
-import { hasAccess } from "@/lib/access";
+import { hasAccess, isAudit } from "@/lib/access";
+import { AUDIT_READ_ONLY } from "@/lib/free-audit";
 import { aplusProblems, canAplus, draftAplus, hasAplus, newAplus, submitAplus, type AplusDraft } from "@/lib/aplus";
 import { currencyOf } from "@/lib/currency";
 import { datadoeOn, missingCogs, runAction, upsertCogs } from "@/lib/datadoe";
@@ -38,7 +39,8 @@ export async function POST(req: Request) {
   const store = getStore();
   const ws = store && b.t ? await loadWorkspace(store, b.t) : null;
   if (!store || !ws) return NextResponse.json({ ok: false }, { status: 400 });
-  if (!hasAccess(ws)) return NextResponse.json({ ok: false, error: "Hire Rocco to work on your listings." }, { status: 402 });
+  // The free first look reads (listing plan, missing costs, a launch plan); every write opens the hire sheet (402).
+  if (!hasAccess(ws) && !(isAudit(ws) && ["listing", "missing", "launch_plan"].includes(String(b.op)))) return NextResponse.json(isAudit(ws) ? { ok: false, audit: true, error: AUDIT_READ_ONLY } : { ok: false, error: "Hire Rocco to work on your listings." }, { status: 402 });
   // Rocco Reseller: profit per product and product costs stay; listing edits and A+ are Hire Rocco (lib/plan-gate.ts).
   { const no = b.op === "cogs" || b.op === "missing" ? null : refusal(ws, String(b.op).startsWith("launch") ? "ads" : String(b.op).startsWith("aplus") ? "aplus" : "listings_copy"); if (no) return NextResponse.json(no.body, { status: no.status }); }
   if (!datadoeOn()) return NextResponse.json({ ok: false, error: "Connect Amazon first." }, { status: 400 });

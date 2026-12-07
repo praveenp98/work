@@ -78,8 +78,8 @@ export async function GET(req: Request) {
         after(async () => {
           const r = await pullAndSave(store, ws.id, { id: a.id, name: a.name }).catch(() => null);
           // One-time "Before Rocco" read (4 DataDoe tokens + one short Claude call), so memory starts with the past.
-          // Paying teams only: a free audit is one export set and no Claude calls.
-          if (!audit) await importHistory(store, ws.id, { id: a.id, name: a.name }).catch(() => null);
+          // The free first look gets it too (Dec 7): the seller sees their whole management history before paying.
+          await importHistory(store, ws.id, { id: a.id, name: a.name }).catch(() => null);
           if (r?.kinds.length) { trackServer(ws.id, "first_data_ready", { reports: r.kinds.length }); await refreshManager(store, ws.id).catch(() => 0); }
         });
       } catch { /* outside a request (tests): the daily pull picks it up */ }

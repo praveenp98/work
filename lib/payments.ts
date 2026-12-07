@@ -70,6 +70,16 @@ export const pastProducts = () => [PRODUCT_ID, LEGACY_PRODUCT_ID].filter(Boolean
 /** "Extra Amazon account" subscription (+$49/mo each). Unset = extra accounts are by email. */
 export const extraProduct = () => validId(process.env.DODO_PRODUCT_ID_EXTRA_ACCOUNT);
 
+/** $19 listing makeover (one-time, lib/makeover.ts). Unset = buying more makeovers is "coming soon". */
+export const makeoverProduct = () => validId(process.env.DODO_PRODUCT_ID_MAKEOVER);
+/** Checkout for one makeover, tagged with the workspace so the webhook adds the credit (lib/billing.ts). */
+export function makeoverUrl(ref: string, redirect?: string): string | null {
+  const product = makeoverProduct();
+  if (!product) return null;
+  const q = new URLSearchParams({ quantity: "1", redirect_url: redirect ?? `${SITE.url}/thanks`, metadata_ref: ref, metadata_kind: "makeover" });
+  return `${CHECKOUT_BASE}/buy/${product}?${q.toString()}`;
+}
+
 /**
  * Static Dodo payment link. `quantity` is 1 for every plan except Rocco Agency, where it is the number of Amazon
  * accounts (at least AGENCY.minSeats) and also picks the price band's product.

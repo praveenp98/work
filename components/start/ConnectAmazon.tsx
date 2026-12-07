@@ -17,15 +17,23 @@ export function ConnectAmazon({ token, accounts, note, lastSync, pinged = false 
   const [busy, setBusy] = useState<"" | "connect" | "check">("");
   const [msg, setMsg] = useState("");
   const [slow, setSlow] = useState(false);
-  // While the first pull runs (it starts the moment Amazon is connected), watch for it and open the dashboard.
+  // While the first pull runs (it starts the moment Amazon is connected), tick the checklist off as each part lands:
+  // reports in → change history read → plan written. Open the dashboard once the plan is in (or 2 minutes after the
+  // data, so a slow plan never holds the seller on this screen).
+  const [live, setLive] = useState<Live>({ ready: false, history: false, plan: false, kinds: 0 });
   useEffect(() => {
     if (!accounts.length) return;
-    let n = 0;
-    const t = setInterval(async () => {
-      if (++n > 60) { clearInterval(t); setSlow(true); return; }
-      const d = (await fetch(`/api/w/amazon/status?t=${encodeURIComponent(token)}`).then((r) => r.json()).catch(() => null)) as { ready?: boolean } | null;
-      if (d?.ready) { clearInterval(t); window.location.reload(); }
-    }, 6000);
+    let n = 0, readyAt = 0;
+    const poll = async () => {
+      if (++n > 90) { clearInterval(t); setSlow(true); return; }
+      const d = (await fetch(`/api/w/amazon/status?t=${encodeURIComponent(token)}`).then((r) => r.json()).catch(() => null)) as { ready?: boolean; history?: boolean; plan?: boolean; kinds?: string[] } | null;
+      if (!d) return;
+      setLive({ ready: !!d.ready, history: !!d.history, plan: !!d.plan, kinds: d.kinds?.length ?? 0 });
+      if (d.ready && !readyAt) readyAt = Date.now();
+      if (d.ready && (d.plan || Date.now() - readyAt > 120_000)) { clearInterval(t); setTimeout(() => window.location.reload(), 1200); }
+    };
+    const t = setInterval(poll, 5000);
+    poll();
     return () => clearInterval(t);
   }, [accounts.length, token]);
   // Real per-report status from DataDoe (lib/health.ts), not an animation: what's in, what's still loading, what's off.
@@ -79,8 +87,9 @@ export function ConnectAmazon({ token, accounts, note, lastSync, pinged = false 
   return (
     <div className="rc-card">
       <div className="rc-av pulse"><svg width="56" height="46" viewBox="15 5 170 140" aria-hidden><RoccoHead mood="smirk" id="rc2" /></svg></div>
-      <h1>Amazon is sending me your data.</h1>
+      <h1>Reading your Amazon account.</h1>
       {note && <p className="rc-note">{note}</p>}
+      <Checklist live={live} />
       <ul className="rc-progress">
         {accounts.map((a) => (
           <li key={a.name + a.country}>
@@ -101,6 +110,32 @@ export function ConnectAmazon({ token, accounts, note, lastSync, pinged = false 
       <button className="btn rc-btn" disabled={!!busy} onClick={check}>{busy === "check" ? "Checking…" : "Check now"}</button>
       <button className="linkbtn" disabled={!!busy} onClick={connect}>+ Connect another Amazon account</button>
     </div>
+  );
+}
+
+type Live = { ready: boolean; history: boolean; plan: boolean; kinds: number };
+/**
+ * The live first-look checklist (chatseo-style): each line is a real state from /api/w/amazon/status, never a timer.
+ * The line being worked on spins; done lines get a tick.
+ */
+function Checklist({ live }: { live: Live }) {
+  const steps: { label: string; sub: string; done: boolean }[] = [
+    { label: "Connected through DataDoe", sub: "Amazon-approved data partner · read-only until you approve", done: true },
+    { label: "Reading 30 days of ads, search terms, stock and sales", sub: live.kinds ? `${live.kinds} report${live.kinds === 1 ? "" : "s"} in` : "Amazon sends these in batches", done: live.ready },
+    { label: "Reading your account's change history", sub: "every bid, budget and campaign change, and what it did", done: live.history },
+    { label: "Writing your plan", sub: "today's jobs ranked by money, profit per product", done: live.plan },
+  ];
+  const at = steps.findIndex((s) => !s.done);
+  return (
+    <ol className="rc-live" aria-live="polite" aria-label="What I'm doing now">
+      {steps.map((s, i) => (
+        <li key={s.label} className={s.done ? "done" : i === at ? "now" : "next"}>
+          <span className="rc-live-mark" aria-hidden>{s.done ? "✓" : i === at ? "" : "○"}</span>
+          <div><b>{s.label}</b><small>{s.done ? (i === 0 ? s.sub : `Done · ${s.sub}`) : s.sub}</small></div>
+        </li>
+      ))}
+      {at === -1 && <li className="done"><span className="rc-live-mark" aria-hidden>→</span><div><b>Opening your dashboard…</b></div></li>}
+    </ol>
   );
 }
 

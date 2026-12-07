@@ -10,7 +10,9 @@ import type { Workspace } from "./store/types";
  *  4. see the real jobs, items, values, KPIs read-only. Every write (approve, create, restock, listings, Actions,
  *     Images, autopilot, undo, tidy) opens the hire sheet in the page and is refused with 402 on the server
  *     (those routes check hasAccess, which is paid/trial only).
- * No daily scheduled pulls (the cron only takes hasAccess teams), no history import, no Claude calls.
+ * No daily scheduled pulls (the cron only takes hasAccess teams). Since Dec 7 (connect-first onboarding) the first look
+ * also imports the account's change history and runs Rocco's plan (one Claude call per brand per pull): the seller sees
+ * everything before paying, and pays at the first approved change.
  * Paying (Dodo metadata.ref = this workspace) turns the same team into a paid one: connection and data stay.
  */
 export const AUDIT_MAX_PULLS = 3; // the first pull + up to 2 retries, each only after a failed pull
@@ -18,7 +20,7 @@ export const AUDIT_ACCOUNTS = 1; // one Amazon account per audit (each account i
 export const AUDIT_IP_LIMIT = { max: 3, windowMs: 24 * 3_600_000 }; // audit starts per IP per day
 const DAY = 86_400_000;
 /** What write routes answer an audit team (with status 402). */
-export const AUDIT_READ_ONLY = "This is a free audit, so it's read-only: I haven't changed anything. Hire me to make these changes (14-day money-back guarantee).";
+export const AUDIT_READ_ONLY = "This is your free first look, so it's read-only: nothing changed in Amazon. Start Rocco and I make this change (14-day money-back guarantee).";
 
 export interface AuditState {
   active: boolean; // inside the 14-day window
@@ -86,6 +88,12 @@ export function auditPullOk(ws: Workspace, now = new Date()): { ok: true } | { o
   if (a.pulls >= AUDIT_MAX_PULLS) return { ok: false, error: "The free audit's pulls are used up. Hire Rocco for a fresh look every morning." };
   if (!failed(ws)) return { ok: false, error: "The free audit includes one pull, and yours worked. Hire Rocco for a fresh look every morning." };
   return { ok: true };
+}
+
+/** Plan picked before connecting (a plan button anywhere on the site): remembered so the first approval opens that checkout. */
+export function noteAuditPlan(ws: Workspace, plan?: string | null, seats?: number): void {
+  if (!ws.audit || !plan || !/^(annual|monthly|reseller_annual|reseller_monthly|agency_annual|agency_monthly)$/.test(plan)) return;
+  ws.audit = { ...ws.audit, plan: plan as NonNullable<Workspace["audit"]>["plan"], ...(seats ? { seats } : {}), ...(plan.startsWith("reseller_") && !ws.tier ? { tier: "reseller" as const } : {}) };
 }
 
 /** Count one audit pull (mutates ws; the caller saves). No-op for paid teams. */

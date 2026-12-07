@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { hasAccess } from "@/lib/access";
+import { hasAccess, isAudit } from "@/lib/access";
 import { datadoeOn } from "@/lib/datadoe";
 import { importHistory } from "@/lib/history";
 import { LIMIT_MSG, spend } from "@/lib/security";
@@ -17,7 +17,7 @@ export async function POST(req: Request) {
   const store = getStore();
   const ws = store && b.t ? await loadWorkspace(store, b.t) : null;
   if (!store || !ws) return NextResponse.json({ ok: false }, { status: 400 });
-  if (!hasAccess(ws)) return NextResponse.json({ ok: false, error: "Hire Rocco to read your account's history." }, { status: 402 });
+  if (!hasAccess(ws) && !isAudit(ws)) return NextResponse.json({ ok: false, error: "Hire Rocco to read your account's history." }, { status: 402 });
   const account = ws.amazon?.accounts?.find((a) => a.id === b.account) ?? ws.amazon?.accounts?.[0];
   if (!datadoeOn() || !account) return NextResponse.json({ ok: false, error: "Connect your Amazon first." }, { status: 400 });
   if (!ws.history?.[account.id] && !(await spend(store, ws, "history"))) return NextResponse.json({ ok: false, error: LIMIT_MSG.history }, { status: 429 });

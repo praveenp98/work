@@ -33,6 +33,8 @@ export const extraAccountUrl = (ws: Workspace) => checkoutUrl({ ref: ws.id, emai
 export const hireUrl = (ws: Workspace, plan?: CheckoutPlan, seats?: number) => {
   // Rocco Agency teams rehire Rocco Agency, same billing period and seats (lib/tier.ts).
   const t = tierOf(ws);
+  // A free audit started from a plan button (connect first, pay at the first approval): that plan and seats.
+  plan ??= ws.audit?.plan; seats ??= ws.audit?.seats;
   const p: CheckoutPlan = plan ?? (t === "reseller" ? "reseller_annual" : t === "agency" ? (ws.plan === "monthly" ? "agency_monthly" : "agency_annual") : "annual");
   const quantity = isAgencyPlan(p) ? cleanSeats(seats ?? ws.seats) : undefined;
   return checkoutUrl({ ref: ws.id, partner: ws.partner, email: ws.ownerEmail ?? ws.checkoutEmail, redirect: `${SITE.url}/welcome`, plan: p, quantity }) ?? `${SITE.url}/${isResellerPlan(p) ? "reseller?soon=1" : isAgencyPlan(p) ? "agency?soon=1" : "pricing"}`;

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { HistoryButton } from "@/components/dash/HistoryButton";
 import { UndoButton } from "@/components/dash/UndoButton";
 import { canUndo, reversePlan } from "@/lib/undo";
-import { hasAccess } from "@/lib/access";
+import { hasAccess, isAudit } from "@/lib/access";
 import { changeLine } from "@/lib/history";
 import { currencyOf, localize, money as fmtMoney } from "@/lib/currency";
 import type { Proposal } from "@/lib/rules/types";
@@ -92,7 +92,7 @@ export default async function Page({ params }: { params: Promise<{ token: string
         return (
           <div key={a.id} className="log-past">
             {accounts.length > 1 && <p className="log-acc">{a.name}</p>}
-            {!h ? (hasAccess(ws) ? <HistoryButton token={token} account={a.id} /> : <p className="muted">Hire Rocco and I&apos;ll read it when you connect.</p>) : (
+            {!h ? (hasAccess(ws) || isAudit(ws) ? <HistoryButton token={token} account={a.id} /> : <p className="muted">Hire Rocco and I&apos;ll read it when you connect.</p>) : (
               <>
                 {h.read && <p className="log-read">🧠 {h.read}</p>}
                 <ul className="log-notes">{h.summary.notes.map((n) => <li key={n}>{n}</li>)}</ul>

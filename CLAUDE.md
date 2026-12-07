@@ -6,6 +6,8 @@ Read this first in every session. Then read `docs/PROGRESS.md` (latest entries a
 Praveen's workspace for the **Ship or Die $100K Hackathon** (Nov 16 – Dec 16, 2026, profit-scored, solo entry).
 Chosen product: **Amazon Brain** — a hosted MCP server + mascot that runs an Amazon account alongside Claude/ChatGPT connectors (see STATUS below).
 
+> **STATUS (Dec 7, 2026): connect-first onboarding. Every CTA = "Connect your Amazon · free" (DataDoe named as the connection partner); the free first look loads everything read-only (history, plan, profit, analytics); checkout opens at the first approved change for the plan picked (`ws.audit.plan` → `hireUrl`). Image studio runs on Gemini (`lib/gemini.ts`); $19 makeover needs `DODO_PRODUCT_ID_MAKEOVER`.**
+>
 > **STATUS (Dec 3, 2026): third product "Rocco Agency" (/agency): per Amazon account per month, 10+ $149 / 25+ $119 / 50+ $99 billed yearly ($179 / $143 / $119 monthly), min 10, `ws.tier = "agency"`, `ws.seats` = accounts paid for (Dodo checkout quantity). Six Dodo products created and set in Vercel (Dec 3); agency checkout goes through Dodo Checkout Sessions (`/api/checkout/agency`) for the exact quantity.**
 >
 > **STATUS (Dec 3, 2026): second product "Rocco Reseller" $99/mo or $990/yr (/reseller, lib/tier.ts) for arbitrage and wholesale sellers; Dodo products created and set in Vercel (Dec 3); live.**
@@ -74,7 +76,8 @@ Chosen product: **Amazon Brain** — a hosted MCP server + mascot that runs an A
 | `lib/season.ts` | Seller calendar per marketplace (events, phases, actions) → dashboard SeasonCard, brief, feeds, /amazon-seller-calendar. |
 | `content/sell/*.json` | Beginner guides per marketplace (/sell-on-amazon), live; how they were checked + URLs in `docs/BEGINNER-GUIDES.md`. Switch: `SELL_PUBLISHED` in lib/sell.ts. |
 | `lib/doe-actions-data.ts` | All 103 DataDoe Action types (area, read/write, risk, details field). Actions page + planner use it. |
-| `lib/creative.ts` / `lib/higgsfield.ts` | Listing & A+ image studio: Opus plans, a model renders text-free scenes, Rocco draws the text, DataDoe puts it in a slot. **Decided Dec 6:** switch to Nano Banana Pro via Google's Gemini API (Higgsfield has no public API); $19 per listing, 10 free in Hire Rocco. |
+| `lib/free-audit.ts` / `components/dash/Audit.tsx` | Free first look (connect-first, Dec 7): plan intent (`noteAuditPlan`), read-only writes (402), live checklist in `components/start/ConnectAmazon.tsx`. |
+| `lib/creative.ts` / `lib/gemini.ts` / `lib/higgsfield.ts` | Listing & A+ image studio: Opus plans, a model renders text-free scenes, Rocco draws the text, DataDoe puts it in a slot. **Decided Dec 6:** switch to Nano Banana Pro via Google's Gemini API (Higgsfield has no public API); $19 per listing, 10 free in Hire Rocco. |
 | `docs/NEW-CAMPAIGNS.md` / `lib/launch.ts` | New campaigns Rocco builds: winners → exact + product-targeting campaigns (`lib/create-campaign.ts`), Launch ads for products with no ads (Products page). Formats dry-run checked Dec 6; not yet run live. |
 | `docs/AD-DEPTH.md` | Placement Boost, budget pacer, day-of-week / day-and-hour schedule (budget rules), branded vs non-branded card, negatives' 2× line: data used, DataDoe actions to switch on, limits. |
 | `docs/RESELLER.md` | Rocco Reseller features: Buy Box check + one-tap price match (min/max, undo), aged stock (price drop / removal order), sourcing ROI check at /w/<token>/sourcing, morning line; DataDoe actions to switch on; costs. |

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProductsStudio } from "@/components/dash/ProductsStudio";
-import { hasAccess } from "@/lib/access";
+import { hasAccess, isAudit } from "@/lib/access";
 import { currencyOf } from "@/lib/currency";
 import { acctLabel } from "@/lib/health";
 import { hireUrl, upgradeUrl } from "@/lib/paywall";
@@ -24,7 +24,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const accounts = ws.amazon?.accounts ?? [];
   const account = accounts.find((a) => a.id === sp.account) ?? accounts[0];
   const data = account ? ws.amazon?.products?.[account.id] : undefined;
-  const paid = hasAccess(ws);
+  // The free first look sees products and profit too (Dec 7); writes there still answer 402 and open the hire sheet.
+  const paid = hasAccess(ws) || isAudit(ws);
   return (
     <section className="ps-page">
       <h1>Products &amp; profit</h1>
@@ -37,7 +38,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       ) : !data?.items.length ? (
         <div className="rd-empty"><b>Profit per product fills in after the next data pull.</b><span>It needs the profit table switched on in DataDoe (Settings → Data → &ldquo;Profit by SKU &amp; Date&rdquo;). Then tap Check connection now on your Rocco page, or wait for tomorrow morning&apos;s pull.</span></div>
       ) : (
-        <ProductsStudio token={token} account={{ id: account.id, name: account.name, country: account.country }} items={data.items} at={data.at} sym={currencyOf(account.country).symbol.trim()} listings={can(ws, "listings_copy")} ads={can(ws, "ads")} launches={(ws.amazon?.launches ?? []).filter((l) => l.account === account.id)} upgrade={upgradeUrl(ws)} />
+        <ProductsStudio token={token} account={{ id: account.id, name: account.name, country: account.country }} items={data.items} at={data.at} sym={currencyOf(account.country).symbol.trim()} listings={can(ws, "listings_copy")} ads={can(ws, "ads")} launches={(ws.amazon?.launches ?? []).filter((l) => l.account === account.id)} upgrade={upgradeUrl(ws)} hire={isAudit(ws) ? hireUrl(ws) : undefined} />
       )}
     </section>
   );

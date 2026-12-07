@@ -28,7 +28,7 @@ export default async function Page({ params }: { params: Promise<{ code: string 
         <span className="h5-kicker">Recommended by {p.name}</span>
         <h1>{LANDING.h1(p.name)}</h1>
         <p className="pr-sub">{LANDING.sub}</p>
-        <p className="pt-cta"><Link className="btn" href="/pricing">Hire Rocco</Link> <Link className="btn ghost" href="/free">Try a free tool first</Link></p>
+        <p className="pt-cta"><Link className="btn" href="/pricing">Connect your Amazon · free</Link> <Link className="btn ghost" href="/free">Try a free tool first</Link></p>
         <p className="fine">{LANDING.hireNote}</p>
       </header>
 
@@ -44,7 +44,7 @@ export default async function Page({ params }: { params: Promise<{ code: string 
       </section>
 
       <section className="pr-sec pt-center">
-        <p><Link className="btn" href="/pricing">Hire Rocco</Link></p>
+        <p><Link className="btn" href="/pricing">Connect your Amazon · free</Link></p>
         <p className="fine">
           {p.name} is a Rocco partner and may earn a share if you hire Rocco through this page. It doesn&apos;t change your price.
           {p.website && <> <a href={p.website} rel="sponsored noopener" target="_blank">Visit {p.name}</a>.</>}

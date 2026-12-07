@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import { BarList, IssueList, LineChart, Stat, type Series } from "@/components/charts/Charts";
 import { getPriceState } from "@/lib/payments";
 import { hireUrl } from "@/lib/paywall";
-import { hasAccess } from "@/lib/access";
+import { hasAccess, isAudit } from "@/lib/access";
 import { dollars } from "@/lib/pricing";
 import { getStore } from "@/lib/store";
 import type { Snapshot } from "@/lib/store/types";
@@ -40,7 +40,7 @@ export default async function Page({ params }: { params: Promise<{ token: string
   const st = of("sp_search_term"), biz = of("business_report"), inv = of("inventory"), lh = of("listing_health");
   const last = st.at(-1), prev = st.at(-2) ?? null;
   const worked = actions.filter((a) => a.status === "worked" && (a.result?.savedEstimate ?? 0) > 0).sort((a, b) => (b.result!.savedEstimate ?? 0) - (a.result!.savedEstimate ?? 0));
-  const pro = hasAccess(ws);
+  const pro = hasAccess(ws) || isAudit(ws); // the free first look sees every chart (Dec 7)
 
   if (!snaps.length) {
     return (

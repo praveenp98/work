@@ -1,8 +1,7 @@
 "use client";
 import { useState } from "react";
 import { AgencyStart, SeatStepper, useSeats } from "@/components/agency/AgencyPlans";
-import { AuditButton } from "@/components/home/AuditButton";
-import { HireButton } from "@/components/home/HireButton";
+import { ConnectNote, HireButton } from "@/components/home/HireButton";
 import { ResellerStart } from "@/components/reseller/ResellerPlans";
 import { ALL_PLANS_LINE, HIRE_LIST, planCards, type Period, type PlanCard } from "@/lib/plan-cards";
 import { fmtLocal } from "@/lib/ppp";
@@ -27,8 +26,8 @@ export function PlanChooser({ google, resellerReady, agencyReady, where }: { goo
       const price = yearly ? `${hireLocal?.annual ?? PRICE.annual}/yr` : `${hireLocal?.monthly ?? PRICE.monthly}/mo`;
       return (
         <>
-          <HireButton google={google} price={price} label="Hire Rocco →" className="btn pc-cta" />
-          <p className="pc-alt"><AuditButton google={google} /></p>
+          <HireButton google={google} price={price} plan={yearly ? "annual" : "monthly"} label="Connect your Amazon · free →" className="btn pc-cta" />
+          <p className="pc-alt"><ConnectNote /></p>
         </>
       );
     }
@@ -36,15 +35,15 @@ export function PlanChooser({ google, resellerReady, agencyReady, where }: { goo
       const plan = yearly ? "reseller_annual" : "reseller_monthly";
       return (
         <>
-          <ResellerStart google={google} ready={resellerReady} plan={plan} label="Start Rocco Reseller →" />
-          <p className="pc-alt"><AuditButton google={google} tier="reseller" /></p>
+          <ResellerStart google={google} ready={resellerReady} plan={plan} label="Connect your Amazon · free →" />
+          <p className="pc-alt"><ConnectNote /></p>
         </>
       );
     }
     return (
       <>
         <div className="pch-seats"><span>Amazon accounts</span><SeatStepper s={st} /></div>
-        <AgencyStart google={google} ready={agencyReady} plan={yearly ? "agency_annual" : "agency_monthly"} seats={st.seats} label="Start Rocco Agency →" />
+        <AgencyStart google={google} ready={agencyReady} plan={yearly ? "agency_annual" : "agency_monthly"} seats={st.seats} label="Connect your first account · free →" />
         <p className="pc-alt"><a className="linkbtn h5-audit" href="/agency">Price table and FAQ for agencies →</a></p>
       </>
     );

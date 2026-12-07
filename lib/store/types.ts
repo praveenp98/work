@@ -118,6 +118,8 @@ export interface Workspace {
   hiredAt?: string;
   /** Extra Amazon account subscriptions (+$49/mo each, lib/accounts.ts). */
   extraAccounts?: import("../accounts").ExtraSlot[];
+  /** Listing makeovers (lib/makeover.ts): products counted (account:sku), $19 payments bought (Dodo payment ids). */
+  makeovers?: { used: string[]; paid: string[]; log?: { key: string; at: string }[] };
   /** Accounts the team removed (slot held 30 days; Praveen also removes them in DataDoe to stop row costs). */
   removedAccounts?: import("../accounts").RemovedAccount[];
   /** When the "You hired me" message went out (sent once, whichever confirms the payment first). */
@@ -142,7 +144,7 @@ export interface Workspace {
    * tier "reseller": started from /reseller ("See my account free first"): Today shows reseller jobs, no ad jobs, and
    * the hire sheet offers Rocco Reseller (lib/tier.ts tierOf). Paying sets ws.tier, which wins.
    */
-  audit?: { startedAt: string; pulls: number; lastPullAt?: string; connectedAt?: string; readyAt?: string; tier?: "reseller" };
+  audit?: { startedAt: string; pulls: number; lastPullAt?: string; connectedAt?: string; readyAt?: string; tier?: "reseller"; /** the plan picked before connecting (pricing/reseller/agency): the first approval opens that checkout */ plan?: import("../payments").CheckoutPlan; seats?: number };
   /** Free access granted by the founder for testing (/api/admin/tester). Never counted as a hire. */
   comp?: string;
   /** Fixes the team skipped on the dashboard (lib/memory.ts): Rocco learns what this account doesn't want. */

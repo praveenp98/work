@@ -89,7 +89,7 @@ function productWords(names: string[]): string[] {
 export const metadata: Metadata = { title: "Your Rocco", description: "Today's fixes for your Amazon account, approved in one tap.", robots: { index: false, follow: false } };
 
 const $ = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
-const AUDIT_NOTE = "Free audit: connect one Amazon account and I read it once, read-only. You see what I'd do; nothing changes in Amazon.";
+const AUDIT_NOTE = "Free first look: connect your Amazon and I load everything (jobs, account history, profit per product, my plan). Read-only: nothing changes in Amazon until you approve the first change.";
 const when = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
 /**
@@ -154,8 +154,10 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         <RememberTeam t={token} />
         <IdentifyTeam team={ws.id} paid={paid} accounts={accounts.length} plan={planOf(ws)} />
         {access === "none" || (audit && !audit.active && !accounts.length) ? <>
-          <HireCard url={hireUrl(ws, "annual")} monthlyUrl={hireUrl(ws, "monthly")} where={await visitorPricing()} />
-          {direct && canStartAudit(ws) && <AuditStart token={token} />}
+          {direct && canStartAudit(ws) ? <>
+            <AuditStart token={token} />
+            <details className="rc-paynow"><summary>Rather pick a plan now?</summary><HireCard url={hireUrl(ws, "annual")} monthlyUrl={hireUrl(ws, "monthly")} where={await visitorPricing()} /></details>
+          </> : <HireCard url={hireUrl(ws, "annual")} monthlyUrl={hireUrl(ws, "monthly")} where={await visitorPricing()} />}
         </> : direct ? <ConnectAmazon token={token} accounts={accounts} note={note ?? (audit ? AUDIT_NOTE : undefined)} lastSync={ws.amazon?.lastSync} pinged={pinged} /> : (ws.mode === "reports" ? <ReportSteps token={token} address={await inboxAddress(store, ws)} initial={ws.inbox ?? []} /> : <StartSteps token={token} />)}
         {paid && ads && direct && accounts.length > 0 && <StrategyCard token={token} {...strategyProps(ws, accounts[0].name)} />}
         {(paid || !!audit) && direct && (

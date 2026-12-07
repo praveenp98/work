@@ -5,8 +5,9 @@ import type { Concept, Creative, CreativeKind } from "@/lib/creative";
 type Product = { sku: string; asin: string; title: string };
 
 /**
- * Listing and A+ images on demand: Rocco (Opus) plans the images from the listing, Higgsfield renders each from the
- * product's real photo, the seller picks one and Rocco puts it into a listing image slot (Amazon checks it first).
+ * Listing and A+ images on demand: Rocco (Opus) plans the images from the listing, Nano Banana Pro (Google Gemini)
+ * renders each from the product's real photo, the seller picks one and Rocco puts it into a listing image slot (Amazon
+ * checks it first). Each product counts as one listing makeover: 10 included with Hire Rocco, then $19 each.
  */
 export function ImageStudio({ token, account, products }: { token: string; account: string; products: Product[] }) {
   const [sku, setSku] = useState(products[0]?.sku ?? "");
@@ -18,8 +19,11 @@ export function ImageStudio({ token, account, products }: { token: string; accou
   const [photos, setPhotos] = useState<string[]>([]);
   const [refs, setRefs] = useState<string[]>([]);
   const [items, setItems] = useState<Creative[]>([]);
+  const [making, setMaking] = useState<string[]>([]);
+  const [credits, setCredits] = useState<{ used: number; total: number; left: number; buyUrl?: string | null; priceUsd?: number } | null>(null);
   const post = (body: Record<string, unknown>) => fetch("/api/w/creative", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ t: token, account, ...body }) }).then((r) => r.json()).catch(() => ({ ok: false, error: "Network hiccup. Try again." }));
 
+  useEffect(() => { post({ op: "credits" }).then((r) => r.ok && setCredits(r)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { post({ op: "list", sku }).then((r) => r.ok && setItems(r.items ?? [])); setConcepts([]); setPhotos([]); setRefs([]); }, [sku]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Poll renders that are still going.
@@ -48,10 +52,13 @@ export function ImageStudio({ token, account, products }: { token: string; accou
     if (r.ok) { setPhotos((p) => [r.url, ...p]); setRefs((x) => [r.url, ...x].slice(0, 3)); } else setErr(r.error ?? "Upload failed.");
   }
   async function render(c: Concept) {
-    setErr("");
+    setErr(""); setMaking((m) => [...m, c.title]);
     const r = await post({ op: "render", sku, kind, concept: c, refs });
+    setMaking((m) => m.filter((t) => t !== c.title));
     if (r.item) setItems((xs) => [r.item, ...xs]);
-    if (!r.ok) setErr(r.error ?? "Couldn't start the image.");
+    if (r.credits) setCredits((x) => ({ ...(x ?? {}), ...r.credits }));
+    if (r.makeover) setCredits((x) => ({ ...(x ?? { used: 0, total: 0, left: 0 }), buyUrl: r.buyUrl }));
+    if (!r.ok) setErr(r.error ?? "Couldn't make the image.");
   }
 
   const product = products.find((p) => p.sku === sku);
@@ -72,7 +79,9 @@ export function ImageStudio({ token, account, products }: { token: string; accou
         <p className="fine">Rocco keeps your main white-background image. Every new image starts from your real product photo, so the product stays exactly as it is. Amazon's image rules are built in: no badges, prices, reviews or claims your listing doesn't make.</p>
       </section>
 
+      {credits && <p className="fine is-credits">Listing makeovers: <b>{credits.left} of {credits.total} left</b>. One product = one makeover, however many images you make for it.{credits.left === 0 && credits.buyUrl ? <> <a className="btn small" href={credits.buyUrl}>Add a makeover · ${credits.priceUsd ?? 19}</a></> : null}</p>}
       {err && <p className="err">{err}</p>}
+      {making.length > 0 && <p className="is-wait" role="status">Making {making.length === 1 ? `“${making[0]}”` : `${making.length} images`}… about a minute each.</p>}
 
       {concepts.length > 0 && (
         <section className="is-refs">
@@ -95,7 +104,7 @@ export function ImageStudio({ token, account, products }: { token: string; accou
         <section className="is-made">
           <h3>Images for {product?.title.slice(0, 60) ?? sku}</h3>
           <div className="is-grid">{items.map((it) => <Made key={it.id} it={it} token={token} account={account} onUpdate={(n) => setItems((xs) => xs.map((x) => (x.id === n.id ? n : x)))} />)}</div>
-          <p className="fine">Image files are kept by Higgsfield for at least 7 days. Download the ones you want to keep.</p>
+          <p className="fine">Images are saved in your Rocco. Download any you also want to keep yourself.</p>
         </section>
       )}
     </div>
@@ -129,7 +138,7 @@ function Made({ it, token, account, onUpdate }: { it: Creative; token: string; a
   return (
     <div className={`is-m s-${it.status}`}>
       <small>{it.concept.title} · {new Date(it.at).toLocaleDateString()}</small>
-      {it.status === "rendering" && <div className="is-wait">Higgsfield is making it… (about a minute)</div>}
+      {it.status === "rendering" && <div className="is-wait">Making it… (about a minute)</div>}
       {it.status === "failed" && <p className="err">{it.error ?? "It didn't work. Try again or edit the brief."}</p>}
       {it.images.map((u) => (
         <div key={u} className="is-img">

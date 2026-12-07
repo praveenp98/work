@@ -36,7 +36,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
       {a.details.map((d) => <p key={d} className="answer-p">{d}</p>)}
       <div className="answer-cta">
         <p><b>Want this done for your account?</b> Rocco checks it every morning, and you approve the fix in one tap. He makes the change in Amazon.</p>
-        <HireButton google={googleOn()} price={PRICE.from} label="Hire Rocco →" className="btn" />
+        <HireButton google={googleOn()} label="Connect your Amazon · free →" className="btn" />
         <span className="fine">{PRICE.from} · {PRICE.guarantee}</span>
       </div>
       <h2>More questions</h2>

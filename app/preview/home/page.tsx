@@ -65,7 +65,7 @@ export default function PreviewHome() {
           <p className="sv-lede">Rocco finds where your Amazon account leaks money, lines up the fixes each morning with a dollar estimate, and makes each one in Amazon when you approve it.</p>
           <p className="sv-priceline"><b>{PRICE.annual}/year</b> or <b>{PRICE.monthly}/month</b> · {GUARANTEE_DAYS}-day money-back guarantee · cancel anytime</p>
           <div className="sv-ctas">
-            <HireButton google={google} price={PRICE.from} label="Hire Rocco →" className="btn hire-cta" />
+            <HireButton google={google} label="Connect your Amazon · free →" className="btn hire-cta" />
             <AuditButton google={google} className="btn ghost sv-audit" />
           </div>
           <p className="fine sv-under">Free first look: connect Amazon, see the jobs Rocco would do. Read-only, no card.</p>
@@ -188,7 +188,7 @@ export default function PreviewHome() {
       <section className="sv-sec sv-end" aria-labelledby="sv-h7">
         <h2 className="sv-h" id="sv-h7">Put Rocco to work tomorrow morning.</h2>
         <p className="sv-sub">{PRICE.annual}/year or {PRICE.monthly}/month. {GUARANTEE_DAYS} days to decide, every cent back if it isn&apos;t useful.</p>
-        <HireButton google={google} price={PRICE.from} label="Hire Rocco →" className="btn hire-cta sv-big" />
+        <HireButton google={google} label="Connect your Amazon · free →" className="btn hire-cta sv-big" />
         <p className="sv-end-alt">Not sure yet? <AuditButton google={google} /> <span className="fine">Read-only, no card.</span></p>
         <p className="fine">Not affiliated with Amazon.</p>
       </section>

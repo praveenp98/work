@@ -10,14 +10,17 @@ import type { LaunchPlan } from "@/lib/launch";
 type Launch = { id: string; at: string; sku: string; budget: number; keywords: string[]; campaignIds: string[]; status: "applied" | "failed" | "paused"; done: string[]; reason?: string; checkAt: string };
 
 type Acc = { id: string; name: string; country: string };
-const post = (body: object) => fetch("/api/w/products", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.json()).catch(() => ({ ok: false, error: "No connection. Try again." }));
+// Free first look: a write answers 402 { audit: true }; the tap opens checkout for the plan they picked (pay at the first approval).
+let HIRE: string | undefined;
+const post = (body: object) => fetch("/api/w/products", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.json()).then((d) => { if (d?.audit && HIRE) window.location.href = HIRE; return d; }).catch(() => ({ ok: false, error: "No connection. Try again." }));
 
 /**
  * Products: what each product really makes (DataDoe profit table: Amazon fees, refunds, ad spend and the seller's
  * product cost netted), product costs entered once, and listing work per product: keyword fixes, listing issue
  * fixes, A+ drafts. Every Amazon change is checked by Amazon first and can be undone.
  */
-export function ProductsStudio({ token, account, items, sym, at, listings = true, ads = false, launches = [], upgrade }: { token: string; account: Acc; items: ProductProfit[]; sym: string; at?: string; listings?: boolean; ads?: boolean; launches?: Launch[]; upgrade?: string }) {
+export function ProductsStudio({ token, account, items, sym, at, listings = true, ads = false, launches = [], upgrade, hire }: { token: string; account: Acc; items: ProductProfit[]; sym: string; at?: string; listings?: boolean; ads?: boolean; launches?: Launch[]; upgrade?: string; hire?: string }) {
+  HIRE = hire;
   const [launchOpen, setLaunchOpen] = useState<string | null>(null);
   const [made, setMade] = useState<Launch[]>(launches);
   const m = (x: number) => `${x < 0 ? "−" : ""}${sym}${Math.abs(Math.round(x)).toLocaleString("en-US")}`;

@@ -2,9 +2,13 @@ import { adGroupMap, termsForProduct } from "@/lib/term-products";
 import { NextResponse } from "next/server";
 import { refusal } from "@/lib/plan-gate";
 import { hasAccess } from "@/lib/access";
-import { imageSlotBody, newCreative, planCreatives, promptProblems, type Concept, type CreativeKind } from "@/lib/creative";
+import { imageEngine, imageSlotBody, newCreative, planCreatives, promptProblems, renderWithGemini, type Concept, type CreativeKind } from "@/lib/creative";
+import { storeImage } from "@/lib/image-store";
+import { canMakeover, makeoverState, MAKEOVER, useMakeover } from "@/lib/makeover";
+import { makeoverUrl } from "@/lib/payments";
+import { SITE } from "@/lib/site";
 import { datadoeOn } from "@/lib/datadoe";
-import { higgsfieldOn, imageStatus, submitImage, uploadReference, ASPECTS, type Aspect } from "@/lib/higgsfield";
+import { imageStatus, submitImage, uploadReference, ASPECTS, type Aspect } from "@/lib/higgsfield";
 import { allow } from "@/lib/human";
 import { fetchListings, verifiedWrite } from "@/lib/listings";
 import { LIMIT_MSG, spend } from "@/lib/security";
@@ -17,13 +21,16 @@ import type { TermLite } from "@/lib/rules/terms";
 /**
  * Image studio (lib/creative.ts + lib/higgsfield.ts), per product:
  *  { op: "plan", sku, kind, note? }                         Opus plans 4–6 images from the listing → concepts + current photos
- *  { op: "render", sku, kind, concept, refs[] }             Higgsfield renders one concept from the product photo(s)
+ *  { op: "render", sku, kind, concept, refs[] }             Nano Banana Pro (Gemini) renders one concept from the product
+ *                                                           photo(s) and Rocco stores it; Higgsfield only without GEMINI_API_KEY.
+ *                                                           Counts one listing makeover per product (lib/makeover.ts).
+ *  { op: "credits" }                                        makeovers used / left + the $19 buy link
  *  { op: "status", id }                                     poll a render
  *  { op: "use", id, url, slot }                             put the image into listing slot 2–8 (Amazon checks it first)
  *  { op: "list", sku? }                                     recent images
  * Multipart POST with `file` (+ t, account) uploads a reference photo → { url }.
  */
-export const maxDuration = 120;
+export const maxDuration = 300;
 
 type Body = { t?: string; account?: string; op?: string; sku?: string; kind?: CreativeKind; note?: string; concept?: Concept; refs?: string[]; id?: string; url?: string; slot?: number };
 
@@ -36,7 +43,8 @@ export async function POST(req: Request) {
   if (!store || !ws) return NextResponse.json({ ok: false }, { status: 400 });
   if (!hasAccess(ws)) return NextResponse.json({ ok: false, error: "Hire Rocco to make listing images." }, { status: 402 });
   { const no = refusal(ws, "images"); if (no) return NextResponse.json(no.body, { status: no.status }); } // Rocco Reseller (lib/plan-gate.ts)
-  if (!higgsfieldOn()) return NextResponse.json({ ok: false, error: "Image making isn't switched on yet (Higgsfield key missing)." }, { status: 503 });
+  const engine = imageEngine();
+  if (!engine) return NextResponse.json({ ok: false, error: "Image making isn't switched on yet." }, { status: 503 });
   const account = ws.amazon?.accounts?.find((a) => a.id === b.account) ?? ws.amazon?.accounts?.[0];
   if (!account || !datadoeOn()) return NextResponse.json({ ok: false, error: "Connect an Amazon account first." }, { status: 400 });
   if (!allow(`creative:${ws.id}`, 80, 10 * 60_000)) return NextResponse.json({ ok: false, error: "That's a lot of requests. Give it a minute." }, { status: 429 });
@@ -47,9 +55,14 @@ export async function POST(req: Request) {
   if (b.op === "upload") {
     const f = form?.get("file");
     if (!(f instanceof File)) return NextResponse.json({ ok: false, error: "Choose a photo." }, { status: 400 });
-    const url = await uploadReference(await f.arrayBuffer(), f.type);
+    const bytes = await f.arrayBuffer();
+    const okType = /^image\/(jpeg|jpg|png|webp)$/.test(f.type) && bytes.byteLength <= 8_000_000;
+    const url = engine === "gemini" ? (okType ? await storeImage(ws.id, bytes, f.type, "ref") : null) : await uploadReference(bytes, f.type);
     return url ? NextResponse.json({ ok: true, url }) : NextResponse.json({ ok: false, error: "Use a JPG, PNG or WebP under 8 MB." }, { status: 400 });
   }
+
+  const buy = () => makeoverUrl(ws.id, `${SITE.url}/w/${b.t}/products`);
+  if (b.op === "credits") return NextResponse.json({ ok: true, ...makeoverState(ws), priceUsd: MAKEOVER.priceUsd, buyUrl: buy() });
 
   if (b.op === "list") return NextResponse.json({ ok: true, items: list.filter((c) => c.account === account.id && (!b.sku || c.sku === b.sku)).slice(-40).reverse() });
 
@@ -77,15 +90,26 @@ export async function POST(req: Request) {
     if (problem) return NextResponse.json({ ok: false, error: problem }, { status: 400 });
     const refs = (b.refs ?? []).filter((u) => /^https:\/\//.test(String(u))).slice(0, 3);
     if (!refs.length) return NextResponse.json({ ok: false, error: "Pick or upload a photo of the product first." }, { status: 400 });
+    if (!canMakeover(ws, account.id, sku)) {
+      const url = buy(), st = makeoverState(ws);
+      return NextResponse.json({ ok: false, makeover: true, buyUrl: url, ...st, error: url ? `You've used all ${st.total} listing makeovers. Another listing is $${MAKEOVER.priceUsd}.` : `You've used all ${st.total} listing makeovers. Buying more is coming soon.` }, { status: 402 });
+    }
     if (!(await spend(store, ws, "images", 1))) return NextResponse.json({ ok: false, error: LIMIT_MSG.images }, { status: 429 });
     const aspect = (ASPECTS as readonly string[]).includes(String(c.aspect)) ? (c.aspect as Aspect) : "1:1";
     const concept: Concept = { slot: String(c.slot ?? "2").slice(0, 20), title: String(c.title ?? "").slice(0, 60), why: String(c.why ?? "").slice(0, 240), prompt: String(c.prompt).slice(0, 1500), negative: String(c.negative ?? "").slice(0, 900), aspect };
     const rec = newCreative({ account: account.id, sku, kind, by, concept });
-    const r = await submitImage({ prompt: concept.prompt, negative: concept.negative, refs, aspect, key: `rocco-${rec.id}` });
-    Object.assign(rec, { requestId: r.requestId, status: r.status === "failed" || r.status === "nsfw" ? "failed" : r.images.length ? "ready" : "rendering", images: r.images, ...(r.error ? { error: r.error } : {}) });
+    if (engine === "gemini") {
+      const g = await renderWithGemini(ws.id, concept, refs);
+      Object.assign(rec, { status: g.ok ? "ready" : "failed", images: g.images, ...(g.error ? { error: g.error } : {}) });
+    } else {
+      const r = await submitImage({ prompt: concept.prompt, negative: concept.negative, refs, aspect, key: `rocco-${rec.id}` });
+      Object.assign(rec, { requestId: r.requestId, status: r.status === "failed" || r.status === "nsfw" ? "failed" : r.images.length ? "ready" : "rendering", images: r.images, ...(r.error ? { error: r.error } : {}) });
+    }
+    // A makeover is counted only once something was actually made for this product.
+    if (rec.status !== "failed") useMakeover(ws, account.id, sku);
     list.push(rec); ws.amazon!.creatives = list.slice(-200); await save();
-    trackServer(ws.id, "image_render", { kind, ok: rec.status !== "failed" });
-    return NextResponse.json({ ok: rec.status !== "failed", item: rec, error: rec.error });
+    trackServer(ws.id, "image_render", { kind, ok: rec.status !== "failed", engine });
+    return NextResponse.json({ ok: rec.status !== "failed", item: rec, error: rec.error, credits: makeoverState(ws) });
   }
 
   const rec = list.find((c) => c.id === b.id && c.account === account.id);

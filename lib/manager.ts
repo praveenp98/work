@@ -2,7 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { strategyText } from "./strategy";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
-import { hasAccess } from "./access";
+import { hasAccess, isAudit } from "./access";
 import { askRocco, brainOn } from "./brain";
 import { historyFor, historyText } from "./history";
 import { currencyOf, localize, type Currency } from "./currency";
@@ -117,10 +117,10 @@ export async function curate(o: { proposals: Proposal[]; facts: string; memory: 
   }
 }
 
-/** After a pull: refresh the manager view for each brand whose fixes changed. Paying teams only. */
+/** After a pull: refresh the manager view for each brand whose fixes changed. Paying teams and the free first look. */
 export async function refreshManager(store: Store, wsId: string, o: { priors?: Priors; force?: boolean } = {}): Promise<number> {
   const ws = await store.getWorkspaceById(wsId);
-  if (!ws || !brainOn() || !hasAccess(ws)) return 0;
+  if (!ws || !brainOn() || (!hasAccess(ws) && !isAudit(ws))) return 0;
   const [brief, actions] = await Promise.all([buildBrief(store, ws), store.listActions(ws.id, { limit: 500 })]);
   const mem = accountMemory(actions, ws.skips);
   const tune = tuning(mem, ws.skips);

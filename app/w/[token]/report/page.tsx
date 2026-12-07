@@ -1,7 +1,7 @@
 import { savingsOf } from "@/lib/savings";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { hasAccess } from "@/lib/access";
+import { hasAccess, isAudit } from "@/lib/access";
 import { PrintButton } from "@/components/PrintButton";
 import { REPORT_HELP, type ReportKind } from "@/lib/analyze";
 import { proposalLine } from "@/lib/mcp/format";
@@ -21,7 +21,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const store = getStore();
   const ws = store ? await loadWorkspace(store, token) : null;
   if (!store || !ws) notFound();
-  if (!hasAccess(ws)) redirect(`/w/${token}`); // the report is part of the plan
+  if (!hasAccess(ws) && !isAudit(ws)) redirect(`/w/${token}`); // the plan, and the free first look (read-only)
   // Default to this team's own brand (their Amazon account or first brand), not a placeholder with no data.
   const brand = sp.brand || ws.amazon?.accounts?.[0]?.name || Object.keys(ws.brands ?? {})[0] || DEFAULT_BRAND;
   // Rocco Agency: the agency's name (Account page) is the default "Prepared by"; ?by= still wins.

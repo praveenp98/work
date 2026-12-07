@@ -2060,9 +2060,33 @@ h1, h2, .display { font-family: var(--display); }
 .h5-audit:hover { text-decoration: underline; }
 .pc-alt { margin: -2px 0 0; text-align: center; }
 .pc-alt .h5-audit { font-size: 15px; }
-.rc-audit { display: grid; gap: 4px; justify-items: center; text-align: center; margin: 14px auto 0; max-width: 460px; }
-.rc-audit .linkbtn { font-size: 16px; }
-.rc-audit small { color: var(--muted); font-size: 13.5px; }
+/* Free first look (Dec 7): the connect card is the primary step; "pick a plan now" folds under it. */
+.rc-audit .rc-steps { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 640px) { .rc-audit .rc-steps { grid-template-columns: 1fr; } }
+.rc-paynow { max-width: 620px; margin: 14px auto 0; text-align: center; }
+.rc-paynow > summary { cursor: pointer; color: var(--muted); font-size: 14.5px; list-style: none; }
+.rc-paynow > summary::-webkit-details-marker { display: none; }
+.rc-paynow > summary::after { content: " ↓"; }
+.rc-paynow[open] > summary::after { content: " ↑"; }
+.rc-paynow .rc-card { margin-top: 12px; text-align: left; }
+/* Live checklist after connect: real states, the current line spins. */
+.rc-live { list-style: none; margin: 10px 0 6px; padding: 0; width: 100%; display: grid; gap: 8px; text-align: left; }
+.rc-live li { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; padding: 12px 14px; border-radius: 16px; background: var(--bg); border: 1px solid var(--line); animation: lineIn .35s ease both; transition: opacity .3s; }
+.rc-live li.next { opacity: .55; }
+.rc-live li b { display: block; font-size: 15.5px; }
+.rc-live li small { color: var(--muted); font-size: 13px; }
+.rc-live-mark { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; border: 1px solid var(--line); background: #fff; color: var(--muted); }
+.rc-live li.done .rc-live-mark { background: var(--accent); border-color: var(--accent); color: #fff; }
+.rc-live li.now .rc-live-mark { border: 2px solid var(--line); border-top-color: var(--accent); animation: rcSpin .9s linear infinite; }
+@keyframes rcSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .rc-live li, .rc-live li.now .rc-live-mark { animation: none; } }
+/* Homepage: connect → see everything → pay at first approval, and the DataDoe line under each CTA. */
+.h5-flow { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; color: var(--muted); counter-reset: hf; }
+.h5-flow li { counter-increment: hf; display: flex; gap: 6px; align-items: baseline; }
+.h5-flow li::before { content: counter(hf); width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; display: inline-grid; place-items: center; flex: none; transform: translateY(3px); }
+.h5-flow b { color: var(--ink, inherit); }
+.connect-note { color: var(--muted); font-size: 13.5px; line-height: 1.45; }
+.connect-note b { color: var(--ink, inherit); }
 .rd-audit { margin: 0 0 14px; }
 .rd-audit span { display: block; margin-top: 2px; }
 @media (max-width: 900px) { .h5-alt { justify-content: center; text-align: center; } }

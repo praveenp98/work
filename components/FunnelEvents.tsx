@@ -40,7 +40,7 @@ export function FunnelEvents() {
       const marked = el.closest<HTMLElement>("[data-track]");
       if (marked?.dataset.track) return track(marked.dataset.track as ClientEvent, { magnet: marked.dataset.trackMagnet, tool: marked.dataset.trackTool, link: marked.dataset.trackLink });
       if (el.closest("a[href*='dodopayments.com']")) return track("checkout_started");
-      if (el.closest("a[href*='/api/auth/google'][href*='intent=hire']")) return track("signup_started");
+      if (el.closest("a[href*='/api/auth/google'][href*='intent=hire'], a[href*='/api/auth/google'][href*='intent=audit']")) return track("signup_started");
       if (el.closest("a[href*='cal.com/'], a[href*='calendly.com/'], a[href*='savvycal.com/']")) return track("call_click");
       if (el.closest("button.hire-cta, button.pc-cta")) return track("hire_click");
     };

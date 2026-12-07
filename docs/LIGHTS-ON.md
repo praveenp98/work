@@ -13,6 +13,7 @@ What's left before Rocco can take real money and run real accounts. In order. Ch
 3. **Google sign-in in production mode**: Google Cloud → APIs & Services → OAuth consent screen → **Publish app** ("In production"). In "Testing" only listed test users can sign in, everyone else gets an error. App name Rocco, support email, rocco.works privacy/terms links.
 
 4b. **Dodo: "Extra Amazon account" product** (optional but recommended): subscription, **$49 every 1 month**, name "Rocco · Extra Amazon account", localized pricing on like the others. Vercel: `DODO_PRODUCT_ID_EXTRA_ACCOUNT` = pdt_… → Redeploy. Without it, a team that wants a 4th account is told to email you.
+4c. **Dodo: "Listing makeover" product** ($19 one-time, name "Rocco · Listing makeover"). Vercel: `DODO_PRODUCT_ID_MAKEOVER` = pdt_… → Redeploy. Until set, the image studio says "coming soon" after the 10 included makeovers.
 4c. **Supabase → SQL Editor**: paste `supabase/migrations/003_limits.sql` → Run (shared spam limits + "reply once" for texts). /api/health shows `rocco_hits: ok` when done. Until then Rocco uses per-server limits (works, just less strict).
 4d. **Supabase → SQL Editor**: paste `supabase/migrations/004_events.sql` → Run (funnel events). Then open `rocco.works/admin/login?key=<CRON_SECRET>` to see `/admin/funnel`. Until it runs, events are dropped quietly.
 4e. **Supabase → SQL Editor**: paste `supabase/migrations/005_leads.sql` → Run (lead magnet emails). Leads then show at `/admin/leads`. Until it runs, lead forms still give the download but the email is not saved.

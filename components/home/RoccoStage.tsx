@@ -122,8 +122,8 @@ export function RoccoStage({ price = "$99", next, google }: { price?: string; ne
       </div>
 
       <div className="hero-cta">
-        <HireButton price={price} next={next} google={google} label="Hire Rocco" className="btn hire-cta" />
-        <span className="fine">{price} · 14-day money-back guarantee · whole team</span>
+        <HireButton price={price} next={next} google={google} label="Connect your Amazon · free →" className="btn hire-cta" />
+        <span className="fine">Free look at your whole account · pay at your first approval · {price} · 14-day money-back guarantee</span>
       </div>
     </div>
   );

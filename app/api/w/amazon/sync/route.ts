@@ -4,6 +4,7 @@ import { auditPullOk, noteAuditPull } from "@/lib/free-audit";
 import { datadoeOn } from "@/lib/datadoe";
 import { syncGroup } from "@/lib/datadoe-sync";
 import { refreshManager } from "@/lib/manager";
+import { importHistory } from "@/lib/history";
 import { LIMIT_MSG, spend } from "@/lib/security";
 import { getStore } from "@/lib/store";
 import { loadWorkspace } from "@/lib/workspace";
@@ -37,6 +38,8 @@ export async function POST(req: Request) {
   const results = [...(await syncGroup(store, ws.amazon.accounts.map((a) => ({ wsId: ws.id, id: a.id, name: a.name, ads: a.ads })))).values()]; // one export per report for all of this team's accounts
   // syncGroup already saved each account's result (amazon.syncs) and the team-wide lastSync.
   const lastSync = { at: new Date().toISOString(), kinds: results.flatMap((r) => r.kinds), errors: results.flatMap((r) => r.errors) };
+  // History not in at connect time (Amazon was still sending it): read it now. A no-op once it's in.
+  await Promise.all(ws.amazon.accounts.filter((a) => !ws.history?.[a.id]).map((a) => importHistory(store, ws.id, { id: a.id, name: a.name }).catch(() => null)));
   if (results.length) await refreshManager(store, ws.id).catch(() => 0);
   return NextResponse.json({ ok: true, lastSync });
 }

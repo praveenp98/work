@@ -4,6 +4,16 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 7, 2026: connect-first onboarding + image studio on Gemini
+- **Every CTA is now "Connect your Amazon · free"** (home hero/bottom/sticky/stage, /pricing chooser, /reseller, /agency, answers, preview, partner pages). Each starts the free first look with the plan the visitor picked (annual/monthly/reseller/agency + seats) remembered on `ws.audit.plan`; `hireUrl()` uses it, so the paywall at the first approval opens the right checkout. A DataDoe line sits under each CTA ("Secure connection through DataDoe, an Amazon-approved data partner"). Home shows "1 Connect · 2 See everything · 3 Pay when you approve the first change".
+- **The first look loads everything:** change history import (was paid only), Rocco's plan/brief (refreshManager now runs for audit), Products & profit, analytics charts, the client report, the log's history. All writes still answer 402 and open checkout (Products studio writes included; read ops listing/missing/launch_plan allowed).
+- **Live checklist after connect** (chatseo-style, real states from /api/w/amazon/status): Connected through DataDoe ✓ → reading 30 days of ads/search terms/stock/sales (N reports in) → reading change history → writing your plan → opens the dashboard (or 2 minutes after data if the plan is slow).
+- Signed-in team with no plan: the connect card is primary; "Rather pick a plan now?" folds the plan picker under it.
+- **Image studio on Gemini (Nano Banana Pro)** with Higgsfield as fallback: lib/gemini.ts, lib/image-store.ts (Supabase public bucket `creatives`, created on first use), lib/makeover.ts (10 makeovers included in Hire Rocco/Agency, one per SKU; $19 more via Dodo). No live image made yet.
+- Tests 534 pass. chatseo.app couldn't be opened from the build container (DNS blocked), so the flow follows Praveen's description.
+- **Praveen:** create a $19 one-time Dodo product "Rocco · Listing makeover" → Vercel `DODO_PRODUCT_ID_MAKEOVER` (until then the studio says "coming soon" after the 10 free). Optional `GEMINI_IMAGE_MODEL` (default `gemini-3-pro-image`).
+- Cost note: each first look now costs the history read (4 DataDoe tokens) + one Claude plan call per brand. AI/API costs aren't deducted from contest profit.
+
 ## Dec 6, 2026: new campaigns: ASIN winners + Launch ads
 - Built (1): competitor ASINs that sell now get their own product-targeting campaign inside the "New campaigns" job (searches still go to exact), each blocked as negative product in its old ad group. Wasted ASINs (negative product) are now one tap too.
 - Built (2): "Launch ads" on the Products page for products with no ads: Amazon's suggested keywords + bids for the ASIN, seller unticks / sets budget, one tap makes an auto campaign + a keyword campaign (exact + top 5 broad). Pause = undo; 14-day check date saved.

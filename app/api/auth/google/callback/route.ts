@@ -1,7 +1,7 @@
 import { modeFor, regionFromRequest } from "@/lib/region";
 import { NextResponse } from "next/server";
 import { hasAccess } from "@/lib/access";
-import { AUDIT_IP_LIMIT, auditTier, canStartAudit, startAudit } from "@/lib/free-audit";
+import { AUDIT_IP_LIMIT, auditTier, canStartAudit, startAudit, noteAuditPlan } from "@/lib/free-audit";
 import { clientIp } from "@/lib/human";
 import { allowShared } from "@/lib/limits";
 import { hireUrl } from "@/lib/paywall";
@@ -48,6 +48,9 @@ export async function GET(req: Request) {
     await store.saveWorkspace(ws);
     trackServer(ws.id, "audit_started", { method: "google", host: hostOf(req), plan: planOf(ws), ...(st.t ? { tier: st.t } : {}) });
   } else if (st.i === "audit" && auditTier(st.t) && ws.audit && !ws.audit.tier && !ws.tier && startAudit(ws, new Date(), "reseller")) await store.saveWorkspace(ws); // running audit, tapped again from /reseller
+  // Connect first, pay at the first approval: a plan button anywhere (pricing, reseller, agency) starts the audit
+  // with that plan remembered, so the first approval opens that exact checkout.
+  if (st.i === "audit" && ws.audit && !hasAccess(ws)) { const before = JSON.stringify(ws.audit); noteAuditPlan(ws, st.p, st.s); if (JSON.stringify(ws.audit) !== before) await store.saveWorkspace(ws); }
   const res = NextResponse.redirect(st.i === "hire" && !hasAccess(ws) && st.p ? hireUrl(ws, st.p === "monthly" || st.p === "reseller_annual" || st.p === "reseller_monthly" || st.p === "agency_annual" || st.p === "agency_monthly" ? st.p : "annual", st.s) : `${SITE.url}/w/${token}` /* no plan picked yet: the plan step */);
   setSession(res, { email: user.email, name: user.name, sub: user.sub }, token);
   res.cookies.set("rocco_gstate", "", { path: "/api/auth/google", maxAge: 0 });
