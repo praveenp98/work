@@ -5,6 +5,7 @@ import { getStore } from "@/lib/store";
 import { latestRuns, loadWorkspace } from "@/lib/workspace";
 import { visibleProposals } from "@/lib/plan-gate";
 import { respectStrategy } from "@/lib/strategy";
+import { respectStockAndBox } from "@/lib/ad-holds";
 import { modeOf, MODE_DEFAULTS } from "@/lib/modes";
 import { kindOf } from "@/lib/jobs";
 import { QueueApprove } from "@/components/dash/QueueApprove";
@@ -39,7 +40,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     const runs = await latestRuns(store, ws, a.name);
     const done = new Set((await store.listActions(ws.id, { brand: a.name })).map((x) => `${x.runId}:${x.code}`));
     const prop = new Map((ws.proposed ?? []).filter((x) => x.brand === a.name).map((x) => [`${x.runId}:${x.code}`, x.by]));
-    for (const r of runs) for (const p of respectStrategy(ws.brands[a.name], visibleProposals(ws, r.proposals)).kept) {
+    for (const r of runs) for (const p of respectStockAndBox(ws, a.id, respectStrategy(ws.brands[a.name], visibleProposals(ws, r.proposals)).kept, { mode: modeOf(ws, a), stockDays: ws.brands[a.name]?.stockDays }).kept) {
       if (done.has(`${r.id}:${p.code}`)) continue;
       rows.push({ account: { id: a.id, name: a.name, paused: !!a.pausedAt, mode: MODE_DEFAULTS[modeOf(ws, a)].label }, p, runId: r.id, proposedBy: prop.get(`${r.id}:${p.code}`) });
     }

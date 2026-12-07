@@ -7,7 +7,7 @@ export function ModeFirstScreen({ token, mode, account, hiddenJobs }: { token: s
   const next: Record<AccountMode, { href: string; text: string } | null> = {
     agency: { href: `/w/${token}/queue`, text: "Open the all-clients queue" },
     brand: { href: `/w/${token}/products`, text: "Profit by product" },
-    reseller: { href: `/w/${token}/reseller`, text: "Buy Box and aged stock" },
+    reseller: { href: `/w/${token}/health`, text: "Account health" },
     vendor: { href: `/w/${token}/vendor`, text: "Purchase orders and deductions" },
   };
   const n = next[mode];

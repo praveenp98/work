@@ -56,12 +56,12 @@ export const missingCogs = (sellerOrVendorId: string) =>
 export interface Invitation { id: string; invitationUrl: string; expiresAt: string }
 
 /** One-time link (7 days) the team opens to connect Seller Central (+ optional Ads). `ref` = Rocco workspace id. */
-export function createInvite(ref: string, opts: { name?: string } = {}): Promise<Invitation> {
+export function createInvite(ref: string, opts: { name?: string; vendor?: boolean } = {}): Promise<Invitation> {
   return call<Invitation>("/util/sellers-and-vendors/invite", {
     method: "POST",
     body: JSON.stringify({
       name: (opts.name || `Rocco ${ref.slice(0, 8)}`).slice(0, 80),
-      tenantType: "SELLER",
+      tenantType: opts.vendor ? "VENDOR" : "SELLER", // Vendor Central (1P) accounts connect the same way
       accessLevel: "READ_AND_WRITE", // Rocco makes approved changes; every write still needs the seller's approval in Rocco
       redirectUrl: `${SITE.url}/api/datadoe/callback?ref=${encodeURIComponent(ref)}`,
     }),

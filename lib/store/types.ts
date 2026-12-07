@@ -16,6 +16,8 @@ export interface BrandSettings {
   /** Per-client strategy (lib/strategy.ts respectStrategy): a launch holds cuts; a season holds budget cuts until its end. */
   phase?: "launch" | "seasonal";
   phaseUntil?: string; // ISO date; the phase ends here
+  /** Hold added ad spend when a product runs out within this many days (lib/ad-holds.ts; default 14). */
+  stockDays?: number;
   tacosTarget?: number; // fraction: above it, Rocco proposes no raises
   acosCeiling?: number; // fraction: no raise on anything running above it
   strategySetAt?: string;
@@ -177,6 +179,8 @@ export interface Workspace {
   proposed?: { code: string; brand: string; runId: string; by: string; at: string }[];
   /** Arbitrage / wholesale features (lib/reseller.ts): min/max prices per SKU, FBA stock snapshot, last Buy Box check. */
   reseller?: import("../reseller").ResellerState;
+  /** Account health, vendor and brand defense data per account, cached a day (lib/extra-data.ts). */
+  extra?: Record<string, import("../extra-data").ExtraState>;
   /** Partner code that sent this team (lib/partners.ts): first partner wins, set before the first payment, sent to Dodo as metadata.partner. */
   partner?: string;
   /**

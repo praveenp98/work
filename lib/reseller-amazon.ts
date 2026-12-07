@@ -6,6 +6,7 @@ import { exportCsv, findSource, type Pull } from "./datadoe-sync";
 import {
   BUYBOX_TTL_H, agedPlan, breakEven, buyBoxCandidates, buyBoxItems, dropPrice, fresh, matchPrice, minOf, parseCompetitive, parseFees, parseStock, priceBody, removalBody,
   resellerLine, sourcingResults, stockoutSoon, sellPrice, type BuyBoxItem, type Competitive, type Disposition, type ResellerState, type ReturnAddress, type SourcingInput, type SourcingResult, type StockRow,
+  boxCause,
 } from "./reseller";
 import { lossReasons, notePrices, readOnlyOf } from "./repricer";
 import type { Store, Workspace } from "./store/types";
@@ -176,7 +177,7 @@ export function resellerView(ws: Workspace, account: { id: string; name: string;
       // Repricer (lib/repricer.ts): the team's toggle or evidence in the price history → read-only, with why it keeps losing.
       const ro = readOnlyOf(repricer, ws.reseller?.history?.[account.id]?.[i.sku]);
       const reasons = ro.readOnly && i.state !== "won" ? lossReasons({ ...i, min: m.min, listingStatus: look?.status?.[i.sku] }, fmt).map((x) => x.text) : [];
-      return { ...i, min: m.min, minSource: m.source, max: rules[i.sku]?.max, cost: costOf(ws, account.id, i.sku), match: matchPrice({ current: i.price, featuredLanded: i.winner?.landed, ownShip: i.ownShip, min: m.min, max: rules[i.sku]?.max }), readOnly: ro.readOnly, readOnlyWhy: ro.why, reasons };
+      return { ...i, min: m.min, minSource: m.source, max: rules[i.sku]?.max, cost: costOf(ws, account.id, i.sku), match: matchPrice({ current: i.price, featuredLanded: i.winner?.landed, ownShip: i.ownShip, min: m.min, max: rules[i.sku]?.max }), readOnly: ro.readOnly, readOnlyWhy: ro.why, reasons, cause: i.cause ?? boxCause(i) };
     }),
   } : null;
   const aged = agedPlan(rows);

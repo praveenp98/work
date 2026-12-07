@@ -12,7 +12,7 @@ import { loadWorkspace } from "@/lib/workspace";
 
 /** "Connect Amazon": a one-time DataDoe invite for this team (reused while still valid). The page then opens it. */
 export async function POST(req: Request) {
-  const b = (await req.json().catch(() => ({}))) as { t?: string; reconnect?: string; remove?: string };
+  const b = (await req.json().catch(() => ({}))) as { t?: string; reconnect?: string; remove?: string; vendor?: boolean };
   const store = getStore();
   const ws = store && b.t ? await loadWorkspace(store, b.t) : null;
   if (!store || !ws) return NextResponse.json({ ok: false }, { status: 400 });
@@ -71,9 +71,9 @@ export async function POST(req: Request) {
     }
   }
   const open = ws.amazon?.invite;
-  if (reuse && open) return NextResponse.json({ ok: true, url: open.url });
+  if (reuse && open && !b.vendor) return NextResponse.json({ ok: true, url: open.url });
   try {
-    const inv = await createInvite(ws.id, { name: ws.ownerEmail ? `Rocco · ${ws.ownerEmail}` : undefined });
+    const inv = await createInvite(ws.id, { name: ws.ownerEmail ? `Rocco · ${ws.ownerEmail}` : undefined, vendor: b.vendor === true });
     ws.amazon = { ...(ws.amazon ?? {}), accounts: ws.amazon?.accounts ?? [], invite: { id: inv.id, url: inv.invitationUrl, expiresAt: inv.expiresAt } };
     await store.saveWorkspace(ws);
     return NextResponse.json({ ok: true, url: inv.invitationUrl });

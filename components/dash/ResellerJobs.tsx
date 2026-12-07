@@ -173,6 +173,7 @@ function BuyBoxLine({ token, account, i, $, reload, onLocked }: { token: string;
         <span className="ji-l"><b>{i.name}</b> · {i.sku}</span>
         <span className="ji-v"><span className="rs-tag" title={i.readOnlyWhy}>Read-only · repricer</span></span>
         <span className="ji-d">You {$(i.price)} · Buy Box {$(w?.landed)}{w ? ` (${w.fba ? "FBA" : "seller-fulfilled"})` : ""}{i.state === "shared" ? ` · you hold ${Math.round(i.ours)}%` : ""} · {i.readOnlyWhy}</span>
+        {i.cause && <span className="ji-d"><b>Why:</b> {i.cause}</span>}
         {i.reasons.length > 0 && <ul className="rs-why">{i.reasons.map((r) => <li key={r}>{r}</li>)}</ul>}
       </li>
     );
@@ -187,6 +188,7 @@ function BuyBoxLine({ token, account, i, $, reload, onLocked }: { token: string;
         You {$(i.price)} · Buy Box {$(w?.landed)}{w ? ` (${w.fba ? "FBA" : "seller-fulfilled"})` : ""}{i.state === "shared" ? ` · you hold ${Math.round(i.ours)}%` : ""}{i.amazonSells ? " · Amazon sells this too" : ""}
         {" · "}{i.min != null ? <>min {$(i.min)}{i.minSource === "breakeven" ? " (break-even: cost + Amazon fees)" : ""}</> : <b>no minimum set</b>}{i.max != null ? ` · max ${$(i.max)}` : ""}
       </span>
+      {i.cause && <span className="ji-d"><b>Why you lost it:</b> {i.cause}</span>}
       <span className="ji-d">{i.match.ok ? i.match.why : i.match.why === "Set your minimum price first" ? "Set your minimum price first (Min / max prices, above)." : i.match.why}</span>
       {msg && <span className={msg.ok ? "ji-d rs-ok" : "ji-d err"} role="status">{msg.text}</span>}
     </li>

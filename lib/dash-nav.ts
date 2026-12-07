@@ -19,14 +19,21 @@ const SOURCING: Item = { path: "/sourcing", label: "Sourcing", icon: "🔎", mai
 /** Agency teams (plan or mode): the all-clients queue right after Today. */
 const QUEUE: Item = { path: "/queue", label: "All clients", icon: "🗂", main: true };
 
-export function itemsFor(tier: "full" | "reseller" | "agency", agencyMode = false): Item[] {
+/** Account health (every plan) and brand defense; Vendor Central only when a vendor account is connected or chosen. */
+const HEALTH: Item = { path: "/health", label: "Health", icon: "🩺" };
+const VENDOR: Item = { path: "/vendor", label: "Vendor", icon: "🏭" };
+
+export function itemsFor(tier: "full" | "reseller" | "agency", agencyMode = false, vendorMode = false): Item[] {
+  let out: Item[];
   if (tier !== "reseller") {
-    const full: Item[] = [...ITEMS];
-    full.splice(full.findIndex((i) => i.path === "/analytics") + 1, 0, { ...SOURCING, main: false });
-    if (tier === "agency" || agencyMode) full.splice(1, 0, QUEUE);
-    return full;
+    out = [...ITEMS];
+    out.splice(out.findIndex((i) => i.path === "/analytics") + 1, 0, { ...SOURCING, main: false });
+    if (tier === "agency" || agencyMode) out.splice(1, 0, QUEUE);
+  } else {
+    out = ITEMS.filter((i) => i.path !== "/images" && i.path !== "/tidy");
+    out.splice(out.findIndex((i) => i.path === "/products") + 1, 0, SOURCING);
   }
-  const out: Item[] = ITEMS.filter((i) => i.path !== "/images" && i.path !== "/tidy");
-  out.splice(out.findIndex((i) => i.path === "/products") + 1, 0, SOURCING);
+  out.splice(out.findIndex((i) => i.path === "/log"), 0, HEALTH);
+  if (vendorMode) out.splice(out.findIndex((i) => i.path === "/products") + 1, 0, VENDOR);
   return out;
 }

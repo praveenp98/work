@@ -2339,3 +2339,17 @@ h1, h2, .display { font-family: var(--display); }
 .ag-row label { display: grid; gap: 4px; font-size: 13px; }
 .ag-acct { flex-direction: column; align-items: stretch !important; }
 .tm-access { max-width: 220px; font-size: 13px; }
+
+/* Health / Vendor pages (Phase 5) */
+.hx { margin: 16px 0; }
+.hx h3 { margin: 16px 0 6px; font-size: 15px; }
+.hx-ok { color: var(--ok, #1a7f37); }
+.hx-list { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 8px; }
+.hx-list li { display: grid; gap: 2px; border-left: 3px solid #d4a017; padding: 4px 10px; }
+.hx-list li.critical { border-left-color: #c0392b; }
+.hx-list li span { font-size: 13px; opacity: .85; }
+.hx-t { width: 100%; border-collapse: collapse; font-size: 13px; margin: 6px 0; }
+.hx-t th, .hx-t td { text-align: left; padding: 6px; border-top: 1px solid var(--line); vertical-align: top; }
+.hx-kpis { display: flex; flex-wrap: wrap; gap: 14px; margin: 6px 0; }
+.hx-def { margin-top: 14px; }
+.xc { display: inline-flex; gap: 6px; align-items: center; }

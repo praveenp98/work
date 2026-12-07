@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { actionByType, itemCount } from "../doe-actions";
 import type { WriteLog } from "../store/types";
+import { blocking, complianceIssues, complianceMessage, listingText } from "../listing-compliance";
 import { HARD_CAPS } from "./caps";
 import { currentGuard, type Guard } from "./guard";
 import { assertAmazonOpen, AmazonStopped } from "./stops";
@@ -17,7 +18,10 @@ import { assertAmazonOpen, AmazonStopped } from "./stops";
  *  3. live writes only: an approval (person, auto-approve rule, undo)
  *  4. live writes only: the account isn't paused by the team
  *  5. live writes only: listing and A+ changes need a person's approval (never an auto rule)
- *  6. live writes only: at most HARD_CAPS.changesPerAccountPerDay items per account per 24 h
+ *  6. live writes only: listing text passes the compliance check (lib/listing-compliance.ts), undo excepted
+ *  7. live writes only: prices stay inside the seller's min / max per SKU, need a minimum unless a person approved,
+ *     and aren't changed at all on an account that uses a repricer (undo excepted)
+ *  8. live writes only: at most HARD_CAPS.changesPerAccountPerDay items per account per 24 h
  * Size caps on bids, budgets and prices are checked on the proposal before it gets here (lib/amazon/caps.ts).
  */
 
@@ -36,13 +40,34 @@ export async function gate(accountId: string, type: string, details: Record<stri
   catch (e) { if (e instanceof AmazonStopped) return refuse(e.message, true); throw e; }
   if (g && !g.accountIds.includes(accountId)) return refuse("That Amazon account isn't connected to this team, so nothing was read or changed.");
   if (isReadType(type) || o.dryRun) return null;
-  if (!g) return refuse("No approval for this change, so nothing was changed.");
+  if (!g || (g.approval.by === "system" && g.approval.why === "read")) return refuse("No approval for this change, so nothing was changed.");
   if (g.paused.includes(accountId)) return refuse("Changes are paused for this account. Turn changes back on to make it.");
   if (isListingWrite(type) && g.approval.by !== "person") return refuse("Listing and A+ changes always need a person's approval.");
+  if (isListingWrite(type) && g.approval.by !== "undo") {
+    const issues = complianceIssues(listingText(details));
+    if (blocking(issues).length) return refuse(`Compliance check: ${complianceMessage(issues)} Nothing was changed.`);
+  }
+  if (type === "AMAZON_LISTINGS_PRICING_UPDATE") { const p = priceProblem(g, accountId, details); if (p) return refuse(p); }
   const n = itemCount(type, details);
   const since = new Date(Date.now() - 86_400_000).toISOString();
   const today = (await g.store.listWrites(g.workspaceId, { accountId, since, limit: 2000 }).catch(() => [])).filter((w) => w.ok).reduce((t, w) => t + w.items, 0);
   if (today + n > HARD_CAPS.changesPerAccountPerDay) return refuse(`Safety limit: at most ${HARD_CAPS.changesPerAccountPerDay} changes a day in one account. The rest can go tomorrow.`);
+  return null;
+}
+
+/** Price writes: inside min / max per SKU; a minimum is required unless a person or an undo approved; no repricer fights. */
+export function priceProblem(g: Guard, accountId: string, details: Record<string, unknown>): string | null {
+  if (g.approval.by === "undo") return null;
+  if (g.repricer?.includes(accountId)) return "This account uses a repricer, so Rocco doesn't change prices there (it would fight the repricer).";
+  const rules = g.priceRules?.[accountId] ?? {};
+  const changes = Array.isArray(details.changes) ? (details.changes as { sku?: unknown; price?: unknown }[]) : [];
+  for (const c of changes) {
+    const sku = String(c.sku ?? ""), price = Number(c.price), r = rules[sku];
+    if (!Number.isFinite(price) || price <= 0) return `Price for ${sku} looks wrong, so nothing was changed.`;
+    if (!r?.min && g.approval.by !== "person") return `No minimum price is set for ${sku}, so Rocco won't change its price automatically.`;
+    if (r?.min && price < r.min - 0.001) return `${sku}: ${price.toFixed(2)} is below your minimum ${r.min.toFixed(2)}.`;
+    if (r?.max && price > r.max + 0.001) return `${sku}: ${price.toFixed(2)} is above your maximum ${r.max.toFixed(2)}.`;
+  }
   return null;
 }
 
