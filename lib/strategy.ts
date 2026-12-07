@@ -1,4 +1,5 @@
 import type { BrandSettings } from "./store/types";
+import type { Proposal } from "./rules/types";
 import type { Goal } from "./rules/settings";
 
 /**
@@ -50,4 +51,36 @@ export function strategyLines(s: BrandSettings & { targetAcos: number; breakeven
 export function strategyText(s: BrandSettings & { targetAcos: number; breakevenAcos: number }, autonomy?: Autonomy): string {
   if (!strategySet(s)) return "";
   return `Owner's strategy (follow it): ${strategyLines(s, autonomy).join(" ")}${s.notes ? ` Owner's notes: ${s.notes}` : ""}`;
+}
+
+/** Raises: changes that spend more. */
+export function isRaise(p: Proposal): boolean {
+  if (p.kind === "harvest") return true;
+  if ((p.kind === "bid" || p.kind === "budget" || p.kind === "pacing" || p.kind === "placement" || p.kind === "daypart") && (p.kind === "daypart" || (typeof p.current === "number" && typeof p.proposed === "number" && p.proposed > p.current))) return true;
+  return false;
+}
+const isCut = (p: Proposal) => (p.kind === "bid" || p.kind === "budget" || p.kind === "placement") && typeof p.current === "number" && typeof p.proposed === "number" && p.proposed < p.current;
+
+/**
+ * Per-client strategy applied to today's changes (agency clients and brands alike):
+ *  - ACoS ceiling: no raise on a keyword or campaign running above it
+ *  - TACoS target: while the account's TACoS is above it, no raises at all
+ *  - launch phase: no bid or budget cuts (ranking first); negatives still go ahead
+ *  - seasonal phase: no budget cuts until the season ends
+ * Returns what's kept and what's held back, with the reason (shown under More).
+ */
+export function respectStrategy(s: BrandSettings | undefined, ps: Proposal[], o: { tacos?: number | null; now?: Date } = {}): { kept: Proposal[]; held: { p: Proposal; why: string }[] } {
+  const kept: Proposal[] = [], held: { p: Proposal; why: string }[] = [];
+  const now = o.now ?? new Date();
+  const phase = s?.phase && (!s.phaseUntil || new Date(s.phaseUntil) >= now) ? s.phase : undefined;
+  for (const p of ps) {
+    const acos = p.before?.acos;
+    let why: string | null = null;
+    if (isRaise(p) && s?.acosCeiling && typeof acos === "number" && acos > s.acosCeiling) why = `ACoS ${pct(acos)} is above the ${pct(s.acosCeiling)} ceiling`;
+    else if (isRaise(p) && s?.tacosTarget && typeof o.tacos === "number" && o.tacos > s.tacosTarget) why = `TACoS ${pct(o.tacos)} is above the ${pct(s.tacosTarget)} target`;
+    else if (phase === "launch" && isCut(p)) why = "launch phase: no cuts while the product ranks";
+    else if (phase === "seasonal" && isCut(p) && (p.kind === "budget")) why = "seasonal phase: budgets hold until the season ends";
+    if (why) held.push({ p, why }); else kept.push(p);
+  }
+  return { kept, held };
 }

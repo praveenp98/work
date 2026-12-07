@@ -5,6 +5,7 @@ import { withAmazon } from "./amazon/guard";
 import { datadoeOn } from "./datadoe";
 import { applyTuning, accountMemory, forAccount, tuning } from "./memory";
 import { pickRule, rulesOf, type AutoRule } from "./controls";
+import { respectStrategy } from "./strategy";
 import type { Proposal } from "./rules/types";
 import { spend } from "./security";
 import type { Store, Workspace } from "./store/types";
@@ -52,7 +53,8 @@ export async function runAutopilot(store: Store, wsId: string, account: { id: st
   const done = new Set(actions.map((a) => `${a.runId}:${a.code}`));
   const open = runs.flatMap((r) => r.proposals.map((p) => ({ p, runId: r.id }))).filter((x) => !done.has(`${x.runId}:${x.p.code}`));
   // Respect what the team taught Rocco: skipped kinds/targets don't get made automatically.
-  const { shown } = applyTuning(open.map((x) => x.p), tuning(accountMemory(actions, forAccount(ws.skips, brand, ws.amazon?.accounts?.length ?? 1)), forAccount(ws.skips, brand, ws.amazon?.accounts?.length ?? 1)));
+  const allowed = new Set(respectStrategy(ws.brands[brand], open.map((x) => x.p)).kept.map((p) => p.code)); // per-client strategy
+  const { shown } = applyTuning(open.map((x) => x.p).filter((p) => allowed.has(p.code)), tuning(accountMemory(actions, forAccount(ws.skips, brand, ws.amazon?.accounts?.length ?? 1)), forAccount(ws.skips, brand, ws.amazon?.accounts?.length ?? 1)));
   const ok = new Set(shown.map((p) => p.code));
   const dayAgo = Date.now() - 86_400_000;
   const used: Record<string, number> = {};

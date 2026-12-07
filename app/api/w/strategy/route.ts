@@ -39,7 +39,16 @@ export async function POST(req: Request) {
   if (b.autonomy === "approve" || b.autonomy === "guardrails" || b.autonomy === "auto") {
     if (ws.autonomy !== b.autonomy) { ws.autonomy = b.autonomy; ws.autonomySetAt = new Date().toISOString(); } // standing approval, logged
   }
+  // Per-client strategy (lib/strategy.ts respectStrategy).
+  const frac = (v: unknown, lo: number, hi: number) => { if (v === "" || v == null) return undefined; const n = Number(v); return Number.isFinite(n) && n >= lo && n <= hi ? Math.round(n * 1000) / 1000 : NaN; };
+  const tacosTarget = frac(b.tacosTarget, 0.01, 1), acosCeiling = frac(b.acosCeiling, 0.05, 2);
+  if (Number.isNaN(tacosTarget)) return NextResponse.json({ ok: false, error: "TACoS target should be between 1% and 100%." }, { status: 400 });
+  if (Number.isNaN(acosCeiling)) return NextResponse.json({ ok: false, error: "ACoS ceiling should be between 5% and 200%." }, { status: 400 });
+  if (acosCeiling !== undefined && acosCeiling < t) return NextResponse.json({ ok: false, error: "The ACoS ceiling should be at or above the target ACoS." }, { status: 400 });
+  const phase = b.phase === "launch" || b.phase === "seasonal" ? b.phase : undefined;
+  const phaseUntil = phase && typeof b.phaseUntil === "string" && /^\d{4}-\d{2}-\d{2}$/.test(b.phaseUntil) ? b.phaseUntil : undefined;
   await setBrandSettings(store, ws, brand, {
+    phase, phaseUntil, tacosTarget, acosCeiling,
     mainGoal, targetAcos: Math.round(t * 1000) / 1000, breakevenAcos,
     monthlyAdBudget: Number.isFinite(budget) ? Math.round(budget) : undefined,
     protectedCampaigns: list(b.protectedCampaigns), protectedTerms: list(b.protectedTerms), goals,
@@ -48,6 +57,7 @@ export async function POST(req: Request) {
   // "No limit" / cleared margin must actually clear (setBrandSettings skips undefined).
   if (!Number.isFinite(budget)) delete ws.brands[brand].monthlyAdBudget;
   if (!Number.isFinite(margin)) delete ws.brands[brand].breakevenAcos;
+  for (const k of ["phase", "phaseUntil", "tacosTarget", "acosCeiling"] as const) if ((({ phase, phaseUntil, tacosTarget, acosCeiling }) as Record<string, unknown>)[k] === undefined) delete ws.brands[brand][k];
   if (!clean(b.notes, 600)) delete ws.brands[brand].notes;
   await store.saveWorkspace(ws);
   return NextResponse.json({ ok: true, brand, plan: strategyLines(brandSettings(ws, brand), ws.autonomy ?? "approve") });

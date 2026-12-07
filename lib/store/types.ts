@@ -13,6 +13,11 @@ export interface BrandSettings {
   notes?: string; // owner's strategy notes, fed to every AI answer (lib/strategy.ts)
   mainGoal?: "profit" | "balance" | "growth"; // account-wide strategy
   monthlyAdBudget?: number; // ceiling: budget raises stop here (lib/rules/budget.ts)
+  /** Per-client strategy (lib/strategy.ts respectStrategy): a launch holds cuts; a season holds budget cuts until its end. */
+  phase?: "launch" | "seasonal";
+  phaseUntil?: string; // ISO date; the phase ends here
+  tacosTarget?: number; // fraction: above it, Rocco proposes no raises
+  acosCeiling?: number; // fraction: no raise on anything running above it
   strategySetAt?: string;
 }
 
@@ -101,7 +106,7 @@ export interface Workspace {
     creatives?: import("../creative").Creative[];
     /** "Tell Rocco what to change" plans and results (lib/action-agent.ts). */
     actionPlans?: import("../action-agent").ActionPlan[];
-    invite?: { id: string; url: string; expiresAt: string; account?: string };
+    invite?: { id: string; url: string; expiresAt: string; account?: string; /** opened from an agency's client invite link (/i/<code>): the client returns to a neutral page */ client?: boolean };
     /** DataDoe recurring export ids per account and report kind (created on the first pull). */
     schedules?: Record<string, Record<string, string>>;
     /** Last daily pull: when, what came in, what failed (shown on the page while data loads). */
@@ -160,6 +165,16 @@ export interface Workspace {
   agencySubs?: import("../accounts").AgencySlot[];
   /** Rocco Agency: the agency's name, shown on each client's weekly report (Settings → Account). */
   agencyName?: string;
+  /** Rocco Agency white-label (lib/agency/whitelabel.ts): shown on client portals, PDFs and emails instead of Rocco. */
+  whiteLabel?: { name?: string; logoUrl?: string; color?: string };
+  /** Client portal links per account: bump v to revoke every old link (lib/agency/links.ts). */
+  portals?: Record<string, { v: number; createdAt: string; by: string }>;
+  /** Weekly client report emails per account (lib/agency/report.ts): who gets it, which weekday (0 = Sunday). */
+  clientReports?: Record<string, { to: string[]; day: number; lastSentAt?: string; by: string }>;
+  /** Client invite links (connect a client's Amazon into this agency's Rocco); bump v to revoke. */
+  clientInvite?: { v: number; createdAt: string; by: string };
+  /** Changes a proposer put forward, waiting for an approver (lib/roles.ts). */
+  proposed?: { code: string; brand: string; runId: string; by: string; at: string }[];
   /** Arbitrage / wholesale features (lib/reseller.ts): min/max prices per SKU, FBA stock snapshot, last Buy Box check. */
   reseller?: import("../reseller").ResellerState;
   /** Partner code that sent this team (lib/partners.ts): first partner wins, set before the first payment, sent to Dodo as metadata.partner. */

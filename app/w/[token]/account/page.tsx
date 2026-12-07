@@ -13,6 +13,8 @@ import { getStore } from "@/lib/store";
 import { actor, displayName, peopleOf, roleOf } from "@/lib/team";
 import { loadWorkspace } from "@/lib/workspace";
 import { ControlsCard } from "@/components/dash/ControlsCard";
+import { AgencyCard } from "@/components/dash/AgencyCard";
+import { emailOn } from "@/lib/email";
 import { ModeQuestion } from "@/components/dash/ModeQuestion";
 import { modeOf } from "@/lib/modes";
 import { ruleActivity, rulesOf } from "@/lib/controls";
@@ -81,6 +83,8 @@ export default async function Page({ params }: { params: Promise<{ token: string
       </div>
 
       <div className="acc-card"><ModeQuestion compact token={token} current={modeOf(ws)} accounts={accounts.map((a) => ({ id: a.id, name: a.name, mode: a.mode }))} /></div>
+
+      {access !== "none" && access !== "audit" && (agency || ws.accountMode === "agency") && canEdit && <AgencyCard token={token} owner={role === "owner"} emailOn={emailOn()} brand={{ name: ws.whiteLabel?.name ?? ws.agencyName, logoUrl: ws.whiteLabel?.logoUrl, color: ws.whiteLabel?.color }} accounts={accounts.map((a) => ({ id: a.id, name: a.name, schedule: ws.clientReports?.[a.id] ?? null, portal: !!ws.portals?.[a.id] }))} />}
 
       {access !== "none" && access !== "audit" && <ControlsCard token={token} accounts={accounts.map((a) => ({ id: a.id, name: a.name, pausedAt: a.pausedAt, pausedBy: a.pausedBy }))} rules={rules} activity={activity} canEdit={canEdit} />}
 

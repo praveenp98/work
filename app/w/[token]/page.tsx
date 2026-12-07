@@ -66,6 +66,7 @@ import { getStore } from "@/lib/store";
 import type { Snapshot } from "@/lib/store/types";
 import { brandSettings, buildBrief, loadWorkspace, rememberToken } from "@/lib/workspace";
 import { jobsForMode, modeOf, suggestMode } from "@/lib/modes";
+import { respectStrategy } from "@/lib/strategy";
 import { ModeQuestion } from "@/components/dash/ModeQuestion";
 import { ModeFirstScreen } from "@/components/dash/ModeFirstScreen";
 
@@ -77,7 +78,7 @@ function strategyProps(ws: Awaited<ReturnType<typeof loadWorkspace>> & object, b
   const s = brandSettings(ws, brand);
   return {
     brand,
-    init: { mainGoal: raw.mainGoal, targetAcos: s.targetAcos, breakevenAcos: raw.breakevenAcos, monthlyAdBudget: raw.monthlyAdBudget, protectedCampaigns: raw.protectedCampaigns, protectedTerms: raw.protectedTerms, goals: raw.goals, notes: raw.notes },
+    init: { mainGoal: raw.mainGoal, targetAcos: s.targetAcos, breakevenAcos: raw.breakevenAcos, monthlyAdBudget: raw.monthlyAdBudget, protectedCampaigns: raw.protectedCampaigns, protectedTerms: raw.protectedTerms, goals: raw.goals, notes: raw.notes, phase: raw.phase, phaseUntil: raw.phaseUntil, tacosTarget: raw.tacosTarget, acosCeiling: raw.acosCeiling },
     plan: strategySet(raw) ? strategyLines(s, ws.autonomy ?? "approve") : null,
     autonomy: ws.autonomy ?? "approve",
   };
@@ -215,7 +216,9 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   // What this account taught Rocco (skips, results) decides what's shown; Claude's manager pass decides today's order.
   const tune = tuning(accountMemory(actions, ws.skips), ws.skips);
   // Rocco Reseller: no ad jobs (negatives, harvests, bids, budgets, placements, structure); stock and price jobs stay.
-  const tuned = applyTuning(visibleProposals(ws, b.open), tune);
+  // Per-client strategy (lib/strategy.ts): ACoS ceiling, TACoS target, launch / seasonal phase hold changes back.
+  const strat = respectStrategy(ws.brands[b.brand], visibleProposals(ws, b.open), { tacos: tacos !== null ? tacos / 100 : null });
+  const tuned = applyTuning(strat.kept, tune);
   // Day to day (lib/job-history.ts): nothing changed in the last 7 days comes back; each item says new / repeat / follow-up.
   const allRuns = (await store.listRuns(ws.id, { limit: 60 })).filter((r) => r.brand === b.brand);
   const latestIds = new Set<string>(); const kindsSeen = new Set<string>();
@@ -369,6 +372,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           {(paid || (!!audit?.active && reseller)) && isDirect && account && <ResellerJobs token={token} account={account.id} cur={cur} locked={paid ? undefined : { url: hireUrl(ws), price: RESELLER_PRICE.from, name: RESELLER.name }} />}
           <ModeFirstScreen token={token} mode={mode} account={accounts.length > 1 ? b.brand : undefined} hiddenJobs={moreJobs.length} />
           {jobs.length > 0 ? cards(jobs) : <div className="rd-empty"><b>Nothing worth changing today.</b><span>I&apos;ll check again tomorrow morning.</span></div>}
+          {strat.held.length > 0 && <details className="mode-more"><summary>{strat.held.length} change{strat.held.length === 1 ? "" : "s"} held back by this client&apos;s strategy</summary><ul className="log-notes">{strat.held.slice(0, 20).map((x) => <li key={x.p.code}>{x.p.reason}: <b>{x.why}</b></li>)}</ul></details>}
           {moreJobs.length > 0 && <details className="mode-more"><summary>More: {moreJobs.length} job{moreJobs.length === 1 ? "" : "s"} {mode} mode doesn&apos;t lead with</summary>{cards(moreJobs)}</details>}
           {isDirect && ads && (
             <Link className="rd-tidy" href={`/w/${token}/tidy`}>

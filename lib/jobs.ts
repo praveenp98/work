@@ -79,7 +79,7 @@ const META: Record<Exclude<JobKind, "restock" | "listings" | "buybox">, { icon: 
   structure: { icon: "🧹", mode: "manual", title: (n) => `Clean up ${s(n, "structure issue")}`, summary: () => `Overlaps and leaks between campaigns.` },
 };
 
-function kindOf(p: Proposal): keyof typeof META {
+export function kindOf(p: Proposal): keyof typeof META {
   if (p.kind === "negative") return "negatives";
   if (p.kind === "bid") return (p.proposed ?? 0) < (p.current ?? 0) ? "bids_down" : "bids_up";
   if (p.kind === "harvest") return "new_campaign";

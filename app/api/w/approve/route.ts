@@ -1,5 +1,6 @@
 import { asPerson, personApproval } from "@/lib/amazon/approve";
-import { permit } from "@/lib/roles";
+import { permit, whoIsActing } from "@/lib/roles";
+import { displayName } from "@/lib/team";
 import { NextResponse } from "next/server";
 import { isAdProposal, UPGRADE_ERROR } from "@/lib/plan-gate";
 import { can } from "@/lib/tier";
@@ -33,8 +34,20 @@ export async function POST(req: Request) {
   if (!store || !ws || !codes.length) return NextResponse.json({ ok: false }, { status: 400 });
   // Free audit: read-only, nothing is made or logged as made (hard rule 6).
   if (isAudit(ws)) return NextResponse.json({ ok: false, audit: true, error: AUDIT_READ_ONLY }, { status: 402 });
-  if (!b.cancel) { const no = await permit(ws, "approve"); if (no) return NextResponse.json({ ok: false, error: no }, { status: 403 }); } // proposers and viewers can't approve (lib/roles.ts)
   const brand = b.brand || Object.keys(ws.brands)[0] || "main";
+  // Roles (lib/roles.ts): a proposer's tap puts the changes forward for an approver; a viewer can't do either.
+  const acting = await whoIsActing(ws);
+  if (!b.cancel && acting.role === "proposer") {
+    const runs0 = await latestRuns(store, ws, brand);
+    const known = new Map(runs0.flatMap((r) => r.proposals.map((p) => [p.code, r.id] as const)));
+    const at = new Date().toISOString(), by = displayName(ws, acting.email!);
+    const keep = (ws.proposed ?? []).filter((x) => !(x.brand === brand && codes.includes(x.code)));
+    const add = codes.filter((c) => known.has(c)).map((code) => ({ code, brand, runId: known.get(code)!, by, at }));
+    ws.proposed = [...keep, ...add].slice(-500);
+    await store.saveWorkspace(ws);
+    return NextResponse.json({ ok: true, proposed: add.map((x) => x.code), note: "Put forward: an approver makes these changes." });
+  }
+  if (!b.cancel) { const no = await permit(ws, "approve"); if (no) return NextResponse.json({ ok: false, error: no }, { status: 403 }); } // viewers can't approve
   if (b.cancel) {
     await clearPending(store, ws, "apply", codes);
     return NextResponse.json({ ok: true, cancelled: codes });
@@ -83,7 +96,14 @@ export async function POST(req: Request) {
       byNote.set(note, g);
     }
     const who = (await personApproval(ws)) as { who: string };
-    for (const [note, g] of byNote) await applyChanges(store, ws, g.codes, { brand, note, patch: Object.keys(g.patch).length ? g.patch : undefined, meta: { accountId: account.id, proposedBy: "Rocco", approvedBy: who.who } });
+    // Who put each change forward: a proposer on the team, else Rocco. Their proposals are cleared once made.
+    const proposer = new Map((ws.proposed ?? []).filter((x) => x.brand === brand).map((x) => [x.code, x.by]));
+    for (const [note, g] of byNote) {
+      const groups = new Map<string, string[]>();
+      for (const c of g.codes) { const k = proposer.get(c) ?? "Rocco"; groups.set(k, [...(groups.get(k) ?? []), c]); }
+      for (const [proposedBy, cs] of groups) await applyChanges(store, ws, cs, { brand, note, patch: Object.keys(g.patch).length ? g.patch : undefined, meta: { accountId: account.id, proposedBy, approvedBy: who.who } });
+    }
+    if (proposer.size) { const f = await store.getWorkspaceById(ws.id); if (f?.proposed) { const made = new Set(results.filter((r) => r.status === "applied").map((r) => r.code)); f.proposed = f.proposed.filter((x) => !(x.brand === brand && made.has(x.code))); await store.saveWorkspace(f); } }
     trackServer(ws.id, "changes_made", { made: out.filter((x) => x.status === "applied").length, failed: out.filter((x) => x.status === "failed").length });
     return NextResponse.json({ ok: true, direct: true, results: out, locked });
   }

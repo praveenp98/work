@@ -12,7 +12,7 @@ export default async function Layout({ children, params }: { children: ReactNode
   const ws = store ? await loadWorkspace(store, token).catch(() => null) : null;
   return (
     <>
-      <DashNav token={token} tier={ws ? tierOf(ws) : "full"} />
+      <DashNav token={token} tier={ws ? tierOf(ws) : "full"} agencyMode={ws?.accountMode === "agency" || (ws?.amazon?.accounts?.length ?? 0) > 1} />
       {children}
     </>
   );

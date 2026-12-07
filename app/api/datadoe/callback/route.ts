@@ -24,7 +24,8 @@ export async function GET(req: Request) {
   const ref = q.get("ref") ?? "";
   const store = getStore();
   const ws = store && /^[A-Za-z0-9-]{6,64}$/.test(ref) ? await store.getWorkspaceById(ref) : null;
-  const back = (state: string) => NextResponse.redirect(`${SITE.url}/me?amazon=${state}`);
+  // A client who connected from an agency's invite link goes to a neutral page (no Rocco account, no Rocco pitch).
+  const back = (state: string) => NextResponse.redirect(ws?.amazon?.invite?.client && ws.amazon.invite.id === q.get("invitationId") ? `${SITE.url}/i/done?state=${encodeURIComponent(state)}&w=${encodeURIComponent(ws.id)}` : `${SITE.url}/me?amazon=${state}`);
   if (!store || !ws || !ws.amazon?.invite || ws.amazon.invite.id !== q.get("invitationId")) return back("unknown");
   if (q.get("success") !== "true") {
     // DataDoe links are single use: after a failed attempt this one is dead, so the next tap must create a new one.
@@ -62,9 +63,10 @@ export async function GET(req: Request) {
     const accounts = (ws.amazon.accounts ?? []).filter((x) => x.id !== a.id);
     // Reconnect keeps the name the team already knows; a new account gets a name unique in this team (cross-account safety).
     const name = prev?.name ?? uniqueAccountName(accounts, a.id, a.name, a.marketplaceCountryCode);
-    accounts.push({ ...(prev ?? {}), id: a.id, name, country: a.marketplaceCountryCode, connectedAt: prev?.connectedAt ?? new Date().toISOString(), ads: !!a.amazonAdsConnection, accountType: a.accountType === "VENDOR" ? "VENDOR" : "SELLER", ...(ws.tier === "agency" || ws.accountMode === "agency" ? { viaAgency: true } : {}) });
+    accounts.push({ ...(prev ?? {}), id: a.id, name, country: a.marketplaceCountryCode, connectedAt: prev?.connectedAt ?? new Date().toISOString(), ads: !!a.amazonAdsConnection, accountType: a.accountType === "VENDOR" ? "VENDOR" : "SELLER", ...(ws.tier === "agency" || ws.accountMode === "agency" || ws.amazon.invite.client ? { viaAgency: true } : {}) });
     trackServer(ws.id, "amazon_connected", { country: a.marketplaceCountryCode, ads: !!a.amazonAdsConnection, nth: accounts.length, host: hostOf(req), plan: planOf(ws) });
-    ws.amazon = { ...ws.amazon, accounts, invite: undefined };
+    const viaClientLink = !!ws.amazon.invite?.client;
+    ws.amazon = { ...ws.amazon, accounts, invite: viaClientLink ? ws.amazon.invite : undefined }; // kept until the redirect below, then cleared
     // Free audit: the first pull is the audit's one pull (counted now, so a quick "Check now" can't pull again).
     const auditPull = audit && auditPullOk(ws).ok;
     if (audit) {
@@ -87,7 +89,9 @@ export async function GET(req: Request) {
         });
       } catch { /* outside a request (tests): the daily pull picks it up */ }
     }
-    return back("connected");
+    const done = back("connected");
+    if (viaClientLink) { ws.amazon = { ...ws.amazon, invite: undefined }; ws.controlLog = [...(ws.controlLog ?? []), { at: new Date().toISOString(), by: "client invite link", what: `client connected ${name}`, accountId: a.id, account: name }].slice(-500); await store.saveWorkspace(ws); }
+    return done;
   } catch {
     return back("not_found");
   }
