@@ -55,8 +55,8 @@ export function planCards(period: Period, o: { seats?: number; hireLocal?: HireL
     full: {
       key: "full",
       name: "Hire Rocco",
-      who: "For brand owners running Sponsored Products.",
-      badge: "For brand owners",
+      who: "For brands and vendors, any size.",
+      badge: "For brands & vendors",
       price: yr ? h.perMonthAnnual : h.monthly,
       per: "/month",
       bill: yr ? `${h.annual} billed yearly · 2 months free` : "billed monthly · cancel anytime",

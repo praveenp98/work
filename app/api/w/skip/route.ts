@@ -16,7 +16,7 @@ export async function POST(req: Request) {
   const at = new Date().toISOString();
   const reason = (["done", "strategy", "risky", "numbers", "later"] as const).find((r) => r === b.reason) as SkipReason | undefined;
   const note = typeof b.note === "string" ? b.note.replace(/\s+/g, " ").trim().slice(0, 200) || undefined : undefined;
-  const add: Skip[] = codes.flatMap((c) => { const p = props.get(c); return p ? [{ code: c, kind: p.kind, target: p.target.slice(0, 80), value: Math.round(p.valueMonthly), at, reason, note }] : []; });
+  const add: Skip[] = codes.flatMap((c) => { const p = props.get(c); return p ? [{ code: c, kind: p.kind, target: p.target.slice(0, 80), value: Math.round(p.valueMonthly), at, reason, note, brand }] : []; });
   // "Numbers look off" is a signal about Rocco's math, not the seller's taste: log it for review (Vercel logs).
   if (reason === "numbers") console.warn(`[rocco] numbers flagged by ${ws.id}: ${add.map((x) => `${x.code} ${x.kind} \"${x.target}\" ~$${x.value}`).join("; ")}${note ? ` · ${note}` : ""}`);
   if (add.length) { ws.skips = addSkips(ws.skips, add); await store.saveWorkspace(ws); }

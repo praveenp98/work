@@ -13,6 +13,13 @@ import { AgencyName } from "@/components/dash/AgencyName";
 import { getStore } from "@/lib/store";
 import { actor, displayName, peopleOf, roleOf } from "@/lib/team";
 import { loadWorkspace } from "@/lib/workspace";
+import { ControlsCard } from "@/components/dash/ControlsCard";
+import { AgencyCard } from "@/components/dash/AgencyCard";
+import { emailOn } from "@/lib/email";
+import { ModeQuestion } from "@/components/dash/ModeQuestion";
+import { modeOf } from "@/lib/modes";
+import { ruleActivity, rulesOf } from "@/lib/controls";
+import { allows, personRole } from "@/lib/roles";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Account · Rocco", robots: { index: false, follow: false } };
@@ -33,6 +40,9 @@ export default async function Page({ params }: { params: Promise<{ token: string
   const cancelled = /cancel/i.test(ws.subStatus ?? "");
   const agency = tierOf(ws) === "agency";
   const slots = slotState(ws);
+  const rules = rulesOf(ws);
+  const activity = ruleActivity(await store.listActions(ws.id), rules);
+  const canEdit = allows(me ? personRole(ws, me.email) ?? "link" : "link", "approve", !!ws.signInRequired);
   const addLinks = agency ? [5, 10, 25].map((n) => ({ n, url: agencyAddUrl(ws, n) })).filter((l): l is { n: number; url: string } => !!l.url) : [];
   return (
     <section className="ps-page acc">
@@ -72,6 +82,12 @@ export default async function Page({ params }: { params: Promise<{ token: string
         )}
         <Link className="btn ghost small" href={`/w/${token}#settings`}>Team, accounts, goals &amp; messages →</Link>
       </div>
+
+      <div className="acc-card"><ModeQuestion compact token={token} current={modeOf(ws)} accounts={accounts.map((a) => ({ id: a.id, name: a.name, mode: a.mode }))} /></div>
+
+      {access !== "none" && access !== "audit" && (agency || ws.accountMode === "agency") && canEdit && <AgencyCard token={token} owner={role === "owner"} emailOn={emailOn()} brand={{ name: ws.whiteLabel?.name ?? ws.agencyName, logoUrl: ws.whiteLabel?.logoUrl, color: ws.whiteLabel?.color }} accounts={accounts.map((a) => ({ id: a.id, name: a.name, schedule: ws.clientReports?.[a.id] ?? null, portal: !!ws.portals?.[a.id] }))} />}
+
+      {access !== "none" && access !== "audit" && <ControlsCard token={token} accounts={accounts.map((a) => ({ id: a.id, name: a.name, pausedAt: a.pausedAt, pausedBy: a.pausedBy }))} rules={rules} activity={activity} canEdit={canEdit} />}
 
       <div className="acc-card">
         <h2>Help</h2>

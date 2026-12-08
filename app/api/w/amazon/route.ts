@@ -4,7 +4,7 @@ import { auditConnectOk } from "@/lib/free-audit";
 import { createInvite, createReconnect, datadoeOn, getInvitation } from "@/lib/datadoe";
 import { LIMIT_MSG, spend } from "@/lib/security";
 import { getStore } from "@/lib/store";
-import { slotState, SWAP_COOLDOWN_DAYS } from "@/lib/accounts";
+import { forgetAccountData, REVOKE_STEPS, slotState, SWAP_COOLDOWN_DAYS } from "@/lib/accounts";
 import { agencyAddUrl, extraAccountUrl } from "@/lib/paywall";
 import { tierOf } from "@/lib/tier";
 import { actor, roleOf } from "@/lib/team";
@@ -12,7 +12,7 @@ import { loadWorkspace } from "@/lib/workspace";
 
 /** "Connect Amazon": a one-time DataDoe invite for this team (reused while still valid). The page then opens it. */
 export async function POST(req: Request) {
-  const b = (await req.json().catch(() => ({}))) as { t?: string; reconnect?: string; remove?: string };
+  const b = (await req.json().catch(() => ({}))) as { t?: string; reconnect?: string; remove?: string; vendor?: boolean };
   const store = getStore();
   const ws = store && b.t ? await loadWorkspace(store, b.t) : null;
   if (!store || !ws) return NextResponse.json({ ok: false }, { status: 400 });
@@ -32,12 +32,16 @@ export async function POST(req: Request) {
     const acc = ws.amazon?.accounts?.find((a) => a.id === b.remove);
     if (!acc) return NextResponse.json({ ok: false, error: "That account isn't connected." }, { status: 404 });
     ws.amazon = { ...ws.amazon!, accounts: ws.amazon!.accounts.filter((a) => a.id !== acc.id) };
+    // One-click disconnect: from here the gateway refuses every read and write for it (not on the team any more), the
+    // crons skip it, and the copies of its Amazon data Rocco cached are deleted. The change log stays (the record of
+    // what was changed and who approved it).
+    forgetAccountData(ws, acc.id);
     ws.removedAccounts = [...(ws.removedAccounts ?? []), { id: acc.id, name: acc.name, country: acc.country, connectedAt: acc.connectedAt, removedAt: new Date().toISOString(), by: me.email }].slice(-50);
     await store.saveWorkspace(ws);
     // DataDoe has no API to disconnect: delete it in DataDoe → Accounts so its rows stop costing (docs/SUPPORT.md).
     console.warn(`[amazon] account removed by team: ${acc.name} (${acc.country}) ${acc.id} → delete in DataDoe`);
     const st = slotState(ws);
-    return NextResponse.json({ ok: true, removed: acc.name, slots: st, note: st.held ? `Removed. Its slot frees up in ${SWAP_COOLDOWN_DAYS} days.` : "Removed. The slot is free." });
+    return NextResponse.json({ ok: true, removed: acc.name, slots: st, revoke: REVOKE_STEPS, note: `${st.held ? `Removed. Its slot frees up in ${SWAP_COOLDOWN_DAYS} days.` : "Removed. The slot is free."} Rocco no longer reads or changes it, and its cached Amazon data is deleted. ${REVOKE_STEPS}` });
   }
   // A new account needs a free slot: 3 included, more at $49/mo each.
   if (!b.reconnect) {
@@ -71,9 +75,9 @@ export async function POST(req: Request) {
     }
   }
   const open = ws.amazon?.invite;
-  if (reuse && open) return NextResponse.json({ ok: true, url: open.url });
+  if (reuse && open && !b.vendor) return NextResponse.json({ ok: true, url: open.url });
   try {
-    const inv = await createInvite(ws.id, { name: ws.ownerEmail ? `Rocco · ${ws.ownerEmail}` : undefined });
+    const inv = await createInvite(ws.id, { name: ws.ownerEmail ? `Rocco · ${ws.ownerEmail}` : undefined, vendor: b.vendor === true });
     ws.amazon = { ...(ws.amazon ?? {}), accounts: ws.amazon?.accounts ?? [], invite: { id: inv.id, url: inv.invitationUrl, expiresAt: inv.expiresAt } };
     await store.saveWorkspace(ws);
     return NextResponse.json({ ok: true, url: inv.invitationUrl });

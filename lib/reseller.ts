@@ -324,6 +324,27 @@ export interface BuyBoxItem {
   winner?: Offer; amazonSells?: boolean;
   /** Break-even from cost + Amazon fees at the featured price, when the cost is known. */
   breakEven?: number;
+  /** Why we don't hold it (boxCause), in plain words. */
+  cause?: string;
+}
+
+/**
+ * Why the Buy Box isn't ours. Price is only one of Amazon's inputs: fulfilment (FBA / Prime), seller metrics and
+ * stock count too. Rocco says which one it most likely is, so the seller doesn't cut the price when price isn't why.
+ */
+export function boxCause(i: Pick<BuyBoxItem, "state" | "ours" | "price" | "ownShip" | "ownFba" | "ownSeen" | "winner" | "amazonSells">): string | undefined {
+  if (i.state === "won") return undefined;
+  if (i.state === "none") return "No offer has the Buy Box: Amazon suppressed it, usually because every price is high against prices elsewhere. A lower price can bring it back.";
+  if (i.state === "unknown") return "Couldn't read the offers on this product. Check again later.";
+  if (i.ownSeen === false) return "Your offer isn't among the offers Amazon shows: it's out of stock, inactive or suppressed. Check it in Seller Central → Inventory.";
+  const w = i.winner;
+  if (w?.sellerId === AMAZON_RETAIL || (i.amazonSells && !w)) return "Amazon itself holds the Buy Box. Matching its price rarely wins it back and starts a race to the bottom.";
+  const gap = w && i.price !== undefined ? r2(i.price + (i.ownShip ?? 0) - w.landed) : undefined;
+  const lead = i.state === "shared" ? `You hold it ${Math.round(i.ours)}% of the time. ` : "";
+  if (w?.fba && i.ownFba === false) return `${lead}The winner ships with FBA (Prime) and you ship yourself: Amazon favours Prime offers, so ${gap !== undefined && gap > 0 ? "price alone may not win it back" : "price isn't the reason"}.`;
+  if (gap !== undefined && gap > 0.009) return `${lead}Price: you're ${gap.toFixed(2)} above the winning offer (price + shipping).`;
+  if (gap !== undefined) return `${lead}Not price: you're at or below the winning offer. Usually seller metrics (feedback, order defects, late shipments) or the winner having more stock.`;
+  return lead ? lead.trim() : undefined;
 }
 
 /** Up to `cap` SKUs to check: in stock, likely lost first (snapshot says our price ≠ featured), then by units sold. */
@@ -343,7 +364,7 @@ export function buyBoxItems(rows: StockRow[], comp: Map<string, Competitive>, se
     const b = boxState(c, sellerId);
     const amazonSells = !!c && [...c.featured, ...c.offers].some((o) => o.sellerId === AMAZON_RETAIL);
     return { sku: s.sku, asin: s.asin, name: s.name, state: b.state, ours: b.ours, price: b.own?.listing ?? s.price, ownShip: b.own?.ship ?? 0, ...(b.own ? { ownFba: b.own.fba, ownSeen: true } : sellerId && c && !c.error ? { ownSeen: false } : {}), ...(b.winner ? { winner: b.winner } : {}), ...(amazonSells ? { amazonSells } : {}) };
-  }).sort((a, b) => order[a.state] - order[b.state]);
+  }).map((i) => { const cause = boxCause(i); return cause ? { ...i, cause } : i; }).sort((a, b) => order[a.state] - order[b.state]);
 }
 
 // ---------------------------------------------------------------- state on the workspace ----------

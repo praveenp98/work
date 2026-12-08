@@ -12,6 +12,54 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 - **Result checks:** were judged as soon as one day of data existed (and auto-undo could fire on that). Now: blocked searches 7 days; bids, budgets, new campaigns 14 days; schedules 21 days; plus minimum clicks (bid 20, new keyword 15, budget 30); last 2 days left out for attribution lag; give up at 45 days with "too little traffic". Copy updated site-wide from "a week later" to two weeks.
 - **Pro tactics audit:** docs/PRO-TACTICS.md (what Rocco does, 8 gaps ranked, build order for Praveen to pick).
 - Tests 538 pass.
+## Dec 8, 2026 (later): live for every Amazon account
+- Praveen: don't position only for $3,000+, every Amazon account. Removed the spend floor from the home page, the small-budget answer, compare pages' NotForYou, plan cards, /pricing description and the old /preview/home kicker. Prices unchanged.
+- The honest test everywhere is now: connect free, see the dollar value of every fix, buy only if it beats the price.
+- Merged main (Listing makeover docs) and pushed the branch to main so Vercel deploys it. After deploy: check rocco.works and the hackathon tracker's 'Check installation'.
+
+## Dec 8, 2026 (later): home page rebuilt for all four buyers
+- Praveen asked for the whole page to speak to brands, agencies, resellers and vendors, cut the clutter and make it great. Order now: hero (all four) → safety strip → Who's reading? tabs → How it works → What I handle (8 jobs tagged by buyer) → Text me → Still not sure? → three plans → 6 FAQs → final CTA.
+- Cut: 3rd hero button (Try it here), hero step list + tick list, 'I learn how you work' with the made-up $1,284/13x card, 'Nothing happens in the dark' (merged into How it works), the data-tools vs Rocco table, Dr. PPC price bars, countdown, value calculator, 3 FAQs already answered above.
+- Fixed: persona Connect buttons now carry their plan (agency_annual x10 seats, reseller_annual, annual) so checkout opens on the right product.
+- Checked desktop + phone screenshots. 626 tests, build OK. Marketing cost $0.
+
+## Dec 8, 2026: home page talks to each buyer and answers their objections
+- "Who's reading?" tabs (brand / agency / reseller / vendor) right after the hero: their day in their words, their first objections answered, the plan that fits, and who should pick something else. Hero chips deep-link each tab.
+- "Still not sure?" wall: trust, control, proof (no case studies yet, said plainly), price vs VA/agency/$49 tools, free AI, what if Rocco shuts down.
+- Only true-today claims: vendor tab says early access (no live vendor test); no 'who built Rocco', compliance confirmation or client-report-email claims (their answers are still drafts). A test fails if any link points at a draft.
+- Kept the hero headline and brand-owner kicker (Dec 3 positioning); changing it is Praveen's call.
+- Checked on desktop and phone (Playwright screenshots). 626 tests pass; build OK. Marketing cost: $0.
+
+## Dec 7, 2026: versus pages (objections doc, last table)
+- New /compare pages: amazon-ads-agent, datadoe-claude, amazon-ppc-autopilot, amazon-ppc-va, pacvue. Each states who should pick the other option, with a sourced price (checked Dec 7 via web search: Ads Agent is a closed beta with no published price; Pacvue quote-only, ~$500/mo or ~3% of spend estimates; m19 Autopilot EUR 49/mo, Daniks.AI Lite $49/mo; PPC VA $1,000-1,700/mo).
+- Already existed and kept at their URLs: dr-ppc, claude, chatgpt, helium-10-ads, teikametrics, perpetua, amazon-ppc-agency. The doc's /compare/rocco-vs-<slug> paths 301 to them; /answers/chatgpt-for-amazon-ppc 301s to /compare/chatgpt.
+- Left out on purpose: "Veen on call" on the agency page (Ask Veen is held, hard rule 2); "autopilots hide decisions" reworded so we don't claim what a competitor lacks.
+- Answers now link their versus page (`versus:` front matter, 11 answers). 623 tests pass; build OK.
+- Next: flip draft answers as their conditions come true; re-check competitor prices before quoting them in outreach.
+- Marketing cost this session: $0.
+
+## Dec 7, 2026: objection answer pages (from Praveen's objections doc)
+- Saved the doc as docs/OBJECTIONS.md. Wrote all 42 Part 2 answer pages in content/answers/. Each page carries its "Must be true"; a page is live only if that holds in the code today.
+- Live (25): can-ai-tools-get-amazon-account-suspended, does-rocco-need-approval, undo-rocco-changes, rocco-results, rocco-free-trial, what-if-rocco-shuts-down, white-label-amazon-ppc-ai, manage-multiple-amazon-ad-accounts, amazon-ppc-approval-workflow, rocco-kill-switch, custom-ppc-strategy-per-client, approval-fatigue, rocco-vs-agency-tools, connect-client-amazon-account, is-my-amazon-ppc-profitable, amazon-ppc-autopilot-wasted-money, amazon-ppc-small-budget, pause-amazon-ads-out-of-stock, amazon-brand-defense, rocco-for-amazon-resellers, why-did-i-lose-the-buy-box, amazon-aged-inventory-what-to-liquidate, rocco-and-repricers, should-wholesale-sellers-run-amazon-ads, rocco-reseller-pricing.
+- Drafts (17), and what each waits for: who-built-rocco (company name, address, Veen's photo and LinkedIn); is-rocco-amazon-compliant (DataDoe confirming self-ID reaches Amazon; lawyer review); rocco-data-policy (a DPA to offer); rocco-pricing (INR, GBP and CAD prices); is-rocco-ai (Ask Veen (held, hard rule 2)); rocco-agency-channel-protection (written channel-protection policy); rocco-liability (ToS liability wording + lawyer); amazon-ppc-client-report (RESEND_API_KEY + EMAIL_FROM); rocco-billing-options (INR/UPI and wire billing); rocco-coverage (public dated roadmap); amazon-ppc-hands-off (WhatsApp/iMessage alerts live (LoopMessage keys)); amazon-ppc-launch-seasonal (per-product phases); amazon-listing-suppressed-fix (full suppressed-listing fix flow); start-selling-on-amazon-dtc-brand (launch playbook + Ask Veen); rocco-marketplaces (each marketplace tested + local prices); amazon-account-health-alerts (Seller Performance on in DataDoe + live test); rocco-vendor-central (test on a live Vendor Central account).
+- Merged two older pages into the doc's URLs (301 redirects). /answers now has an "Every buyer" group. 70 answer pages build; 621 tests pass.
+- Next: versus pages (Dr. PPC, Ads Agent, DataDoe + Claude, $49 autopilots, VA, agency; /compare/chatgpt, /claude, /dr-ppc already exist), then flip drafts as their conditions come true (change `published: false` to `true`; the gate checks the rest).
+- Marketing cost this session: $0.
+
+## Dec 7, 2026: Agent Policy, controls, modes, agency, brand/reseller/vendor, trust, billing, answer pages (built)
+- Shipped all 8 phases of docs/build-plan.md on branch `claude/compassionate-babbage-rmf5ud` (6 commits). Every Amazon write now goes through one gateway (stop, own-account check, approval, pause, listing compliance, price min/max, daily cap, logged with old/new values and a 7-day check).
+- New pages: /w/<token>/queue (all clients), /health (account health + brand defense), /vendor, client portal /c/…, client invite /i/…; change log export (CSV/PDF); "Reply 1 to approve"; answer pages now Markdown in content/answers with a "Must be true" publish gate.
+- Tests: 621 pass (was 593 before Phase 5). `next build` passes.
+- Not built / needs Praveen: see docs/build-plan.md section 12 (DataDoe self-ID + sync pause, Ask Veen, pricing decisions incl. starter plan / GBP / CAD / UPI / wire, Seller Performance switch in DataDoe, RESEND_API_KEY + EMAIL_FROM, objections doc).
+- DataDoe Agent Policy email drafted in Gmail (not sent).
+- Marketing cost this session: $0.
+
+## Dec 7, 2026: build plan for Agent Policy, controls, modes and buyer-type features (plan only)
+- Read the repo and wrote `docs/build-plan.md`: what exists, what each of the 9 builds needs, order, and 11 open decisions (D1–D11). No feature code yet; waiting for Praveen's OK.
+- Found: Amazon writes go through 15 separate `runAction` call sites (no single gateway); the change log is keyed by account *name*; the kill switch is an env var (needs a redeploy); no per-account pause; no self-identification on DataDoe calls.
+- Pricing bug found: 10 accounts on Hire Rocco + extras = $62/account/mo vs $179 on Agency monthly; and 24 agency accounts cost more in total than 25. Options in the plan (section 8).
+- Blockers for Praveen: DataDoe agent-identification + schedule pause (D1, D2), Ask Veen vs hard rule 2 (D3), pricing (D4), UPI/wire/GST (D5, D6), objections doc link (D7), PDF + email libraries (D8), DataDoe vendor/account-health data (D9, D10), scope before Dec 16 (D11).
+- Marketing cost this session: $0.
 
 ## Dec 7, 2026: connect-first onboarding + image studio on Gemini
 - **Every CTA is now "Connect your Amazon · free"** (home hero/bottom/sticky/stage, /pricing chooser, /reseller, /agency, answers, preview, partner pages). Each starts the free first look with the plan the visitor picked (annual/monthly/reseller/agency + seats) remembered on `ws.audit.plan`; `hireUrl()` uses it, so the paywall at the first approval opens the right checkout. A DataDoe line sits under each CTA ("Secure connection through DataDoe, an Amazon-approved data partner"). Home shows "1 Connect · 2 See everything · 3 Pay when you approve the first change".

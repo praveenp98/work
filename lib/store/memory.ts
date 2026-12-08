@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { changedKeys, mergeOnto, Snapshots, type Data } from "./merge";
-import type { Action, Phone, Run, Snapshot, Store, Workspace } from "./types";
+import { changedKeys, mergeOnto, numbersOnly, Snapshots, type Data } from "./merge";
+import type { Action, AmazonStop, Phone, Run, Snapshot, Store, WriteLog, Workspace } from "./types";
 
 /** In-process store for dev and tests. Not durable across server instances. */
 export class MemoryStore implements Store {
@@ -10,6 +10,8 @@ export class MemoryStore implements Store {
   private runs: Run[] = [];
   private actions: Action[] = [];
   private phones = new Map<string, Phone>();
+  private stops: AmazonStop[] = [];
+  private writes: WriteLog[] = [];
   private snapsWs = new Snapshots();
   private out = (w: Workspace) => this.snapsWs.remember(structuredClone(w));
 
@@ -75,7 +77,7 @@ export class MemoryStore implements Store {
       const prev = latest.get(k);
       if (!prev || prev.createdAt < s.createdAt) latest.set(k, s);
     }
-    return [...latest.values()].map((s) => ({ ...s.stats }));
+    return [...latest.values()].map((s) => numbersOnly(s.stats));
   }
   async addRun(r: Run) { this.runs.push(structuredClone(r)); }
   async getRun(id: string, runId?: string, brand?: string) {
@@ -94,5 +96,15 @@ export class MemoryStore implements Store {
   async saveAction(a: Action) {
     const i = this.actions.findIndex((x) => x.id === a.id);
     if (i >= 0) this.actions[i] = structuredClone(a);
+  }
+  async listStops() { return [...this.stops].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map((x) => structuredClone(x)); }
+  async saveStop(st: AmazonStop) {
+    const i = this.stops.findIndex((x) => x.id === st.id);
+    if (i >= 0) this.stops[i] = structuredClone(st); else this.stops.push(structuredClone(st));
+  }
+  async addWrite(w: WriteLog) { this.writes.push(structuredClone(w)); }
+  async listWrites(id: string, o: { accountId?: string; since?: string; limit?: number } = {}) {
+    return this.writes.filter((w) => w.workspaceId === id && (!o.accountId || w.accountId === o.accountId) && (!o.since || w.at >= o.since))
+      .sort((a, b) => b.at.localeCompare(a.at)).slice(0, o.limit ?? 500).map((w) => structuredClone(w));
   }
 }

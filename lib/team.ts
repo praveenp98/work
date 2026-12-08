@@ -12,8 +12,8 @@ import { rememberToken } from "./workspace";
  * Removing someone also resets the private link, so a copy of the old link stops working.
  */
 export type Role = "owner" | "member";
-export interface Member { email: string; role: "member"; addedAt: string; addedBy: string; joinedAt?: string; name?: string }
-export interface Person { email: string; role: Role; name?: string; joined: boolean }
+export interface Member { email: string; role: "member"; addedAt: string; addedBy: string; joinedAt?: string; name?: string; /** what they may do (lib/roles.ts); missing = approver */ access?: "approver" | "proposer" | "viewer" }
+export interface Person { email: string; role: Role; name?: string; joined: boolean; access?: "approver" | "proposer" | "viewer" }
 
 export const MAX_MEMBERS = 25;
 const norm = (e: string) => e.trim().toLowerCase();
@@ -22,7 +22,7 @@ export const validEmail = (e: string) => /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,
 export function peopleOf(ws: Workspace): Person[] {
   const L: Person[] = [];
   if (ws.ownerEmail && ws.ownerVerified) L.push({ email: ws.ownerEmail, role: "owner", name: ws.ownerName, joined: true });
-  for (const m of ws.members ?? []) L.push({ email: m.email, role: "member", name: m.name, joined: !!m.joinedAt });
+  for (const m of ws.members ?? []) L.push({ email: m.email, role: "member", name: m.name, joined: !!m.joinedAt, access: m.access ?? "approver" });
   return L;
 }
 

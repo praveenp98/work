@@ -1,3 +1,4 @@
+import { asPerson } from "@/lib/amazon/approve";
 import { NextResponse } from "next/server";
 import { checkRemoval, DISPOSITIONS, removalId, type Disposition, type ReturnAddress } from "@/lib/reseller";
 import { createRemoval } from "@/lib/reseller-amazon";
@@ -31,7 +32,7 @@ export async function POST(req: Request) {
   if (!(await spend(store, ws, "writes", 1))) return NextResponse.json({ ok: false, error: LIMIT_MSG.writes }, { status: 429 });
 
   const id = removalId();
-  const out = await createRemoval(account.id, { id, sku, qty, disposition, address: disposition === "return" ? address : undefined }, `rocco:${ws.id}:removal:${sku}:${qty}:${disposition}:${new Date().toISOString().slice(0, 10)}`);
+  const out = await asPerson(store, ws, () => createRemoval(account.id, { id, sku, qty, disposition, address: disposition === "return" ? address : undefined }, `rocco:${ws.id}:removal:${sku}:${qty}:${disposition}:${new Date().toISOString().slice(0, 10)}`));
   if (!out.ok) return NextResponse.json({ ok: false, error: out.error });
   const a = await logChange(store, ws, account, {
     code: `R-${sku}`.slice(0, 40), kind: "removal", target: sku, proposed: qty, reason: `${DISPOSITIONS[disposition].split(" (")[0].toLowerCase()}, order ${id}`,

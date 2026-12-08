@@ -1,3 +1,4 @@
+import { asPerson, asUndo } from "@/lib/amazon/approve";
 import { NextResponse } from "next/server";
 import { refusal } from "@/lib/plan-gate";
 import { hasAccess, isAudit } from "@/lib/access";
@@ -105,7 +106,7 @@ export async function POST(req: Request) {
       write = updateBody(sku, account.country, field, after);
     }
     const key = `rocco:${ws.id}:list:${sku}:${b.op}:${JSON.stringify(after).length}:${Date.now().toString(36)}`;
-    const res = await verifiedWrite(account.id, write, key);
+    const res = await asPerson(store, ws, () => verifiedWrite(account.id, write, key));
     const edit = newEdit({ account: account.id, sku, asin: cur.asin, by, field: b.op, attribute: b.op === "attribute" ? String(b.attribute) : undefined, productType: cur.productType, before, after, status: res.ok ? (res.pending ? "pending" : "applied") : "failed", actionId: res.actionId, error: res.error });
     if (res.ok) { ws.amazon = { ...(ws.amazon ?? { accounts: [] }), listingEdits: [...(ws.amazon?.listingEdits ?? []), edit].slice(-300) }; await save(); }
     trackServer(ws.id, "listing_edit", { field: b.op, ok: res.ok });
@@ -117,7 +118,7 @@ export async function POST(req: Request) {
     if (!e || e.status === "undone") return NextResponse.json({ ok: false, error: "Nothing to undo." }, { status: 400 });
     if (e.field === "attribute") return NextResponse.json({ ok: false, error: "Attribute fixes can't be reverted automatically. Change it back in Seller Central if you need to." }, { status: 400 });
     if (!(await spend(store, ws, "writes", 1))) return NextResponse.json({ ok: false, error: LIMIT_MSG.writes }, { status: 429 });
-    const res = await verifiedWrite(account.id, updateBody(e.sku, account.country, e.field as "keywords" | "title" | "bullets", e.before), `rocco:${ws.id}:undo:${e.id}`);
+    const res = await asPerson(store, ws, () => verifiedWrite(account.id, updateBody(e.sku, account.country, e.field as "keywords" | "title" | "bullets", e.before), `rocco:${ws.id}:undo:${e.id}`));
     if (res.ok) { e.status = "undone"; await save(); }
     return NextResponse.json({ ok: res.ok, error: res.error });
   }
@@ -139,7 +140,7 @@ export async function POST(req: Request) {
     if (!(await spend(store, ws, "campaigns", 2))) return NextResponse.json({ ok: false, error: LIMIT_MSG.campaigns }, { status: 429 });
     const id = randomUUID();
     trackServer(ws.id, "job_approved", { kind: "launch", mode: "create", changes: plan.keywords.length });
-    const r = await launchProduct({ id: account.id, country: account.country }, plan, `rocco:${ws.id}:launch:${id}`);
+    const r = await asPerson(store, ws, () => launchProduct({ id: account.id, country: account.country }, plan, `rocco:${ws.id}:launch:${id}`));
     const rec = { id, at: new Date().toISOString(), account: account.id, sku, asin: p.asin, by, budget: plan.budget, keywords: plan.keywords.map((k) => k.keyword), campaignIds: r.campaignIds, status: r.status === "applied" ? ("applied" as const) : ("failed" as const), done: r.done, reason: r.reason, checkAt: new Date(Date.now() + 14 * 86_400_000).toISOString() };
     if (r.campaignIds.length) { ws.amazon = { ...(ws.amazon ?? { accounts: [] }), launches: [...(ws.amazon?.launches ?? []), rec].slice(-100) }; await save(); }
     return NextResponse.json({ ok: r.status === "applied", launch: rec, error: r.status === "applied" ? undefined : r.reason });
@@ -148,7 +149,7 @@ export async function POST(req: Request) {
     const l = ws.amazon?.launches?.find((x) => x.id === b.launch && x.account === account.id);
     if (!l || l.status === "paused" || !l.campaignIds.length) return NextResponse.json({ ok: false, error: "Nothing to pause." }, { status: 400 });
     if (!(await spend(store, ws, "writes", 1))) return NextResponse.json({ ok: false, error: LIMIT_MSG.writes }, { status: 429 });
-    const r = await runAction(account.id, "AMAZON_ADS_CAMPAIGNS_UPDATE", { campaigns: l.campaignIds.map((campaignId) => ({ campaignId, state: "PAUSED" })) }, { idempotencyKey: `rocco:${ws.id}:launchpause:${l.id}` }).catch((e) => ({ ok: false, error: String(e) }));
+    const r = await asUndo(store, ws, () => runAction(account.id, "AMAZON_ADS_CAMPAIGNS_UPDATE", { campaigns: l.campaignIds.map((campaignId) => ({ campaignId, state: "PAUSED" })) }, { idempotencyKey: `rocco:${ws.id}:launchpause:${l.id}` })).catch((e) => ({ ok: false, error: String(e) }));
     if (r.ok) { l.status = "paused"; await save(); }
     return NextResponse.json({ ok: r.ok, error: r.ok ? undefined : "Amazon didn't take the pause. Pause the two campaigns in the Ads console." });
   }
@@ -168,7 +169,7 @@ export async function POST(req: Request) {
     if (!canAplus(account.country)) return NextResponse.json({ ok: false, error: "A+ drafts are English-language stores only for now." }, { status: 400 });
     if ((await hasAplus(account.id, asin)) === true) return NextResponse.json({ ok: false, error: "This product already has A+ content. Rocco won't replace it." });
     if (!(await spend(store, ws, "writes", 1))) return NextResponse.json({ ok: false, error: LIMIT_MSG.writes }, { status: 429 });
-    const res = await submitAplus(account.id, account.country, asin, d, `rocco:${ws.id}:aplus:${asin}:${new Date().toISOString().slice(0, 10)}`);
+    const res = await asPerson(store, ws, () => submitAplus(account.id, account.country, asin, d, `rocco:${ws.id}:aplus:${asin}:${new Date().toISOString().slice(0, 10)}`));
     const rec = newAplus({ account: account.id, asin, sku, by, draft: d, status: res.ok ? "submitted" : "failed", contentKey: res.contentKey, error: res.error });
     ws.amazon = { ...(ws.amazon ?? { accounts: [] }), aplus: [...(ws.amazon?.aplus ?? []), rec].slice(-100) };
     await save();

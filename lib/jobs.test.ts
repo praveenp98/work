@@ -1,3 +1,4 @@
+import { approved } from "./test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { restockTitle } from "./jobs";
 import { analyzeStock } from "./rules/stock";
@@ -59,7 +60,7 @@ describe("making the changes", () => {
       return Response.json({ actionId: b.dryRun ? null : `a-${sent.length}`, status: b.dryRun ? "VALIDATED" : "QUEUED" });
     }));
     const ids = { campaignId: "1", adGroupId: "2" };
-    const out = await applyMany("acct", [P("N1", "negative", 1, { ids }), P("N2", "negative", 1, { ids }), P("N3", "negative", 1, { ids }), P("G1", "budget", 1, { proposed: 25, ids: { campaignId: "9" } }), P("H1", "harvest", 0)], "k");
+    const out = await approved(["acct"], () => applyMany("acct", [P("N1", "negative", 1, { ids }), P("N2", "negative", 1, { ids }), P("N3", "negative", 1, { ids }), P("G1", "budget", 1, { proposed: 25, ids: { campaignId: "9" } }), P("H1", "harvest", 0)], "k"));
     expect(out.map((o) => `${o.code}:${o.status}`)).toEqual(["N1:applied", "N2:failed", "N3:applied", "G1:applied", "H1:manual"]);
     expect(sent[0]).toEqual({ type: "AMAZON_ADS_TARGETS_ADD", n: 3, dry: true }); // whole job first
     expect(sent.filter((s) => !s.dry && s.type === "AMAZON_ADS_CAMPAIGNS_UPDATE")).toHaveLength(1);

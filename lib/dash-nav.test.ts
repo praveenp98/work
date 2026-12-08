@@ -16,4 +16,9 @@ describe("dashboard menu per plan", () => {
     expect(r.find((i) => i.path === "/sourcing")?.main).toBe(true);
     expect(r.some((i) => i.path === "/images" || i.path === "/tidy")).toBe(false);
   });
+  it("Health is on every plan; Vendor only with a vendor account", () => {
+    for (const t of ["full", "reseller", "agency"] as const) expect(itemsFor(t).some((i) => i.path === "/health")).toBe(true);
+    expect(itemsFor("full").some((i) => i.path === "/vendor")).toBe(false);
+    expect(itemsFor("full", false, true).some((i) => i.path === "/vendor")).toBe(true);
+  });
 });

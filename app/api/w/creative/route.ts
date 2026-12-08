@@ -1,3 +1,4 @@
+import { asPerson } from "@/lib/amazon/approve";
 import { adGroupMap, termsForProduct } from "@/lib/term-products";
 import { NextResponse } from "next/server";
 import { refusal } from "@/lib/plan-gate";
@@ -133,7 +134,8 @@ export async function POST(req: Request) {
     if (!(await spend(store, ws, "writes", 1))) return NextResponse.json({ ok: false, error: LIMIT_MSG.writes }, { status: 429 });
     const l = (await fetchListings(account.id, [rec.sku])).listings[0];
     if (!l?.productType) return NextResponse.json({ ok: false, error: "Couldn't read this listing's product type from Amazon, so nothing was changed." });
-    const res = await verifiedWrite(account.id, imageSlotBody(rec.sku, l.productType, account.country, slot, url), `rocco:${ws.id}:img:${rec.id}:${slot}`);
+    const pt = l.productType;
+    const res = await asPerson(store, ws, () => verifiedWrite(account.id, imageSlotBody(rec.sku, pt, account.country, slot, url), `rocco:${ws.id}:img:${rec.id}:${slot}`));
     if (res.ok) { Object.assign(rec, { status: "used", usedSlot: slot, usedUrl: url, usedAt: new Date().toISOString() }); await save(); }
     trackServer(ws.id, "image_used", { ok: res.ok });
     return NextResponse.json({ ok: res.ok, item: rec, warnings: res.warnings, error: res.error, previous: l.images?.[slot - 1] ?? null });

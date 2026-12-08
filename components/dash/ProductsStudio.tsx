@@ -61,7 +61,7 @@ export function ProductsStudio({ token, account, items, sym, at, listings = true
 
       <div className="ps-tw">
         <table className="ps-t">
-          <thead><tr><th>Product</th><th>Sales</th><th>Units</th><th>Fees</th><th>Ads</th><th>Product cost</th><th>Profit</th><th>Margin</th><th title="Margin before ads: the most you can pay in ACoS and still break even">Break-even ACoS</th><th></th></tr></thead>
+          <thead><tr><th>Product</th><th>Sales</th><th>Units</th><th>Fees</th><th>Ads</th><th>Product cost</th><th>Profit</th><th>Margin</th><th title="Ad spend ÷ total sales of this product">TACoS</th><th title="Margin before ads: the most you can pay in ACoS and still break even">Break-even ACoS</th><th></th></tr></thead>
           <tbody>
             {items.map((p) => (
               <ProductRow key={p.sku} p={p} m={m} pct={pct} sym={sym} cost={costs[p.sku]} onCost={(v) => setCosts((c) => ({ ...c, [p.sku]: v }))} open={open === p.sku} onOpen={() => { setLaunchOpen(null); setOpen(open === p.sku ? null : p.sku); }} token={token} account={account} listings={listings}
@@ -90,11 +90,11 @@ function ProductRow({ p, m, pct, sym, cost, onCost, open, onOpen, token, account
           ? <span className="ps-cost"><span>{sym}</span><input inputMode="decimal" placeholder="cost/unit" value={cost?.cost ?? ""} onChange={(e) => onCost({ cost: e.target.value, shipping: cost?.shipping ?? "" })} aria-label={`Cost per unit for ${p.sku}`} /><input inputMode="decimal" placeholder="+ship" value={cost?.shipping ?? ""} onChange={(e) => onCost({ cost: cost?.cost ?? "", shipping: e.target.value })} aria-label={`Inbound shipping per unit for ${p.sku}`} /></span>
           : m(p.cogs)}</td>
         <td className={p.profit < 0 ? "neg" : "pos"}>{m(p.profit)}{p.cogsMissing && <small className="ps-est">before cost</small>}</td>
-        <td>{pct(p.margin)}</td><td>{pct(p.breakevenAcos)}</td>
+        <td>{pct(p.margin)}</td><td className={p.breakevenAcos !== null && p.sales > 0 && p.adSpend / p.sales > p.breakevenAcos ? "neg" : ""}>{pct(p.sales > 0 ? p.adSpend / p.sales : null)}</td><td>{pct(p.breakevenAcos)}</td>
         <td>{listings && <button className="linkbtn" onClick={onOpen} aria-expanded={open}>{open ? "Close" : "Listing →"}</button>}</td>
       </tr>
-      {open && listings && <tr className="ps-panel-row"><td colSpan={10}><ListingPanel token={token} account={account} sku={p.sku} /></td></tr>}
-      {launch?.open && <tr className="ps-panel-row"><td colSpan={10}><LaunchPanel token={token} account={account} p={p} sym={sym} slot={launch} /></td></tr>}
+      {open && listings && <tr className="ps-panel-row"><td colSpan={11}><ListingPanel token={token} account={account} sku={p.sku} /></td></tr>}
+      {launch?.open && <tr className="ps-panel-row"><td colSpan={11}><LaunchPanel token={token} account={account} p={p} sym={sym} slot={launch} /></td></tr>}
     </>
   );
 }

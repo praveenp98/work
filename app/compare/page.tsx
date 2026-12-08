@@ -6,7 +6,7 @@ import { PRICE } from "@/lib/pricing";
 
 export const metadata: Metadata = {
   title: "Rocco vs Amazon PPC tools and agencies: every comparison",
-  description: `How Rocco (${PRICE.annual}/yr flat) compares with Claude, ChatGPT, Dr. PPC, Helium 10 Ads, Teikametrics, Perpetua, Scale Insights, Ad Badger, BidX, Quartile, agencies and Amazon's free tools.`,
+  description: `How Rocco (${PRICE.annual}/yr flat) compares with Claude, ChatGPT, Dr. PPC, Amazon Ads Agent, DataDoe + Claude, Helium 10 Ads, Teikametrics, Perpetua, Pacvue, Scale Insights, Ad Badger, BidX, Quartile, $49 autopilots, a VA, agencies and Amazon's free tools.`,
   alternates: { canonical: "/compare" },
 };
 

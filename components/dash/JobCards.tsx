@@ -159,6 +159,13 @@ function JobCard({ restock, cur, job, first, res, busy, anyBusy, direct, note, o
         <div className="tw-body">
           {job.manualWhy && !rsOn && <p className="tw-manual">{job.manualWhy}</p>}
           {job.mode !== "manual" && <p className="tw-guard"><span>✓ Checked with Amazon first</span><span>⏱ Measured in 7 days</span><span>{["bids_down", "bids_up", "budget_up", "budget_down", "pacing", "daypart", "placement"].includes(job.kind) ? "↩ Undo armed" : "↩ Logged with undo steps"}</span></p>}
+          {job.explain && (
+            <dl className="tw-explain">
+              <div><dt>Why</dt><dd>{job.explain.why}</dd></div>
+              <div><dt>Expected</dt><dd>{job.explain.effect}</dd></div>
+              <div><dt>Cap</dt><dd>{job.explain.cap}</dd></div>
+            </dl>
+          )}
           {job.mode === "create" && <p className="fine">New Sponsored Products campaign, $10–50/day, exact match. The searches stop in the old campaign.</p>}
           {rsOn && <RestockPanel ctx={restock!} items={job.items} />}
           {!rsOn && job.items.length > 0 && (

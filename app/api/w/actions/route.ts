@@ -1,3 +1,4 @@
+import { asPerson } from "@/lib/amazon/approve";
 import { NextResponse } from "next/server";
 import { refusal } from "@/lib/plan-gate";
 import { hasAccess } from "@/lib/access";
@@ -67,7 +68,7 @@ export async function POST(req: Request) {
     const still = await checkPlan(account.id, p.type, p.details);
     if (still) { p.status = "failed"; p.error = still; await save(); return NextResponse.json({ ok: false, error: still, plan: p }); }
     p.status = "running"; await save();
-    const live = await runAction(account.id, p.type, p.details, { idempotencyKey: `rocco:${ws.id}:doe:${p.id}` });
+    const live = await asPerson(store, ws, () => runAction(account.id, p.type, p.details, { idempotencyKey: `rocco:${ws.id}:doe:${p.id}` }));
     if (!live.ok || !live.id) { p.status = "failed"; p.error = live.error; await save(); return NextResponse.json({ ok: false, error: `Amazon didn't take it: ${live.error ?? "unknown"}`, plan: p }); }
     const done = await waitForAction(live.id, 25);
     const failed = !!done && /FAIL|ERROR|REJECT/i.test(done.status);

@@ -54,3 +54,33 @@ export function slotState(ws: Workspace, now = new Date()) {
   const nextFree = held.map((r) => new Date(new Date(r.removedAt).getTime() + SWAP_COOLDOWN_DAYS * DAY)).sort((a, b) => a.getTime() - b.getTime())[0];
   return { connected, held: held.length, used, limit, canAdd: used < limit, nextFree: nextFree?.toISOString() };
 }
+
+/**
+ * Each connected account gets a name no other account in the team has. Jobs, settings and the change log are keyed by
+ * this name, so two accounts called "Habit Nest" (US and UK) would otherwise share one log: a cross-account leak.
+ * The second gets its marketplace added ("Habit Nest (GB)"), then a number if that's taken too.
+ */
+export function uniqueAccountName(accounts: { id: string; name: string }[], id: string, name: string, country: string): string {
+  const taken = new Set(accounts.filter((a) => a.id !== id).map((a) => a.name.toLowerCase()));
+  const base = (name || "Amazon account").trim().slice(0, 70);
+  if (!taken.has(base.toLowerCase())) return base;
+  const withCountry = `${base} (${country})`;
+  if (!taken.has(withCountry.toLowerCase())) return withCountry;
+  for (let i = 2; ; i++) { const n = `${withCountry} ${i}`; if (!taken.has(n.toLowerCase())) return n; }
+}
+
+/**
+ * What a disconnect deletes: Rocco's cached copies of one account's Amazon data (daily numbers, products, ad groups,
+ * stock and Buy Box, health / vendor / brand data, tidy plans) plus its client portal link and report schedule.
+ * Other accounts are untouched; the change log stays.
+ */
+export function forgetAccountData(ws: Workspace, id: string): void {
+  const drop = <T,>(m: Record<string, T> | undefined) => { if (m) delete m[id]; };
+  drop(ws.amazon?.daily); drop(ws.amazon?.products); drop(ws.amazon?.adGroups);
+  drop(ws.reseller?.stock); drop(ws.reseller?.buybox); drop(ws.reseller?.rules); drop(ws.reseller?.repricer);
+  if (ws.reseller?.history) drop(ws.reseller.history as Record<string, unknown>);
+  drop(ws.extra); drop(ws.tidy); drop(ws.portals); drop(ws.clientReports);
+}
+
+/** How to take Rocco's access away at the source too (Amazon's own app authorisation, and DataDoe). */
+export const REVOKE_STEPS = "To also revoke access at the source: Seller Central → Settings → User Permissions → Manage Your Apps (and Amazon Ads → Settings → Manage API access) → remove DataDoe; or ask DataDoe to delete the connection.";

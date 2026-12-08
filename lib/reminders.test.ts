@@ -56,10 +56,13 @@ describe("reminders after payment", () => {
     const send = async (now = new Date("2026-11-24T13:00:00Z")) => { const n = outbox().length; await tellTeam(store, (await store.getWorkspaceById(ws.id))!, r, now); return outbox().slice(n).map((m) => m.text).join("\n"); };
     const def = await send();
     expect(def).toMatch(/jobs? today, worth ~\$[\d,]+\/mo\. Biggest: .+\. Review \(2 min\): https:\/\/rocco\.works\/(w|me)/); // one-line nudge to the site
-    expect(def).not.toMatch(/Reply YES/);
+    expect(def).not.toMatch(/Reply (YES|1)/);
     const w = (await store.getWorkspaceById(ws.id))!;
     w.reminders = { cadence: "daily", approveByText: true, setAt: "x" }; await store.saveWorkspace(w);
-    expect(await send()).toMatch(/Reply YES [A-Z]\d/);
+    expect(await send()).toMatch(/Reply 1 to approve .+ \(or YES [A-Z]\d+ to pick\)/);
+    const offer = (await store.getWorkspaceById(ws.id))!.textOffer;
+    expect(offer?.brand).toBe("Habit Nest US"); // "1" approves this account's batch only
+    expect(offer?.codes.length).toBeGreaterThan(0);
     w.reminders = { cadence: "weekly", weekday: 1, approveByText: false, setAt: "x" }; await store.saveWorkspace(w);
     expect(await send(new Date("2026-11-25T13:00:00Z"))).toBe(""); // Wednesday
     expect(await send(new Date("2026-11-23T13:00:00Z"))).not.toBe(""); // Monday

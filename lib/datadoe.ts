@@ -4,14 +4,38 @@
  * back to /api/datadoe/callback with the new sellerOrVendorId. Key: DATADOE_API_KEY (header datadoe-api-key), server only.
  */
 import { SITE } from "./site";
+import { agentHeaders } from "./amazon/agent";
+import { gate, recordWrite, isReadType } from "./amazon/gateway";
+import { currentGuard } from "./amazon/guard";
+import { assertAmazonOpen } from "./amazon/stops";
 
 const BASE = (process.env.DATADOE_API_URL || "https://api.datadoe.com/api/v1").replace(/\/$/, "");
 export const datadoeOn = () => !!process.env.DATADOE_API_KEY;
 
+/** Account ids a DataDoe request is about (query or body), for the stop check. */
+export function accountIdsOf(url: string, body?: unknown): string[] {
+  const out = new Set<string>();
+  for (const m of url.matchAll(/(?:sellerOrVendorIds?=|sellers-and-vendors\/)([0-9a-f-]{36})/gi)) out.add(m[1]);
+  for (const m of url.matchAll(/sellerOrVendorIds=([0-9a-f,-]+)/gi)) m[1].split(",").forEach((x) => /^[0-9a-f-]{36}$/i.test(x) && out.add(x));
+  if (typeof body === "string") {
+    try {
+      const b = JSON.parse(body) as { sellerOrVendorId?: unknown; sellerOrVendorIds?: unknown };
+      if (typeof b.sellerOrVendorId === "string") out.add(b.sellerOrVendorId);
+      if (Array.isArray(b.sellerOrVendorIds)) b.sellerOrVendorIds.forEach((x) => typeof x === "string" && out.add(x));
+    } catch { /* not JSON */ }
+  }
+  return [...out];
+}
+
+/** Headers on every DataDoe call: our key + Rocco's automated-agent identity (lib/amazon/agent.ts). */
+export const doeHeaders = (json = true): Record<string, string> => ({ "datadoe-api-key": process.env.DATADOE_API_KEY ?? "", ...agentHeaders(), ...(json ? { "content-type": "application/json" } : {}) });
+
 async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
+  // Global stop (lib/amazon/stops.ts): no DataDoe call for a stopped organisation or account, reads included.
+  await assertAmazonOpen({ workspaceId: currentGuard()?.workspaceId, accountIds: accountIdsOf(path, init.body) });
   const res = await fetch(`${BASE}${path}`, {
     ...init,
-    headers: { "datadoe-api-key": process.env.DATADOE_API_KEY ?? "", "content-type": "application/json", ...(init.headers ?? {}) },
+    headers: { ...doeHeaders(), ...(init.headers ?? {}) },
     cache: "no-store",
   });
   if (!res.ok) {
@@ -32,12 +56,12 @@ export const missingCogs = (sellerOrVendorId: string) =>
 export interface Invitation { id: string; invitationUrl: string; expiresAt: string }
 
 /** One-time link (7 days) the team opens to connect Seller Central (+ optional Ads). `ref` = Rocco workspace id. */
-export function createInvite(ref: string, opts: { name?: string } = {}): Promise<Invitation> {
+export function createInvite(ref: string, opts: { name?: string; vendor?: boolean } = {}): Promise<Invitation> {
   return call<Invitation>("/util/sellers-and-vendors/invite", {
     method: "POST",
     body: JSON.stringify({
       name: (opts.name || `Rocco ${ref.slice(0, 8)}`).slice(0, 80),
-      tenantType: "SELLER",
+      tenantType: opts.vendor ? "VENDOR" : "SELLER", // Vendor Central (1P) accounts connect the same way
       accessLevel: "READ_AND_WRITE", // Rocco makes approved changes; every write still needs the seller's approval in Rocco
       redirectUrl: `${SITE.url}/api/datadoe/callback?ref=${encodeURIComponent(ref)}`,
     }),
@@ -62,13 +86,13 @@ export function loadStatus(a: DoeAccount): string {
   return "connected, first data loading (a few hours)";
 }
 
-export interface ActionResult { ok: boolean; id?: string; status?: string; error?: string }
+export interface ActionResult { ok: boolean; id?: string; status?: string; error?: string; /** refused by Rocco's gateway (stop, pause, no approval, cap): nothing reached Amazon */ refused?: true; stopped?: boolean }
 
 /** Wait for a live Action to finish (≤ ~90s) and return its final body (status, result, error). */
 export async function waitForAction(id: string, tries = 30): Promise<{ status: string; result?: unknown; error?: unknown } | null> {
   for (let i = 0; i < tries; i++) {
     await new Promise((r) => setTimeout(r, i === 0 ? 1500 : 3000));
-    const res = await fetch(`${BASE}/actions/${encodeURIComponent(id)}`, { headers: { "datadoe-api-key": process.env.DATADOE_API_KEY ?? "" }, cache: "no-store" }).catch(() => null);
+    const res = await fetch(`${BASE}/actions/${encodeURIComponent(id)}`, { headers: doeHeaders(false), cache: "no-store" }).catch(() => null);
     if (!res?.ok) continue;
     const b = (await res.json().catch(() => null)) as { status?: string; result?: unknown; error?: unknown } | null;
     const status = String(b?.status ?? "");
@@ -107,20 +131,42 @@ export function idemKey(k: string): string {
   return `${clean.slice(0, 111)}.${h.toString(36)}`;
 }
 
-export async function runAction(sellerOrVendorId: string, type: string, details: Record<string, unknown>, o: { dryRun?: boolean; idempotencyKey?: string } = {}): Promise<ActionResult> {
+/**
+ * The ONLY function that sends an Action to DataDoe (and so to Amazon). It runs the Agent Policy gateway first
+ * (lib/amazon/gateway.ts: stop, own account, approval, pause, listing rule, daily cap) and logs every live write with
+ * its old and new values and a measurement date. lib/agent-policy.test.ts fails if anything else posts to /actions.
+ */
+export async function runAction(sellerOrVendorId: string, type: string, details: Record<string, unknown>, o: { dryRun?: boolean; idempotencyKey?: string; previous?: unknown; code?: string } = {}): Promise<ActionResult> {
   // Kill switch (lib/security): ROCCO_WRITES_OFF=1 stops every live Amazon change at once. Dry runs still work.
-  if (!o.dryRun && process.env.ROCCO_WRITES_OFF === "1") return { ok: false, error: "Changes are paused for a few minutes for maintenance. Nothing was changed." };
+  if (!o.dryRun && !isReadType(type) && process.env.ROCCO_WRITES_OFF === "1") return { ok: false, refused: true, error: "Changes are paused for a few minutes for maintenance. Nothing was changed." };
+  const refused = await gate(sellerOrVendorId, type, details, o);
+  if (refused) return refused;
   const res = await fetch(`${BASE}/actions`, {
     method: "POST",
-    headers: { "datadoe-api-key": process.env.DATADOE_API_KEY ?? "", "content-type": "application/json" },
+    headers: doeHeaders(),
     body: JSON.stringify({ type, sellerOrVendorId, details, ...(o.dryRun ? { dryRun: true } : {}), ...(o.idempotencyKey ? { idempotencyKey: idemKey(o.idempotencyKey) } : {}) }),
     cache: "no-store",
   });
   const body = (await res.json().catch(() => ({}))) as { id?: string; actionId?: string; status?: string; message?: unknown };
-  if (!res.ok) return { ok: false, error: `${res.status} ${JSON.stringify(body.message ?? body).slice(0, 240)}` };
-  const status = String(body.status ?? "");
-  if (/FAIL|ERROR|REJECT/i.test(status)) return { ok: false, status, error: status };
-  return { ok: true, id: body.id ?? body.actionId, status };
+  let out: ActionResult;
+  if (!res.ok) out = { ok: false, error: `${res.status} ${JSON.stringify(body.message ?? body).slice(0, 240)}` };
+  else {
+    const status = String(body.status ?? "");
+    out = /FAIL|ERROR|REJECT/i.test(status) ? { ok: false, status, error: status } : { ok: true, id: body.id ?? body.actionId, status };
+  }
+  if (!o.dryRun) await recordWrite(sellerOrVendorId, type, details, out, { previous: o.previous, code: o.code });
+  return out;
+}
+
+/**
+ * Raw dry-run validation body (the "tell Rocco what to change" planner reads Amazon's own validation messages).
+ * Dry run only; same stop check and agent headers as runAction.
+ */
+export async function validateAction(sellerOrVendorId: string, type: string, details: Record<string, unknown>): Promise<{ res: Response | null; body: Record<string, unknown> }> {
+  const refused = await gate(sellerOrVendorId, type, details, { dryRun: true });
+  if (refused) return { res: null, body: { message: refused.error } };
+  const res = await fetch(`${BASE}/actions`, { method: "POST", headers: doeHeaders(), body: JSON.stringify({ type, sellerOrVendorId, details, dryRun: true }), cache: "no-store" }).catch(() => null);
+  return { res, body: res ? ((await res.json().catch(() => ({}))) as Record<string, unknown>) : {} };
 }
 
 /** Reconnect link when Amazon stopped accepting an account's authorization: same account, data and history. */

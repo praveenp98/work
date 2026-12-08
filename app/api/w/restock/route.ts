@@ -1,3 +1,4 @@
+import { asPerson, asUndo } from "@/lib/amazon/approve";
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { hasAccess } from "@/lib/access";
@@ -41,7 +42,7 @@ export async function POST(req: Request) {
     }
     if (r.status !== "created" || !r.planId) return NextResponse.json({ ok: false, error: "Amazon is still creating this plan. Try again in a minute." }, { status: 409 });
     if (!(await spend(store, ws, "writes", 1))) return NextResponse.json({ ok: false, error: LIMIT_MSG.writes }, { status: 429 });
-    const res = await runAction(r.account, "AMAZON_FBA_INBOUND_PLANS_CANCEL", { path: { inboundPlanId: r.planId } }, { idempotencyKey: `rocco:${ws.id}:restock-cancel:${r.id}` });
+    const res = await asUndo(store, ws, () => runAction(r.account, "AMAZON_FBA_INBOUND_PLANS_CANCEL", { path: { inboundPlanId: r.planId } }, { idempotencyKey: `rocco:${ws.id}:restock-cancel:${r.id}` }));
     if (!res.ok) return NextResponse.json({ ok: false, error: `${explain(res.error ?? "")} If a shipment was already confirmed, cancel it in Seller Central (fees may apply outside Amazon's void window).` });
     r.status = "cancelled";
     await store.saveWorkspace(ws);
@@ -74,7 +75,7 @@ export async function POST(req: Request) {
   trackServer(ws.id, "job_approved", { kind: "restock", mode: "restock", changes: items.value.length, host: hostOf(req), plan: planOf(ws) });
   const rid = randomUUID();
   const name = `Rocco restock ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" })}`;
-  const out = await createPlan(account.id, account.country, from, items.value, `rocco:${ws.id}:restock:${items.value.map((i) => `${i.sku}x${i.qty}`).join(",")}`, name, (x) => waitForAction(x, 25));
+  const out = await asPerson(store, ws, () => createPlan(account.id, account.country, from, items.value, `rocco:${ws.id}:restock:${items.value.map((i) => `${i.sku}x${i.qty}`).join(",")}`, name, (x) => waitForAction(x, 25)));
   if (!out.ok) return NextResponse.json({ ok: false, error: out.error });
   const fresh = (await store.getWorkspaceById(ws.id)) ?? ws;
   const by = (await approvedBy(ws)).replace(" · approved by ", "") || undefined;

@@ -20,3 +20,14 @@ export async function wsOfPhone(store: import("./store/types").Store, phone: str
   const p = await store.getPhone(phone);
   return p ? store.getWorkspaceById(p.workspaceId) : null;
 }
+
+/**
+ * Run Amazon work in tests as if a person approved it, for an organisation that owns these accounts
+ * (the gateway in lib/amazon/gateway.ts refuses live writes without an approval and for accounts the team doesn't own).
+ */
+export async function approved<T>(accountIds: string[], fn: () => Promise<T>, o: { wsId?: string; store?: import("./store/types").Store } = {}): Promise<T> {
+  const { withAmazon } = await import("./amazon/guard");
+  const { MemoryStore } = await import("./store/memory");
+  const store = o.store ?? new MemoryStore();
+  return withAmazon(store, { id: o.wsId ?? "ws-test", amazon: { accounts: accountIds.map((id) => ({ id, name: id, country: "US", connectedAt: "2026-01-01" })) } }, { by: "person", who: "Test" }, fn);
+}

@@ -20,7 +20,7 @@ const ERR: Record<TeamError, string> = {
 };
 
 export async function POST(req: Request) {
-  const b = (await req.json().catch(() => ({}))) as { t?: string; action?: string; email?: unknown };
+  const b = (await req.json().catch(() => ({}))) as { t?: string; action?: string; email?: unknown; access?: string; on?: boolean };
   const store = getStore();
   const ws = store && b.t ? await loadWorkspace(store, b.t) : null;
   if (!store || !ws) return NextResponse.json({ ok: false }, { status: 400 });
@@ -42,6 +42,19 @@ export async function POST(req: Request) {
     }
   } else if (b.action === "transfer") {
     err = transferOwner(ws, me.email, email);
+  } else if (b.action === "access") {
+    // Roles (lib/roles.ts): owner sets a member to approver, proposer or viewer.
+    const access = (b as { access?: string }).access;
+    if (roleOf(ws, me.email) !== "owner") err = "not_owner";
+    else if (access !== "approver" && access !== "proposer" && access !== "viewer") return NextResponse.json({ ok: false }, { status: 400 });
+    else {
+      const m = ws.members?.find((x) => x.email === email);
+      if (!m) err = "not_member";
+      else { m.access = access; ws.controlLog = [...(ws.controlLog ?? []), { at: new Date().toISOString(), by: displayName(ws, me.email), what: `made ${displayName(ws, email)} ${access === "approver" ? "an approver" : `a ${access}`}` }].slice(-500); }
+    }
+  } else if (b.action === "require_signin") {
+    if (roleOf(ws, me.email) !== "owner") err = "not_owner";
+    else { ws.signInRequired = (b as { on?: boolean }).on !== false; ws.controlLog = [...(ws.controlLog ?? []), { at: new Date().toISOString(), by: displayName(ws, me.email), what: ws.signInRequired ? "required sign-in (the private link alone can't change anything)" : "let the private link approve again" }].slice(-500); }
   } else if (b.action === "reset") {
     if (roleOf(ws, me.email) !== "owner") err = "not_owner";
     else token = await resetLink(store, ws);

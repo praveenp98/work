@@ -5,11 +5,11 @@ export default function Page() {
   return (
     <section className="prose">
       <h1>Privacy</h1>
-      <p className="fine">Last updated Nov 23, 2026</p>
+      <p className="fine">Last updated Dec 7, 2026</p>
       <h2>Your Amazon data</h2>
       <p>When you connect Amazon, you sign in on Amazon&apos;s own page through DataDoe, an Amazon-approved data partner. We never see your Amazon password. Rocco reads the reports it needs (ads, search terms, campaigns, sales and traffic, inventory) and keeps what it needs to remember: report totals and headlines, the fixes it proposed, the changes you approved, why you skipped any, your settings and the measured results.</p>
       <h2>Changes in your account</h2>
-      <p>Rocco changes your Amazon account only when you approve a change. Every change is logged on your Rocco page and can be undone. You can remove Rocco&apos;s access anytime in Seller Central (Manage your apps) and Amazon Ads.</p>
+      <p>Rocco changes your Amazon account only when you approve a change, or when an auto-approve rule you set matches it, always inside hard caps. Every change is logged on your Rocco page with the old value, and most can be undone in one tap. Rocco never uses Amazon data to train AI models: see the <a href="/data-policy">data policy</a>. You can remove Rocco&apos;s access anytime in Seller Central (Manage your apps) and Amazon Ads.</p>
       <h2>AI</h2>
       <p>To rank today&apos;s work and answer your questions, Rocco sends account numbers (never passwords or payment details) to Anthropic&apos;s Claude API. Anthropic doesn&apos;t use API data to train models.</p>
       <h2>Messages</h2>

@@ -2,7 +2,7 @@
 import { ConnectNote } from "@/components/home/HireButton";
 import { useState } from "react";
 import { track } from "@/lib/analytics";
-import { AGENCY, agencyPrice } from "@/lib/tier";
+import { AGENCY, agencyPrice, cheaperAt } from "@/lib/tier";
 
 /**
  * Rocco Agency price card (/agency): how many Amazon accounts (10–200), Yearly / Monthly, the per-account price band
@@ -81,6 +81,7 @@ export function AgencyPlans({ google, ready, guaranteeDays, soon }: { google: bo
         </label>
         <p className="pc-price"><b>{usd(p.perAccountMonth)}</b><span>/account/month</span></p>
         <p className="pc-bill">{p.band}+ accounts tier · {yearly ? <>total <b>{usd(p.total)}/year</b> ({usd(p.totalPerMonth)}/month, billed yearly)</> : <>total <b>{usd(p.total)}/month</b>, billed monthly</>}</p>
+        {(() => { const up = cheaperAt(seats, billing); return up ? <p className="pc-bill"><b>{up.seats} accounts cost less in total ({usd(up.total)})</b>: <button className="linkbtn" onClick={() => st.set(up.seats)}>switch to {up.seats}</button></p> : null; })()}
         <AgencyStart google={google} ready={ready} plan={plan} seats={seats} label={label} soon={soon} />
         <p className="pc-alt"><ConnectNote /> · checkout for {seats} accounts opens at your first approval</p>
         <p className="pc-guarantee">🛡️ <b>Try it for {guaranteeDays} days on your client accounts.</b> Not useful? Every cent back, one email, no call, no forms.</p>

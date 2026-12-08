@@ -33,3 +33,13 @@ export class Snapshots {
   remember<T extends object>(obj: T): T { this.m.set(obj, JSON.stringify(obj)); return obj; }
   before(obj: object): Data | null { const s = this.m.get(obj); return s ? (JSON.parse(s) as Data) : null; }
 }
+
+/**
+ * Benchmarks across teams (store.peerStats) get numbers only: never a name, keyword, ASIN or any text from another
+ * team. "Rocco improves with every account" = aggregate statistics with no account identifiers (docs/data-policy.md).
+ */
+export function numbersOnly(stats: Record<string, number | string>): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const [k, v] of Object.entries(stats)) if (typeof v === "number" && Number.isFinite(v)) out[k] = v;
+  return out;
+}

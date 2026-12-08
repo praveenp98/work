@@ -6,7 +6,7 @@ import { useState } from "react";
  * Team card: who's on this Rocco, add a teammate by email, remove, hand over, reset the private link, leave.
  * Teammates sign in with Google using the email they were added with and land on this same Rocco.
  */
-interface Person { email: string; role: "owner" | "member"; name?: string; joined: boolean }
+interface Person { email: string; role: "owner" | "member"; name?: string; joined: boolean; access?: "approver" | "proposer" | "viewer" }
 type Me = { email: string; role: "owner" | "member" | null } | null;
 
 export function TeamCard({ token, me: me0, people: people0, google }: { token: string; me: Me; people: Person[]; google: boolean }) {
@@ -18,6 +18,14 @@ export function TeamCard({ token, me: me0, people: people0, google }: { token: s
   const [invite, setInvite] = useState("");
   const [copied, setCopied] = useState(false);
   const owner = me?.role === "owner";
+
+  async function setAccess(email: string, access: string) {
+    setMsg(null);
+    const d = (await fetch("/api/w/team", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ t: token, action: "access", email, access }) }).then((r) => r.json()).catch(() => null)) as { ok?: boolean; error?: string; people?: Person[] } | null;
+    if (!d?.ok) { setMsg({ ok: false, text: d?.error ?? "No connection. Try again." }); return; }
+    if (d.people) setPeople(d.people);
+    setMsg({ ok: true, text: `Saved: ${email} is now ${access === "approver" ? "an approver" : `a ${access}`}.` });
+  }
 
   async function act(action: string, target?: string, confirmText?: string) {
     if (confirmText && !window.confirm(confirmText)) return;
@@ -54,7 +62,14 @@ export function TeamCard({ token, me: me0, people: people0, google }: { token: s
               <b>{p.name || p.email.split("@")[0]}{p.email === me.email && <em> (you)</em>}</b>
               <small>{p.email}</small>
             </div>
-            <span className={`tm-role ${p.role}`}>{p.role === "owner" ? "Owner" : p.joined ? "Member" : "Invited"}</span>
+            <span className={`tm-role ${p.role}`}>{p.role === "owner" ? "Owner" : `${p.joined ? "" : "Invited · "}${p.access === "proposer" ? "Proposer" : p.access === "viewer" ? "Viewer" : "Approver"}`}</span>
+            {owner && p.role === "member" && (
+              <select aria-label={`Role for ${p.email}`} className="input tm-access" value={p.access ?? "approver"} onChange={(e) => setAccess(p.email, e.target.value)}>
+                <option value="approver">Approver: approves and undoes</option>
+                <option value="proposer">Proposer: puts changes forward</option>
+                <option value="viewer">Viewer: reads only</option>
+              </select>
+            )}
             {owner && p.role === "member" && (
               <span className="tm-acts">
                 {p.joined && <button className="linkbtn" disabled={!!busy} onClick={() => act("transfer", p.email, `Make ${p.email} the owner? They'll manage people and the plan. You stay on as a member.`)}>Make owner</button>}

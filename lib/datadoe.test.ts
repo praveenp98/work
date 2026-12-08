@@ -3,7 +3,7 @@ import { GET as callback } from "../app/api/datadoe/callback/route";
 import { POST as connect } from "../app/api/w/amazon/route";
 import { setStoreForTests } from "./store";
 import { MemoryStore } from "./store/memory";
-import { grantTrial } from "./test-utils";
+import { grantTrial, approved } from "./test-utils";
 import { createWorkspace } from "./workspace";
 
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
@@ -156,7 +156,7 @@ describe("idempotency keys for a products save (Praveen's 400, Dec 3 check)", ()
     const sent: string[] = [];
     vi.stubGlobal("fetch", vi.fn(async (_u: string, init: RequestInit) => { sent.push(JSON.parse(String(init.body)).idempotencyKey); return new Response(JSON.stringify({ id: "a1", status: "PENDING" }), { status: 200 }); }));
     const { runAction } = await import("./datadoe");
-    await runAction("acc", "AMAZON_LISTINGS_UPDATE", {}, { idempotencyKey: key("HN/Planner 2026+A5") });
+    await approved(["acc"], () => runAction("acc", "AMAZON_LISTINGS_UPDATE", {}, { idempotencyKey: key("HN/Planner 2026+A5") }));
     expect(sent[0]).toMatch(ok);
     vi.unstubAllGlobals();
   });

@@ -4,7 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { HistoryButton } from "@/components/dash/HistoryButton";
 import { UndoButton } from "@/components/dash/UndoButton";
-import { canUndo, reversePlan } from "@/lib/undo";
+import { CANT_UNDO, canUndo, reversePlan } from "@/lib/undo";
+import { VERDICT_LABEL, verdictOf } from "@/lib/controls";
 import { hasAccess, isAudit } from "@/lib/access";
 import { changeLine } from "@/lib/history";
 import { currencyOf, localize, money as fmtMoney } from "@/lib/currency";
@@ -35,8 +36,9 @@ function changeWords(p: Proposal): string {
   }
 }
 
-/** Who made the change, from the note saved with it. */
-function source(note?: string): string {
+/** Who proposed and who approved the change: the fields saved since Dec 7, else read from the note. */
+function source(note?: string, a?: { proposedBy?: string; approvedBy?: string }): string {
+  if (a?.approvedBy) return `${a.proposedBy ?? "Rocco"} proposed · approved by ${a.approvedBy}`;
   if (!note) return "Approved";
   const who = note.match(/approved by ([^·(]+?)\s*$/)?.[1];
   if (/by text/.test(note) && /Rocco/.test(note)) return "Rocco · approved by text";
@@ -71,6 +73,9 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const actions = await store.listActions(ws.id, { limit: 500 });
   const accounts = ws.amazon?.accounts ?? [];
   const curOf = (brand: string) => currencyOf(accounts.find((x) => x.name === brand)?.country);
+  // 7-day measurement: kept / reversed / inconclusive, with the money it moved.
+  const tally = { kept: { n: 0, usd: 0 }, reversed: { n: 0, usd: 0 }, inconclusive: { n: 0, usd: 0 }, measuring: { n: 0, usd: 0 } };
+  for (const a of actions) { const v = tally[verdictOf(a)]; v.n++; v.usd += a.result?.savedEstimate ?? 0; }
   const tidies = accounts.flatMap((a) => { const d = ws.tidy?.[a.id]?.done; return d ? [{ a, d }] : []; });
   // Filters and sort (Dec 8): plain links + a GET search box, so they work without JavaScript and can be shared.
   const status = STATUS_FILTERS.find((f) => f.k === sp.status) ?? STATUS_FILTERS[0];
@@ -92,7 +97,14 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   return (
     <section className="dash">
       <h1 className="dash-h1">Change log</h1>
-      <p className="muted">Every change in your Amazon: what changed, who approved it, and whether it worked once enough data came in.</p>
+      <p className="muted">Every change in your Amazon: what changed, who approved it, and whether it worked once enough data came in (two weeks for bids and budgets).</p>
+      <p className="fine">Download it all: <a href={`/api/w/log-export?t=${token}&format=csv`}>CSV</a> · <a href={`/api/w/log-export?t=${token}&format=pdf`}>PDF</a>{accounts.length > 1 && <> · one account (CSV): {accounts.map((a, i) => <span key={a.id}>{i ? ", " : ""}<a href={`/api/w/log-export?t=${token}&format=csv&account=${encodeURIComponent(a.id)}`}>{a.name}</a></span>)}</>}</p>
+
+      {actions.length > 0 && (
+        <p className="log-tally">
+          <b>{VERDICT_LABEL.kept}</b>: {tally.kept.n}{tally.kept.usd > 0 ? ` (~$${Math.round(tally.kept.usd)}/mo saved or earned)` : ""} · <b>Reversed</b>: {tally.reversed.n} · <b>Inconclusive</b>: {tally.inconclusive.n} · <b>Measuring</b>: {tally.measuring.n}
+        </p>
+      )}
 
       <h2 className="log-h">Rocco&apos;s changes</h2>
       {actions.length > 0 && (
@@ -124,11 +136,22 @@ export default async function Page({ params, searchParams }: { params: Promise<{
             <li key={a.id}>
               <div className="log-top"><span className="fix-code">{a.code}</span><span className={`status ${a.status}`}>{STATUS[a.status]}</span><span className="fine">{when(a.appliedAt)} · {a.brand}</span></div>
               <p className="log-what">{localize(changeWords(a.proposal), curOf(a.brand))}{a.proposal.valueMonthly > 0 && <span className="log-worth"> · worth ~{fmtMoney(a.proposal.valueMonthly, curOf(a.brand))}/mo</span>}</p>
-              <p className="fine">{source(a.note)} · {localize(a.result?.summary ?? `I check the result after ${when(a.followUpAt)}.`, curOf(a.brand))}</p>
+              <p className="fine">{source(a.note, a)} · <b>{VERDICT_LABEL[verdictOf(a)]}</b>{a.result?.savedEstimate ? ` (${a.result.savedEstimate > 0 ? "+" : ""}${fmtMoney(a.result.savedEstimate, curOf(a.brand))}/mo)` : ""} · {localize(a.result?.summary ?? `I check the result after ${when(a.followUpAt)}.`, curOf(a.brand))}</p>
               {hasAccess(ws) && canUndo(a) && <UndoButton token={token} id={a.id} what={localize(reversePlan(a.proposal)!.back, curOf(a.brand))} />}
             </li>
           ))}
         </ul>
+      )}
+
+      <h2 className="log-h">What can&apos;t be undone</h2>
+      <ul className="log-notes">{CANT_UNDO.map((c) => <li key={c.what}><b>{c.what}</b>: {c.instead}</li>)}</ul>
+
+      {(ws.controlLog?.length ?? 0) > 0 && (
+        <>
+          <h2 className="log-h">Controls</h2>
+          <p className="muted">Pauses, rules and stops: who did what, and when.</p>
+          <ul className="log-notes">{[...ws.controlLog!].reverse().slice(0, 100).map((c, i) => <li key={i}>{when(c.at)} · {c.by} {c.what}{c.account ? ` (${c.account})` : ""}</li>)}</ul>
+        </>
       )}
 
       <h2 className="log-h">Before Rocco</h2>

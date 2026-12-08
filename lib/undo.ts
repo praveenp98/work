@@ -14,7 +14,8 @@ import type { Action } from "./store/types";
  *  - bid    → the target's previous cost per click (the price it was paying before the change)
  *  - low-stock ad pause → the same ads back on
  *  - price (reseller Buy Box match / aged price drop) → the SKU's old listing price
- * Negatives and new campaigns aren't reversible here yet (Amazon's IDs for what we created aren't stored): steps only.
+ *  - negative → the negative target Rocco added is removed (AMAZON_ADS_TARGETS_REMOVE; format dry-run checked Dec 7)
+ * New campaigns can't be removed by Rocco: they're paused instead (see CANT_UNDO).
  */
 export interface UndoPlan { type: string; details: Record<string, unknown[]>; back: string }
 
@@ -39,6 +40,9 @@ export function reversePlan(p: Proposal): UndoPlan | null {
     const v = Math.round(p.current * 100) / 100;
     return { type: "AMAZON_LISTINGS_PRICING_UPDATE", details: priceBody(p.target, v), back: `price back to ${v.toFixed(2)}` };
   }
+  if (p.kind === "negative" && ids.targetId) {
+    return { type: "AMAZON_ADS_TARGETS_REMOVE", details: { targets: [{ targetId: ids.targetId, adProduct: "SPONSORED_PRODUCTS" }] }, back: `negative "${p.target}" removed` };
+  }
   if (p.kind === "ads_down" && ids.adIds?.length) {
     return { type: "AMAZON_ADS_ADS_UPDATE", details: adsState(ids.adIds, "ENABLED"), back: `${ids.adIds.length} ad${ids.adIds.length === 1 ? "" : "s"} back on` };
   }
@@ -62,3 +66,12 @@ export async function undoInAmazon(accountId: string, a: Action): Promise<{ ok: 
   }
   return { ok: true, back: plan.back };
 }
+
+/** What Rocco can't take back, shown on the change log so nobody's surprised. */
+export const CANT_UNDO: { what: string; instead: string }[] = [
+  { what: "New campaigns", instead: "Amazon doesn't let a campaign be deleted through the API: Rocco pauses it instead (it stops spending at once)." },
+  { what: "Listing text that Amazon already indexed", instead: "Rocco puts the old text back, but Amazon may take a few days to re-index search terms." },
+  { what: "Removal orders", instead: "Once Amazon starts picking the units, the order can't be cancelled. Rocco only creates them with your tap." },
+  { what: "Restock shipments that have shipped", instead: "A shipment plan can be cancelled until it's shipped; after that the units are on their way." },
+  { what: "Negatives made before Dec 7", instead: "Amazon's ID for those wasn't kept: remove them by hand in the campaign's negative keywords." },
+];

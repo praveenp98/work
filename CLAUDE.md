@@ -6,6 +6,8 @@ Read this first in every session. Then read `docs/PROGRESS.md` (latest entries a
 Praveen's workspace for the **Ship or Die $100K Hackathon** (Nov 16 – Dec 16, 2026, profit-scored, solo entry).
 Chosen product: **Amazon Brain** — a hosted MCP server + mascot that runs an Amazon account alongside Claude/ChatGPT connectors (see STATUS below).
 
+> **STATUS (Dec 8, 2026): home page (/) speaks to all four buyers: brands, agencies, resellers, vendors (lib/home-personas.ts). Every claim on it must be true today.**
+>
 > **STATUS (Dec 7, 2026): connect-first onboarding. Every CTA = "Connect your Amazon · free" (DataDoe named as the connection partner); the free first look loads everything read-only (history, plan, profit, analytics); checkout opens at the first approved change for the plan picked (`ws.audit.plan` → `hireUrl`). Image studio runs on Gemini (`lib/gemini.ts`); $19 makeover needs `DODO_PRODUCT_ID_MAKEOVER`.**
 >
 > **STATUS (Dec 3, 2026): third product "Rocco Agency" (/agency): per Amazon account per month, 10+ $149 / 25+ $119 / 50+ $99 billed yearly ($179 / $143 / $119 monthly), min 10, `ws.tier = "agency"`, `ws.seats` = accounts paid for (Dodo checkout quantity). Six Dodo products created and set in Vercel (Dec 3); agency checkout goes through Dodo Checkout Sessions (`/api/checkout/agency`) for the exact quantity.**
@@ -45,7 +47,7 @@ Chosen product: **Amazon Brain** — a hosted MCP server + mascot that runs an A
 | `docs/DIRECTORY-LISTINGS.md` | Claude Connectors Directory + ChatGPT plugin listings (paste-ready), review checklist, pre-submit test. Public docs at /connector. |
 | `docs/X-DRPPC.md` | Launch-day posts riding Dr. PPC's launch. |
 | `docs/DATADOE-WHITELABEL-REPLY.md` | DataDoe white-label quote + draft reply (milestone deal). |
-| `lib/compare.ts` | Data for /compare/<slug> pages (competitor prices, sources, checked dates). Re-check before quoting. |
+| `lib/compare.ts` | Data for /compare/<slug> pages (competitor prices, sources, checked dates; incl. Ads Agent, DataDoe + Claude, $49 autopilots, PPC VA, Pacvue). Re-check before quoting. Answers link one via `versus:`. |
 | `docs/COMPETITORS.md` | Competitor map, pricing, gaps and positioning. |
 | `docs/GTM-PLAYBOOK.md` | All marketing channels, buyer targets per channel, offers, daily rhythm, cold email rules. |
 | `docs/E2E-TEST.md` | Ordered end-to-end launch test checklist. |
@@ -83,6 +85,10 @@ Chosen product: **Amazon Brain** — a hosted MCP server + mascot that runs an A
 | `docs/RESELLER.md` | Rocco Reseller features: Buy Box check + one-tap price match (min/max, undo), aged stock (price drop / removal order), sourcing ROI check at /w/<token>/sourcing, morning line; DataDoe actions to switch on; costs. |
 | `docs/PRO-TACTICS.md` | Pro PPC tactics: what Rocco does vs 8 gaps (cannibalization, SQP, auto targeting groups, brand defense, SB/SD…), build order. |
 | `lib/trends.ts` | Analytics trends from daily numbers (buckets per range). |
+| `content/answers/*.md` / `lib/answers-md.ts` | Answer pages (/answers): Markdown with front matter; live only when every "Must be true" check passes (`mustBeTrue`). Hub grouped by buyer type. |
+| `lib/home-personas.ts` / `components/home/ForYou.tsx` | Home page "Who's reading?" tabs (brand, agency, reseller, vendor) + "Still not sure?" wall. Claims must be true today; links must be live (test). |
+| `docs/OBJECTIONS.md` | Every objection by buyer type + the answer pages that answer them, each with its "Must be true" (Praveen, Dec 7). Pages live in content/answers (`must_be_true`, `waiting_for`). |
+| `docs/build-plan.md` | Dec 7 build plan (Agent Policy gateway, controls, modes, agency, brand/reseller/vendor, trust, billing, answers); section 12 = what wasn't built and why. |
 | `docs/PROGRESS.md` | Running history log. **Append an entry at the end of every session.** |
 | `docs/DECISIONS.md` | Decisions with dates and reasons. Add one whenever a choice is made. |
 

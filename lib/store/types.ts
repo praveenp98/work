@@ -13,6 +13,13 @@ export interface BrandSettings {
   notes?: string; // owner's strategy notes, fed to every AI answer (lib/strategy.ts)
   mainGoal?: "profit" | "balance" | "growth"; // account-wide strategy
   monthlyAdBudget?: number; // ceiling: budget raises stop here (lib/rules/budget.ts)
+  /** Per-client strategy (lib/strategy.ts respectStrategy): a launch holds cuts; a season holds budget cuts until its end. */
+  phase?: "launch" | "seasonal";
+  phaseUntil?: string; // ISO date; the phase ends here
+  /** Hold added ad spend when a product runs out within this many days (lib/ad-holds.ts; default 14). */
+  stockDays?: number;
+  tacosTarget?: number; // fraction: above it, Rocco proposes no raises
+  acosCeiling?: number; // fraction: no raise on anything running above it
   strategySetAt?: string;
 }
 
@@ -32,6 +39,24 @@ export interface InboxItem {
   files: { name: string; kind?: string; headline?: string; error?: string }[];
   /** link_only: the email had only a sign-in link (Rocco never logs in); no_report: nothing to read. */
   note?: "link_only" | "no_report";
+}
+
+/** One connected Amazon account (DataDoe Seller or Vendor). The organisation is the workspace. */
+export interface ConnectedAccount {
+  id: string;
+  name: string;
+  country: string;
+  connectedAt: string;
+  ads?: boolean;
+  /** SELLER (Seller Central) or VENDOR (Vendor Central), from DataDoe's accountType. Unset = SELLER. */
+  accountType?: "SELLER" | "VENDOR";
+  /** Per-client pause (lib/controls.ts): nothing is changed in this account while set. Logged. */
+  pausedAt?: string;
+  pausedBy?: string;
+  /** Mode override for this account (lib/modes.ts). Unset = the organisation's mode. */
+  mode?: import("../modes").AccountMode;
+  /** Connected inside an agency organisation: Rocco never markets to this brand directly (lib/channel.ts). */
+  viaAgency?: boolean;
 }
 
 export interface Workspace {
@@ -64,7 +89,7 @@ export interface Workspace {
   reportsAt?: string;
   /** Direct Amazon connection through DataDoe (lib/datadoe.ts): connected accounts + the open invite. */
   amazon?: {
-    accounts: { id: string; name: string; country: string; connectedAt: string; ads?: boolean }[];
+    accounts: ConnectedAccount[];
     /** Daily totals per account (lib/daily.ts) for the dashboard's date-range numbers. */
     daily?: Record<string, import("../daily").Daily>;
     /** Profit per product (last 30 days) per account, from DataDoe's profit table (lib/profit.ts). */
@@ -83,7 +108,7 @@ export interface Workspace {
     creatives?: import("../creative").Creative[];
     /** "Tell Rocco what to change" plans and results (lib/action-agent.ts). */
     actionPlans?: import("../action-agent").ActionPlan[];
-    invite?: { id: string; url: string; expiresAt: string; account?: string };
+    invite?: { id: string; url: string; expiresAt: string; account?: string; /** opened from an agency's client invite link (/i/<code>): the client returns to a neutral page */ client?: boolean };
     /** DataDoe recurring export ids per account and report kind (created on the first pull). */
     schedules?: Record<string, Record<string, string>>;
     /** Last daily pull: when, what came in, what failed (shown on the page while data loads). */
@@ -98,6 +123,12 @@ export interface Workspace {
   /** Autonomy ladder (lib/autopilot.ts): approve every move (default) / inside guardrails / fully autonomous. */
   autonomy?: "approve" | "guardrails" | "auto";
   autonomySetAt?: string;
+  /** Auto-approve rules per account (lib/controls.ts). Unset = derived from `autonomy` (old ladder). */
+  /** the private link alone can't approve or change anything; people sign in (lib/roles.ts) */
+  signInRequired?: boolean;
+  autoRules?: import("../controls").AutoRule[];
+  /** Pause / resume and rule changes, newest first (shown on the Log page). */
+  controlLog?: { at: string; by: string; what: string; accountId?: string; account?: string }[];
   /** Opt-in: undo a bid/budget change in Amazon when its one-week check says it made things worse (lib/undo.ts). */
   autoUndo?: boolean;
   /** One-tap restock: ship-from address per Amazon account, and the plans Rocco created (lib/restock.ts). */
@@ -106,6 +137,9 @@ export interface Workspace {
   /** The account email (entered at Hire Rocco, prefilled at checkout). */
   ownerEmail?: string;
   brands: Record<string, BrandSettings>;
+  /** What best describes the team (lib/modes.ts): picks the first screen and default jobs. Accounts can override. */
+  accountMode?: import("../modes").AccountMode;
+  accountModeSetAt?: string;
   /** 6-char code teammates text to link their phone ("link R7K2QX"). */
   linkCode?: string;
   /** Approvals/undos sent by text, waiting for the team's AI (with Amazon's connector) to apply. */
@@ -133,8 +167,20 @@ export interface Workspace {
   agencySubs?: import("../accounts").AgencySlot[];
   /** Rocco Agency: the agency's name, shown on each client's weekly report (Settings → Account). */
   agencyName?: string;
+  /** Rocco Agency white-label (lib/agency/whitelabel.ts): shown on client portals, PDFs and emails instead of Rocco. */
+  whiteLabel?: { name?: string; logoUrl?: string; color?: string };
+  /** Client portal links per account: bump v to revoke every old link (lib/agency/links.ts). */
+  portals?: Record<string, { v: number; createdAt: string; by: string }>;
+  /** Weekly client report emails per account (lib/agency/report.ts): who gets it, which weekday (0 = Sunday). */
+  clientReports?: Record<string, { to: string[]; day: number; lastSentAt?: string; by: string }>;
+  /** Client invite links (connect a client's Amazon into this agency's Rocco); bump v to revoke. */
+  clientInvite?: { v: number; createdAt: string; by: string };
+  /** Changes a proposer put forward, waiting for an approver (lib/roles.ts). */
+  proposed?: { code: string; brand: string; runId: string; by: string; at: string }[];
   /** Arbitrage / wholesale features (lib/reseller.ts): min/max prices per SKU, FBA stock snapshot, last Buy Box check. */
   reseller?: import("../reseller").ResellerState;
+  /** Account health, vendor and brand defense data per account, cached a day (lib/extra-data.ts). */
+  extra?: Record<string, import("../extra-data").ExtraState>;
   /** Partner code that sent this team (lib/partners.ts): first partner wins, set before the first payment, sent to Dodo as metadata.partner. */
   partner?: string;
   /**
@@ -153,6 +199,8 @@ export interface Workspace {
   manager?: Record<string, ManagerView>;
   /** How Rocco nudges the team after payment (dashboard card): cadence, channel, and whether fixes can be approved by text. */
   reminders?: { cadence: "daily" | "weekly" | "off"; weekday?: number; channel?: "imessage" | "whatsapp" | "slack"; approveByText: boolean; style?: "nudge" | "top3" | "approve"; setAt: string };
+  /** The batch the last morning text offered ("Reply 1 to approve"), per team: one account's codes (lib/datadoe-sync.ts). */
+  textOffer?: { brand: string; codes: string[]; at: string };
   /** First time the team saw today's work on the dashboard (approve-by-text unlocks after this). */
   seenJobsAt?: string;
   /** First time the Today page showed at least one job (PostHog first_job_shown is sent once, then this is set). */
@@ -228,6 +276,55 @@ export interface Action {
   status: ActionStatus;
   note?: string;
   result?: ActionResult;
+  /** DataDoe sellerOrVendorId of the Amazon account (brand is its display name). Set since Dec 7, 2026. */
+  accountId?: string;
+  /** Who proposed it ("Rocco" for the daily jobs, or a teammate) and who approved it (person or auto-approve rule). */
+  proposedBy?: string;
+  approvedBy?: string;
+  /** Auto-approve rule that approved it (lib/controls.ts), if any. */
+  ruleId?: string;
+}
+
+/**
+ * Agent Policy stop (lib/amazon/stops.ts): halts all Amazon access (reads and writes) for one Amazon account, one
+ * organisation (workspace) or everyone. Used if Amazon asks us to stop. Every stop and lift is kept (never deleted).
+ */
+export interface AmazonStop {
+  id: string;
+  scope: "all" | "org" | "account";
+  /** workspace id (org) or DataDoe sellerOrVendorId (account); "*" for all. */
+  target: string;
+  reason: string;
+  requestedBy: string;
+  createdAt: string;
+  liftedAt?: string;
+  liftedBy?: string;
+}
+
+/**
+ * One live Amazon write, recorded by the gateway (lib/amazon/gateway.ts) whatever feature made it: what changed, the
+ * old and new values, who proposed and who approved (person or auto-approve rule), and when it gets measured.
+ */
+export interface WriteLog {
+  id: string;
+  workspaceId: string;
+  accountId: string;
+  type: string;
+  at: string;
+  items: number;
+  /** The payload sent (new values). Trimmed to ~8 KB. */
+  next: unknown;
+  /** What it replaced, when the caller knew it (bids, budgets, prices, listing fields). */
+  previous?: unknown;
+  approval: import("../amazon/guard").Approval;
+  proposedBy?: string;
+  ok: boolean;
+  actionId?: string;
+  error?: string;
+  /** When the result gets checked (7 days on). */
+  measureAt: string;
+  /** Change-log entry this write belongs to (proposal-based jobs), if any. */
+  code?: string;
 }
 
 export interface Store {
@@ -260,12 +357,18 @@ export interface Store {
   addActions(a: Action[]): Promise<void>;
   listActions(workspaceId: string, opts?: { brand?: string; status?: ActionStatus[]; limit?: number }): Promise<Action[]>; // newest first
   saveAction(a: Action): Promise<void>;
+  /** Agent Policy stops: every stop ever made (active ones have no liftedAt), newest first. */
+  listStops(): Promise<AmazonStop[]>;
+  saveStop(s: AmazonStop): Promise<void>;
+  /** Gateway write log (one row per live Amazon write). */
+  addWrite(w: WriteLog): Promise<void>;
+  listWrites(workspaceId: string, opts?: { accountId?: string; since?: string; limit?: number }): Promise<WriteLog[]>; // newest first
 }
 
 /** A fix the team skipped (newest first, capped at 200). */
 /** Why a fix was skipped (asked in one tap). Teaches Rocco this team's style (lib/memory.ts). */
 export type SkipReason = "done" | "strategy" | "risky" | "numbers" | "later";
-export interface Skip { code: string; kind: import("../rules/types").ProposalKind; target: string; value: number; at: string; reason?: SkipReason; note?: string }
+export interface Skip { code: string; kind: import("../rules/types").ProposalKind; target: string; value: number; at: string; reason?: SkipReason; note?: string; /** account (brand) it was skipped in; older skips have none */ brand?: string }
 
 /** Today's plan from Claude: a one-line brief and 3-5 picks (groups of existing fix codes) with a why-now line. */
 export interface ManagerView {

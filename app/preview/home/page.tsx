@@ -60,7 +60,7 @@ export default function PreviewHome() {
       {/* 1. Hero (0–5s): who, promise, price, two buttons, routes for resellers and agencies. */}
       <section className="sv-sec sv-hero" aria-labelledby="sv-h1">
         <div className="sv-hero-copy">
-          <span className="h5-kicker">For brand owners spending $3,000+ a month on Sponsored Products</span>
+          <span className="h5-kicker">For Amazon brands, agencies, resellers and vendors</span>
           <h1 id="sv-h1">Your Amazon ads, managed every morning. You just tap approve.</h1>
           <p className="sv-lede">Rocco finds where your Amazon account leaks money, lines up the fixes each morning with a dollar estimate, and makes each one in Amazon when you approve it.</p>
           <p className="sv-priceline"><b>{PRICE.annual}/year</b> or <b>{PRICE.monthly}/month</b> · {GUARANTEE_DAYS}-day money-back guarantee · cancel anytime</p>

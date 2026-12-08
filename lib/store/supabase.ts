@@ -1,5 +1,5 @@
-import { changedKeys, mergeOnto, Snapshots, type Data } from "./merge";
-import type { Action, Phone, Run, Snapshot, Store, Workspace } from "./types";
+import { changedKeys, mergeOnto, numbersOnly, Snapshots, type Data } from "./merge";
+import type { Action, AmazonStop, Phone, Run, Snapshot, Store, WriteLog, Workspace } from "./types";
 
 /**
  * Supabase (PostgREST) store. Server-only: uses the service role key.
@@ -136,7 +136,7 @@ export class SupabaseStore implements Store {
     const rows = await this.q<{ workspace_id: string; brand: string; data: Snapshot }[]>(`snapshots?kind=eq.${kind}&workspace_id=neq.${exclude}&created_at=gte.${since}&select=workspace_id,brand,data&order=created_at.desc&limit=2000`);
     const seen = new Set<string>();
     const out: Record<string, number | string>[] = [];
-    for (const r of rows) { const k = r.workspace_id + "|" + r.brand; if (seen.has(k)) continue; seen.add(k); out.push(r.data.stats); }
+    for (const r of rows) { const k = r.workspace_id + "|" + r.brand; if (seen.has(k)) continue; seen.add(k); out.push(numbersOnly(r.data.stats)); }
     return out;
   }
   async addRun(r: Run) {
@@ -163,5 +163,21 @@ export class SupabaseStore implements Store {
   }
   async saveAction(a: Action) {
     await this.q(`actions?id=eq.${a.id}`, { method: "PATCH", body: JSON.stringify({ status: a.status, follow_up_at: a.followUpAt, data: a }), headers: { Prefer: "return=minimal" } });
+  }
+
+  async listStops() {
+    const rows = await this.q<{ data: AmazonStop }[]>(`amazon_stops?select=data&order=created_at.desc&limit=500`);
+    return rows.map((r) => r.data);
+  }
+  async saveStop(st: AmazonStop) {
+    await this.q("amazon_stops?on_conflict=id", { method: "POST", body: JSON.stringify({ id: st.id, scope: st.scope, target: st.target, created_at: st.createdAt, lifted_at: st.liftedAt ?? null, data: st }), headers: { Prefer: "resolution=merge-duplicates,return=minimal" } });
+  }
+  async addWrite(w: WriteLog) {
+    await this.q("amazon_writes", { method: "POST", body: JSON.stringify({ id: w.id, workspace_id: w.workspaceId, account_id: w.accountId, type: w.type, at: w.at, data: w }), headers: { Prefer: "return=minimal" } });
+  }
+  async listWrites(id: string, o: { accountId?: string; since?: string; limit?: number } = {}) {
+    const f = [`workspace_id=eq.${id}`, o.accountId ? `account_id=eq.${encodeURIComponent(o.accountId)}` : "", o.since ? `at=gte.${encodeURIComponent(o.since)}` : ""].filter(Boolean).join("&");
+    const rows = await this.q<{ data: WriteLog }[]>(`amazon_writes?${f}&select=data&order=at.desc&limit=${o.limit ?? 500}`);
+    return rows.map((r) => r.data);
   }
 }

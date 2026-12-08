@@ -1,4 +1,5 @@
 import { applyMany } from "../apply";
+import { withAmazon } from "../amazon/guard";
 import { isAdProposal, UPGRADE_ERROR } from "../plan-gate";
 import { can } from "../tier";
 import { strategyText } from "../strategy";
@@ -250,8 +251,11 @@ async function core(store: Store, from: string, text: string, now: Date, attachm
     }
     case "approve":
     case "undo": {
-      const brand = Object.keys(ws.brands)[0] ?? DEFAULT_BRAND;
-      const wanted = expandCodes(cmd.codes);
+      // "1": the batch Rocco offered in the morning text (its own account), if it was offered in the last 20 hours.
+      const offer = cmd.kind === "approve" && cmd.last ? ws.textOffer : undefined;
+      if (cmd.kind === "approve" && cmd.last && (!offer || now.getTime() - new Date(offer.at).getTime() > 20 * 3_600_000 || !offer.codes.length)) return bubbles(`Nothing is waiting for a "1" right now. Text “brief” for today's fixes, or approve them here: ${homeUrl(revealToken(ws))}`);
+      const brand = offer?.brand ?? Object.keys(ws.brands)[0] ?? DEFAULT_BRAND;
+      const wanted = offer ? offer.codes : expandCodes(cmd.codes);
       if (cmd.kind === "undo") {
         await queuePending(store, ws, { type: "undo", codes: wanted, brand, at: now.toISOString(), by: maskPhone(phone) });
         return bubbles(`Queued undo for ${wanted.join(", ")} ↩️ It's reversed in Amazon once your account is connected; details on your Rocco.`);
@@ -265,7 +269,8 @@ async function core(store: Store, from: string, text: string, now: Date, attachm
       const unknown = wanted.filter((c) => !allowed.has(c));
       // Amazon connected directly: a YES by text makes the change, but only if they turned approve-by-text on
       // (after seeing their fixes on the dashboard). Otherwise: the dashboard, where every fix is shown first.
-      const account = ws.amazon?.accounts?.[0];
+      // The account the jobs belong to (was always the first account: a cross-account bug with 2+ accounts, fixed Dec 7).
+      const account = ws.amazon?.accounts?.find((a) => a.name === brand) ?? (ws.amazon?.accounts?.length === 1 ? ws.amazon.accounts[0] : undefined);
       if (ok.length && datadoeOn() && account) {
         if (!hasAccess(ws)) return { bubbles: [`Making changes in Amazon is part of your plan. Hire me here: ${homeUrl(revealToken(ws))}`] };
         if (!ws.reminders?.approveByText) return { bubbles: [`Approving by text is off, so you see every fix before it changes anything. Approve here: ${homeUrl(revealToken(ws))}`, "(You can switch on approve-by-text there, under reminders.)"] };
@@ -274,7 +279,7 @@ async function core(store: Store, from: string, text: string, now: Date, attachm
         // Rocco Reseller: ad changes are part of Hire Rocco (lib/plan-gate.ts).
         if (!can(ws, "ads") && props.some((x) => isAdProposal(x.pp))) return { bubbles: [`${UPGRADE_ERROR} ${homeUrl(revealToken(ws))}`] };
         if (!(await spend(store, ws, "writes", props.length))) return { bubbles: [LIMIT_MSG.writes] };
-        const results = await applyMany(account.id, props.map((x) => x.pp), `rocco:${ws.id}:text:${now.toISOString().slice(0, 13)}:${ok.join(",")}`);
+        const results = await withAmazon(store, ws, { by: "person", who: `text from ${maskPhone(phone)}` }, () => applyMany(account.id, props.map((x) => x.pp), `rocco:${ws.id}:text:${now.toISOString().slice(0, 13)}:${ok.join(",")}`));
         const done = results.filter((r) => r.status === "applied").map((r) => r.code);
         // IDs Amazon gave back (paused ads, a budget rule Rocco attached) ride on the logged change so Undo can reverse it.
         const patch = Object.fromEntries(props.filter((x) => done.includes(x.pp.code) && (x.pp.ids?.adIds || x.pp.ids?.budgetRuleId)).map((x) => [x.pp.code, { ids: x.pp.ids }]));

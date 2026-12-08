@@ -51,6 +51,22 @@ export function agencyPrice(seats: number, billing: AgencyBilling = "annual") {
   return { seats: s, band: b.min as AgencyBand, perAccount, perAccountMonth, total: perAccount * s, totalPerMonth: perAccountMonth * s };
 }
 
+/**
+ * The price ladder has cliffs: 20–24 accounts cost more in total than 25, and 42–49 more than 50. The prices stay
+ * as Praveen set them (changing them needs his OK); the seat picker on /agency offers the cheaper, larger count
+ * instead, so nobody pays more for fewer accounts. Null when `seats` is already the cheapest way to get them.
+ */
+export function cheaperAt(seats: number, billing: AgencyBilling = "annual"): { seats: number; total: number } | null {
+  const now = agencyPrice(seats, billing);
+  let best: { seats: number; total: number } | null = null;
+  for (const b of AGENCY.bands) {
+    if (b.min <= now.seats) continue;
+    const p = agencyPrice(b.min, billing);
+    if (p.total <= now.total && (!best || p.total < best.total)) best = { seats: b.min, total: p.total };
+  }
+  return best;
+}
+
 type TierInput = Pick<Workspace, "tier"> & { audit?: { tier?: "reseller" } };
 /**
  * The team's product. A paying team: what billing set (ws.tier). A free audit started from /reseller

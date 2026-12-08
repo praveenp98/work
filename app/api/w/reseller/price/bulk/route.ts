@@ -1,3 +1,4 @@
+import { asPerson } from "@/lib/amazon/approve";
 import { NextResponse } from "next/server";
 import { checkPriceWrite } from "@/lib/reseller";
 import { bulkPlan } from "@/lib/reseller-bulk";
@@ -43,7 +44,7 @@ export async function POST(req: Request) {
     const bad = checkPriceWrite({ approved: true, price: g.to, current: g.from, min: it.min, max: it.max });
     if (bad) { skipped.push({ sku: g.sku, why: bad }); continue; }
     if (!(await spend(store, ws, "writes", 1))) { skipped.push({ sku: g.sku, why: LIMIT_MSG.writes }); continue; }
-    const out = await setPrice(account.id, g.sku, g.to, `rocco:${ws.id}:price:${g.sku}:${g.to}:${day}`, 4);
+    const out = await asPerson(store, ws, () => setPrice(account.id, g.sku, g.to, `rocco:${ws.id}:price:${g.sku}:${g.to}:${day}`, 4));
     if (!out.ok) { failed.push({ sku: g.sku, why: out.error ?? "Amazon didn't take it." }); continue; }
     const a = await logChange(store, ws, account, {
       code: `P-${g.sku}`.slice(0, 40), kind: "price", target: g.sku, current: g.from, proposed: g.to, reason: "Buy Box price match (match all)",

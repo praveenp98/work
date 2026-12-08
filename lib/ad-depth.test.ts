@@ -1,3 +1,4 @@
+import { approved } from "./test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { accountDays, campDays, hourRows, runAdDepth } from "./ad-depth";
 import { applyMany, planFor } from "./apply";
@@ -181,7 +182,7 @@ describe("Schedule job (dayparting)", () => {
       return Response.json({}, { status: 404 });
     }));
     const p = analyzeDaypart(week, { targetAcos: 0.3 }, { now: new Date("2026-12-28T10:00:00Z") }).proposals[0];
-    const [out] = await applyMany("acct-1", [p], "k1");
+    const [out] = await approved(["acct-1"], () => applyMany("acct-1", [p], "k1"));
     expect(out.status).toBe("applied");
     expect(p.ids?.budgetRuleId).toBe("br-42");
     expect(sent.map((s) => `${s.type}:${s.dryRun ? "dry" : "live"}`)).toEqual(["AMAZON_ADS_SP_BUDGET_RULES_ADD:dry", "AMAZON_ADS_SP_BUDGET_RULES_ADD:live", "AMAZON_ADS_SP_BUDGET_RULES_ASSOCIATE:dry", "AMAZON_ADS_SP_BUDGET_RULES_ASSOCIATE:live"]);
@@ -193,7 +194,7 @@ describe("Schedule job (dayparting)", () => {
     const sent: string[] = [];
     vi.stubGlobal("fetch", vi.fn(async (_u: string, init?: RequestInit) => { const b = JSON.parse(String(init!.body)); sent.push(b.dryRun ? "dry" : "live"); return Response.json({ message: "Action type is disabled for this organization" }, { status: 400 }); }));
     const p = analyzeDaypart(week, { targetAcos: 0.3 }).proposals[0];
-    expect(await applyBudgetRule("acct-1", p, "k2")).toMatchObject({ ok: false, disabled: true });
+    expect(await approved(["acct-1"], () => applyBudgetRule("acct-1", p, "k2"))).toMatchObject({ ok: false, disabled: true });
     expect(sent).toEqual(["dry"]);
   });
 });

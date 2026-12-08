@@ -1,6 +1,7 @@
 import { marketOf, seasonLine } from "./season";
 import { targetFor } from "./rules/settings";
 import { reversePlan, undoInAmazon } from "./undo";
+import { withAmazon } from "./amazon/guard";
 import { sortFindings } from "./rules/types";
 import { savingsOf } from "./savings";
 import { randomUUID } from "node:crypto";
@@ -100,7 +101,7 @@ export async function runAnalysis(store: Store, ws: Workspace, brand: string, ta
       // Opt-in: a bid or budget change that made things worse is put back in Amazon by itself (and says so in the log).
       const acct = ws.amazon?.accounts?.find((x) => x.name === brand) ?? (ws.amazon?.accounts?.length === 1 ? ws.amazon.accounts[0] : undefined);
       if (res.status === "worse" && ws.autoUndo && acct && reversePlan(a.proposal)) {
-        const u = await undoInAmazon(acct.id, a).catch(() => ({ ok: false as const, error: "undo failed" }));
+        const u = await withAmazon(store, ws, { by: "system", why: "auto_undo" }, () => undoInAmazon(acct.id, a)).catch(() => ({ ok: false as const, error: "undo failed" }));
         if (u.ok) { a.status = "reverted"; a.note = `${a.note ? `${a.note} · ` : ""}undone automatically (${u.back}): it made things worse`; }
       }
       await store.saveAction(a);
@@ -125,7 +126,7 @@ export async function latestRuns(store: Store, ws: Workspace, brand: string): Pr
 }
 
 /** Record approved proposals as applied changes with a follow-up date. */
-export async function applyChanges(store: Store, ws: Workspace, codes: string[], opts: { runId?: string; brand?: string; note?: string; freeLimit?: number; patch?: Record<string, Partial<Proposal>> } = {}) {
+export async function applyChanges(store: Store, ws: Workspace, codes: string[], opts: { runId?: string; brand?: string; note?: string; freeLimit?: number; patch?: Record<string, Partial<Proposal>>; /** account id, who proposed, who approved (person or rule) */ meta?: Pick<Action, "accountId" | "proposedBy" | "approvedBy" | "ruleId"> } = {}) {
   // Free audit teams are read-only (lib/free-audit.ts): nothing is ever logged as made for them.
   if (isAudit(ws)) throw new Error("This is a free audit, so it's read-only. Hire Rocco to make changes.");
   const brand = opts.brand || DEFAULT_BRAND;
@@ -152,6 +153,10 @@ export async function applyChanges(store: Store, ws: Workspace, codes: string[],
         // budgets and new campaigns, three for a day-and-hour schedule.
         followUpAt: new Date(now + (p.kind === "negative" ? 7 : p.kind === "daypart" ? 21 : 14) * DAY).toISOString(),
         status: "applied", note: opts.note,
+        accountId: opts.meta?.accountId ?? ws.amazon?.accounts?.find((a) => a.name === run.brand)?.id,
+        proposedBy: opts.meta?.proposedBy ?? "Rocco",
+        ...(opts.meta?.approvedBy ? { approvedBy: opts.meta.approvedBy } : {}),
+        ...(opts.meta?.ruleId ? { ruleId: opts.meta.ruleId } : {}),
       });
     }
   }
