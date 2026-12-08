@@ -4,6 +4,9 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 8, 2026 (later): one-account case study dropped
+- Praveen: the one-account story isn't good. Founder section now says Veen manages Amazon ad accounts daily and automated the job; Proof answers (brand tab, "Where are the case studies?") say Rocco is new and the proof is the reader's own account (free first look + 14-day refund). `CASE` / `caseProblems` removed; docs/CASE-STUDY.md kept for reference only.
+
 ## Dec 8, 2026 (later): photo, anonymous case study, change log summary fix
 - Veen's photo added (public/veen.jpg, 400×400). Case study is anonymous ("an Amazon brand Veen manages as a day job"); brand name scrubbed from code, fixtures and case docs (stand-in "Acme Home"). Historical logs still mention it internally.
 - Praveen's change log screenshot (62 changes: 6 worked, 4 no effect, 3 worse, 49 being checked) exposed a labelling bug: summary said "Inconclusive 41 / Reversed 3". Fixed (`verdictOf`: not_enough_data → being checked; labels match the filters). Screenshot not published: retake after deploy, with no brand/ASIN/product names.
