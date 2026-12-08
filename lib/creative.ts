@@ -61,7 +61,7 @@ export async function planCreatives(l: Listing, terms: TermLite[], kind: Creativ
   try {
     const res = await (client ??= new Anthropic()).beta.messages.parse({
       model: "claude-opus-5-5", max_tokens: 6000, betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
-      output_config: { effort: "medium", format: betaZodOutputFormat(Plan) },
+      output_config: { effort: "low", format: betaZodOutputFormat(Plan) }, // briefs, not deep reasoning: low keeps the wait short (Praveen, Dec 8)
       system: [{ type: "text", text: CREATIVE_SYSTEM, cache_control: { type: "ephemeral" } }],
       messages: [{ role: "user", content: input }],
     });

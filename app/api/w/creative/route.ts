@@ -73,11 +73,13 @@ export async function POST(req: Request) {
   if (b.op === "plan") {
     if (!sku) return NextResponse.json({ ok: false, error: "Which product?" }, { status: 400 });
     if (!(await spend(store, ws, "imagePlans", 1))) return NextResponse.json({ ok: false, error: LIMIT_MSG.imagePlans }, { status: 429 });
-    const l = (await fetchListings(account.id, [sku])).listings[0];
+    // Listing, search terms and ad groups in parallel (the listing read is the slow part).
+    const [ls, snaps, groups] = await Promise.all([fetchListings(account.id, [sku]), store.listSnapshots(ws.id, { brand: account.name, kind: "sp_search_term", limit: 1 }), adGroupMap(store, ws, account.id)]);
+    const l = ls.listings[0];
     if (!l) return NextResponse.json({ ok: false, error: "Couldn't read this listing from Amazon right now." });
-    const all = ((await store.listSnapshots(ws.id, { brand: account.name, kind: "sp_search_term", limit: 1 }))[0]?.extra?.terms ?? []) as TermLite[];
+    const all = (snaps[0]?.extra?.terms ?? []) as TermLite[];
     // This product's own selling searches only (exact, through its ad groups); none rather than another product's.
-    const terms = termsForProduct(all, [sku, l.asin ?? ""], await adGroupMap(store, ws, account.id)).terms;
+    const terms = termsForProduct(all, [sku, l.asin ?? ""], groups).terms;
     const concepts = await planCreatives(l, terms, kind, b.note);
     if (!concepts) return NextResponse.json({ ok: false, error: "Rocco couldn't plan images from this listing. Add a few more bullets and try again." });
     trackServer(ws.id, "images_planned", { kind, n: concepts.length });
