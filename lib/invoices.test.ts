@@ -53,7 +53,7 @@ describe("invoice checks", () => {
     const r = cleanRead({ isPurchaseDocument: true, readable: true, supplier: " Target <b> ", supplierAddress: "", buyer: "A", buyerAddress: "", date: "12/01/2026", orderNo: "9", total: -1, currency: "usd", items: [{ title: "Shipping", qty: 0, unitPrice: 5, upc: "" }, { title: "Mug", qty: 2.4, unitPrice: 3, upc: "0-12345-67890-5" }] });
     expect(r).toMatchObject({ supplier: "Target b", date: "", total: 0, currency: "USD", problem: null });
     expect(r.items).toEqual([{ title: "Mug", qty: 2, unitPrice: 3, upc: "012345678905", asin: null }]);
-    expect(cleanRead({ ...({} as never), isPurchaseDocument: false, readable: true, supplier: "", supplierAddress: "", buyer: "", buyerAddress: "", date: "", orderNo: "", total: 0, currency: "", items: [] }).problem).toMatch(/doesn't look like/);
+    expect(cleanRead({ isPurchaseDocument: false, readable: true, supplier: "", supplierAddress: "", buyer: "", buyerAddress: "", date: "", orderNo: "", total: 0, currency: "", items: [] }).problem).toMatch(/doesn't look like/);
   });
 });
 
