@@ -9,6 +9,7 @@ import { STOCK_COLS, parseStock, resellerLine } from "./reseller";
 import type { Store, Workspace } from "./store/types";
 import { buildBrief, runAnalysis } from "./workspace";
 import { runAdDepth } from "./ad-depth";
+import { PRO_PULLS, proDue, runPro, type ProRows, type ProView } from "./pro-tactics";
 import { parseAdjustments } from "./rules/placement";
 import Papa from "papaparse";
 import { accountIdsOf, doeHeaders } from "./datadoe";
@@ -330,6 +331,15 @@ export async function syncGroup(store: Store, jobs: Job[], now = new Date()): Pr
     adjustments.set(id, m);
   }
   const depth = new Map<string, { at: string; view: import("./rules/daypart").DaypartView }>();
+  // Pro tactics (lib/pro-tactics.ts): once a week per account with Ads, 5 small exports for the whole group.
+  const wsOf = new Map(await Promise.all(jobs.map(async (j) => [j.id, await store.getWorkspaceById(j.wsId).catch(() => null)] as const)));
+  const proIds = adIds.filter((id) => proDue(wsOf.get(id), id, now));
+  const proRows = new Map<string, ProRows>(proIds.map((id) => [id, {}]));
+  if (proIds.length) {
+    const got = await Promise.all((Object.keys(PRO_PULLS) as (keyof typeof PRO_PULLS)[]).map(async (k) => [k, await optionalExport(PRO_PULLS[k], proIds)] as const));
+    for (const [k, by] of got) for (const [id, rows] of by) proRows.get(id)![k] = rows;
+  }
+  const pro = new Map<string, ProView>();
 
   const products = new Map<string, ProductProfit[]>();
   const stock = new Map<string, ReturnType<typeof parseStock>>();
@@ -357,6 +367,11 @@ export async function syncGroup(store: Store, jobs: Job[], now = new Date()): Pr
       try { const d = await runAdDepth(store, ws, job.name, { campaignRows: cr, hourly: hourly.get(job.id), daily: daily.get(job.id) ? mergeDaily(ws.amazon?.daily?.[job.id], daily.get(job.id)!) : ws.amazon?.daily?.[job.id], now }); if (d) depth.set(job.id, { at: d.at, view: d.view }); }
       catch (e) { console.warn(`[sync] ad depth ${job.id}: ${msg(e)}`); }
     }
+    const pr = proRows.get(job.id);
+    if (pr && pr.targeting?.length) {
+      try { pro.set(job.id, await runPro(store, ws, job.name, pr, products.get(job.id) ?? ws.amazon?.products?.[job.id]?.items ?? [], now)); }
+      catch (e) { console.warn(`[sync] pro tactics ${job.id}: ${msg(e)}`); }
+    }
     // Save the result; retire this account's old per-account recurring exports.
     const fresh = (await store.getWorkspaceById(job.wsId)) ?? ws;
     const old = Object.values(fresh.amazon?.schedules?.[job.id] ?? {});
@@ -373,7 +388,9 @@ export async function syncGroup(store: Store, jobs: Job[], now = new Date()): Pr
     if (st?.rows.length) fresh.reseller = { ...(fresh.reseller ?? {}), stock: { ...(fresh.reseller?.stock ?? {}), [job.id]: { at: now.toISOString(), sellerId: st.sellerId ?? fresh.reseller?.stock?.[job.id]?.sellerId, rows: st.rows } } };
     const dv = depth.get(job.id);
     const depthAll = dv ? { ...(fresh.amazon?.depth ?? {}), [job.id]: dv } : fresh.amazon?.depth;
-    fresh.amazon = { ...(fresh.amazon ?? { accounts: [] }), schedules, syncs, ...(dailyAll ? { daily: dailyAll } : {}), ...(productsAll ? { products: productsAll } : {}), ...(depthAll ? { depth: depthAll } : {}), lastSync: { at: now.toISOString(), kinds: [...new Set(all.flatMap((x) => x.kinds))], errors: all.flatMap((x) => x.errors) } };
+    const pv = pro.get(job.id);
+    const proAll = pv ? { ...(fresh.amazon?.pro ?? {}), [job.id]: pv } : fresh.amazon?.pro;
+    fresh.amazon = { ...(fresh.amazon ?? { accounts: [] }), schedules, syncs, ...(dailyAll ? { daily: dailyAll } : {}), ...(productsAll ? { products: productsAll } : {}), ...(depthAll ? { depth: depthAll } : {}), ...(proAll ? { pro: proAll } : {}), lastSync: { at: now.toISOString(), kinds: [...new Set(all.flatMap((x) => x.kinds))], errors: all.flatMap((x) => x.errors) } };
     await store.saveWorkspace(fresh);
   }
   return res;

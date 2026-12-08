@@ -15,6 +15,7 @@ import type { Action } from "./store/types";
  *  - low-stock ad pause → the same ads back on
  *  - price (reseller Buy Box match / aged price drop) → the SKU's old listing price
  *  - negative → the negative target Rocco added is removed (AMAZON_ADS_TARGETS_REMOVE; format dry-run checked Dec 7)
+ *  - best-variation swap → the old ad back on, the new one paused; brand defense → its campaign paused
  * New campaigns can't be removed by Rocco: they're paused instead (see CANT_UNDO).
  */
 export interface UndoPlan { type: string; details: Record<string, unknown[]>; back: string }
@@ -33,7 +34,7 @@ export function reversePlan(p: Proposal): UndoPlan | null {
   }
   if (p.kind === "bid" && ids.keywordId && typeof p.current === "number" && p.current > 0.02) {
     const v = Math.round(p.current * 100) / 100;
-    return { type: "AMAZON_ADS_TARGETS_UPDATE", details: { targets: [{ targetId: ids.keywordId, adProduct: "SPONSORED_PRODUCTS", bid: v }] }, back: `bid back to $${v.toFixed(2)}` };
+    return { type: "AMAZON_ADS_TARGETS_UPDATE", details: { targets: [{ targetId: ids.keywordId, adProduct: p.ad === "sb" ? "SPONSORED_BRANDS" : "SPONSORED_PRODUCTS", bid: v }] }, back: `bid back to $${v.toFixed(2)}` };
   }
   if (p.kind === "price" && typeof p.current === "number" && p.current > 0 && p.target) {
     // Reseller Buy Box match / aged price drop (lib/reseller.ts): the SKU's old listing price.
@@ -42,6 +43,14 @@ export function reversePlan(p: Proposal): UndoPlan | null {
   }
   if (p.kind === "negative" && ids.targetId) {
     return { type: "AMAZON_ADS_TARGETS_REMOVE", details: { targets: [{ targetId: ids.targetId, adProduct: "SPONSORED_PRODUCTS" }] }, back: `negative "${p.target}" removed` };
+  }
+  if (p.kind === "child" && ids.adIds?.length && p.swap && (p.swap.newAdId || p.swap.had)) {
+    // Best variation swap: the old ad back on; the ad Rocco added paused (one ad that was already running stays on).
+    const added = p.swap.newAdId ? adsState([p.swap.newAdId], "PAUSED").ads : [];
+    return { type: "AMAZON_ADS_ADS_UPDATE", details: { ads: [...adsState(ids.adIds, "ENABLED").ads, ...added] }, back: added.length ? `${p.target} ad back on, ${p.swap.to} paused` : `${p.target} ad back on` };
+  }
+  if (p.kind === "defense" && ids.campaignId) {
+    return { type: "AMAZON_ADS_CAMPAIGNS_UPDATE", details: { campaigns: [{ campaignId: ids.campaignId, state: "PAUSED" }] }, back: "brand defense campaign paused" };
   }
   if (p.kind === "ads_down" && ids.adIds?.length) {
     return { type: "AMAZON_ADS_ADS_UPDATE", details: adsState(ids.adIds, "ENABLED"), back: `${ids.adIds.length} ad${ids.adIds.length === 1 ? "" : "s"} back on` };

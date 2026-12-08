@@ -1,6 +1,7 @@
 import type { Proposal } from "./rules/types";
 import type { ManagerView, Snapshot } from "./store/types";
 import { capLine } from "./amazon/caps";
+import { targetLabel } from "./rules/pro";
 
 /**
  * Today's work, the way an Amazon manager actually works: a few jobs, not 20 cards of single bid tweaks.
@@ -10,7 +11,8 @@ import { capLine } from "./amazon/caps";
  * Each job is approved once (all its changes, or the ones left ticked). Claude's picks decide the order and the
  * "why now" line; without them, risks first, then money.
  */
-export type JobKind = "negatives" | "bids_down" | "bids_up" | "new_campaign" | "budget_up" | "budget_down" | "placement" | "pacing" | "daypart" | "stock_ads" | "structure" | "restock" | "listings" | "buybox";
+/** Pro tactics (lib/rules/pro.ts, Dec 8): auto_groups (A), organic (O), sqp_push (Q), sb_bids (V), defense (E), best_child (Y). */
+export type JobKind = "negatives" | "bids_down" | "bids_up" | "new_campaign" | "budget_up" | "budget_down" | "placement" | "pacing" | "daypart" | "stock_ads" | "structure" | "auto_groups" | "organic" | "sqp_push" | "sb_bids" | "defense" | "best_child" | "restock" | "listings" | "buybox";
 export type JobMode = "auto" | "create" | "manual";
 
 /** why: the rule's own reason in plain words (the numbers it used), shown under the item. */
@@ -41,8 +43,9 @@ export interface JobExplain { why: string; effect: string; cap: string }
 export function explainJob(kind: JobKind, ps: Proposal[], value: number): JobExplain {
   const top = [...ps].sort((a, b) => b.valueMonthly - a.valueMonthly)[0];
   const why = top ? `${top.reason}${ps.length > 1 ? ` (and ${ps.length - 1} more like it)` : ""}` : "From your latest Amazon reports.";
-  const dir = kind === "bids_up" || kind === "budget_up" || kind === "pacing" || kind === "daypart" || kind === "new_campaign" ? "more sales" : "less wasted spend";
-  const effect = value > 0 ? `~${$(value)}/mo ${dir} (estimate). Measured against the 7 days before, a week after it's made.` : `Brings these back to your target. Measured against the 7 days before, a week after it's made.`;
+  const dir = kind === "bids_up" || kind === "budget_up" || kind === "pacing" || kind === "daypart" || kind === "new_campaign" || kind === "sqp_push" || kind === "best_child" ? "more sales" : kind === "auto_groups" || kind === "sb_bids" ? "more profit" : "less wasted spend";
+  const effect = kind === "defense" ? "Keeps competitors' ads off your own product pages and cross-sells your range. Judged on its own ACoS once two weeks of data are in."
+    : value > 0 ? `~${$(value)}/mo ${dir} (estimate). Judged once two weeks of data are in, against the weeks before.` : `Brings these back to your target. Judged once two weeks of data are in, against the weeks before.`;
   const cap = top ? capLine(top.kind) ?? "" : "";
   return { why, effect, cap: `${cap.charAt(0).toUpperCase()}${cap.slice(1)}. Nothing changes until you approve (or an auto-approve rule you set matches).` };
 }
@@ -55,13 +58,15 @@ function itemOf(p: Proposal): JobItem {
   const where = p.campaign && !p.campaign.startsWith("(") ? p.campaign : "";
   // Low-stock items: the product name (from the reason, "Name: N days of stock…"), not the SKU code.
   const perCampaign = p.kind === "budget" || p.kind === "placement" || p.kind === "pacing" || p.kind === "daypart";
-  const label = perCampaign ? p.campaign : p.kind === "ads_down" && p.reason.includes(": ") ? p.reason.split(": ")[0] : `“${p.matchType === "product" || p.matchType === "negative product" ? p.target.toUpperCase() : p.target}”`;
+  const label = perCampaign ? p.campaign : p.kind === "ads_down" && p.reason.includes(": ") ? p.reason.split(": ")[0] : /=/.test(p.target) ? targetLabel(p.target) : `“${p.matchType === "product" || p.matchType === "negative product" ? p.target.toUpperCase() : p.target}”`;
   const change = p.kind === "bid" || p.kind === "budget" || p.kind === "pacing" ? `${money(p.current)} → ${money(p.proposed)}`
     : p.kind === "placement" ? (typeof p.current === "number" && typeof p.proposed === "number" ? `${p.target}: ${p.current}% → ${p.proposed}%` : `${p.target}: ${(p.changePct ?? 0) > 0 ? "+" : ""}${p.changePct ?? 0} points`)
     : p.kind === "daypart" && p.rule ? `+${p.rule.raisePct}% budget on ${p.rule.days.map((d) => d.slice(0, 1) + d.slice(1, 3).toLowerCase()).join(", ")}${p.rule.hours ? `, ${p.rule.hours.start.slice(0, 5)}–${p.rule.hours.end.slice(0, 5)}` : ""}`
-    : p.kind === "harvest" && p.proposed ? `${p.matchType === "product" ? "product target" : "exact"}, bid ${money(p.proposed)}` : "";
+    : p.kind === "harvest" && p.proposed ? `${p.matchType === "product" ? "product target" : "exact"}, bid ${money(p.proposed)}`
+    : p.kind === "defense" ? `product target on your own page, bid ${money(p.proposed)}`
+    : p.kind === "child" && p.swap ? `ad moves to ${p.swap.to}` : "";
   // The rule's reason with its numbers (e.g. a negative's clicks-per-order line), for the jobs where it's the "why".
-  const why = ["negative", "placement", "pacing", "daypart"].includes(p.kind) ? p.reason : undefined;
+  const why = ["negative", "placement", "pacing", "daypart", "defense", "child"].includes(p.kind) || /^[AOQV]\d/.test(p.code) ? p.reason : undefined;
   return { code: p.code, label, detail: [change, perCampaign ? "" : where].filter(Boolean).join(" · "), value: p.valueMonthly, ...(why ? { why } : {}) };
 }
 
@@ -77,9 +82,21 @@ const META: Record<Exclude<JobKind, "restock" | "listings" | "buybox">, { icon: 
   daypart: { icon: "📅", mode: "auto", title: (n) => `Day-of-week schedule: more budget on your best days (${s(n, "campaign")})`, summary: (_, v) => `An Amazon budget rule raises the budget only on the days that convert best. ~${$(v)}/mo more sales (est.).` },
   stock_ads: { icon: "📦", mode: "manual", title: (n) => `Ease ads on ${s(n, "low-stock product")}`, summary: () => `Don't pay for clicks you can't ship.` },
   structure: { icon: "🧹", mode: "manual", title: (n) => `Clean up ${s(n, "structure issue")}`, summary: () => `Overlaps and leaks between campaigns.` },
+  auto_groups: { icon: "🎛️", mode: "auto", title: (n) => `Auto campaigns: give ${s(n, "targeting group")} ${n === 1 ? "its" : "their"} own bid`, summary: (_, v) => `Close match, loose match, substitutes and complements rarely earn the same. Each gets the bid its numbers earn (±20% max).${v > 0 ? ` ~${$(v)}/mo (est.).` : ""}` },
+  organic: { icon: "🌿", mode: "auto", title: (n) => `Stop paying for ${s(n, "search", "searches")} you already win for free`, summary: (_, v) => `You get a big share of these searches' clicks without ads. A 20% lower bid tests whether the sales come in anyway.${v > 0 ? ` ~${$(v)}/mo back (est.).` : ""}` },
+  sqp_push: { icon: "🚀", mode: "auto", title: (n) => `Push ${s(n, "search", "searches")} where you out-convert the market`, summary: () => `Shoppers who click you buy more than average on these, and you get few of their clicks. +15% on their exact keywords.` },
+  sb_bids: { icon: "🏷️", mode: "auto", title: (n) => `Sponsored Brands: tune ${s(n, "bid")}`, summary: (_, v) => `Your brand ads get the same discipline as product ads: down above break-even, up on cheap winners.${v > 0 ? ` ~${$(v)}/mo (est.).` : ""}` },
+  defense: { icon: "🛡️", mode: "create", title: (n) => `Defend ${s(n, "product page")} from competitor ads`, summary: () => `One campaign that shows your other products on your own pages, so competitors can't buy those slots. $10/day, $0.40 bids.` },
+  best_child: { icon: "🧬", mode: "auto", title: (n) => `Advertise the variation that converts best (${s(n, "ad group")})`, summary: (_, v) => `The ad runs on a size or colour that converts far worse than its sibling. I swap the ad; Undo swaps it back.${v > 0 ? ` ~${$(v)}/mo more sales (est.).` : ""}` },
 };
 
+/** Pro-tactic bids keep kind "bid" (same apply, caps, undo and result check) but get their own job by code letter. */
+const PRO_BID: Record<string, keyof typeof META> = { A: "auto_groups", O: "organic", Q: "sqp_push", V: "sb_bids" };
+
 export function kindOf(p: Proposal): keyof typeof META {
+  if (p.kind === "bid" && PRO_BID[p.code.charAt(0)]) return PRO_BID[p.code.charAt(0)];
+  if (p.kind === "defense") return "defense";
+  if (p.kind === "child") return "best_child";
   if (p.kind === "negative") return "negatives";
   if (p.kind === "bid") return (p.proposed ?? 0) < (p.current ?? 0) ? "bids_down" : "bids_up";
   if (p.kind === "harvest") return "new_campaign";
