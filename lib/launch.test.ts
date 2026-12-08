@@ -24,7 +24,7 @@ describe("launch ads for a product with no ads", () => {
     expect(plan.autoBid).toBe(0.55); // median of the top exact bids
     expect(plan.broadTop).toBe(4);
     expect(planLaunch({ sku: "S1", asin: "B1", title: "" }, []).autoBid).toBe(0.75);
-    expect(campaignNames({ name: "Weightlifting Journal: Gym Log", sku: "S1" }, "2026-12-06").auto).toBe("Rocco · Launch · Weightlifting Journal · Auto · 2026-12-06");
+    expect(campaignNames({ name: "Weightlifting Journal: Gym Log", sku: "S1" }, "2026-12-06").auto).toBe("Rocco - Launch - Weightlifting Journal - Auto - 2026-12-06");
   });
   it("keyword campaign: all as exact, the top few also broad", () => {
     const plan = planLaunch({ sku: "S1", asin: "B1", title: "x" }, parseSuggestions(result));

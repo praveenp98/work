@@ -106,7 +106,7 @@ export function analyzeDaypart(days: CampDay[], s: DaypartSettings, o: { hours?:
     daily += added;
     const extraSales = r2((c.budget * (DAYPART.raisePct / 100) * cappedBest.length * (30 / period)) / c.acos);
     const rule: BudgetRuleSpec = {
-      name: `Rocco +${DAYPART.raisePct}% ${best.map((d) => WEEKDAY_SHORT[d]).join("/")}${window ? ` ${window.start}-${window.end}h` : ""} · ${c.campaign}`.slice(0, 120),
+      name: `Rocco +${DAYPART.raisePct}% ${best.map((d) => WEEKDAY_SHORT[d]).join("/")}${window ? ` ${window.start}-${window.end}h` : ""} - ${c.campaign}`.slice(0, 120),
       raisePct: DAYPART.raisePct, startDate: ymd(start), endDate: ymd(end), days: best.map((d) => WEEKDAY[d]) as BudgetRuleSpec["days"],
       ...(window ? { hours: { start: hh(window.start), end: hh(window.end) } } : {}),
     };

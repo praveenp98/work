@@ -192,7 +192,7 @@ export const DEFENSE_BID = 0.4;
  * Competitors buy ad slots on your product pages. A product-targeting campaign on your own ASINs, advertising your
  * other products, takes those slots back (and cross-sells). Proposed when 2+ of your products sell and some of them
  * aren't product-targeted by any of your campaigns yet. One E code per ASIN to defend; approving creates one
- * campaign ("Rocco · Brand defense", $10/day) with your selling SKUs as ads and these ASINs as targets at $0.40.
+ * campaign ("Rocco - Brand defense", $10/day) with your selling SKUs as ads and these ASINs as targets at $0.40.
  */
 export function brandDefense(products: OwnProduct[], targetedAsins: Set<string>, o: { hasAds: boolean }): ProOut {
   const selling = products.filter((p) => p.asin && p.sku && p.orders >= 3).sort((a, b) => b.sales - a.sales);
@@ -200,9 +200,9 @@ export function brandDefense(products: OwnProduct[], targetedAsins: Set<string>,
   const open = selling.filter((p) => !targetedAsins.has(p.asin.toUpperCase())).slice(0, 10);
   if (!open.length) return { findings: [{ severity: "win", title: "Your product pages are defended", detail: `All ${selling.length} selling products are already product-targeted by your own campaigns.`, valueMonthly: 0 }], proposals: [] };
   const proposals: Proposal[] = open.map((p, i) => ({
-    code: `E${i + 1}`, kind: "defense", campaign: "Rocco · Brand defense", adGroup: "Own products", target: p.asin.toUpperCase(), matchType: "product", proposed: DEFENSE_BID,
+    code: `E${i + 1}`, kind: "defense", campaign: "Rocco - Brand defense", adGroup: "Own products", target: p.asin.toUpperCase(), matchType: "product", proposed: DEFENSE_BID,
     reason: `${p.title ? `${p.title}: ` : ""}${p.orders} orders, $${Math.round(p.sales)} sales in the period, and none of your campaigns target its page. Competitors can take the ad slots on it; a $${DEFENSE_BID.toFixed(2)} product target with your other products keeps them yours.`,
-    valueMonthly: 0, undo: "Pause the Rocco · Brand defense campaign.", skus: selling.slice(0, 10).map((x) => x.sku),
+    valueMonthly: 0, undo: "Pause the Rocco - Brand defense campaign.", skus: selling.slice(0, 10).map((x) => x.sku),
   }));
   return { findings: [], proposals };
 }

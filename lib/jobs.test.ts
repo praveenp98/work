@@ -4,7 +4,7 @@ import { restockTitle } from "./jobs";
 import { analyzeStock } from "./rules/stock";
 import { applyMany, planFor } from "./apply";
 import { skusByAdGroup } from "./create-campaign";
-import { buildJobs } from "./jobs";
+import { CATS, buildJobs } from "./jobs";
 import type { Proposal } from "./rules/types";
 import type { Snapshot } from "./store/types";
 
@@ -33,14 +33,21 @@ describe("today's work as jobs, not 20 single-change cards", () => {
     expect(by.budget_down.codes).toEqual(["G2"]);
     expect(by.bids_down.items[0].detail).toContain("$1.20 → $0.90");
   });
-  it("Claude's picks lead and give the why; Seller Central risks come before money otherwise", () => {
+  it("jobs sit in fixed sections (stock, blocks, bids, budgets, new campaigns…); Claude's pick leads its section", () => {
     const inv = { kind: "inventory", stats: { atRisk: 2 }, extra: { findings: [{ title: "SKU-1 runs out in 9 days", detail: "send 300" }] } } as unknown as Snapshot;
-    const plan = { at: "", basis: "", brief: null, picks: [{ codes: ["G1"], title: "x", why: "Profitable and capped by budget." }] };
+    const plan = { at: "", basis: "", brief: null, picks: [{ codes: ["G2"], title: "x", why: "Over target, losing money." }] };
     const jobs = buildJobs(ps, { plan, inv });
-    expect(jobs[0]).toMatchObject({ kind: "budget_up", why: "Profitable and capped by budget." });
-    expect(jobs[0].items[0].picked).toBe(true);
-    expect(jobs[1]).toMatchObject({ kind: "restock", mode: "manual", title: "Restock 2 products before they run out" });
-    expect(buildJobs(ps, { inv })[0].kind).toBe("restock");
+    expect(jobs[0]).toMatchObject({ kind: "restock", cat: "stock", mode: "manual", title: "Restock 2 products before they run out" });
+    const cats = jobs.map((j) => CATS.findIndex((c) => c.id === j.cat));
+    expect(cats).toEqual([...cats].sort((x, y) => x - y)); // sections never interleave
+    const budgets = jobs.filter((j) => j.cat === "budgets");
+    expect(budgets[0]).toMatchObject({ kind: "budget_down", why: "Over target, losing money." });
+    expect(budgets[0].items[0].picked).toBe(true);
+    expect(jobs.filter((j) => j.cat === "bids").map((j) => j.kind).sort()).toEqual(["bids_down", "bids_up"]);
+  });
+  it("every job says what happens in Amazon; a block says the keywords stay on", () => {
+    for (const j of buildJobs(ps)) expect(j.action.length).toBeGreaterThan(40);
+    expect(buildJobs(ps).find((j) => j.kind === "negatives")!.action).toMatch(/negative exact.*stay on/s);
   });
 });
 

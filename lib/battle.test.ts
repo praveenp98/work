@@ -43,7 +43,9 @@ describe("undo in Amazon", () => {
   it("puts a budget or bid back; negatives stay manual", () => {
     expect(reversePlan(p({ current: 40, proposed: 50, ids: { campaignId: "9" } }))?.back).toBe("budget back to $40.00/day");
     expect(reversePlan(p({ kind: "bid", current: 1.25, proposed: 1, ids: { keywordId: "7" } }))?.type).toBe("AMAZON_ADS_TARGETS_UPDATE");
-    expect(reversePlan(p({ kind: "negative", ids: { campaignId: "9", adGroupId: "8" } }))).toBeNull();
+    // No saved ID: Undo looks the negative up by ad group + keyword first (Amazon returns no ID for new negatives).
+    expect(reversePlan(p({ kind: "negative", ids: { campaignId: "9", adGroupId: "8" } }))?.lookup).toBe(true);
+    expect(reversePlan(p({ kind: "negative", ids: { campaignId: "9" } }))).toBeNull();
     expect(canUndo({ status: "reverted", proposal: p({ current: 40, ids: { campaignId: "9" } }) })).toBe(false);
   });
 });

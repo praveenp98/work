@@ -26,7 +26,7 @@ export async function swapChildAd(accountId: string, p: Proposal, key: string): 
 }
 
 /**
- * Brand defense (pro tactic 4): one Sponsored Products campaign "Rocco · Brand defense" ($10/day), one ad group
+ * Brand defense (pro tactic 4): one Sponsored Products campaign "Rocco - Brand defense" ($10/day), one ad group
  * ($0.40 default bid), your selling SKUs as product ads, and your own ASINs as PRODUCT_EXACT targets. Same steps and
  * formats as winner campaigns (lib/create-campaign.ts, dry-run checked Dec 6); every step dry-run first.
  */
@@ -36,7 +36,7 @@ export async function createDefenseCampaign(account: { id: string; country: stri
   const skus = [...new Set(ps.flatMap((p) => p.skus ?? []))].slice(0, 10);
   if (!asins.length || !skus.length) return { status: "manual", reason: "I couldn't tell which of your products to advertise yet.", done };
   const step = stepper(account.id, key);
-  const name = `Rocco · Brand defense · ${now.toISOString().slice(0, 10)}`;
+  const name = `Rocco - Brand defense - ${now.toISOString().slice(0, 10)}`;
   const stop = (what: string, e?: string, campaignId?: string): CreateResult => ({ status: done.length ? "failed" : "manual", reason: `${what} didn't go through (${(e ?? "").slice(0, 160)}).${done.length ? ` Done so far: ${done.join(", ")}. Finish the rest in the Ads console.` : ""}`, campaignId, done });
   const c = await step("AMAZON_ADS_CAMPAIGNS_ADD", { campaigns: [{ name, adProduct: "SPONSORED_PRODUCTS", state: "ENABLED", startDateTime: now.toISOString(), marketplaceScope: "SINGLE_MARKETPLACE", marketplaces: [account.country], budgets: budgetBody(10) }] }, "campaignId");
   if (!c.ok || !c.id) return stop("Creating the brand defense campaign", c.error);

@@ -1,5 +1,5 @@
 import Papa from "papaparse";
-import { findId, runAction, waitForAction } from "./datadoe";
+import { amazonError, findId, runAction, waitForAction } from "./datadoe";
 import { exportCsv, findSource, type Pull } from "./datadoe-sync";
 import type { Proposal } from "./rules/types";
 
@@ -77,7 +77,7 @@ export function stepper(accountId: string, key: string): Step {
     const live = await runAction(accountId, type, details, { idempotencyKey: `${key}:${type}:${JSON.stringify(details).length}` }).catch((e) => ({ ok: false, error: String(e), id: undefined }));
     if (!live.ok || !live.id) return { ok: false, error: live.error ?? "no action id" };
     const fin = await waitForAction(live.id);
-    if (!fin || /FAIL|ERROR|REJECT|CANCEL/i.test(fin.status)) return { ok: false, error: fin ? `${fin.status} ${JSON.stringify(fin.error ?? "").slice(0, 160)}` : "timed out" };
+    if (!fin || /FAIL|ERROR|REJECT|CANCEL/i.test(fin.status)) return { ok: false, error: fin ? amazonError(fin) : "Amazon didn't answer in time" };
     return { ok: true, id: idKey ? findId(fin.result, idKey) : live.id };
   };
 }
@@ -123,7 +123,7 @@ async function oneWinnerCampaign(account: { id: string; country: string }, ws: P
   const defaultBid = money(bids.length ? bids.reduce((a, b) => a + b, 0) / bids.length : 0.75);
   const budget = Math.min(BUDGET.max, Math.max(BUDGET.min, Math.round(ws.length * 5)));
   const label = product ? "Product winners" : "Exact winners";
-  const name = `Rocco · ${label} · ${now.toISOString().slice(0, 10)}`;
+  const name = `Rocco - ${label} - ${now.toISOString().slice(0, 10)}`;
   const stop = (what: string, e?: string, campaignId?: string): CreateResult => ({ status: done.length ? "failed" : "manual", reason: `${what} didn't go through (${(e ?? "").slice(0, 160)}).${done.length ? ` Done so far: ${done.join(", ")}. Finish the rest in the Ads console.` : ""}`, campaignId, done });
 
   const c = await step("AMAZON_ADS_CAMPAIGNS_ADD", { campaigns: [{ name, adProduct: "SPONSORED_PRODUCTS", state: "ENABLED", startDateTime: now.toISOString(), marketplaceScope: "SINGLE_MARKETPLACE", marketplaces: [account.country], budgets: budgetBody(budget) }] }, "campaignId");

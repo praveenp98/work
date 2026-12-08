@@ -48,6 +48,7 @@ import { howTo } from "@/lib/howto";
 import { allow } from "@/lib/human";
 import { inboxAddress } from "@/lib/inbox-address";
 import { buildJobs } from "@/lib/jobs";
+import { promoJobs } from "@/lib/promos";
 import { basisKey, basisOf, refreshManager } from "@/lib/manager";
 import { accountMemory, applyTuning, tuning } from "@/lib/memory";
 import { brainOn } from "@/lib/brain";
@@ -244,8 +245,9 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   if (paid && brainOn() && shown.length && (!plan || plan.basis !== basisOf(shown) || (!!stratAt && plan.at < stratAt)) && allow(`mgr:${ws.id}`, 1, 30 * 60_000)) {
     after(() => refreshManager(store, ws.id).catch(() => 0)); // fresh plan for the next visit
   }
-  // Today's work as jobs (lib/jobs.ts): grouped the way a manager works, ordered by Claude's picks, then risks, then money.
-  const allJobs = buildJobs(shown, { plan: planOk ? plan : null, inv, biz, lh })
+  // Today's work as jobs (lib/jobs.ts): one section per kind of change (stock, blocks, bids, budgets, new campaigns,
+  // coupons & promotions, listings); inside a section, Claude's picks then risks.
+  const allJobs = buildJobs(shown, { plan: planOk ? plan : null, inv, biz, lh, promos: promoJobs({ country: ws.amazon?.accounts?.find((x) => x.name === b.brand)?.country, biz, brandRegistry: !reseller }) })
     .map((j) => (j.mode === "manual" && !j.steps && j.codes[0] && byCode.get(j.codes[0]) ? { ...j, steps: howTo(byCode.get(j.codes[0])!) } : j))
     .map((j) => ({ ...j, items: j.items.map((it) => (tags[it.code] ? { ...it, tag: tags[it.code] } : it)) }))
     // What each code meant when this page was drawn, so a tap on an old page can't approve a different keyword.
@@ -347,7 +349,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
 
       <div className="rd-hero">
         <Greeting className="rd-kicker" />
-        <h1>{jobs.length ? (shownValue >= 1 ? <>{jobs.length} job{jobs.length === 1 ? "" : "s"} today, worth <em>~{m(shownValue)}/mo</em>.</> : <>{jobs.length} job{jobs.length === 1 ? "" : "s"} today to <em>protect your sales</em>.</>) : "All clear today."}</h1>
+        {/* Judged on ACoS and TACoS against the owner's targets (Praveen, Dec 8), not on estimated dollars. */}
+        <h1>{jobs.length ? (acos !== null ? <>{jobs.length} job{jobs.length === 1 ? "" : "s"} today. ACoS <em className={acos > target ? "over" : ""}>{acos}%</em> vs your {target}% target{tacos !== null ? <>, TACoS <em>{tacos}%</em></> : null}.</> : <>{jobs.length} job{jobs.length === 1 ? "" : "s"} today to <em>protect your sales</em>.</>) : "All clear today."}</h1>
         {planOk && plan!.brief && <p className="rd-brief">{localize(plan!.brief, cur)}</p>}
         {acos !== null && (
           <div className="rd-acos" aria-label={`ACoS ${acos}%, target ${target}%`}>

@@ -44,7 +44,8 @@ export function lineText(l: NonNullable<NegativeFix["line"]>): string {
   return `${l.scope === "ad group" ? "This ad group converts" : "Your account converts"} 1 order per ${cpo} clicks, so ${l.multiple}× that ${math} with no order is the line${floor}.`;
 }
 
-const ASIN = /^b0[a-z0-9]{8}$/i;
+/** Amazon ASINs: B0… for most products, the ISBN-10 for books ("0692726713" went out as a keyword on Dec 8). */
+const ASIN = /^(b0[a-z0-9]{8}|\d{9}[\dx])$/i;
 /** Words that almost never buy. Used to flag junk traffic in the roast copy. */
 export const JUNK_WORDS = ["free", "diy", "how to", "used", "near me", "repair", "manual", "pdf", "reddit", "youtube", "wholesale", "jobs", "template", "rental", "what is"];
 /** Campaigns that are meant to spend without immediate sales: never auto-negate inside them (Rocco flags them for review instead). */
@@ -80,7 +81,42 @@ const money = (n: number) => `$${n < 100 ? n.toFixed(2) : Math.round(n).toLocale
  *  - junk intent: the search itself says the shopper isn't buying (free, used, how to, repair…).
  * The reason states the math so a human can disagree with it.
  */
-export function findNegatives(terms: TermStats[], s: RoastSettings, ctx: NegativeContext = {}): NegativeFix[] {
+const STOP = new Set(["for", "with", "and", "the", "men", "women", "kids", "best", "gift", "gifts", "set", "pack", "new"]);
+const words = (t: string) => t.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length >= 4 && !STOP.has(w));
+
+/**
+ * One row per search per ad group. A search reached through three keywords used to come out as three blocks of the
+ * same thing ("fitness journal" ×3 in one ad group, Dec 8: Amazon took one and rejected two as duplicates).
+ */
+export function mergeByAdGroup(terms: TermStats[]): TermStats[] {
+  const m = new Map<string, TermStats>();
+  for (const t of terms) {
+    const k = key(t), o = m.get(k);
+    if (!o) { m.set(k, { ...t }); continue; }
+    m.set(k, { ...o, clicks: o.clicks + t.clicks, spend: o.spend + t.spend, orders: o.orders + t.orders, sales: o.sales + t.sales, impressions: (o.impressions ?? 0) + (t.impressions ?? 0), matchType: o.matchType === t.matchType ? o.matchType : "", targeting: o.targeting === t.targeting ? o.targeting : "" });
+  }
+  return [...m.values()];
+}
+
+/**
+ * Category searches Rocco never blocks (Praveen, Dec 8: "workout journal", "fitness journal" are the account's core
+ * broad terms). A short search (≤3 words) that shares a real word with a search that sells, or that the account bids
+ * on as a keyword anywhere, is a head term: its bid comes down instead of a block. Junk intent still blocks.
+ */
+export function headTerms(terms: TermStats[]): (term: string) => boolean {
+  const selling = new Set(terms.filter((t) => t.orders > 0).flatMap((t) => words(t.searchTerm)));
+  const keywords = new Set(terms.map((t) => t.targeting.toLowerCase().trim()).filter((x) => x && !x.includes("=") && !x.startsWith("(")));
+  return (term: string) => {
+    const t = term.toLowerCase().trim();
+    if (isAsin(t)) return false;
+    if (keywords.has(t)) return true;
+    return t.split(/\s+/).length <= 3 && words(t).some((w) => selling.has(w));
+  };
+}
+
+export function findNegatives(rawTerms: TermStats[], s: RoastSettings, ctx: NegativeContext = {}): NegativeFix[] {
+  const terms = mergeByAdGroup(rawTerms);
+  const isHead = headTerms(rawTerms);
   const tot = terms.reduce((a, t) => ({ clicks: a.clicks + t.clicks, orders: a.orders + t.orders, sales: a.sales + t.sales }), { clicks: 0, orders: 0, sales: 0 });
   const accountCvr = tot.clicks ? tot.orders / tot.clicks : 0;
   const aov = tot.orders ? tot.sales / tot.orders : 0;
@@ -91,7 +127,7 @@ export function findNegatives(terms: TermStats[], s: RoastSettings, ctx: Negativ
     g.clicks += t.clicks; g.orders += t.orders;
     groups.set(`${t.campaign}\u0001${t.adGroup}`, g);
   }
-  const mature = ctx.mature ? new Map(ctx.mature.map((t) => [key(t), t])) : null;
+  const mature = ctx.mature ? new Map(mergeByAdGroup(ctx.mature).map((t) => [key(t), t])) : null;
   const named = (ctx.protectedCampaigns ?? []).map((p) => p.toLowerCase().trim()).filter(Boolean);
   const isProtected = (c: string) => PROTECTED_CAMPAIGN.test(c) || named.some((p) => c.toLowerCase().includes(p));
 
@@ -112,7 +148,10 @@ export function findNegatives(terms: TermStats[], s: RoastSettings, ctx: Negativ
     const stat = expected >= EXPECTED_ORDERS_LINE;
     const econ = aov > 0 && t.spend >= aov * breakeven;
     const junk = isJunk(t.searchTerm);
-    if (!stat && !econ && !junk) continue;
+    // Block only on the statistical line (≥2 orders expected, ≈86% sure) or junk intent. "Spent more than one sale is
+    // worth" alone isn't proof the search can't sell: those wait for the bid rules (Dec 8: 45–68% calls were blocked).
+    if (!stat && !junk) continue;
+    if (!junk && isHead(t.searchTerm)) continue;
 
     const lag = mature && ctx.lagDays ? ` (not counting the last ${ctx.lagDays} days, orders can still land)` : "";
     const line = negativeLine(cvr, s.minClicksNegative, groupCvr ? "ad group" : "account");

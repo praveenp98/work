@@ -53,7 +53,7 @@ export async function suggestKeywords(accountId: string, asin: string, key: stri
 }
 
 const short = (t: string) => (t.split(/\s*[:|–—,]\s+|\s+-\s+/)[0] || t).slice(0, 40).trim();
-export const campaignNames = (p: { name: string; sku: string }, day: string) => ({ auto: `Rocco · Launch · ${short(p.name) || p.sku} · Auto · ${day}`, kw: `Rocco · Launch · ${short(p.name) || p.sku} · Keywords · ${day}` });
+export const campaignNames = (p: { name: string; sku: string }, day: string) => ({ auto: `Rocco - Launch - ${short(p.name) || p.sku} - Auto - ${day}`, kw: `Rocco - Launch - ${short(p.name) || p.sku} - Keywords - ${day}` });
 
 /** The targets the keyword campaign gets: every picked keyword as exact, the top few also as broad (research). */
 export function launchTargets(plan: Pick<LaunchPlan, "keywords" | "broadTop">, where: { campaignId: string; adGroupId: string }) {

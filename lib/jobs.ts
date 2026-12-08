@@ -12,7 +12,7 @@ import { targetLabel } from "./rules/pro";
  * "why now" line; without them, risks first, then money.
  */
 /** Pro tactics (lib/rules/pro.ts, Dec 8): auto_groups (A), organic (O), sqp_push (Q), sb_bids (V), defense (E), best_child (Y). */
-export type JobKind = "negatives" | "bids_down" | "bids_up" | "new_campaign" | "budget_up" | "budget_down" | "placement" | "pacing" | "daypart" | "stock_ads" | "structure" | "auto_groups" | "organic" | "sqp_push" | "sb_bids" | "defense" | "best_child" | "restock" | "listings" | "buybox";
+export type JobKind = "negatives" | "bids_down" | "bids_up" | "new_campaign" | "budget_up" | "budget_down" | "placement" | "pacing" | "daypart" | "stock_ads" | "structure" | "auto_groups" | "organic" | "sqp_push" | "sb_bids" | "defense" | "best_child" | "restock" | "listings" | "buybox" | "coupon" | "brand_promo";
 export type JobMode = "auto" | "create" | "manual";
 
 /** why: the rule's own reason in plain words (the numbers it used), shown under the item. */
@@ -36,7 +36,57 @@ export interface Job {
   manualWhy?: string;
   /** Every job says why (the data behind it), the expected effect, and the cap applied (Build 2). */
   explain?: JobExplain;
+  /** Which section of Today's work it sits in (Praveen, Dec 8: every bid change together, every new campaign together…). */
+  cat: JobCat;
+  /** Exactly what changes in Amazon, in plain words, before anyone taps approve. */
+  action: string;
+  /** Last-30-day ad spend and sales of what this job touches (from the proposals' before-metrics): its ACoS. */
+  acos?: { spend: number; sales: number };
 }
+
+export type JobCat = "waste" | "bids" | "budgets" | "campaigns" | "stock" | "promos" | "listings";
+/** Section order and names. Jobs are judged on ACoS and TACoS, not ranked by estimated dollars. */
+export const CATS: { id: JobCat; title: string; blurb: string }[] = [
+  { id: "stock", title: "Stock", blurb: "Restock and ads on products running out." },
+  { id: "waste", title: "Searches to block", blurb: "Searches with clicks and no orders, past the line where a buyer search would have sold." },
+  { id: "bids", title: "Bids", blurb: "Every bid change: keywords, product targets, auto groups, Sponsored Brands, placements, variations." },
+  { id: "budgets", title: "Budgets", blurb: "Daily budgets and schedules." },
+  { id: "campaigns", title: "New campaigns", blurb: "Searches and products that already sell get their own campaign." },
+  { id: "promos", title: "Coupons & promotions", blurb: "Occasions and audiences for this marketplace. Steps for you in Seller Central." },
+  { id: "listings", title: "Listings & offers", blurb: "Suppressed listings, Buy Box and structure." },
+];
+export const CAT_OF: Record<JobKind, JobCat> = {
+  negatives: "waste", bids_down: "bids", bids_up: "bids", auto_groups: "bids", organic: "bids", sqp_push: "bids", sb_bids: "bids", placement: "bids", best_child: "bids",
+  budget_up: "budgets", budget_down: "budgets", pacing: "budgets", daypart: "budgets",
+  new_campaign: "campaigns", defense: "campaigns", structure: "listings",
+  stock_ads: "stock", restock: "stock", listings: "listings", buybox: "listings", coupon: "promos", brand_promo: "promos",
+};
+
+/** What Rocco does in Amazon for each kind of job (shown on the card as "In Amazon"). Must match lib/apply.ts + lib/undo.ts. */
+export const ACTION: Record<JobKind, string> = {
+  negatives: "For each search below I add a negative exact keyword in the one ad group where it ran (a negative product target for an ASIN). Only that exact search stops showing your ad, and only in that ad group. Your keywords (broad, phrase and exact) stay on and keep bidding on every other search. Undo removes the negative.",
+  bids_down: "I lower the bid on each keyword or product target listed, from the current bid to the new one (at most 20% in one step). Nothing else in the campaign changes. Undo puts the old bid back.",
+  bids_up: "I raise the bid on each keyword or product target listed, from the current bid to the new one (at most 20% in one step, never past break-even). Undo puts the old bid back.",
+  auto_groups: "In each auto campaign I change the bid of the targeting group listed (close match, loose match, substitutes or complements), at most 20% in one step. Undo puts the old bid back.",
+  organic: "I lower the bid 20% on each exact keyword listed. The keyword stays on. Undo puts the old bid back.",
+  sqp_push: "I raise the bid 15% on each exact keyword listed. Undo puts the old bid back.",
+  sb_bids: "I change the bid on each Sponsored Brands keyword or target listed (at most 20% in one step). Undo puts the old bid back.",
+  placement: "I change each campaign's placement adjustment (top of search, product pages) to the % shown. Bids don't change. Undo puts the old % back.",
+  best_child: "In each ad group I add a product ad for the variation that converts best, then pause the weak variation's ad (if the better one already runs there, I only pause). Undo turns the old ad back on and pauses the added one.",
+  budget_up: "I raise each campaign's daily budget to the amount shown. Bids and keywords don't change. Undo puts the old budget back.",
+  budget_down: "I lower each campaign's daily budget to the amount shown. Bids and keywords don't change. Undo puts the old budget back.",
+  pacing: "I raise each campaign's daily budget to the amount shown so it stops running out before evening. Undo puts the old budget back.",
+  daypart: "I create an Amazon budget rule on each campaign that raises its budget by the % shown on the days (and hours) shown, and attach it. The base budget doesn't change. Undo removes the rule.",
+  new_campaign: "I create one new Sponsored Products campaign (\"Rocco - Exact winners - date\", $10–50/day) with one ad group advertising the same products, and add each search as an exact keyword (competitor ASINs as product targets) at the bid shown. Then I add each one as a negative exact in the ad group it came from, so the two don't bid against each other. Undo pauses the new campaign.",
+  defense: "I create one Sponsored Products campaign (\"Rocco - Brand defense\", $10/day, $0.40 bids) advertising your selling products, targeting your own product pages. Undo pauses it.",
+  stock_ads: "I pause this product's own product ads in every campaign. The campaigns and keywords stay on for your other products. Undo turns the ads back on.",
+  restock: "I prepare the shipment plan in Seller Central with the quantities shown. Nothing ships until you confirm it there.",
+  structure: "Nothing is changed automatically: these are steps for you.",
+  listings: "Nothing is changed automatically: you fix the listing in Seller Central with the steps shown.",
+  buybox: "Nothing is changed automatically: price and offer changes stay with you.",
+  coupon: "Nothing is changed automatically: there's no API I can use for coupons, so you create it in Seller Central with the steps shown (about 3 minutes).",
+  brand_promo: "Nothing is changed automatically: there's no API I can use for brand tailored promotions, so you switch them on in Seller Central with the steps shown.",
+};
 export interface JobExplain { why: string; effect: string; cap: string }
 
 /** Why / expected effect / cap for a job of proposals (pure; lib/jobs.test.ts checks every kind fills all three). */
@@ -70,7 +120,7 @@ function itemOf(p: Proposal): JobItem {
   return { code: p.code, label, detail: [change, perCampaign ? "" : where].filter(Boolean).join(" · "), value: p.valueMonthly, ...(why ? { why } : {}) };
 }
 
-const META: Record<Exclude<JobKind, "restock" | "listings" | "buybox">, { icon: string; title: (n: number, v: number) => string; summary: (n: number, v: number) => string; mode: JobMode }> = {
+const META: Record<Exclude<JobKind, "restock" | "listings" | "buybox" | "coupon" | "brand_promo">, { icon: string; title: (n: number, v: number) => string; summary: (n: number, v: number) => string; mode: JobMode }> = {
   negatives: { icon: "✂️", mode: "auto", title: (n) => `Block ${s(n, "search", "searches")} that waste money`, summary: (_, v) => `They get clicks but no orders. Blocking them saves ~${$(v)}/mo.` },
   bids_down: { icon: "📉", mode: "auto", title: (n) => `Lower ${s(n, "bid")} that overspend`, summary: (_, v) => v > 0 ? `Above your target ACoS. ~${$(v)}/mo more profit, after the sales a lower bid gives up (est.).` : `Above your target ACoS, still under break-even: brings them back to your goal.` },
   bids_up: { icon: "📈", mode: "auto", title: (n) => `Raise ${s(n, "bid")} on winners`, summary: (_, v) => v > 0 ? `Profitable and under target ACoS: ~${$(v)}/mo more profit from the extra sales (est.).` : `Profitable and under target ACoS: room to win more sales.` },
@@ -118,8 +168,9 @@ export function restockTitle(n: number, out: number): string {
 }
 
 /** Seller Central jobs from the latest reports (steps, not approvals). */
-function sellerJobs(snaps: { inv?: Snapshot; biz?: Snapshot; lh?: Snapshot }): Job[] {
-  const out: Job[] = [];
+type Base = Omit<Job, "cat" | "action">;
+function sellerJobs(snaps: { inv?: Snapshot; biz?: Snapshot; lh?: Snapshot }): Base[] {
+  const out: Base[] = [];
   const f = (x?: Snapshot) => (x?.extra?.findings ?? []) as { title: string; detail?: string; valueMonthly?: number }[];
   const atRisk = Number(snaps.inv?.stats.atRisk ?? 0);
   if (atRisk > 0) {
@@ -146,13 +197,21 @@ export const MANUAL_WHY: Partial<Record<JobKind, string>> = {
   structure: "You do this one for now: structure fixes need a look before anything moves.",
 };
 
-export function buildJobs(proposals: Proposal[], o: { plan?: ManagerView | null; inv?: Snapshot; biz?: Snapshot; lh?: Snapshot } = {}): Job[] {
+/** Spend and sales (last 30 days) of what a job touches, from each proposal's before-metrics: the job's ACoS. */
+function acosOf(ps: Proposal[]): { acos?: { spend: number; sales: number } } {
+  const m = ps.map((p) => p.before).filter((b): b is NonNullable<Proposal["before"]> => !!b);
+  if (!m.length) return {};
+  const spend = Math.round(m.reduce((t, b) => t + b.spendPerDay * 30, 0)), sales = Math.round(m.reduce((t, b) => t + b.salesPerDay * 30, 0));
+  return spend > 0 ? { acos: { spend, sales } } : {};
+}
+
+export function buildJobs(proposals: Proposal[], o: { plan?: ManagerView | null; inv?: Snapshot; biz?: Snapshot; lh?: Snapshot; promos?: Base[] } = {}): Job[] {
   const groups = new Map<keyof typeof META, Proposal[]>();
   for (const p of proposals) { const k = kindOf(p); groups.set(k, [...(groups.get(k) ?? []), p]); }
   const picked = new Map<string, { order: number; why: string }>();
   (o.plan?.picks ?? []).forEach((pk, i) => pk.codes.forEach((c) => picked.set(c, { order: i, why: pk.why })));
 
-  const jobs: (Job & { rank: number })[] = [];
+  const jobs: (Base & { rank: number })[] = [];
   for (const [k, ps] of groups) {
     const m = META[k];
     const sorted = [...ps].sort((a, b) => (picked.has(a.code) ? 0 : 1) - (picked.has(b.code) ? 0 : 1) || b.valueMonthly - a.valueMonthly);
@@ -163,10 +222,17 @@ export function buildJobs(proposals: Proposal[], o: { plan?: ManagerView | null;
       id: k, kind: k, icon: m.icon, mode: k === "stock_ads" && ps.every((p) => p.current === 0) ? "auto" : k === "placement" && !ps.every((p) => p.placementAdj && typeof p.current === "number" && typeof p.proposed === "number") ? "manual" : m.mode,
       title: k === "new_campaign" && ps.some((p) => p.matchType === "product") ? winnersTitle(ps) : k === "stock_ads" && ps.every((p) => p.current === 0) ? `Pause ads on ${s(ps.length, "out-of-stock product")}` : k === "daypart" && ps.some((p) => p.rule?.hours) ? `Day-and-hour schedule: more budget when you convert best (${s(ps.length, "campaign")})` : m.title(ps.length, value),
       summary: k === "new_campaign" && ps.some((p) => p.matchType === "product") ? "These already sell. Searches get their own exact campaign, competitor products their own product-targeting campaign, and I stop paying twice for them in the old ones." : k === "stock_ads" && ps.every((p) => p.current === 0) ? "Clicks can't turn into sales until stock lands. I pause its own product ads; Undo turns them back on." : m.summary(ps.length, value), value,
-      codes: sorted.map((p) => p.code), items: sorted.map((p) => ({ ...itemOf(p), picked: picked.has(p.code) })), why: pick?.why, explain: explainJob(k, ps, value),
+      codes: sorted.map((p) => p.code), items: sorted.map((p) => ({ ...itemOf(p), picked: picked.has(p.code) })), why: pick?.why, explain: explainJob(k, ps, value), ...acosOf(ps),
       rank: pick ? pick.order : 100 + (RISK.includes(k) ? -50 : 0) - Math.min(value, 49_999) / 1000,
     });
   }
   for (const j of sellerJobs(o)) jobs.push({ ...j, explain: { why: j.summary, effect: j.value > 0 ? `~${$(j.value)}/mo at stake (estimate).` : "Keeps the product selling.", cap: "Steps for you, or one tap with approval: nothing changes in Amazon on its own." }, rank: 40 + RISK.indexOf(j.kind) });
-  return jobs.sort((a, b) => a.rank - b.rank).map(({ rank: _rank, ...j }) => (j.mode === "manual" && MANUAL_WHY[j.kind] ? { ...j, manualWhy: MANUAL_WHY[j.kind] } : j));
+  for (const j of o.promos ?? []) jobs.push({ ...j, rank: 60 });
+  // Sections in a fixed order (stock, blocks, bids, budgets, new campaigns, promotions, listings); inside a section,
+  // Rocco's picks and risk first. Estimated dollars no longer decide the order.
+  const order = (k: JobKind) => CATS.findIndex((c) => c.id === CAT_OF[k]);
+  return jobs.sort((a, b) => order(a.kind) - order(b.kind) || a.rank - b.rank).map(({ rank: _rank, ...j }) => {
+    const full: Job = { ...j, cat: CAT_OF[j.kind], action: ACTION[j.kind] };
+    return full.mode === "manual" && MANUAL_WHY[full.kind] ? { ...full, manualWhy: MANUAL_WHY[full.kind] } : full;
+  });
 }
