@@ -79,6 +79,33 @@ function liveFailure(code: string, e?: string): ApplyOutcome {
   return { code, status: "failed", reason: "Amazon said no to this change, so nothing changed. You can make it by hand below, or try again tomorrow." };
 }
 
+/**
+ * Per-item results of one batch Action, like Amazon's bulk-operations sheet: which rows went live and which didn't.
+ * DataDoe reports them as success/error arrays with an index, or only as a message ("Item 9: [DUPLICATE_FIELD_VALUE_
+ * FOUND] Duplicate entry found Item 10: ...", 1-based) with counts. Rows not named as errors count as live.
+ */
+export function itemOutcomes(fin: { status: string; result?: unknown } | null, n: number): { ok: boolean; error?: string; id?: string }[] {
+  const out = Array.from({ length: n }, () => ({ ok: true }) as { ok: boolean; error?: string; id?: string });
+  if (!fin) return out.map(() => ({ ok: false, error: "Amazon didn't confirm this one in time. Check it in the change log tomorrow." }));
+  const r = (fin.result ?? {}) as { success?: { index?: number; targetId?: string }[]; error?: { index?: number; message?: string; errorType?: string }[]; message?: string; errorCount?: number };
+  if (Array.isArray(r.success)) for (const x of r.success) if (typeof x?.index === "number" && out[x.index]) out[x.index].id = findIdIn(x);
+  if (Array.isArray(r.error)) for (const x of r.error) if (typeof x?.index === "number" && out[x.index]) out[x.index] = { ok: false, error: friendlyItemError(String(x.message ?? x.errorType ?? "")) };
+  const named = [...String(r.message ?? "").matchAll(/Item (\d+):\s*(.*?)(?=\s*Item \d+:|$)/g)];
+  for (const [, i, msg] of named) { const k = Number(i) - 1; if (out[k]) out[k] = { ok: false, error: friendlyItemError(msg) }; }
+  if (/FAIL|ERROR|REJECT|CANCEL/i.test(fin.status) && !named.length && !Array.isArray(r.error)) return out.map(() => ({ ok: false, error: friendlyItemError(String(r.message ?? fin.status)) }));
+  return out;
+}
+const findIdIn = (x: unknown): string | undefined => allIds(x, "targetId")[0];
+
+/** Amazon's per-row error in plain words, with Amazon's own code kept for support. */
+export function friendlyItemError(msg: string): string {
+  const code = msg.match(/\[([A-Z_]+)\]/)?.[1] ?? "";
+  if (/DUPLICATE/.test(code)) return "Already in Amazon (a duplicate in this batch or already set), so nothing new was added.";
+  if (/INVALID_CHARACTERS/.test(code)) return "Amazon rejected a character in the name. Nothing changed.";
+  if (/NOT_FOUND|ARCHIVED/.test(code)) return "Amazon couldn't find that keyword or campaign anymore. Nothing changed.";
+  return `Amazon said no${code ? ` (${code})` : ""}: ${msg.replace(/\[[A-Z_]+\]\s*/, "").replace(/For Country : \w+, Error : /, "").slice(0, 160)}`;
+}
+
 /** One change: dry run, then live. */
 export async function applyInAmazon(accountId: string, p: Proposal, key: string): Promise<ApplyOutcome> {
   return (await applyMany(accountId, [p], key))[0];
@@ -121,6 +148,13 @@ export async function applyMany(accountId: string, ps: Proposal[], key: string):
     groups.set(i.type, g);
   }
   for (const [type, g] of groups) {
+    // Never send the same change twice in one batch (Dec 8: "fitness journal" ×3 → 1 live, 2 rejected as duplicates).
+    const seen = new Map<string, string>();
+    g.items = g.items.filter((x) => {
+      const id = JSON.stringify(x.value), first = seen.get(id);
+      if (first) { out.set(x.p.code, { code: x.p.code, status: "failed", reason: `Same change as ${first}, so it was sent once.` }); return false; }
+      seen.set(id, x.p.code); return true;
+    });
     for (let k = 0; k < g.items.length; k += 100) {
       const chunk = g.items.slice(k, k + 100);
       const details = { [g.field]: chunk.map((x) => x.value) };
@@ -141,11 +175,15 @@ export async function applyMany(accountId: string, ps: Proposal[], key: string):
       const previous = chunk.map((x) => ({ code: x.p.code, target: x.p.target, from: x.p.current ?? null, to: x.p.proposed ?? null }));
       const live = await runAction(accountId, type, details, { idempotencyKey: `${key}:${type}:${k}`, previous, code: chunk.map((x) => x.p.code).join(",") }).catch(err);
       for (const x of chunk) out.set(x.p.code, live.ok ? { code: x.p.code, status: "applied", actionId: live.id } : live.refused ? { code: x.p.code, status: "failed", reason: live.error ?? "Refused." } : liveFailure(x.p.code, live.error));
-      // Negatives: keep the IDs Amazon gave the new negative targets (same order as sent) so the change can be undone.
-      if (live.ok && live.id && type === "AMAZON_ADS_TARGETS_ADD" && !process.env.VITEST) {
-        const done = await waitForAction(live.id, 10).catch(() => null);
-        const ids = allIds(done?.result, "targetId");
-        if (ids.length === chunk.length) chunk.forEach((x, n) => { x.p.ids = { ...(x.p.ids ?? {}), targetId: ids[n] }; });
+      // Wait for Amazon's per-row answer (bulk-sheet style): rows it rejected are failed with its reason, not "done".
+      // New negatives keep the ID Amazon gave them when it sends one, so the change can be undone.
+      if (live.ok && live.id && !process.env.VITEST) {
+        const fin = await waitForAction(live.id, 12).catch(() => null);
+        itemOutcomes(fin, chunk.length).forEach((r, n) => {
+          const x = chunk[n];
+          if (!r.ok) out.set(x.p.code, { code: x.p.code, status: "failed", reason: r.error ?? "Amazon said no." });
+          else if (r.id && type === "AMAZON_ADS_TARGETS_ADD") x.p.ids = { ...(x.p.ids ?? {}), targetId: r.id };
+        });
       }
     }
   }

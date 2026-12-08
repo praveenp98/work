@@ -101,6 +101,16 @@ export async function waitForAction(id: string, tries = 30): Promise<{ status: s
   return null;
 }
 
+/**
+ * Amazon's own words for a failed Action. DataDoe puts them in result.message ("Item 1: [FIELD_VALUE_CONTAINS_INVALID_
+ * CHARACTERS] ... name contains invalid characters"), and error is often empty, which showed sellers ERROR "".
+ */
+export function amazonError(fin: { status: string; result?: unknown; error?: unknown }): string {
+  const r = fin.result as { message?: unknown } | undefined;
+  const msg = [typeof fin.error === "string" ? fin.error : fin.error ? JSON.stringify(fin.error) : "", typeof r?.message === "string" ? r.message : ""].filter(Boolean).join(" ");
+  return (msg || fin.status).replace(/For Country : \w+, Error : /g, "").slice(0, 300);
+}
+
 /** First value of a key (e.g. "campaignId") anywhere in an Action result. */
 export function findId(x: unknown, key: string): string | undefined {
   if (!x || typeof x !== "object") return undefined;
@@ -136,7 +146,23 @@ export function idemKey(k: string): string {
  * (lib/amazon/gateway.ts: stop, own account, approval, pause, listing rule, daily cap) and logs every live write with
  * its old and new values and a measurement date. lib/agent-policy.test.ts fails if anything else posts to /actions.
  */
+/**
+ * Amazon Ads rejects some characters in names ("·" failed live on Dec 8: FIELD_VALUE_CONTAINS_INVALID_CHARACTERS, and
+ * the free dry run didn't catch it). Every campaign, ad group and budget rule name Rocco sends goes through this:
+ * dashes for dots and long dashes, symbols like ™ dropped, plain printable ASCII only, max 128 characters.
+ */
+export function adName(s: string): string {
+  return s.replace(/[·•–—]/g, "-").replace(/[™®©]/g, "").normalize("NFKD").replace(/[^\x20-\x7E]/g, "").replace(/\s+/g, " ").trim().slice(0, 128);
+}
+const NAMED = /^AMAZON_ADS_.*(CAMPAIGNS|AD_GROUPS|BUDGET_RULES|PORTFOLIOS)_(ADD|UPDATE)$/;
+function cleanNames(x: unknown): unknown {
+  if (Array.isArray(x)) return x.map(cleanNames);
+  if (!x || typeof x !== "object") return x;
+  return Object.fromEntries(Object.entries(x as Record<string, unknown>).map(([k, v]) => [k, k === "name" && typeof v === "string" ? adName(v) : cleanNames(v)]));
+}
+
 export async function runAction(sellerOrVendorId: string, type: string, details: Record<string, unknown>, o: { dryRun?: boolean; idempotencyKey?: string; previous?: unknown; code?: string } = {}): Promise<ActionResult> {
+  if (NAMED.test(type)) details = cleanNames(details) as Record<string, unknown>;
   // Kill switch (lib/security): ROCCO_WRITES_OFF=1 stops every live Amazon change at once. Dry runs still work.
   if (!o.dryRun && !isReadType(type) && process.env.ROCCO_WRITES_OFF === "1") return { ok: false, refused: true, error: "Changes are paused for a few minutes for maintenance. Nothing was changed." };
   const refused = await gate(sellerOrVendorId, type, details, o);

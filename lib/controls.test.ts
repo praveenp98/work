@@ -82,7 +82,8 @@ describe("reasons, undo and measurement", () => {
     expect(e.cap).toBeTruthy();
   });
   it("a negative Rocco made can be undone once Amazon's target ID is kept", () => {
-    expect(reversePlan(P({ kind: "negative" }))).toBeNull();
+    expect(reversePlan(P({ kind: "negative", ids: {} }))).toBeNull();
+    expect(reversePlan(P({ kind: "negative", ids: { campaignId: "c", adGroupId: "g" } }))?.lookup).toBe(true);
     const plan = reversePlan(P({ kind: "negative", ids: { campaignId: "c", adGroupId: "g", targetId: "t-9" } }))!;
     expect(plan.type).toBe("AMAZON_ADS_TARGETS_REMOVE");
     expect(plan.details).toEqual({ targets: [{ targetId: "t-9", adProduct: "SPONSORED_PRODUCTS" }] });

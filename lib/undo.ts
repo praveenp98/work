@@ -18,7 +18,7 @@ import type { Action } from "./store/types";
  *  - best-variation swap → the old ad back on, the new one paused; brand defense → its campaign paused
  * New campaigns can't be removed by Rocco: they're paused instead (see CANT_UNDO).
  */
-export interface UndoPlan { type: string; details: Record<string, unknown[]>; back: string }
+export interface UndoPlan { type: string; details: Record<string, unknown[]>; back: string; /** negative without a saved ID: look it up before removing */ lookup?: true }
 
 export function reversePlan(p: Proposal): UndoPlan | null {
   const ids = p.ids ?? {};
@@ -41,8 +41,9 @@ export function reversePlan(p: Proposal): UndoPlan | null {
     const v = Math.round(p.current * 100) / 100;
     return { type: "AMAZON_LISTINGS_PRICING_UPDATE", details: priceBody(p.target, v), back: `price back to ${v.toFixed(2)}` };
   }
-  if (p.kind === "negative" && ids.targetId) {
-    return { type: "AMAZON_ADS_TARGETS_REMOVE", details: { targets: [{ targetId: ids.targetId, adProduct: "SPONSORED_PRODUCTS" }] }, back: `negative "${p.target}" removed` };
+  if (p.kind === "negative" && (ids.targetId || ids.adGroupId)) {
+    // No ID saved (Amazon doesn't return one for new negatives): undoInAmazon looks it up by ad group + keyword first.
+    return { type: "AMAZON_ADS_TARGETS_REMOVE", details: { targets: [{ targetId: ids.targetId ?? "", adProduct: "SPONSORED_PRODUCTS" }] }, back: `negative "${p.target}" removed`, ...(ids.targetId ? {} : { lookup: true }) };
   }
   if (p.kind === "child" && ids.adIds?.length && p.swap && (p.swap.newAdId || p.swap.had)) {
     // Best variation swap: the old ad back on; the ad Rocco added paused (one ad that was already running stays on).
@@ -64,6 +65,13 @@ export const canUndo = (a: Pick<Action, "status" | "proposal">) => a.status !== 
 export async function undoInAmazon(accountId: string, a: Action): Promise<{ ok: true; back: string } | { ok: false; error: string }> {
   const plan = reversePlan(a.proposal);
   if (!plan) return { ok: false, error: "This change can't be undone automatically. Steps: " + a.proposal.undo };
+  if (plan.lookup) {
+    const { findNegativeId } = await import("./negative-lookup");
+    const p = a.proposal;
+    const id = await findNegativeId(accountId, p.ids!.adGroupId!, p.target, p.matchType === "negative product").catch(() => undefined);
+    if (!id) return { ok: false, error: `Amazon hasn't listed this negative in the daily data yet, so I can't find its ID. Try Undo again tomorrow, or remove "${p.target}" now in the Ads console: ${p.campaign} → ${p.adGroup} → Negative targeting.` };
+    plan.details = { targets: [{ targetId: id, adProduct: "SPONSORED_PRODUCTS" }] };
+  }
   // Amazon takes up to 100 items per request; split bigger undos (e.g. many paused ads).
   const [field, list] = Object.entries(plan.details)[0];
   for (let i = 0; i < list.length; i += 100) {
@@ -82,5 +90,5 @@ export const CANT_UNDO: { what: string; instead: string }[] = [
   { what: "Listing text that Amazon already indexed", instead: "Rocco puts the old text back, but Amazon may take a few days to re-index search terms." },
   { what: "Removal orders", instead: "Once Amazon starts picking the units, the order can't be cancelled. Rocco only creates them with your tap." },
   { what: "Restock shipments that have shipped", instead: "A shipment plan can be cancelled until it's shipped; after that the units are on their way." },
-  { what: "Negatives made before Dec 7", instead: "Amazon's ID for those wasn't kept: remove them by hand in the campaign's negative keywords." },
+  { what: "Negatives made today", instead: "Amazon gives no ID for a new negative: Undo finds it in the next daily data (usually by tomorrow). Until then, remove it in the Ads console under the ad group's negative targeting." },
 ];

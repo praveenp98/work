@@ -158,7 +158,7 @@ function JobCard({ restock, cur, job, first, res, busy, anyBusy, direct, note, o
       {exp && (
         <div className="tw-body">
           {job.manualWhy && !rsOn && <p className="tw-manual">{job.manualWhy}</p>}
-          {job.mode !== "manual" && <p className="tw-guard"><span>✓ Checked with Amazon first</span><span>⏱ Measured in 7 days</span><span>{["bids_down", "bids_up", "budget_up", "budget_down", "pacing", "daypart", "placement"].includes(job.kind) ? "↩ Undo armed" : "↩ Logged with undo steps"}</span></p>}
+          {job.mode !== "manual" && <p className="tw-guard"><span>✓ Checked with Amazon first</span><span>⏱ Judged after 14 days</span><span>{["bids_down", "bids_up", "budget_up", "budget_down", "pacing", "daypart", "placement"].includes(job.kind) ? "↩ Undo armed" : "↩ Logged with undo steps"}</span></p>}
           {job.explain && (
             <dl className="tw-explain">
               <div><dt>Why</dt><dd>{job.explain.why}</dd></div>
@@ -188,14 +188,31 @@ function JobCard({ restock, cur, job, first, res, busy, anyBusy, direct, note, o
         </div>
       )}
 
-      {state === "applied" && <p className="tw-done"><span className="rd-tick" aria-hidden>✓</span> {job.mode === "create" ? reason : `Done in Amazon: ${doneCount} change${doneCount === 1 ? "" : "s"}.`} I&apos;ll judge the results once 2 weeks of data are in.{job.value > 0 && <span className="rd-gain" aria-hidden>+~{$(job.value)}/mo</span>}</p>}
-      {(state === "manual" || state === "queued") && (
+      {state === "applied" && <p className="tw-done"><span className="rd-tick" aria-hidden>✓</span> {job.mode === "create" ? reason : `Live in Amazon: ${doneCount} change${doneCount === 1 ? "" : "s"}.`} I&apos;ll judge the results once 2 weeks of data are in.</p>}
+      {/* Bulk-sheet view (Praveen, Dec 8): every row's own outcome, live or not made with Amazon's reason. */}
+      {state && job.mode !== "create" && rs.length > 1 && (state === "failed" || rs.some((r) => r.status !== rs[0].status)) && (
+        <div className="tw-sheet">
+          <p className="tw-sheet-h"><b className="ok">{doneCount} live</b>{rs.length - doneCount > 0 && <> · <b className="bad">{rs.filter((r) => r.status === "failed").length} not made</b></>}{rs.some((r) => r.status === "manual") && <> · {rs.filter((r) => r.status === "manual").length} for you</>}</p>
+          <table className="tw-sheet-t"><thead><tr><th>Change</th><th>Status</th></tr></thead><tbody>
+            {job.items.filter((it) => res[it.code]).map((it) => { const r = res[it.code]!; return (
+              <tr key={it.code} className={`s-${r.status}`}><td><b>{it.label}</b>{it.detail && <small>{it.detail}</small>}</td><td>{r.status === "applied" ? <span className="pill ok">Live</span> : r.status === "failed" ? <><span className="pill bad">Not made</span><small>{r.reason}</small></> : <><span className="pill">For you</span><small>{r.reason}</small></>}</td></tr>
+            ); })}
+          </tbody></table>
+        </div>
+      )}
+      {job.mode === "create" && (state === "manual" || state === "failed") && (
+        <div className="tw-how">
+          <p>⚠️ {reason ?? "Amazon didn't take it."} Nothing half-made is left running.</p>
+          <button className="btn small" disabled={anyBusy} onClick={() => onApprove(job.codes)}>Try again</button>
+        </div>
+      )}
+      {job.mode !== "create" && (state === "manual" || state === "queued") && (
         <div className="tw-how">
           <p>{reason ? `${reason} ` : ""}{direct ? "" : "Approved. "}<b>How:</b> {steps.length ? steps.join(" ") : job.steps ?? "Make these in the Ads console."}</p>
           <button className="btn ghost small" disabled={anyBusy} onClick={() => onMade(job.codes)}>I&apos;ve made these changes</button>
         </div>
       )}
-      {state === "failed" && <p className="rd-fail">⚠️ {reason}</p>}
+      {state === "failed" && job.mode !== "create" && rs.length <= 1 && <p className="rd-fail">⚠️ {reason}</p>}
       {note && <p className="err">{note}</p>}
 
       {busy && <LoadingText steps={job.mode === "create"
