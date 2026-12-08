@@ -83,4 +83,4 @@ export function forgetAccountData(ws: Workspace, id: string): void {
 }
 
 /** How to take Rocco's access away at the source too (Amazon's own app authorisation, and DataDoe). */
-export const REVOKE_STEPS = "To also revoke access at the source: Seller Central → Settings → User Permissions → Manage Your Apps (and Amazon Ads → Settings → Manage API access) → remove DataDoe; or ask DataDoe to delete the connection.";
+export const REVOKE_STEPS = "To also take back Amazon's authorization: Seller Central (or Vendor Central) → Settings → User Permissions → Manage Your Apps, and Amazon Ads → Settings → Manage API access → remove DataDoe.";

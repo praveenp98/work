@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { hasAccess, isAudit } from "@/lib/access";
 import { auditConnectOk } from "@/lib/free-audit";
-import { createInvite, createReconnect, datadoeOn, getInvitation } from "@/lib/datadoe";
+import { createInvite, createReconnect, datadoeOn, deleteDoeAccount, doeAccountShared, getInvitation } from "@/lib/datadoe";
 import { LIMIT_MSG, spend } from "@/lib/security";
 import { getStore } from "@/lib/store";
 import { forgetAccountData, REVOKE_STEPS, slotState, SWAP_COOLDOWN_DAYS } from "@/lib/accounts";
@@ -38,10 +38,11 @@ export async function POST(req: Request) {
     forgetAccountData(ws, acc.id);
     ws.removedAccounts = [...(ws.removedAccounts ?? []), { id: acc.id, name: acc.name, country: acc.country, connectedAt: acc.connectedAt, removedAt: new Date().toISOString(), by: me.email }].slice(-50);
     await store.saveWorkspace(ws);
-    // DataDoe has no API to disconnect: delete it in DataDoe → Accounts so its rows stop costing (docs/SUPPORT.md).
-    console.warn(`[amazon] account removed by team: ${acc.name} (${acc.country}) ${acc.id} → delete in DataDoe`);
+    // Disconnect at DataDoe too, so its fetches stop (unless another Rocco team still uses this account).
+    const doe = await deleteDoeAccount(acc.id, await doeAccountShared(store, acc.id, ws.id).catch(() => true));
+    if (doe === "failed") console.warn(`[amazon] account removed by team: ${acc.name} (${acc.country}) ${acc.id} → DataDoe delete failed, delete it in DataDoe → Accounts`);
     const st = slotState(ws);
-    return NextResponse.json({ ok: true, removed: acc.name, slots: st, revoke: REVOKE_STEPS, note: `${st.held ? `Removed. Its slot frees up in ${SWAP_COOLDOWN_DAYS} days.` : "Removed. The slot is free."} Rocco no longer reads or changes it, and its cached Amazon data is deleted. ${REVOKE_STEPS}` });
+    return NextResponse.json({ ok: true, removed: acc.name, slots: st, revoke: REVOKE_STEPS, note: `${st.held ? `Removed. Its slot frees up in ${SWAP_COOLDOWN_DAYS} days.` : "Removed. The slot is free."} Rocco no longer reads or changes it, and its cached Amazon data is deleted. ${doe === "deleted" ? "DataDoe has stopped fetching it and deletes its copy within 30 days. " : ""}${REVOKE_STEPS}` });
   }
   // A new account needs a free slot: 3 included, more at $49/mo each.
   if (!b.reconnect) {

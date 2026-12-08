@@ -3,8 +3,8 @@ import { getStore } from "../store";
 import type { AmazonStop, Store, Workspace } from "../store/types";
 
 /**
- * Global stop (Amazon Agent Policy): if Amazon asks us to stop, all Amazon access (reads and writes) halts for one
- * Amazon account, one organisation (workspace) or everyone, within one minute.
+ * Global stop (Amazon Agent Policy): if Amazon asks us to stop, every Amazon read and write Rocco asks DataDoe for
+ * halts for one Amazon account, one organisation (workspace) or everyone, within one minute.
  *
  * How it stays under a minute without a redeploy: stops live in the database (amazon_stops). Every DataDoe call goes
  * through `assertAmazonOpen()` (lib/datadoe.ts, lib/datadoe-sync.ts), which reads the active stops at most every
@@ -12,7 +12,8 @@ import type { AmazonStop, Store, Workspace } from "../store/types";
  * Every stop and lift is kept (never deleted) and also written to the events log.
  *
  * DataDoe's own scheduled fetches: `applyStop` also deletes Rocco's recurring exports for the accounts in scope. DataDoe's
- * nightly Amazon fetch is theirs; pausing it needs their API (asked, docs/DATADOE-AGENT-POLICY-EMAIL.md).
+ * regular Amazon fetch is theirs and has no pause API (DataDoe, Dec 8): it ends only when the account is deleted at
+ * DataDoe (`deleteDoeAccount`, done on disconnect) or by emailing contact@datadoe.com (no time promised).
  * ROCCO_WRITES_OFF=1 (env) stays as a second switch for writes.
  */
 export const STOP_CACHE_MS = 30_000;

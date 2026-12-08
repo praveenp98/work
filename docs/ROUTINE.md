@@ -9,7 +9,7 @@ Everything here takes minutes. Start every check at **https://rocco.works/api/he
 - [ ] **Vercel → Logs**, search `error` and `[ai]` for anything unusual (a spike of `[ai]` lines = someone hammering Ask; limits cap it at 40/team/day).
 
 ## Every week (15 minutes, Mondays)
-- [ ] **Removed accounts**: Vercel → Logs → search `account removed by team` → delete each one in DataDoe → Accounts (DataDoe has no API for it; they cost rows until deleted).
+- [ ] **Removed accounts**: Rocco now disconnects them at DataDoe automatically (DELETE, Dec 8). Vercel → Logs → search `DataDoe delete failed` → delete only those by hand in DataDoe → Accounts.
 - [ ] **Expired free audits**: /admin/leads → rows marked "free audit" with an Amazon account, signed up 15+ days ago and still not paid → delete those Amazon accounts in DataDoe → Accounts (they cost rows; the seller keeps the read-only view, and reconnects if they hire later).
 - [ ] **DataDoe → Usage**: rows and AI tokens vs. plan. Rows climbing faster than accounts? Check retention is 6 months and only the 9 tables are on (docs/LIGHTS-ON.md step 5).
 - [ ] **Anthropic Console → Usage**: AI spend vs. the ~$2.50/seller/month estimate (docs/AI-USAGE.md).
@@ -17,7 +17,7 @@ Everything here takes minutes. Start every check at **https://rocco.works/api/he
 - [ ] **What sellers asked for that Rocco can't do** (Vercel Logs → `[ai] Their question`): note the top 3 in docs/PROGRESS.md; the most asked becomes the next job type.
 - [ ] **Marketing costs** of the week logged in docs/PROGRESS.md (hackathon rule).
 
-- **Deleted Roccos:** search the Vercel logs for `rocco_deleted` / "delete in DataDoe". Delete the listed Amazon accounts in DataDoe → Accounts (stops the cost) and erase that workspace's stored data within 30 days (promised on the Account page).
+- **Deleted Roccos:** search the Vercel logs for `rocco_deleted` / "delete in DataDoe by hand". Rocco disconnects the accounts at DataDoe automatically; delete by hand only the ones listed as failed, and erase that workspace's stored data within 30 days (promised on the Account page).
 
 ## Every month (30 minutes)
 - [ ] **Exchange rates** for "N× what I cost" on non-US accounts: if a rate moved more than ~10%, ask Claude to update `lib/currency.ts`.

@@ -28,4 +28,4 @@ No. It works through Amazon's official APIs via DataDoe. You connect with Amazon
 
 ### What if I want everything stopped?
 
-Pause one account from the Account page, or disconnect it. Nothing is changed while paused.
+Pause one account from the Account page, or disconnect it. Nothing is changed while paused. Disconnecting also stops DataDoe fetching the account's data.
