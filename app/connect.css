@@ -2353,3 +2353,69 @@ h1, h2, .display { font-family: var(--display); }
 .hx-kpis { display: flex; flex-wrap: wrap; gap: 14px; margin: 6px 0; }
 .hx-def { margin-top: 14px; }
 .xc { display: inline-flex; gap: 6px; align-items: center; }
+
+/* ---------- Home: "Who's reading?" persona tabs + "Still not sure?" wall (Dec 8) ---------- */
+.h5-who { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 18px 0 0; font-size: 14.5px; color: var(--muted); }
+.h5-who > span { margin-right: 2px; }
+.h5-who a { padding: 7px 13px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); text-decoration: none; font-weight: 500; transition: border-color .15s, transform .15s, box-shadow .15s; }
+.h5-who a:hover { border-color: var(--accent); transform: translateY(-1px); box-shadow: 0 4px 14px rgba(31, 157, 99, .12); }
+.center-lede { margin-left: auto; margin-right: auto; }
+.fy-band { position: relative; }
+.fy-anchor { position: absolute; top: 0; }
+.fy { max-width: 1080px; margin: 12px auto 0; }
+.fy-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 28px; }
+.fy-tabs button { font: inherit; font-size: 16px; font-weight: 500; padding: 12px 20px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; transition: background .2s, color .2s, border-color .2s, transform .15s; }
+.fy-tabs button:hover { border-color: var(--ink); transform: translateY(-1px); }
+.fy-tabs button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.fy-tabs button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.fy-panel { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 0; background: var(--card); border: 1px solid var(--line); border-radius: 28px; overflow: hidden; box-shadow: 0 30px 80px -40px rgba(19, 22, 28, .25); animation: fyIn .35s ease both; }
+@keyframes fyIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.fy-left { padding: 40px; background: linear-gradient(160deg, #13161c 0%, #1d2530 100%); color: #f3efe6; display: flex; flex-direction: column; gap: 22px; }
+.fy-hello { font-family: var(--display); font-size: clamp(24px, 2.4vw, 31px); line-height: 1.18; letter-spacing: -.02em; margin: 0; }
+.fy-pain { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.fy-pain li { position: relative; padding-left: 26px; color: #c9cdd4; font-size: 15.5px; line-height: 1.45; }
+.fy-pain li::before { content: "✕"; position: absolute; left: 0; top: 0; color: #ff8a73; font-weight: 700; }
+.fy-plan { margin-top: auto; padding: 20px; border-radius: 18px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); display: grid; gap: 4px; }
+.fy-plan-k { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #8fe0b5; font-weight: 600; }
+.fy-plan b { font-size: 20px; }
+.fy-plan-p { font-family: var(--display); font-size: 26px; letter-spacing: -.02em; }
+.fy-plan-n { color: #b6bbc4; font-size: 14px; }
+.fy-plan-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 14px; }
+.fy-more { color: #f3efe6; font-size: 14.5px; }
+.fy-notfor { margin: 0; font-size: 14px; color: #b6bbc4; line-height: 1.5; }
+.fy-notfor b { color: #f3efe6; font-weight: 600; }
+.fy-right { padding: 40px; }
+.fy-think { margin: 0 0 18px; font-size: 13px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.fy-obj { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.fy-obj li { padding: 18px 20px; border-radius: 18px; background: #f8f6f2; border: 1px solid transparent; animation: fyIn .4s ease both; animation-delay: var(--d, 0ms); transition: border-color .2s, background .2s; }
+.fy-obj li:hover { border-color: var(--line); background: #fff; }
+.fy-obj q { display: block; font-weight: 600; font-size: 17px; line-height: 1.35; quotes: "“" "”"; }
+.fy-obj p { margin: 6px 0 8px; color: var(--muted); font-size: 15.5px; line-height: 1.5; }
+.fy-obj a { font-size: 14px; font-weight: 500; color: var(--accent); text-decoration: none; }
+.fy-obj a:hover { text-decoration: underline; }
+.tw { list-style: none; margin: 8px auto 0; padding: 0; max-width: 1120px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.tw li { padding: 26px; border-radius: 22px; background: var(--card); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; transition: transform .2s, box-shadow .2s; }
+.tw li:hover { transform: translateY(-3px); box-shadow: 0 18px 40px -24px rgba(19, 22, 28, .3); }
+.tw-k { font-size: 12.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.tw h3 { margin: 4px 0 0; font-family: var(--display); font-weight: 500; font-size: 22px; line-height: 1.2; letter-spacing: -.015em; }
+.tw p { margin: 0; color: var(--muted); font-size: 15.5px; line-height: 1.5; flex: 1; }
+.tw a { font-size: 14px; font-weight: 500; color: var(--accent); text-decoration: none; margin-top: 4px; }
+.tw a:hover { text-decoration: underline; }
+.tw-more { text-align: center; margin: 28px 0 0; }
+@media (max-width: 900px) {
+  .fy-panel { grid-template-columns: minmax(0, 1fr); border-radius: 22px; }
+  .fy-left, .fy-right { padding: 26px 22px; }
+  .tw { grid-template-columns: minmax(0, 1fr); }
+  .h5-who { justify-content: center; }
+}
+@media (min-width: 901px) and (max-width: 1100px) { .tw { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .fy-panel, .fy-obj li { animation: none; } }
+@media (max-width: 900px) {
+  .fy-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .fy-tabs button { font-size: 14px; padding: 11px 10px; line-height: 1.25; }
+  .fy-plan-cta .btn { width: 100%; box-sizing: border-box; text-align: center; justify-content: center; }
+  .fy-plan-cta { flex-direction: column; align-items: stretch; }
+  .fy-more { text-align: center; }
+}
+.h5-who { gap: 6px; font-size: 13.5px; }
+.h5-who a { padding: 6px 11px; }

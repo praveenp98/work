@@ -4,6 +4,13 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 8, 2026: home page talks to each buyer and answers their objections
+- "Who's reading?" tabs (brand / agency / reseller / vendor) right after the hero: their day in their words, their first objections answered, the plan that fits, and who should pick something else. Hero chips deep-link each tab.
+- "Still not sure?" wall: trust, control, proof (no case studies yet, said plainly), price vs VA/agency/$49 tools, free AI, what if Rocco shuts down.
+- Only true-today claims: vendor tab says early access (no live vendor test); no 'who built Rocco', compliance confirmation or client-report-email claims (their answers are still drafts). A test fails if any link points at a draft.
+- Kept the hero headline and brand-owner kicker (Dec 3 positioning); changing it is Praveen's call.
+- Checked on desktop and phone (Playwright screenshots). 626 tests pass; build OK. Marketing cost: $0.
+
 ## Dec 7, 2026: versus pages (objections doc, last table)
 - New /compare pages: amazon-ads-agent, datadoe-claude, amazon-ppc-autopilot, amazon-ppc-va, pacvue. Each states who should pick the other option, with a sourced price (checked Dec 7 via web search: Ads Agent is a closed beta with no published price; Pacvue quote-only, ~$500/mo or ~3% of spend estimates; m19 Autopilot EUR 49/mo, Daniks.AI Lite $49/mo; PPC VA $1,000-1,700/mo).
 - Already existed and kept at their URLs: dr-ppc, claude, chatgpt, helium-10-ads, teikametrics, perpetua, amazon-ppc-agency. The doc's /compare/rocco-vs-<slug> paths 301 to them; /answers/chatgpt-for-amazon-ppc 301s to /compare/chatgpt.

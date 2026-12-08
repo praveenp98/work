@@ -8,8 +8,10 @@ import { LogDemo } from "@/components/home/LogDemo";
 import { StickyHire } from "@/components/home/StickyHire";
 import { Urgency, ValueCalc } from "@/components/start/ValueCalc";
 import { JsonLd } from "@/components/JsonLd";
+import { ForYou } from "@/components/home/ForYou";
+import { EVERYONE, PERSONAS } from "@/lib/home-personas";
 import { googleOn } from "@/lib/google";
-import { PLAN, PRICE, RESELLER_PRICE } from "@/lib/pricing";
+import { PLAN, PRICE } from "@/lib/pricing";
 import { GUARANTEE_DAYS } from "@/lib/guarantee";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -46,7 +48,7 @@ const FAQ: [string, string][] = [
   ["Who decides the strategy?", "You. Right after connecting, you tell me what matters (profit, balance or growth), your target ACoS, your margin, a monthly ad budget limit, what never to cut, and products with a different goal. I say the plan back in plain English, and every job I suggest follows it. Change it any time."],
   ["How fast do I see fixes?", "Usually within hours of connecting. Amazon's full history keeps loading in the background for a day or two; I only need the last 30 days to start."],
   ["What exactly can you change?", "Negative keywords, bids, budgets, new exact campaigns from proven searches, campaign names and portfolios. Restock, listing and Buy Box problems come with the exact steps."],
-  ["Can I just text you questions?", "Yes. Text me on iMessage or WhatsApp, or @Rocco in Slack, the way you'd text an Amazon manager: \"why did ACoS jump?\", \"should I restock the 3-pack?\". I answer in seconds from your connected account, read screenshots you send, and when a fix fits I give you a code to reply YES to."],
+  ["Can I just text you questions?", "Yes. Text me on iMessage or WhatsApp, or @Rocco in Slack, the way you'd text an Amazon manager: \"why did ACoS jump?\", \"should I restock the 3-pack?\". I answer in seconds from your connected account, read screenshots you send, and when a fix fits, reply 1 to approve it."],
   ["Which AI runs Rocco?", "Anthropic's Claude Opus 5.5. It reads your account's numbers, ranks today's jobs and writes the reason for each, answers your questions on the dashboard, iMessage, WhatsApp and Slack, and reads screenshots you send. The money math (bid limits, break-even, budget caps, restock quantities) runs on fixed, tested rules, so the AI never invents a number, and changes only happen when you approve them (or inside the autopilot level you chose). It's on every plan; no AI subscription of your own needed."],
   ["Do I need Claude or any other AI?", "No. I'm the AI, running on Claude Opus 5.5. Everything happens on your Rocco page and in your messages."],
   ["Which marketplaces?", "Works with every Amazon marketplace DataDoe connects: US, UK, EU, Canada, India, Japan, Australia and more, Seller Central and Amazon Ads. Changes verified live in the US so far; other marketplaces in early access."],
@@ -70,10 +72,9 @@ export default async function Home() {
             <DemoVideo className="btn ghost" />
             <TryDemo />
           </div>
+          <nav className="h5-who" aria-label="Jump to your answers"><span>I&apos;m</span>{PERSONAS.map((p) => <a key={p.id} href={`#${p.id}`}><span aria-hidden>{p.emoji}</span> {p.short}</a>)}</nav>
           <p className="h5-alt"><ConnectNote /></p>
           <ol className="h5-flow" aria-label="How it starts"><li><b>Connect</b> Amazon in 2 minutes</li><li><b>See everything</b>: every job, your account history, profit per product, my plan</li><li><b>Pay</b> when you approve the first change</li></ol>
-          <p className="h5-reseller"><Link href="/reseller">Arbitrage or wholesale? Rocco Reseller, {RESELLER_PRICE.from} →</Link></p>
-          <p className="fine h5-notfor">Spending under ~$2,000 a month on ads, or reselling other brands? Start with the <Link href="/free">free tools</Link> or <Link href="/reseller">Rocco Reseller, {RESELLER_PRICE.from}</Link>.</p>
           <ul className="h5-proof">
             <li>✓ Amazon&apos;s own sign-in</li>
             <li>✓ Nothing changes without you</li>
@@ -84,6 +85,16 @@ export default async function Home() {
         </div>
         <div className="h5-vis"><LiveHero /></div>
       </div>
+
+      <section className="hband fy-band" id="for-you">
+        <span id="brand" className="fy-anchor" /><span id="agency" className="fy-anchor" /><span id="reseller" className="fy-anchor" /><span id="vendor" className="fy-anchor" />
+        <div className="center-head">
+          <span className="kicker">Who&apos;s reading?</span>
+          <h2 className="big-h">Tell me who you are.<br /><span className="blue">I&apos;ll answer what you&apos;re thinking.</span></h2>
+          <p className="hs-lede center-lede">A brand owner, an agency, a reseller and a vendor worry about different things. Pick yours.</p>
+        </div>
+        <ForYou google={google} />
+      </section>
 
       <section className="hband soft" id="how">
         <div className="center-head">
@@ -144,7 +155,7 @@ export default async function Home() {
           <div className="two-text">
             <span className="kicker">Where your team already talks</span>
             <h2 className="big-h">Text me like your Amazon manager.</h2>
-            <p className="two-lede">On iMessage, WhatsApp or Slack. Ask why sales dipped, what to do about a campaign, or whether to restock, and I answer in seconds with your real numbers, at 2 PM or 2 AM. Send a screenshot and I read it. Reply YES and I make the change in Amazon.</p>
+            <p className="two-lede">On iMessage, WhatsApp or Slack. Ask why sales dipped, what to do about a campaign, or whether to restock, and I answer in seconds with your real numbers, at 2 PM or 2 AM. Send a screenshot and I read it. Reply 1 and I make the change in Amazon.</p>
             <ul className="hmsg-ch" aria-label="Where you can text me">
               <li><BrandLogo app="imessage" size={20} /> iMessage</li><li><BrandLogo app="whatsapp" size={20} /> WhatsApp</li><li><BrandLogo app="slack" size={20} /> Slack</li>
             </ul>
@@ -165,6 +176,18 @@ export default async function Home() {
             <p className="fine sample-note">Sample conversation · made-up brand and numbers</p>
           </div>
         </div>
+      </section>
+
+      <section className="hband tw-band" id="doubts">
+        <div className="center-head">
+          <span className="kicker">Still not sure?</span>
+          <h2 className="big-h">The questions everyone asks first.</h2>
+          <p className="hs-lede center-lede">Straight answers, including the ones that don&apos;t flatter us.</p>
+        </div>
+        <ul className="tw">
+          {EVERYONE.map((e, i) => <Reveal as="li" key={e.k} delay={i * 70}><span className="tw-k"><span aria-hidden>{e.icon}</span> {e.k}</span><h3>{e.q}</h3><p>{e.a}</p><Link href={e.link.href}>{e.link.label} →</Link></Reveal>)}
+        </ul>
+        <p className="tw-more"><Link href="/answers">All answers, grouped by who&apos;s asking →</Link></p>
       </section>
 
       <section className="hband soft" id="price">
