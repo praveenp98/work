@@ -4,7 +4,7 @@ import { officeAct } from "@/lib/client/office";
 import { money, USD, type Currency } from "@/lib/currency";
 import { useState } from "react";
 import { LoadingText } from "@/components/LoadingText";
-import type { Job } from "@/lib/jobs";
+import { CATS, type Job, type JobCat } from "@/lib/jobs";
 import { RestockPanel, type RestockCtx } from "./RestockPanel";
 import { TrialSheet } from "./TrialSheet";
 
@@ -83,10 +83,12 @@ export function JobCards({ token, brand, jobs, direct, cur = USD, restock, week,
     setThanks({ title: job.title, reason: reason ? LEARN[reason] : "Skipped. It'll come back if it still matters." });
     if (job.codes.length) post("/api/w/skip", { t: token, brand, codes: job.codes, reason });
   }
-  async function approveAll() {
-    if (locked) return hire("approve_all");
-    for (const j of openAuto) await approve(j, j.codes.filter((c) => !res[c]));
+  // Approve every one-tap job in one section (Praveen, Dec 8: one place per kind of change, never a global "approve everything").
+  async function approveCat(cat: JobCat) {
+    if (locked) return hire(`approve_${cat}`);
+    for (const j of openAuto.filter((x) => x.cat === cat)) await approve(j, j.codes.filter((c) => !res[c]));
   }
+  const sections = CATS.map((c) => ({ ...c, jobs: visible.filter((j) => j.cat === c.id) })).filter((c) => c.jobs.length);
 
   return (
     <div className="tw">
@@ -99,16 +101,27 @@ export function JobCards({ token, brand, jobs, direct, cur = USD, restock, week,
             const left = visible.filter((j) => !isDone(j));
             const tap = left.filter((j) => j.mode === "auto").length, make = left.filter((j) => j.mode === "create").length, you = left.filter((j) => j.mode === "manual").length, done = visible.length - left.length;
             const parts = [tap && `${tap} one-tap`, make && `${make} new campaign${make === 1 ? "" : "s"} to review`, you && `${you} step${you === 1 ? "" : "s"} for you`, done && `${done} done ✓`].filter(Boolean);
-            return parts.length ? <p className="rd-split">{parts.join(" · ")} · $ values are estimates</p> : null;
+            return parts.length ? <p className="rd-split">{parts.join(" · ")} · every change judged on ACoS and TACoS after 14 days</p> : null;
           })()}
           {following && <p className="rd-split">Following your strategy: {following}</p>}
-          {week && week.found > 0 && <p className="rd-split">This week: {week.found} distinct fix{week.found === 1 ? "" : "es"} found{week.value >= 1 ? ` (~${money(week.value, cur)}/mo, each counted once even if it shows up on several days)` : ""} · {week.approved} approved{week.cooling ? ` · ${week.cooling} on hold while I measure last week's changes` : ""}</p>}
+          {week && week.found > 0 && <p className="rd-split">This week: {week.found} distinct fix{week.found === 1 ? "" : "es"} found · {week.approved} approved{week.cooling ? ` · ${week.cooling} on hold while I measure last week's changes` : ""}</p>}
         </div>
-        {openAuto.length > 1 && <button className="btn small" disabled={!!busy} onClick={approveAll}>Approve the {openAuto.length} one-tap jobs{openAuto.some((j) => j.value > 0) ? <> · ~{$(openAuto.reduce((t, j) => t + j.value, 0))}/mo</> : null}</button>}
       </div>
-      <ul className="tw-list">
-        {visible.map((j, i) => <JobCard key={j.id} restock={restock} cur={cur} job={j} first={i === 0} res={res} busy={busy === j.id} anyBusy={!!busy} direct={direct} note={note[j.id]} onApprove={(c) => approve(j, c)} onMade={(c) => made(j, c)} onSkip={(r) => skip(j, r)} />)}
-      </ul>
+      {sections.map((sec, si) => {
+        const auto = openAuto.filter((j) => j.cat === sec.id);
+        const n = auto.reduce((t, j) => t + j.codes.filter((c) => !res[c]).length, 0);
+        return (
+          <section key={sec.id} className="tw-sec" aria-labelledby={`cat-${sec.id}`}>
+            <div className="tw-cat">
+              <div><h3 id={`cat-${sec.id}`}>{sec.title} <small>{sec.jobs.length}</small></h3><p>{sec.blurb}</p></div>
+              {auto.length > 1 && <button className="btn small ghost" disabled={!!busy} onClick={() => approveCat(sec.id)}>Approve all {n} {sec.id === "waste" ? "blocks" : "changes"}</button>}
+            </div>
+            <ul className="tw-list">
+              {sec.jobs.map((j, i) => <JobCard key={j.id} restock={restock} cur={cur} job={j} first={si === 0 && i === 0} res={res} busy={busy === j.id} anyBusy={!!busy} direct={direct} note={note[j.id]} onApprove={(c) => approve(j, c)} onMade={(c) => made(j, c)} onSkip={(r) => skip(j, r)} />)}
+            </ul>
+          </section>
+        );
+      })}
       {thanks && <p className="tw-thanks" role="status"><span aria-hidden>🧠</span> <b>{thanks.title}</b>: {thanks.reason}</p>}
       {locked && <TrialSheet url={locked.url} price={locked.price} found={locked.found} name={locked.name} open={sheet} audit onClose={() => setSheet(false)} />}
       <p className="fine"><b>Real work without the fluff.</b> {locked ? "Free audit: read-only, nothing changes in Amazon. Hire me, tap approve, and I make these changes: checked first, logged, and undoable." : direct ? "Approve and I make the changes in Amazon: checked first, logged, and undoable. Nothing changes without you." : "Nothing changes without your approval. Every change is logged and measured over two weeks."}</p>
@@ -148,7 +161,7 @@ function JobCard({ restock, cur, job, first, res, busy, anyBusy, direct, note, o
           <span className="tw-why">{job.why ?? job.summary}</span>
         </button>
         <div className="tw-right">
-          <span className="tw-val">{job.value > 0 ? <>~{$(job.value)}<small>/mo</small></> : null}</span>
+          {job.acos && <span className="tw-val" title={`Last 30 days on what this job touches: ${$(job.acos.spend)} ad spend, ${$(job.acos.sales)} ad sales`}>{job.acos.sales > 0 ? <>{Math.round((job.acos.spend / job.acos.sales) * 100)}%<small> ACoS</small></> : <>{$(job.acos.spend)}<small> spent, 0 sales</small></>}</span>}
           {primary}
           <button className={`tw-chev${exp ? " on" : ""}`} onClick={() => setExp((e) => !e)} aria-expanded={exp} aria-label={exp ? "Hide details" : "Show details"}>▾</button>
           {!state && <button className="tw-skip" onClick={() => setAsking(true)} aria-label="Skip">Skip</button>}
@@ -157,6 +170,7 @@ function JobCard({ restock, cur, job, first, res, busy, anyBusy, direct, note, o
 
       {exp && (
         <div className="tw-body">
+          {job.action && <div className="tw-does"><b>{job.mode === "manual" ? "What to do" : "What happens in Amazon"}</b><p>{job.action}</p></div>}
           {job.manualWhy && !rsOn && <p className="tw-manual">{job.manualWhy}</p>}
           {job.mode !== "manual" && <p className="tw-guard"><span>✓ Checked with Amazon first</span><span>⏱ Judged after 14 days</span><span>{["bids_down", "bids_up", "budget_up", "budget_down", "pacing", "daypart", "placement"].includes(job.kind) ? "↩ Undo armed" : "↩ Logged with undo steps"}</span></p>}
           {job.explain && (
@@ -178,7 +192,6 @@ function JobCard({ restock, cur, job, first, res, busy, anyBusy, direct, note, o
                   {it.tag && it.tag !== "new" && <span className={`ji-tag t-${it.tag}`}>{it.tag === "repeat" ? "suggested before" : "follow-up: changed before, still off target"}</span>}
                   {it.detail && <span className="ji-d">{it.detail}</span>}
                   {it.why && <span className="ji-why">{it.why}</span>}
-                  {it.value > 0 && <span className="ji-v">~{$(it.value)}</span>}
                 </li>
               ))}
               {job.items.length > 3 && <li className="tw-more"><button className="linkbtn" onClick={() => setOpen((o) => !o)}>{open ? "Show less" : `Show all ${job.items.length}`}</button></li>}

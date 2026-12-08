@@ -4,6 +4,22 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 8, 2026 (evening): first live approvals on Habit Nest, what broke, and the jobs redesign
+**What happened.** Praveen approved real jobs on Habit Nest US. One "Block" job sent 11 negatives: 9 went live, 2 were rejected by Amazon as duplicates, but all 11 showed as made. The "new exact campaign" job failed with an empty error and told him to make it in the Ads console. He also saw blocks on broad terms he needs on.
+**Fixed and shipped:**
+- Campaign create: Amazon rejected the "·" in the name (the dry run doesn't check names). All campaign/ad group/budget-rule/portfolio names now go through `adName()` in `lib/datadoe.ts` ("Rocco - Exact winners - date"); Amazon's own error text is shown (`amazonError`). Tap "Try again" on the card.
+- Per-row results like a bulk sheet: after every live write Rocco waits for DataDoe's result and reads "Item N" errors (`itemOutcomes` in `lib/apply.ts`). The card shows "9 live · 2 not made" with each row's reason. Same-change duplicates in one batch are sent once.
+- Blocking is stricter (`lib/rules/negatives.ts`): rows are merged per ad group first; a search is blocked only on a statistical no-sale or obvious junk, never on economics alone; head terms are protected (anything you bid on as a keyword, and short searches sharing a word with a search that sells). ISBN-style ASINs are recognised.
+- Undo for negatives: DataDoe returns no IDs for new negatives, so Undo looks them up in the daily targets export (`lib/negative-lookup.ts`, ~2 DataDoe tokens). Today's 9 aren't in that export until tomorrow.
+- Migration 010 (Agent Policy: stop switch + write log) was missing in production: applied. Two stray action rows (N9, N10, the rejected duplicates) removed.
+- **Jobs redesign (Praveen: "still fragmented"):** fixed sections, in order: Stock · Searches to block · Bids (every bid change) · Budgets · New campaigns · Coupons & promotions · Listings & offers (`CATS`/`CAT_OF` in `lib/jobs.ts`). "Approve all" is per section; the global approve-everything button is gone. Every card has a "What happens in Amazon" box (`ACTION`), e.g. Block = negative exact in that one ad group, your keywords stay on.
+- **Judged on ACoS and TACoS, not dollars:** hero reads "N jobs today. ACoS X% vs your Y% target, TACoS Z%"; each card shows the ACoS of what it touches (last 30 days) instead of "~$/mo". Per-product targets stay in Strategy.
+- **Coupons & promotions (`lib/promos.ts`):** a coupon job for the next gifting/sale date in that account's marketplace (e.g. US Christmas: run Dec 20 → Dec 25), and Brand Tailored Promotions (cart abandoners, recent engagers, repeat/high-spend, followers) when traffic is there. Steps only: DataDoe has no coupon/promotion action ("Invalid action type").
+- Harvest undo now pauses the new winners campaign.
+**The 9 live negatives (Habit Nest US):** fitness journal, workout journal, budget planner, guided journal, home organizer, 5 minute journal (all in New_SP_Multi-Products_Best_Perf_Last60days_KWs_Broad); weightlifting transformation journal for women (NEW_SP_ALL_SQP_June+July23…Broad); ASINs 0692726713 and 1792339496 (these two were sent as keywords, so they block nothing).
+**Next:** Praveen decides whether to remove the 9 now; re-run pro tactics with SQP on; re-test campaign create.
+**Costs:** ~2 DataDoe tokens (targets export). No marketing spend.
+
 ## Dec 8, 2026 (later): photo, anonymous case study, change log summary fix
 - Veen's photo added (public/veen.jpg, 400×400). Case study is anonymous ("an Amazon brand Veen manages as a day job"); brand name scrubbed from code, fixtures and case docs (stand-in "Acme Home"). Historical logs still mention it internally.
 - Praveen's change log screenshot (62 changes: 6 worked, 4 no effect, 3 worse, 49 being checked) exposed a labelling bug: summary said "Inconclusive 41 / Reversed 3". Fixed (`verdictOf`: not_enough_data → being checked; labels match the filters). Screenshot not published: retake after deploy, with no brand/ASIN/product names.

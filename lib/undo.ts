@@ -50,6 +50,11 @@ export function reversePlan(p: Proposal): UndoPlan | null {
     const added = p.swap.newAdId ? adsState([p.swap.newAdId], "PAUSED").ads : [];
     return { type: "AMAZON_ADS_ADS_UPDATE", details: { ads: [...adsState(ids.adIds, "ENABLED").ads, ...added] }, back: added.length ? `${p.target} ad back on, ${p.swap.to} paused` : `${p.target} ad back on` };
   }
+  if (p.kind === "harvest" && ids.campaignId) {
+    // Winners campaign: paused (Amazon's API can't delete one). The negatives added in the old ad groups stay, by design:
+    // remove them by hand if you want those searches back there.
+    return { type: "AMAZON_ADS_CAMPAIGNS_UPDATE", details: { campaigns: [{ campaignId: ids.campaignId, state: "PAUSED" }] }, back: "new winners campaign paused" };
+  }
   if (p.kind === "defense" && ids.campaignId) {
     return { type: "AMAZON_ADS_CAMPAIGNS_UPDATE", details: { campaigns: [{ campaignId: ids.campaignId, state: "PAUSED" }] }, back: "brand defense campaign paused" };
   }
