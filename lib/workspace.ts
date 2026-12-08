@@ -96,7 +96,7 @@ export async function runAnalysis(store: Store, ws: Workspace, brand: string, ta
       if (!res) continue;
       a.result = res;
       a.status = res.status;
-      if (res.status === "not_enough_data") a.followUpAt = new Date(Date.now() + 7 * DAY).toISOString();
+      if (res.status === "not_enough_data") a.followUpAt = new Date(Date.now() + 7 * DAY).toISOString(); // look again next week
       // Opt-in: a bid or budget change that made things worse is put back in Amazon by itself (and says so in the log).
       const acct = ws.amazon?.accounts?.find((x) => x.name === brand) ?? (ws.amazon?.accounts?.length === 1 ? ws.amazon.accounts[0] : undefined);
       if (res.status === "worse" && ws.autoUndo && acct && reversePlan(a.proposal)) {
@@ -148,7 +148,9 @@ export async function applyChanges(store: Store, ws: Workspace, codes: string[],
       actions.push({
         id: randomUUID(), workspaceId: ws.id, brand: run.brand, runId: run.id, code: p.code, proposal: opts.patch?.[p.code] ? { ...p, ...opts.patch[p.code] } : p,
         appliedAt: new Date(now).toISOString(),
-        followUpAt: new Date(now + (p.kind === "harvest" ? 14 : 7) * DAY).toISOString(),
+        // When the verdict is due (lib/rules/results.ts JUDGE): a week for a blocked search, two weeks for bids,
+        // budgets and new campaigns, three for a day-and-hour schedule.
+        followUpAt: new Date(now + (p.kind === "negative" ? 7 : p.kind === "daypart" ? 21 : 14) * DAY).toISOString(),
         status: "applied", note: opts.note,
       });
     }

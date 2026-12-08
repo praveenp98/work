@@ -1,3 +1,4 @@
+import { loadWorkspaceForPage } from "@/lib/workspace-page";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -17,7 +18,7 @@ export const metadata: Metadata = { title: "Tidy your campaigns · Rocco", robot
 export default async function Page({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   const store = getStore();
-  const ws = store ? await loadWorkspace(store, token) : null;
+  const ws = store ? await loadWorkspaceForPage(store, token) : null;
   if (!store || !ws) notFound();
   const account = ws.amazon?.accounts?.[0];
   const saved = account ? ws.tidy?.[account.id] : undefined;

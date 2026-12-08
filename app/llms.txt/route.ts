@@ -17,7 +17,7 @@ export function GET() {
   const body = [
     `# ${SITE.name} (${SITE.domain})`,
     "",
-    "> Rocco is an AI Amazon manager. A seller connects Seller Central and Amazon Ads once (Amazon's own sign-in, through DataDoe, an Amazon-approved data partner). Every morning Rocco lays out today's work as a few jobs ranked by money; the seller taps approve and Rocco makes the change in Amazon, then measures it a week later. Real work without the fluff.",
+    "> Rocco is an AI Amazon manager. A seller connects Seller Central and Amazon Ads once (Amazon's own sign-in, through DataDoe, an Amazon-approved data partner). Every morning Rocco lays out today's work as a few jobs ranked by money; the seller taps approve and Rocco makes the change in Amazon, then measures it over the next two weeks. Real work without the fluff.",
     "",
     "## What Rocco does",
     "- Blocks searches that waste money (negative exact keywords), lowers bids that overspend and raises bids on winners.",
@@ -25,7 +25,7 @@ export function GET() {
     "- Raises budgets on profitable campaigns that run out, cuts budgets on losing ones.",
     "- Warns before stockouts, flags suppressed listings and Buy Box losses with exact steps.",
     "- Tidies campaigns: one naming system (SP | Product | Targeting | Keyword), one portfolio per product, idle and mixed-match campaigns flagged.",
-    "- Every change is checked with Amazon first, logged and undoable; results measured a week later. Skips with a reason teach Rocco the seller's style.",
+    "- Every change is checked with Amazon first, logged and undoable; results measured over two weeks of real data. Skips with a reason teach Rocco the seller's style.",
     "- Reminders on iMessage, WhatsApp or Slack; approve by text after the seller has seen their jobs on the dashboard.",
     "- Data comes only from Amazon's official APIs. No scraping. Nothing changes without the seller's approval.",
     "",

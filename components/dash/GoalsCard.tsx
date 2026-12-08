@@ -47,7 +47,7 @@ export function GoalsCard({ token, brand, target, initial, suggestions, autoUndo
           </button>
         ))}
       </div>
-      <p className="fine">Every change, whoever made it: logged with its reason, checked a week later, one tap to undo. Change this anytime.</p>
+      <p className="fine">Every change, whoever made it: logged with its reason, measured over two weeks, one tap to undo. Change this anytime.</p>
       <h3>Goals</h3>
       <label className="gl-t">Target ACoS for this account
         <span><input type="number" min={5} max={100} value={acos} onChange={(e) => setAcos(Math.max(5, Math.min(100, Math.round(Number(e.target.value) || 0))))} />%</span>

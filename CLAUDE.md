@@ -81,6 +81,8 @@ Chosen product: **Amazon Brain** — a hosted MCP server + mascot that runs an A
 | `docs/NEW-CAMPAIGNS.md` / `lib/launch.ts` | New campaigns Rocco builds: winners → exact + product-targeting campaigns (`lib/create-campaign.ts`), Launch ads for products with no ads (Products page). Formats dry-run checked Dec 6; not yet run live. |
 | `docs/AD-DEPTH.md` | Placement Boost, budget pacer, day-of-week / day-and-hour schedule (budget rules), branded vs non-branded card, negatives' 2× line: data used, DataDoe actions to switch on, limits. |
 | `docs/RESELLER.md` | Rocco Reseller features: Buy Box check + one-tap price match (min/max, undo), aged stock (price drop / removal order), sourcing ROI check at /w/<token>/sourcing, morning line; DataDoe actions to switch on; costs. |
+| `docs/PRO-TACTICS.md` | Pro PPC tactics: what Rocco does vs 8 gaps (cannibalization, SQP, auto targeting groups, brand defense, SB/SD…), build order. |
+| `lib/trends.ts` | Analytics trends from daily numbers (buckets per range). |
 | `docs/PROGRESS.md` | Running history log. **Append an entry at the end of every session.** |
 | `docs/DECISIONS.md` | Decisions with dates and reasons. Add one whenever a choice is made. |
 

@@ -30,7 +30,7 @@ const ROWS: [string, string, string][] = [
   ["Amazon accounts", "Not stated on their pricing", "3 included (+$49/mo each), any marketplace DataDoe connects, local currency"],
   ["Your team", "Inside their platform (Orbit)", "Everyone approves, every approval named; nudges on iMessage, WhatsApp, Slack"],
   ["Autonomy", "Approve every move / inside guardrails / fully autonomous", "Same three levels. Starts on approve every move; the other two are opt-in, plus opt-in auto-undo when a change makes things worse"],
-  ["Every change logged and measured", "Yes, with rollback triggers", "Yes: checked a week later, worked / flat / undone in one tap"],
+  ["Every change logged and measured", "Yes, with rollback triggers", "Yes: judged over 2 weeks of data, worked / flat / undone in one tap"],
   ["Ask your manager by text", "Their dashboard and agents", "Text me on iMessage, WhatsApp or @Rocco in Slack; answers from your account in seconds, reply YES to approve"],
   ["Midday budget alerts", "Yes (budget pacing)", "Yes, by text (Slack coming)"],
   ["Goal per product", "Yes (per ASIN)", "Yes: profit / balance / growth per product"],

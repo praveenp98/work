@@ -4,6 +4,15 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 8, 2026: speed, real analytics, change log filters, fairer result checks
+- **Images page fixed:** it still checked only the old Higgsfield key, so it said "switching on soon" with Gemini on. Now uses `imageEngine()`.
+- **Slow tabs:** server functions ran in Washington (iad1) while Supabase is in Tokyo, so every DB round trip crossed the Pacific. `vercel.json` now pins functions to `hnd1` (Tokyo). Layout + page share one workspace read (`lib/workspace-page.ts`, React cache). New `app/w/[token]/loading.tsx` skeleton shows instantly on every tab tap.
+- **Analytics rebuilt on daily data** (`lib/trends.ts`): it plotted one rolling-30-day point per check, so every line was flat. Now sales/ad sales/profit, listing conversion rate, sessions, ACoS+TACoS vs target, organic share, CPC, CTR per day (30d) / week (90d, 180d) / 2 weeks (1 year); KPIs vs the previous period; last 2 days left out while orders ship.
+- **Change log:** filter by result (with counts) and type, search keyword/ASIN/campaign, sort newest/oldest/biggest/best result.
+- **Result checks:** were judged as soon as one day of data existed (and auto-undo could fire on that). Now: blocked searches 7 days; bids, budgets, new campaigns 14 days; schedules 21 days; plus minimum clicks (bid 20, new keyword 15, budget 30); last 2 days left out for attribution lag; give up at 45 days with "too little traffic". Copy updated site-wide from "a week later" to two weeks.
+- **Pro tactics audit:** docs/PRO-TACTICS.md (what Rocco does, 8 gaps ranked, build order for Praveen to pick).
+- Tests 538 pass.
+
 ## Dec 7, 2026: connect-first onboarding + image studio on Gemini
 - **Every CTA is now "Connect your Amazon · free"** (home hero/bottom/sticky/stage, /pricing chooser, /reseller, /agency, answers, preview, partner pages). Each starts the free first look with the plan the visitor picked (annual/monthly/reseller/agency + seats) remembered on `ws.audit.plan`; `hireUrl()` uses it, so the paywall at the first approval opens the right checkout. A DataDoe line sits under each CTA ("Secure connection through DataDoe, an Amazon-approved data partner"). Home shows "1 Connect · 2 See everything · 3 Pay when you approve the first change".
 - **The first look loads everything:** change history import (was paid only), Rocco's plan/brief (refreshManager now runs for audit), Products & profit, analytics charts, the client report, the log's history. All writes still answer 402 and open checkout (Products studio writes included; read ops listing/missing/launch_plan allowed).

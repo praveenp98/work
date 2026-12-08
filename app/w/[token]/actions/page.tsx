@@ -1,3 +1,4 @@
+import { loadWorkspaceForPage } from "@/lib/workspace-page";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -19,7 +20,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const { token } = await params;
   const sp = await searchParams;
   const store = getStore();
-  const ws = store ? await loadWorkspace(store, token) : null;
+  const ws = store ? await loadWorkspaceForPage(store, token) : null;
   if (!store || !ws) notFound();
   const accounts = ws.amazon?.accounts ?? [];
   const account = accounts.find((a) => a.id === sp.account) ?? accounts[0];

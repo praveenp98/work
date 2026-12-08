@@ -140,7 +140,7 @@ export function DemoApp({ film = false }: { film?: boolean }) {
                       {skipped.has(j.id)
                         ? <p className="dm-skipped">Skipped. It comes back tomorrow if it still matters. <button className="linkbtn" onClick={() => setSkipped((x) => { const n = new Set(x); n.delete(j.id); return n; })}>Undo</button></p>
                         : s === "done"
-                        ? <p className="dm-done"><span>✓</span> {j.done}. {j.kind === "restock" ? "Next: box it in Send to Amazon (5 min)." : "I'll check the result in a week."}</p>
+                        ? <p className="dm-done"><span>✓</span> {j.done}. {j.kind === "restock" ? "Next: box it in Send to Amazon (5 min)." : "I'll judge the result once 2 weeks of data are in."}</p>
                         : <div className="dm-act"><button className="btn" disabled={s !== "open"} onClick={() => { run(j.id); track("demo_approve", { job: j.id }); }}>{s === "open" ? j.btn : s === "checking" ? "Checking with Amazon…" : j.making}</button>{s === "open" && <button className="linkbtn muted" onClick={() => { setSkipped((x) => new Set([...x, j.id])); track("demo_skip", { job: j.id }); }}>Skip</button>}</div>}
                     </li>
                   );

@@ -9,7 +9,7 @@ import { approvedBy } from "@/lib/team";
 import { hostOf, planOf, trackServer } from "@/lib/track-server";
 import { applyChanges, latestRuns, loadWorkspace } from "@/lib/workspace";
 
-/** "Create campaign" on the New exact campaign job: approved by the tap, logged, results checked a week later. */
+/** "Create campaign" on the New exact campaign job: approved by the tap, logged, results judged after 2 weeks. */
 export const maxDuration = 300;
 
 export async function POST(req: Request) {

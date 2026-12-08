@@ -37,7 +37,7 @@ const VS: [string, string, string][] = [
   ["Who notices the problem", "You, if you think to ask", "Me, every morning"],
   ["Who decides what to do", "You, from a pile of numbers", "Me, with the reason shown"],
   ["Who makes the change", "You, in Seller Central", "Me, after you tap approve"],
-  ["Who checks it worked", "Nobody", "Me, a week later, measured"],
+  ["Who checks it worked", "Nobody", "Me, measured over 2 weeks"],
   ["Remembers your account", "Starts fresh every chat", "Every change before and after me, every result, your style"],
 ];
 
@@ -101,7 +101,7 @@ export default async function Home() {
           <div className="two-text">
             <span className="kicker">Gets sharper every week</span>
             <h2 className="big-h">I learn how you work.</h2>
-            <p className="two-lede">Skip a fix and tell me why in one tap: &ldquo;not my strategy&rdquo;, &ldquo;too risky&rdquo;, &ldquo;already done&rdquo;. I stop suggesting what you don&apos;t want, and every change I make is measured a week later, so my next call is better than my last. On day one I also read Amazon&apos;s change history for your ads, so I know what was tried before me.</p>
+            <p className="two-lede">Skip a fix and tell me why in one tap: &ldquo;not my strategy&rdquo;, &ldquo;too risky&rdquo;, &ldquo;already done&rdquo;. I stop suggesting what you don&apos;t want, and every change I make is measured over two weeks of real data, so my next call is better than my last. On day one I also read Amazon&apos;s change history for your ads, so I know what was tried before me.</p>
           </div>
           <div className="two-vis">
             <Reveal className="hlearn">
@@ -121,7 +121,7 @@ export default async function Home() {
           <div className="two-text">
             <span className="kicker">Every change, on the record</span>
             <h2 className="big-h">Nothing happens in the dark.</h2>
-            <p className="two-lede">Every change I make is logged: what changed, why, who approved it and where, and whether it worked when I checked a week later. Changed your mind? Undo it. On day one I also read your account&apos;s own change history, so I know what was tried before me.</p>
+            <p className="two-lede">Every change I make is logged: what changed, why, who approved it and where, and whether it worked once two weeks of data came in. Changed your mind? Undo it. On day one I also read your account&apos;s own change history, so I know what was tried before me.</p>
           </div>
           <div className="two-vis"><Reveal><LogDemo /></Reveal></div>
         </div>
@@ -187,7 +187,7 @@ export default async function Home() {
             <ul className="plist">
               <li>Every morning: today&apos;s jobs, ranked by money</li>
               <li>Approve and I make the change in Amazon</li>
-              <li>Every change measured a week later</li>
+              <li>Every change measured over 2 weeks of real data</li>
               <li>Tidy your campaigns, restock and listing alerts</li>
               <li>Text me questions on iMessage, WhatsApp or Slack</li>
               <li>Seller Central + Amazon Ads, any marketplace</li>

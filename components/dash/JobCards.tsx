@@ -52,7 +52,7 @@ export function JobCards({ token, brand, jobs, direct, cur = USD, restock, week,
       const d = (await post("/api/w/create-campaign", { t: token, brand, codes })) as { status?: Res["status"]; reason?: string; done?: string[] } | null;
       const r: Res = d?.status ? { status: d.status, reason: d.status === "applied" ? `Done: ${d.done?.join(", ")}.` : d.reason } : { status: "failed", reason: "Couldn't reach Rocco. Try again." };
       setRes((x) => ({ ...x, ...Object.fromEntries(codes.map((c) => [c, r])) }));
-      officeAct(r.status === "applied" ? "lab" : "bell", r.status === "applied" ? `Created “${job.title}” in Amazon ✓ I'll check it in a week.` : `Couldn't make “${job.title}”: ${r.reason ?? "try again"}`);
+      officeAct(r.status === "applied" ? "lab" : "bell", r.status === "applied" ? `Created “${job.title}” in Amazon ✓ I'll judge it once 2 weeks of data are in.` : `Couldn't make “${job.title}”: ${r.reason ?? "try again"}`);
     } else {
       const d = (await post("/api/w/approve", { t: token, brand, codes, keys: job.keys, kind: job.kind, mode: job.mode })) as { results?: ({ code: string } & Res)[]; approved?: string[]; locked?: string[]; stale?: boolean; error?: string } | null;
       if (!d) setNote((n) => ({ ...n, [job.id]: "The connection dropped before Amazon answered. Some changes may already be made: refresh in a minute and check the change log before trying again." }));
@@ -65,7 +65,7 @@ export function JobCards({ token, brand, jobs, direct, cur = USD, restock, week,
       });
       const ok = (d?.results ?? []).filter((r) => r.status === "applied").map((r) => r.code);
       const bad = (d?.results ?? []).filter((r) => r.status === "failed").map((r) => r.code);
-      officeAct(ok.length ? "lab" : "bell", ok.length ? `Made ${ok.length} change${ok.length === 1 ? "" : "s"} in Amazon (“${job.title}”) ✓ I'll check the result in a week.` : bad.length ? `Amazon said no to ${bad.length === 1 ? "one change" : `${bad.length} changes`} in “${job.title}”. Details on the card.` : d ? "Saved your approval." : "Couldn't reach Amazon. Try again.");
+      officeAct(ok.length ? "lab" : "bell", ok.length ? `Made ${ok.length} change${ok.length === 1 ? "" : "s"} in Amazon (“${job.title}”) ✓ I'll judge the result once 2 weeks of data are in.` : bad.length ? `Amazon said no to ${bad.length === 1 ? "one change" : `${bad.length} changes`} in “${job.title}”. Details on the card.` : d ? "Saved your approval." : "Couldn't reach Amazon. Try again.");
       if (d?.locked?.length) setNote((n) => ({ ...n, [job.id]: "These unlock when you hire Rocco." }));
     }
     setBusy(null);
@@ -111,7 +111,7 @@ export function JobCards({ token, brand, jobs, direct, cur = USD, restock, week,
       </ul>
       {thanks && <p className="tw-thanks" role="status"><span aria-hidden>🧠</span> <b>{thanks.title}</b>: {thanks.reason}</p>}
       {locked && <TrialSheet url={locked.url} price={locked.price} found={locked.found} name={locked.name} open={sheet} audit onClose={() => setSheet(false)} />}
-      <p className="fine"><b>Real work without the fluff.</b> {locked ? "Free audit: read-only, nothing changes in Amazon. Hire me, tap approve, and I make these changes: checked first, logged, and undoable." : direct ? "Approve and I make the changes in Amazon: checked first, logged, and undoable. Nothing changes without you." : "Nothing changes without your approval. Every change is logged and checked a week later."}</p>
+      <p className="fine"><b>Real work without the fluff.</b> {locked ? "Free audit: read-only, nothing changes in Amazon. Hire me, tap approve, and I make these changes: checked first, logged, and undoable." : direct ? "Approve and I make the changes in Amazon: checked first, logged, and undoable. Nothing changes without you." : "Nothing changes without your approval. Every change is logged and measured over two weeks."}</p>
     </div>
   );
 }
@@ -181,7 +181,7 @@ function JobCard({ restock, cur, job, first, res, busy, anyBusy, direct, note, o
         </div>
       )}
 
-      {state === "applied" && <p className="tw-done"><span className="rd-tick" aria-hidden>✓</span> {job.mode === "create" ? reason : `Done in Amazon: ${doneCount} change${doneCount === 1 ? "" : "s"}.`} I&apos;ll check the results in a week.{job.value > 0 && <span className="rd-gain" aria-hidden>+~{$(job.value)}/mo</span>}</p>}
+      {state === "applied" && <p className="tw-done"><span className="rd-tick" aria-hidden>✓</span> {job.mode === "create" ? reason : `Done in Amazon: ${doneCount} change${doneCount === 1 ? "" : "s"}.`} I&apos;ll judge the results once 2 weeks of data are in.{job.value > 0 && <span className="rd-gain" aria-hidden>+~{$(job.value)}/mo</span>}</p>}
       {(state === "manual" || state === "queued") && (
         <div className="tw-how">
           <p>{reason ? `${reason} ` : ""}{direct ? "" : "Approved. "}<b>How:</b> {steps.length ? steps.join(" ") : job.steps ?? "Make these in the Ads console."}</p>

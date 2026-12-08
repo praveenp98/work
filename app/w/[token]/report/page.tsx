@@ -1,3 +1,4 @@
+import { loadWorkspaceForPage } from "@/lib/workspace-page";
 import { savingsOf } from "@/lib/savings";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
@@ -19,7 +20,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const { token } = await params;
   const sp = await searchParams;
   const store = getStore();
-  const ws = store ? await loadWorkspace(store, token) : null;
+  const ws = store ? await loadWorkspaceForPage(store, token) : null;
   if (!store || !ws) notFound();
   if (!hasAccess(ws) && !isAudit(ws)) redirect(`/w/${token}`); // the plan, and the free first look (read-only)
   // Default to this team's own brand (their Amazon account or first brand), not a placeholder with no data.

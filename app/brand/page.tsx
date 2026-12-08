@@ -112,7 +112,7 @@ export default function Page() {
           <div style={{ display: "grid", gap: 10 }}><b>1. The morning list</b><SampleChip size={12} style={{ justifySelf: "start" }} /><MorningListCard states={["done", "open", "open"]} /></div>
           <div style={{ display: "grid", gap: 26 }}>
             <div style={{ display: "grid", gap: 10 }}><b>2. The YES reply</b><SampleChip size={12} style={{ justifySelf: "start" }} />
-              <div style={{ ...card, display: "grid", gap: 10 }}><RoccoBubble size={15}>☀️ Bamboo &amp; Co: 4 jobs waiting, worth ~$1,240/mo.</RoccoBubble><YesBubble text="YES N1 G2" size={15} style={{ justifySelf: "end" }} /><RoccoBubble size={15}>Done in Amazon ✅ N1, G2. I&apos;ll check the results in a week.</RoccoBubble></div>
+              <div style={{ ...card, display: "grid", gap: 10 }}><RoccoBubble size={15}>☀️ Bamboo &amp; Co: 4 jobs waiting, worth ~$1,240/mo.</RoccoBubble><YesBubble text="YES N1 G2" size={15} style={{ justifySelf: "end" }} /><RoccoBubble size={15}>Done in Amazon ✅ N1, G2. I&apos;ll check the results once 2 weeks of data are in.</RoccoBubble></div>
             </div>
             <div style={{ display: "grid", gap: 10 }}><b>3. The change log row</b><SampleChip size={12} style={{ justifySelf: "start" }} /><ChangeLogRow /></div>
             <div style={{ display: "grid", gap: 10, justifyItems: "start" }}><b>4. The sample-account chip</b><SampleChip size={18} /></div>

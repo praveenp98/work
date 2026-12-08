@@ -1,3 +1,4 @@
+import { loadWorkspaceForPage } from "@/lib/workspace-page";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -22,7 +23,7 @@ const day = (d?: string) => (d ? new Date(d).toLocaleDateString("en-US", { month
 export default async function Page({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   const store = getStore();
-  const ws = store ? await loadWorkspace(store, token) : null;
+  const ws = store ? await loadWorkspaceForPage(store, token) : null;
   if (!store || !ws) notFound();
   const me = await actor();
   const role = me ? roleOf(ws, me.email) : null;

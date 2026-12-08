@@ -42,7 +42,7 @@ export function HandsAndBrain() {
           <ul>
             <li><b>Remember everything</b> about your account: every change, every result, what you told me.</li>
             <li>Think like a senior Amazon manager: what to cut, what to push, what to restock, in what order.</li>
-            <li>Check every change a week later and tell you if it worked.</li>
+            <li>Judge every change on two weeks of real data and tell you if it worked.</li>
           </ul>
         </div>
       </div>

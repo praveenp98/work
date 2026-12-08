@@ -1,10 +1,11 @@
+import { loadWorkspaceForPage } from "@/lib/workspace-page";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ImageStudio } from "@/components/dash/ImageStudio";
 import { hasAccess } from "@/lib/access";
 import { acctLabel } from "@/lib/health";
-import { higgsfieldOn } from "@/lib/higgsfield";
+import { imageEngine } from "@/lib/creative";
 import { hireUrl, upgradeUrl } from "@/lib/paywall";
 import { UpgradeNote } from "@/components/dash/UpgradeNote";
 import { can } from "@/lib/tier";
@@ -15,12 +16,12 @@ import { loadWorkspace } from "@/lib/workspace";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Listing images · Rocco", robots: { index: false, follow: false } };
 
-/** Listing and A+ images made on demand (Opus plans, Higgsfield renders from the real product photo). */
+/** Listing and A+ images made on demand (Opus plans, Gemini renders from the real product photo; Higgsfield fallback). */
 export default async function Page({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ account?: string; sku?: string }> }) {
   const { token } = await params;
   const sp = await searchParams;
   const store = getStore();
-  const ws = store ? await loadWorkspace(store, token) : null;
+  const ws = store ? await loadWorkspaceForPage(store, token) : null;
   if (!store || !ws) notFound();
   const accounts = ws.amazon?.accounts ?? [];
   const account = accounts.find((a) => a.id === sp.account) ?? accounts[0];
@@ -35,7 +36,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       {accounts.length > 1 && <nav className="rd-tabs" aria-label="Accounts">{accounts.map((a) => <Link key={a.id} href={`/w/${token}/images?account=${a.id}`} className={a.id === account?.id ? "on" : ""}>{acctLabel(a)}</Link>)}</nav>}
       {!can(ws, "images") ? <UpgradeNote what="Listing and A+ images" url={upgradeUrl(ws)} />
         : !paid ? <p><a className="btn" href={hireUrl(ws)}>Hire Rocco to make listing images</a></p>
-        : !higgsfieldOn() ? <div className="rd-empty"><b>Image making is switching on soon.</b><span>It needs Rocco&apos;s image engine key. Everything else works now.</span></div>
+        : !imageEngine() ? <div className="rd-empty"><b>Image making is switching on soon.</b><span>It needs Rocco&apos;s image engine key. Everything else works now.</span></div>
         : !account ? <p className="fine">Connect Amazon first: <Link href={`/w/${token}`}>your Rocco page</Link>.</p>
         : !products.length ? <div className="rd-empty"><b>Your products show up after the next data pull.</b><span>Then pick one here and Rocco plans its images.</span></div>
         : <ImageStudio token={token} account={account.id} products={products} />}
