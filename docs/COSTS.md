@@ -18,6 +18,7 @@ $199 per seller for the first 3 months (= $66/mo), then $249 per 3 months (= $83
 | DataDoe base | $97 | $97 |
 | DataDoe rows | $440–1,420 (2 yrs history, 134 tables, kept forever) | $100–350 (est.) (6-month retention, unused tables off) |
 | DataDoe tokens, daily pulls | ~$800 (4 exports × each account × every day) | $0 (4 exports a day for all accounts, inside the 2,000 included) |
+| DataDoe tokens, weekly pro checks (Dec 8) | ~10 tokens/week per account with ads (4–5 exports) | same |
 | DataDoe tokens, approved changes | ~$150 | ~$150 (less if approvals are batched) |
 | Claude Opus 5.5 (daily manager + Ask) | ~$250 | ~$250 |
 | Vercel Pro + Supabase + domain | ~$48 | ~$48 |

@@ -4,6 +4,15 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 8, 2026 (evening): pro tactics 1–6 + dashboard redesign
+- **Pro tactics built** (docs/PRO-TACTICS.md "Built Dec 8"): auto targeting groups, organic cannibalization, SQP keyword choice, brand defense campaign, Sponsored Brands bids + SB/SD findings, best child ASIN swap. New jobs in Today's work; weekly run per account (~10 DataDoe tokens/week). Formats dry-run checked on Habit Nest; nothing live.
+- **Blocker for Praveen:** SQP is disabled for the DataDoe org, so tactics 1 and 2 don't run yet. Switch on Search Query Performance (and per-ASIN SQP) in DataDoe Settings → Data tables.
+- **Production bug fixed:** the new home page's `.tw` class (3-column grid) collided with the dashboard's "Today's work" `.tw`, breaking job cards on rocco.works/w/*. Home classes renamed `.hw`/`.hw-k`/`.hw-more`.
+- **Dashboard redesign** (`app/w/[token]/page.tsx`): hero → jobs first (were ~3,500px down, now ~1,000px; page 6,950 → 5,100px). Strategy is a one-line prompt above the jobs until set (was a huge open form), then a side card. Side: strategy, Ask Rocco, new Pro checks card, what worked, coming up, settings. Below the jobs: ROI, numbers, branded split, schedule, season, office. Office room starts closed (strip stays). Amazon connection panel opens by itself only when the seller has something to do, not while loading.
+- ~16 DataDoe tokens spent on read-only sample exports for the tactics.
+- Tests pass (vitest), tsc clean.
+- Note for Praveen: the gated Habit Nest case study (other chat) conflicts with "don't use Habit Nest as a showcase". Decide before filling it.
+
 ## Dec 8, 2026 (later): founder + case study slot on the home page
 - Founder section and hero byline with Veen's round photo slot. x.com and instagram.com are blocked from this session, so the photo couldn't be fetched: Praveen to add public/veen.jpg (square, 400px+).
 - Case study from the Habit Nest account: built, hidden until numbers + screenshots + owner's permission (docs/CASE-STUDY.md lists the 11 stats that work and the best 4 for the page).

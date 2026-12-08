@@ -34,7 +34,9 @@ export function DataHealth({ token, brand }: { token: string; brand?: string }) 
   const mine = acc?.find((a) => a.name === brand) ?? acc?.[0];
   const others = (acc ?? []).filter((a) => a !== mine);
   const needs = !!acc?.some((a) => !a.allOk);
-  useEffect(() => { if (needs) setOpen(true); }, [needs]);
+  // Open by itself only when the seller has something to do; "still loading" stays a one-line strip.
+  const act = !!acc?.some((a) => a.sc.state === "reauth" || a.ads.state === "reauth" || a.ads.state === "off" || a.reports.some((r) => r.state === "missing" || r.state === "error" || r.state === "off"));
+  useEffect(() => { if (act) setOpen(true); }, [act]);
 
   async function check() {
     setBusy(true); setMsg("Asking Amazon for the latest status…");

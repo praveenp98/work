@@ -155,8 +155,8 @@ export default async function Home() {
           <h2 className="big-h">The questions everyone asks first.</h2>
           <p className="hs-lede center-lede">Straight answers, including the ones that don&apos;t flatter us.</p>
         </div>
-        <ul className="tw">
-          {EVERYONE.map((e, i) => <Reveal as="li" key={e.k} delay={i * 70}><span className="tw-k"><span aria-hidden>{e.icon}</span> {e.k}</span><h3>{e.q}</h3><p>{e.a}</p><Link href={e.link.href}>{e.link.label} →</Link></Reveal>)}
+        <ul className="hw">
+          {EVERYONE.map((e, i) => <Reveal as="li" key={e.k} delay={i * 70}><span className="hw-k"><span aria-hidden>{e.icon}</span> {e.k}</span><h3>{e.q}</h3><p>{e.a}</p><Link href={e.link.href}>{e.link.label} →</Link></Reveal>)}
         </ul>
       </section>
 

@@ -1,0 +1,29 @@
+import type { ProView } from "@/lib/pro-tactics";
+
+const RANK = { high: 0, medium: 1, low: 2, win: 3 } as Record<string, number>;
+const days = (iso: string) => Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000));
+
+/**
+ * Weekly pro checks (lib/pro-tactics.ts): what the six deeper checks found, plus what they couldn't run on.
+ * Jobs from them are already in Today's work; this card is the "why" and the gaps (SQP switched off in DataDoe).
+ */
+export function ProChecks({ view }: { view: ProView }) {
+  const top = [...view.findings].sort((a, b) => (RANK[a.severity] ?? 9) - (RANK[b.severity] ?? 9) || b.valueMonthly - a.valueMonthly).slice(0, 4);
+  const d = days(view.at);
+  const missing = [
+    !view.has.sqp && "Search Query Performance (organic share and keyword choice)",
+    !view.has.childAds && "ads by variation (best child)",
+  ].filter(Boolean) as string[];
+  return (
+    <section className="rd-card rd-pro">
+      <h3>Pro checks</h3>
+      <p className="fine">Weekly deep look · {d === 0 ? "today" : d === 1 ? "yesterday" : `${d} days ago`}. Auto groups, brand defense, Sponsored Brands, variations{view.has.sqp ? ", organic overlap, keyword choice" : ""}.</p>
+      {top.length ? (
+        <ul className="rd-pro-list">
+          {top.map((f, i) => <li key={i} className={`s-${f.severity}`}><b>{f.title}</b>{f.line && <span>{f.line}</span>}</li>)}
+        </ul>
+      ) : <p className="fine">Nothing unusual this week.</p>}
+      {missing.length > 0 && <p className="rd-pro-miss">Not checked yet: {missing.join("; ")}. {!view.has.sqp && "It needs Search Query Performance switched on in DataDoe."}</p>}
+    </section>
+  );
+}
