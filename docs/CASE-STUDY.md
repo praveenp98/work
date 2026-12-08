@@ -1,5 +1,7 @@
 # Case study: Veen's own account (Dec 8, 2026)
 
+> **DROPPED Dec 8 (Praveen):** no single-account case study on the site. The home page just says Veen manages Amazon ad accounts every day and automated the job. The gate (`CASE`, `caseProblems`) was removed from `lib/founder.ts`. Kept below for reference only (e.g. the prompt, if numbers are wanted for posts later).
+
 Praveen (Veen) has run Amazon accounts for seven years, still does it as a day job, and uses Rocco on that account every morning. The home page shows a founder section (`components/home/Veen.tsx`, data in `lib/founder.ts`, photo `public/veen.jpg` added Dec 8). The case study block inside it stays hidden until `CASE` in `lib/founder.ts` is filled and `caseProblems()` passes.
 
 ## Decided Dec 8: anonymous

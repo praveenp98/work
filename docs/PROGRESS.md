@@ -4,6 +4,8 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 8, 2026 (later): one-account case study dropped
+- Praveen: the one-account story isn't good. Founder section now says Veen manages Amazon ad accounts daily and automated the job; Proof answers (brand tab, "Where are the case studies?") say Rocco is new and the proof is the reader's own account (free first look + 14-day refund). `CASE` / `caseProblems` removed; docs/CASE-STUDY.md kept for reference only.
 ## Dec 8, 2026 (evening): first live approvals on Habit Nest, what broke, and the jobs redesign
 **What happened.** Praveen approved real jobs on Habit Nest US. One "Block" job sent 11 negatives: 9 went live, 2 were rejected by Amazon as duplicates, but all 11 showed as made. The "new exact campaign" job failed with an empty error and told him to make it in the Ads console. He also saw blocks on broad terms he needs on.
 **Fixed and shipped:**
