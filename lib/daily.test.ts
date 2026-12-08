@@ -39,7 +39,7 @@ describe("daily numbers", () => {
   });
 
   it("account label doesn't repeat the country", () => {
-    expect(acctLabel({ name: "Habit Nest US", country: "US" })).toBe("Habit Nest US");
+    expect(acctLabel({ name: "Acme Home US", country: "US" })).toBe("Acme Home US");
     expect(acctLabel({ name: "The PlugX Method IN", country: "IN" })).toBe("The PlugX Method IN");
     expect(acctLabel({ name: "Bamboo & Co", country: "US" })).toBe("Bamboo & Co · US");
   });

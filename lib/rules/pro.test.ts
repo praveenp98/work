@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { capCheck } from "../amazon/caps";
 import { autoGroupOf, autoGroups, bestChild, brandDefense, organicCannibal, sponsoredBrands, sqpBySearch, sqpChoice, type ChildAd, type SqpRow, type TargetAgg } from "./pro";
 
-const S = { targetAcos: 0.3, breakevenAcos: 0.45, days: 30, brands: ["habit nest"] };
+const S = { targetAcos: 0.3, breakevenAcos: 0.45, days: 30, brands: ["acme home"] };
 const T = (o: Partial<TargetAgg>): TargetAgg => ({ ad: "sp", campaign: "Auto 1", campaignId: "c1", adGroup: "AG", adGroupId: "g1", text: "close-match", targetId: "t1", clicks: 40, spend: 40, sales: 100, orders: 4, impressions: 4000, bid: 1, ...o });
 const Q = (o: Partial<SqpRow>): SqpRow => ({ asin: "B01", query: "weight loss journal", volume: 5000, asinImpr: 2000, totalImpr: 20000, asinClicks: 60, totalClicks: 1000, asinPurchases: 6, totalPurchases: 100, ...o });
 
@@ -40,7 +40,7 @@ describe("organic cannibalization", () => {
     expect(r.proposals[0].reason).toMatch(/37% of this search's clicks without ads/);
   });
   it("leaves brand searches, small searches and cheap keywords alone", () => {
-    expect(organicCannibal([Q({ query: "habit nest journal", asinClicks: 400 })], [{ ...kw, text: "habit nest journal" }], new Map(), S).proposals).toHaveLength(0);
+    expect(organicCannibal([Q({ query: "acme home journal", asinClicks: 400 })], [{ ...kw, text: "acme home journal" }], new Map(), S).proposals).toHaveLength(0);
     expect(organicCannibal([Q({ asinClicks: 100 })], [kw], new Map([["weight loss journal", 30]]), S).proposals).toHaveLength(0);
     expect(organicCannibal([Q({ asinClicks: 400 })], [{ ...kw, sales: 1000 }], new Map(), S).proposals).toHaveLength(0);
   });

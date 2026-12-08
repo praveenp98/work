@@ -9,7 +9,7 @@
  *  3. Sourcing check: ASIN + buy cost → Buy Box price, Amazon's fees at that price, profit, ROI, verdict.
  *  4. One line for the morning text.
  *
- * Shapes below were checked against DataDoe on Habit Nest (Dec 3, 2026): dry runs for every type, live READS for the
+ * Shapes below were checked against DataDoe on Acme Home (Dec 3, 2026): dry runs for every type, live READS for the
  * competitive summary, featured price estimate and fees estimate (fixtures/datadoe-*.json). Writes were dry-run only.
  */
 

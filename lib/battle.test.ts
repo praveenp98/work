@@ -57,7 +57,7 @@ describe("midday budget pacing", () => {
     ], { localHour: 13, targetAcos: 0.3 });
     expect(a.map((x) => x.campaign)).toEqual(["Winner"]);
     expect(a[0].outAt).toBeCloseTo(16.3, 1);
-    expect(pacingMessage("Habit Nest US", a, "https://rocco.works/w/x")).toMatch(/runs out ~4 PM at 20% ACoS/);
+    expect(pacingMessage("Acme Home US", a, "https://rocco.works/w/x")).toMatch(/runs out ~4 PM at 20% ACoS/);
   });
 });
 

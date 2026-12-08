@@ -15,7 +15,7 @@ export type AdGroupMap = Record<string, string[]>; // ad group id → advertised
 
 /**
  * Sponsored Products ad group → distinct products. Each ad's ad_creative_products lists the ASIN and the SKU
- * (checked on Habit Nest, Nov 25: [{"productId":"0692726713","productIdType":"ASIN"},{"productId":"… FBM","productIdType":"SKU"}]).
+ * (checked on Acme Home, Nov 25: [{"productId":"0692726713","productIdType":"ASIN"},{"productId":"… FBM","productIdType":"SKU"}]).
  * FBA and FBM SKUs of one ASIN are the same listing, so the product is the ASIN.
  */
 export function productsByAdGroup(rows: Record<string, unknown>[]): AdGroupMap {

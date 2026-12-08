@@ -70,13 +70,13 @@ describe("vendor", () => {
 describe("brand defense", () => {
   it("finds rival ASINs on brand searches and ignores our own and unbranded terms", () => {
     const rows = [
-      { date: "2026-11-29", search_term: "habit nest planner", clicked_asin: "OWN1", click_share: 0.4, conversion_share: 0.5 },
-      { date: "2026-11-29", search_term: "habit nest planner", clicked_asin: "RIVAL", clicked_item_name: "Other planner", click_share: 0.3, conversion_share: 0.3 },
+      { date: "2026-11-29", search_term: "acme home planner", clicked_asin: "OWN1", click_share: 0.4, conversion_share: 0.5 },
+      { date: "2026-11-29", search_term: "acme home planner", clicked_asin: "RIVAL", clicked_item_name: "Other planner", click_share: 0.3, conversion_share: 0.3 },
       { date: "2026-11-29", search_term: "daily planner", clicked_asin: "RIVAL", click_share: 0.5, conversion_share: 0.5 },
-      { date: "2026-11-22", search_term: "habit nest journal", clicked_asin: "RIVAL", click_share: 0.9, conversion_share: 0.9 },
+      { date: "2026-11-22", search_term: "acme home journal", clicked_asin: "RIVAL", click_share: 0.9, conversion_share: 0.9 },
     ];
-    const d = brandDefense(rows, new Set(["OWN1"]), ["Habit Nest"]);
-    expect(d.rows.map((r) => r.term)).toEqual(["habit nest planner"]);
+    const d = brandDefense(rows, new Set(["OWN1"]), ["Acme Home"]);
+    expect(d.rows.map((r) => r.term)).toEqual(["acme home planner"]);
     expect(d.rows[0].ownConv).toBeCloseTo(0.5);
     expect(d.rows[0].rivals[0].asin).toBe("RIVAL");
     expect(d.rows[0].action).toMatch(/branded exact/);
@@ -173,7 +173,7 @@ describe("extra data loader", () => {
     resetStopCache();
     store = new MemoryStore(); setStoreForTests(store);
     w = await store.createWorkspace("x5");
-    w.amazon = { accounts: [{ id: "A", name: "Habit Nest", country: "US", connectedAt: "x" }, { id: "B", name: "Other", country: "US", connectedAt: "x" }] };
+    w.amazon = { accounts: [{ id: "A", name: "Acme Home", country: "US", connectedAt: "x" }, { id: "B", name: "Other", country: "US", connectedAt: "x" }] };
     await store.saveWorkspace(w);
   });
   afterEach(() => vi.restoreAllMocks());
@@ -192,7 +192,7 @@ describe("extra data loader", () => {
     expect(await checkHealth(store, fresh, "A", { fetchRows, notify })).toBe(0); // same alert as before
     ip = 2;
     expect(await checkHealth(store, (await store.getWorkspaceById(w.id))!, "A", { fetchRows, notify })).toBe(1);
-    expect(texts[0]).toMatch(/Habit Nest: account health/);
+    expect(texts[0]).toMatch(/Acme Home: account health/);
   });
   it("vendor: a missing table is reported, the others still load", async () => {
     const fetchRows: typeof rowsFor = async (_a, p) => (p.table === PULLS.remit.table ? { error: "Payments aren't in DataDoe yet." } : { rows: p.table === PULLS.poStatus.table ? [{ purchase_order_number: "P1", purchase_order_status: "OPEN", ordered_quantity: 10, accepted_quantity: 10 }] : [] });

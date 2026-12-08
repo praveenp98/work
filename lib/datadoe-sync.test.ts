@@ -103,7 +103,7 @@ describe("group pull: one export per report for many accounts", () => {
     vi.unstubAllGlobals(); vi.unstubAllEnvs();
   });
 
-  it("one account without Amazon Ads doesn't block the others' ad data (the Habit Nest + PlugX case)", async () => {
+  it("one account without Amazon Ads doesn't block the others' ad data (the Acme Home + PlugX case)", async () => {
     const { vi } = await import("vitest");
     const { MemoryStore } = await import("./store/memory");
     const { createWorkspace } = await import("./workspace");

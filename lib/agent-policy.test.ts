@@ -168,9 +168,9 @@ describe("self-identification", () => {
 
 describe("account names are unique inside a team (change log keys)", () => {
   it("the same brand in two marketplaces gets its marketplace added", () => {
-    const accts = [{ id: "1", name: "Habit Nest" }];
-    expect(uniqueAccountName(accts, "2", "Habit Nest", "GB")).toBe("Habit Nest (GB)");
-    expect(uniqueAccountName([...accts, { id: "2", name: "Habit Nest (GB)" }], "3", "habit nest", "GB")).toBe("habit nest (GB) 2");
-    expect(uniqueAccountName(accts, "1", "Habit Nest", "US")).toBe("Habit Nest"); // reconnect keeps its own name
+    const accts = [{ id: "1", name: "Acme Home" }];
+    expect(uniqueAccountName(accts, "2", "Acme Home", "GB")).toBe("Acme Home (GB)");
+    expect(uniqueAccountName([...accts, { id: "2", name: "Acme Home (GB)" }], "3", "acme home", "GB")).toBe("acme home (GB) 2");
+    expect(uniqueAccountName(accts, "1", "Acme Home", "US")).toBe("Acme Home"); // reconnect keeps its own name
   });
 });

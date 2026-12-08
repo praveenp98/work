@@ -5,7 +5,7 @@ Also cut from the same footage: a 30-second version (X, Instagram, ads) and a 12
 
 ## What top-1% product demos do (and this one copies)
 1. **The product in the first 3 seconds.** No logo intro and no "Hi, I'm…". Open on the payoff.
-2. **One real account, real numbers.** Use your own brand (Habit Nest) if its jobs are in. Use the demo account only if they aren't, and label it "Example account" on screen.
+2. **One real account, real numbers.** Use your own brand (Acme Home) if its jobs are in. Use the demo account only if they aren't, and label it "Example account" on screen.
 3. **One voice and one story:** a morning with Rocco, start to finish.
 4. **Answer objections before they form,** in this order: does it work → is it hard → is it safe → what does it cost → what if I don't like it.
 5. **Show, then say.** Every claim in the voiceover is on screen at that moment.
@@ -51,7 +51,7 @@ Scene 1 (7s) → scene 4 (approve → Done in Amazon, 10s) → scene 6 (YES G1, 
    - Smile while reading: it's audible.
 4. **Face clip:** phone at eye level, window light in front of you, 3 takes.
 5. **Data:**
-   - Use Habit Nest if it has jobs (blur ASINs or anything private you don't want shown, or tell me and I'll blur it).
+   - Use Acme Home if it has jobs (blur ASINs or anything private you don't want shown, or tell me and I'll blur it).
    - If not, record on rocco.works/demo and I'll add the "Example account" label.
 6. **Send me:** attach the files in this chat, one per scene, named `s1-phone.mov`, `s3-laptop.mov`, `vo-s1-take2.m4a` and so on. If a file is too big, push it to the repo under `media/raw/` (each under 100 MB; export at 1080p).
 

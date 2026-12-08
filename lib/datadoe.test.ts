@@ -9,7 +9,7 @@ import { createWorkspace } from "./workspace";
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 
 const ACCOUNT = {
-  id: "d7896284-b29d-42b0-ad5f-f5d31132cb31", name: "Habit Nest US", accountType: "SELLER", marketplaceCountryCode: "US", rowCount: 0,
+  id: "d7896284-b29d-42b0-ad5f-f5d31132cb31", name: "Acme Home US", accountType: "SELLER", marketplaceCountryCode: "US", rowCount: 0,
   sellerCentralConnection: { id: "sc", name: "SC", initialLoadComplete: false, initialLoadStage: "FIRST_STAGE", needsReauthorization: false },
   amazonAdsConnection: { id: "ads", name: "Ads", initialLoadComplete: false, initialLoadStage: "FIRST_STAGE", needsReauthorization: false },
 };
@@ -47,7 +47,7 @@ describe("Connect Amazon through DataDoe", () => {
     const back = await callback(new Request(`https://rocco.works/api/datadoe/callback?ref=${ws.id}&success=true&error=&sellerOrVendorId=${ACCOUNT.id}&sellerOrVendorName=Habit+Nest+US&sellerOrVendorMarketplaceCountryCode=US&invitationId=inv-1&invitationType=CONNECT`));
     expect(back.headers.get("location")).toBe("https://rocco.works/me?amazon=connected");
     const w = (await store.getWorkspaceById(ws.id))!;
-    expect(w.amazon?.accounts).toMatchObject([{ id: ACCOUNT.id, name: "Habit Nest US", country: "US", ads: true }]);
+    expect(w.amazon?.accounts).toMatchObject([{ id: ACCOUNT.id, name: "Acme Home US", country: "US", ads: true }]);
     expect(w.amazon?.invite).toBeUndefined();
   });
 
@@ -93,7 +93,7 @@ describe("Connect Amazon through DataDoe", () => {
     doe();
     const store = new MemoryStore(); setStoreForTests(store);
     const owner = await createWorkspace(store);
-    owner.ws.amazon = { accounts: [{ id: ACCOUNT.id, name: "Habit Nest US", country: "US", connectedAt: new Date().toISOString(), ads: true }] };
+    owner.ws.amazon = { accounts: [{ id: ACCOUNT.id, name: "Acme Home US", country: "US", connectedAt: new Date().toISOString(), ads: true }] };
     await store.saveWorkspace(owner.ws);
     const { ws, token } = await createWorkspace(store);
     await grantTrial(store, ws.id);

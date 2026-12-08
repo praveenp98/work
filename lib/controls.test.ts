@@ -97,6 +97,7 @@ describe("reasons, undo and measurement", () => {
     expect(verdictOf({ status: "reverted" })).toBe("reversed");
     expect(verdictOf({ status: "no_effect" })).toBe("inconclusive");
     expect(verdictOf({ status: "applied" })).toBe("measuring");
+    expect(verdictOf({ status: "not_enough_data" })).toBe("measuring"); // waiting, not a result (matches the log filters)
   });
 });
 

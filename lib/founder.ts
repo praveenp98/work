@@ -42,13 +42,13 @@ export interface CaseStudy {
 
 export const CASE: CaseStudy = {
   published: false,
-  account: "",
-  permission: "",
+  account: "an Amazon brand Veen manages as a day job",
+  permission: "Anonymous: the brand is never named (Praveen, Dec 8)",
   period: "",
   headline: "",
   stats: [],
   screenshots: [],
-  waiting_for: "Real numbers from Rocco's change log on Veen's account, 2-3 change log screenshots in public/case/, and the brand owner's OK to show them",
+  waiting_for: "3-4 real numbers from Rocco's change log on Veen's account (prompt in docs/CASE-STUDY.md) and 2-3 change log screenshots in public/case/ with no brand, ASIN or product names",
 };
 
 /** What must be true before the case study shows. Empty = publish. */

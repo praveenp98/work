@@ -7,7 +7,7 @@ import { exportCsv, findSource, type Pull } from "./datadoe-sync";
  * the keywords, which other products share). Found in Ads (raw): every ENABLED SP ad whose products include this
  * exact SKU. Other SKUs of the same ASIN (an FBM offer that can still ship) are left running. Each batch is dry-run
  * first (free). The paused ad IDs are kept on the proposal so Undo turns the same ads back on (lib/undo.ts).
- * Request shape checked with a DataDoe dry run on Habit Nest (Nov 25): { ads: [{ adId, adProduct, state: "PAUSED" }] }.
+ * Request shape checked with a DataDoe dry run on Acme Home (Nov 25): { ads: [{ adId, adProduct, state: "PAUSED" }] }.
  */
 const ADS: Pull = {
   kind: "sp_campaign", table: "amazon_ads_ads_raw", query: "ads raw", days: 1, shape: "daily",

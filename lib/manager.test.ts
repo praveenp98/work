@@ -120,7 +120,7 @@ describe("manager pass, skips and Ask Rocco end to end", () => {
 describe("basisKey (Dec 6)", () => {
   it("the same code on a different keyword is a different fix", async () => {
     const { basisKey } = await import("./manager");
-    expect(basisKey({ code: "B13", target: "habit nest" })).not.toBe(basisKey({ code: "B13", target: "the dumbbell home workout" }));
+    expect(basisKey({ code: "B13", target: "acme home" })).not.toBe(basisKey({ code: "B13", target: "the dumbbell home workout" }));
     expect(basisKey({ code: "B1", target: "a, b" })).toBe("B1:a  b"); // commas never break the joined basis
   });
 });
