@@ -199,3 +199,5 @@ Praveen: "Skip trial direct pay $99 and mention… prices go up $10 every hire" 
 | 2026-12-08 | Rocco is judged on ACoS and TACoS against the owner's targets, not estimated $/mo; jobs sit in fixed sections with per-section approve | Praveen: "ranked by money doesn't make sense"; "jobs are still fragmented" | Dollar-ranked single list |
 | 2026-12-08 | Coupons and Brand Tailored Promotions are step-by-step jobs, not buttons | DataDoe has no coupon/promotion action; no fake one-tap | Leave them out |
 | 2026-12-08 | Show every row's outcome after a live write (bulk-sheet view) | 11 sent, 9 live, all showed as made | Trust the action's top-level status |
+| 2026-12-08 | "Put on my A+ page" replaces the product's live A+ (tap after seeing the images = approval); previous A+ kept for Undo | Praveen: they've seen the images and chose to apply | Only fill products with no A+ |
+| 2026-12-08 | A+ images have no baked-in text; words go in A+ text fields, laid out as Standard modules | A+ made like listing posters didn't look like A+ | Text drawn on images |

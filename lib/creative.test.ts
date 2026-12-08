@@ -16,14 +16,23 @@ describe("image studio", () => {
 
   it("cleans the model's plan: listing images are square slots 2–8, bad words stripped", () => {
     const c = cleanConcepts([
-      { slot: "1", title: "Hero", why: "Shows it in use", prompt: "The notebook on a desk, best seller ribbon, morning light, clean scandinavian room", negative: "blur", aspect: "16:9" },
-      { slot: "x", title: "Too short", why: "", prompt: "tiny", negative: "", aspect: "1:1" },
+      { slot: "1", title: "Hero", why: "Shows it in use", prompt: "The notebook on a desk, best seller ribbon, morning light, clean scandinavian room", negative: "blur", aspect: "16:9", headline: "", body: "", section: "" },
+      { slot: "x", title: "Too short", why: "", prompt: "tiny", negative: "", aspect: "1:1", headline: "", body: "", section: "" },
     ], "listing");
     expect(c).toHaveLength(1);
     expect(c[0].slot).toBe("2");
     expect(c[0].aspect).toBe("1:1");
     expect(c[0].prompt).not.toMatch(/best seller/i);
     expect(c[0].negative).toMatch(/altered product/);
+  });
+
+  it("A+ plans are one page: banner 16:9 + three 1:1 features + story, no text in the image, words in A+ fields", () => {
+    const mk = (slot: string, aspect = "3:2") => ({ slot, title: slot, why: "w", prompt: "The journal on a gym bench, chalk dust, soft side light, dark background", negative: "blur", aspect, headline: `${slot} headline`, body: `${slot} body`, section: slot === "feature1" ? "Built for real lifters" : "" });
+    const c = cleanConcepts([mk("story"), mk("feature2"), mk("banner", "21:9"), mk("feature1"), mk("feature3"), mk("feature3")], "aplus");
+    expect(c.map((x) => `${x.slot}:${x.aspect}`)).toEqual(["banner:16:9", "feature1:1:1", "feature2:1:1", "feature3:1:1", "story:1:1"]);
+    expect(c[0].prompt).toMatch(/No text/);
+    expect(c[0].negative).toMatch(/any text/);
+    expect(c[1]).toMatchObject({ headline: "feature1 headline", section: "Built for real lifters" });
   });
 
   it("puts an image into Amazon's other_product_image_locator slot", () => {

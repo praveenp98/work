@@ -5,6 +5,9 @@ import { refusal } from "@/lib/plan-gate";
 import { hasAccess } from "@/lib/access";
 import { imageEngine, imageSlotBody, newCreative, planCreatives, promptProblems, renderWithGemini, type Concept, type CreativeKind } from "@/lib/creative";
 import { storeImage } from "@/lib/image-store";
+import { aplusImageDocument, aplusPartProblems, cropFor, currentAplusKey, imageDims, importAplusImage, publishAplusDocument, restoreAplus, sizeOf, type AplusPart } from "@/lib/aplus-images";
+import { canAplus } from "@/lib/aplus";
+import { asUndo } from "@/lib/amazon/approve";
 import { canMakeover, makeoverState, MAKEOVER, useMakeover } from "@/lib/makeover";
 import { makeoverUrl } from "@/lib/payments";
 import { SITE } from "@/lib/site";
@@ -29,11 +32,14 @@ import type { TermLite } from "@/lib/rules/terms";
  *  { op: "status", id }                                     poll a render
  *  { op: "use", id, url, slot }                             put the image into listing slot 2–8 (Amazon checks it first)
  *  { op: "list", sku? }                                     recent images
+ *  { op: "aplus_publish", sku, parts[] }                   the A+ images become this product's A+ page (replaces the live one;
+ *                                                           lib/aplus-images.ts): import → validate → add → publish
+ *  { op: "aplus_undo", sku }                                link the ASIN back to the A+ it had before and publish it
  * Multipart POST with `file` (+ t, account) uploads a reference photo → { url }.
  */
 export const maxDuration = 300;
 
-type Body = { t?: string; account?: string; op?: string; sku?: string; kind?: CreativeKind; note?: string; concept?: Concept; refs?: string[]; id?: string; url?: string; slot?: number };
+type Body = { t?: string; account?: string; op?: string; sku?: string; kind?: CreativeKind; note?: string; concept?: Concept; refs?: string[]; id?: string; url?: string; slot?: number; parts?: { id: string; slot: string; headline: string; body: string; section?: string }[] };
 
 export async function POST(req: Request) {
   const multipart = (req.headers.get("content-type") ?? "").startsWith("multipart/");
@@ -99,7 +105,7 @@ export async function POST(req: Request) {
     }
     if (!(await spend(store, ws, "images", 1))) return NextResponse.json({ ok: false, error: LIMIT_MSG.images }, { status: 429 });
     const aspect = (ASPECTS as readonly string[]).includes(String(c.aspect)) ? (c.aspect as Aspect) : "1:1";
-    const concept: Concept = { slot: String(c.slot ?? "2").slice(0, 20), title: String(c.title ?? "").slice(0, 60), why: String(c.why ?? "").slice(0, 240), prompt: String(c.prompt).slice(0, 1500), negative: String(c.negative ?? "").slice(0, 900), aspect };
+    const concept: Concept = { slot: String(c.slot ?? "2").slice(0, 20), title: String(c.title ?? "").slice(0, 60), why: String(c.why ?? "").slice(0, 240), prompt: String(c.prompt).slice(0, 1500), negative: String(c.negative ?? "").slice(0, 900), aspect, ...(kind === "aplus" ? { headline: String(c.headline ?? "").slice(0, 150), body: String(c.body ?? "").slice(0, 1000), section: String(c.section ?? "").slice(0, 100) } : {}) };
     const rec = newCreative({ account: account.id, sku, kind, by, concept });
     if (engine === "gemini") {
       const g = await renderWithGemini(ws.id, concept, refs);
@@ -113,6 +119,50 @@ export async function POST(req: Request) {
     list.push(rec); ws.amazon!.creatives = list.slice(-200); await save();
     trackServer(ws.id, "image_render", { kind, ok: rec.status !== "failed", engine });
     return NextResponse.json({ ok: rec.status !== "failed", item: rec, error: rec.error, credits: makeoverState(ws) });
+  }
+
+  if (b.op === "aplus_publish") {
+    if (!canAplus(account.country)) return NextResponse.json({ ok: false, error: "A+ pages from Rocco work in English-language stores for now. Download the images and add them in A+ Content Manager." }, { status: 400 });
+    const want = (b.parts ?? []).slice(0, 5).map((p) => ({ ...p, headline: String(p.headline ?? "").slice(0, 150), body: String(p.body ?? "").slice(0, 1000), section: p.section ? String(p.section).slice(0, 100) : undefined, rec: list.find((c) => c.id === p.id && c.account === account.id && c.sku === sku && c.kind === "aplus" && c.images.length > 0) }));
+    if (want.some((p) => !p.rec)) return NextResponse.json({ ok: false, error: "One of the images isn't here any more. Make it again." }, { status: 400 });
+    const problem = aplusPartProblems(want);
+    if (problem) return NextResponse.json({ ok: false, error: problem }, { status: 400 });
+    if (!(await spend(store, ws, "writes", 1))) return NextResponse.json({ ok: false, error: LIMIT_MSG.writes }, { status: 429 });
+    const l = (await fetchListings(account.id, [sku])).listings[0];
+    if (!l?.asin) return NextResponse.json({ ok: false, error: "Couldn't read this product's ASIN from Amazon, so nothing was changed." });
+    const asin = l.asin;
+    // Each image: its real size → centre crop to the module's shape → DataDoe A+ file.
+    const parts: AplusPart[] = [];
+    for (const p of want) {
+      const url = p.rec!.images[0];
+      const bytes = await fetch(url, { cache: "no-store" }).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
+      const dims = bytes ? imageDims(new Uint8Array(bytes)) : null;
+      const crop = dims ? cropFor(dims.w, dims.h, sizeOf(p.slot)) : null;
+      if (!crop) return NextResponse.json({ ok: false, error: `The "${p.rec!.concept.title}" image is too small for A+. Make it again.` });
+      const f = await importAplusImage(account.id, url, `rocco-${sku}-${p.slot}.png`);
+      if (!f.ok) return NextResponse.json({ ok: false, error: f.error });
+      parts.push({ slot: p.slot, headline: p.headline, body: p.body, section: p.section, fileId: f.fileId!, crop, alt: `${l.title ?? sku}: ${p.headline}` });
+    }
+    const prev = await currentAplusKey(account.id, asin);
+    const doc = aplusImageDocument(parts, account.country, `Rocco ${asin} ${new Date().toISOString().slice(0, 10)}`);
+    const res = await asPerson(store, ws, () => publishAplusDocument(account.id, asin, doc, `rocco:${ws.id}:aplus:${sku}:${want.map((p) => p.id.slice(0, 6)).join("")}`));
+    if (res.ok) {
+      const at = new Date().toISOString();
+      for (const p of want) Object.assign(p.rec!, { status: "used", usedUrl: p.rec!.images[0], usedAt: at, aplusKey: res.contentKey, aplusPrev: prev, aplusAsin: asin, aplusUndone: false });
+      await save();
+    }
+    trackServer(ws.id, "aplus_images_published", { ok: res.ok, replaced: !!prev });
+    return NextResponse.json({ ok: res.ok, error: res.error, replaced: !!prev, items: want.map((p) => p.rec) });
+  }
+
+  if (b.op === "aplus_undo") {
+    const recs = list.filter((c) => c.account === account.id && c.sku === sku && c.kind === "aplus" && c.aplusKey && !c.aplusUndone).sort((x, y) => (y.usedAt ?? "").localeCompare(x.usedAt ?? ""));
+    const last = recs[0];
+    if (!last) return NextResponse.json({ ok: false, error: "There's no A+ page from Rocco to undo on this product." }, { status: 400 });
+    if (!last.aplusPrev) return NextResponse.json({ ok: false, error: "This product had no A+ before, so there's nothing to go back to. Remove it in A+ Content Manager if you want it gone." });
+    const r = await asUndo(store, ws, () => restoreAplus(account.id, last.aplusAsin!, last.aplusPrev!, `rocco:${ws.id}:aplus-undo:${last.aplusKey}`));
+    if (r.ok) { for (const c of recs.filter((x) => x.aplusKey === last.aplusKey)) c.aplusUndone = true; await save(); }
+    return NextResponse.json({ ok: r.ok, error: r.error });
   }
 
   const rec = list.find((c) => c.id === b.id && c.account === account.id);

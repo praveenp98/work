@@ -19,14 +19,18 @@ import type { TermLite } from "./rules/terms";
  * added in A+ Content Manager. Pure helpers tested in lib/creative.test.ts.
  */
 export type CreativeKind = "listing" | "aplus";
-export interface Concept { slot: string; title: string; why: string; prompt: string; negative: string; aspect: Aspect }
+/** The five images of one A+ page, in page order (lib/aplus-images.ts maps them to Standard modules). */
+export const APLUS_SLOTS = ["banner", "feature1", "feature2", "feature3", "story"] as const;
+export interface Concept { slot: string; title: string; why: string; prompt: string; negative: string; aspect: Aspect; /** A+ only: the words that sit in Amazon's A+ text fields with this image. */ headline?: string; body?: string; section?: string }
 export interface Creative {
   id: string; at: string; by: string; account: string; sku: string; asin?: string; kind: CreativeKind;
   concept: Concept; requestId?: string; status: "rendering" | "ready" | "failed" | "used";
   images: string[]; error?: string; usedSlot?: number; usedUrl?: string; usedAt?: string; expiresAt?: string;
+  /** A+ page this image went into (contentReferenceKey), the A+ that was live before (for Undo), and the ASIN. */
+  aplusKey?: string; aplusPrev?: string | null; aplusAsin?: string; aplusUndone?: boolean;
 }
 
-const ConceptSchema = z.object({ slot: z.string(), title: z.string(), why: z.string(), prompt: z.string(), negative: z.string(), aspect: z.string() });
+const ConceptSchema = z.object({ slot: z.string(), title: z.string(), why: z.string(), prompt: z.string(), negative: z.string(), aspect: z.string(), headline: z.string(), body: z.string(), section: z.string() });
 const Plan = z.object({ concepts: z.array(ConceptSchema) });
 
 /** Things no image prompt may ask for (Amazon image policy). Checked on every prompt, including seller edits. */
@@ -43,12 +47,19 @@ export function promptProblems(p: string): string | null {
 export function cleanConcepts(raw: z.infer<typeof Plan>["concepts"], kind: CreativeKind): Concept[] {
   const out: Concept[] = [];
   for (const c of raw) {
-    const aspect = (ASPECTS as readonly string[]).includes(c.aspect) ? (c.aspect as Aspect) : kind === "listing" ? "1:1" : "16:9";
     const prompt = c.prompt.replace(BANNED_IMAGE, "").replace(/\s+/g, " ").trim().slice(0, 1500);
     if (prompt.length < 20) continue;
-    const slot = kind === "listing" ? String(Math.min(8, Math.max(2, parseInt(c.slot, 10) || out.length + 2))) : c.slot.slice(0, 20);
-    out.push({ slot, title: c.title.slice(0, 60), why: c.why.slice(0, 240), prompt, negative: `${c.negative.slice(0, 600)}, altered product, extra logos, misspelled text, watermark, badges, distorted label`.slice(0, 900), aspect: kind === "listing" ? "1:1" : aspect });
+    if (kind === "listing") {
+      const slot = String(Math.min(8, Math.max(2, parseInt(c.slot, 10) || out.length + 2)));
+      out.push({ slot, title: c.title.slice(0, 60), why: c.why.slice(0, 240), prompt, negative: `${c.negative.slice(0, 600)}, altered product, extra logos, misspelled text, watermark, badges, distorted label`.slice(0, 900), aspect: "1:1" });
+      continue;
+    }
+    // A+: the five slots of one A+ page; images carry no text (the words go in A+ text fields).
+    const slot = APLUS_SLOTS.find((x) => x === c.slot.trim().toLowerCase()) ?? APLUS_SLOTS.find((x) => !out.some((o) => o.slot === x));
+    if (!slot || out.some((o) => o.slot === slot)) continue;
+    out.push({ slot, title: c.title.slice(0, 60), why: c.why.slice(0, 240), prompt: `${prompt} No text, words, letters or numbers anywhere in the image.`.slice(0, 1500), negative: `${c.negative.slice(0, 600)}, any text, words, letters, numbers, captions, labels, altered product, extra logos, watermark, badges`.slice(0, 900), aspect: slot === "banner" ? "16:9" : "1:1", headline: c.headline.trim().slice(0, 80) || c.title.slice(0, 60), body: c.body.trim().slice(0, 250), ...(slot === "feature1" ? { section: c.section.trim().slice(0, 60) } : {}) });
   }
+  if (kind === "aplus") return APLUS_SLOTS.map((x) => out.find((o) => o.slot === x)).filter((o): o is Concept => !!o);
   return out.slice(0, 6);
 }
 

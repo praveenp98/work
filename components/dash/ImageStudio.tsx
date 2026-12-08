@@ -26,6 +26,8 @@ export function ImageStudio({ token, account, products }: { token: string; accou
 
   useEffect(() => { post({ op: "credits" }).then((r) => r.ok && setCredits(r)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { post({ op: "list", sku }).then((r) => r.ok && setItems(r.items ?? [])); setConcepts([]); setPhotos([]); setRefs([]); }, [sku]); // eslint-disable-line react-hooks/exhaustive-deps
+  // A plan belongs to its kind: switching Listing ↔ A+ clears it so nothing is made from the wrong plan.
+  useEffect(() => { setConcepts([]); setAplus({ step: "idle" }); }, [kind]);
 
   // Poll renders that are still going.
   const itemsRef = useRef(items); itemsRef.current = items;
@@ -85,6 +87,21 @@ export function ImageStudio({ token, account, products }: { token: string; accou
     }
     setPlacing(ok ? `✓ ${ok} image${ok === 1 ? "" : "s"} sent to Amazon. They show on the listing once Amazon processes them (usually within an hour).` : "");
   }
+  // "Put on my A+ page" (Praveen, Dec 8): the tap after seeing the images is the approval; it replaces the live A+.
+  const [aplus, setAplus] = useState<{ step: "idle" | "confirm" | "busy" | "done" | "undone"; msg?: string }>({ step: "idle" });
+  async function publishAplus() {
+    setAplus({ step: "busy" }); setErr("");
+    const parts = concepts.map((c) => ({ c, it: latest(c) })).filter((x) => x.it && x.it.status !== "failed").map(({ c, it }) => ({ id: it!.id, slot: c.slot, headline: c.headline ?? c.title, body: c.body ?? "", section: c.section }));
+    const r = await post({ op: "aplus_publish", sku, parts });
+    if (r.items) setItems((xs) => xs.map((x) => r.items.find((n: Creative) => n?.id === x.id) ?? x));
+    setAplus(r.ok ? { step: "done", msg: `✓ Sent to Amazon as this product's A+ page. Amazon reviews it, usually within 7 days; ${r.replaced ? "your current A+ stays live until it's approved, then this replaces it." : "it goes live once approved."}` } : { step: "idle" });
+    if (!r.ok) setErr(r.error ?? "Amazon didn't take the A+ page. Nothing was changed.");
+  }
+  async function undoAplus() {
+    setAplus({ step: "busy" });
+    const r = await post({ op: "aplus_undo", sku });
+    setAplus(r.ok ? { step: "undone", msg: "↩ Your previous A+ page is linked back and sent to Amazon again." } : { step: "done", msg: r.error ?? "Undo didn't go through. Try again." });
+  }
   const keyOf = (c: Concept) => `${c.slot}|${c.title}`;
   // The newest image made from a concept (items are newest first).
   const latest = (c: Concept) => items.find((it) => it.concept.slot === c.slot && it.concept.title === c.title);
@@ -94,6 +111,8 @@ export function ImageStudio({ token, account, products }: { token: string; accou
   const earlier = items.filter((it) => !inPlan.has(it.id));
   const readyListing = concepts.filter((c) => { const it = latest(c); return it && kind === "listing" && it.status === "ready"; }).length;
   const left = concepts.filter((c) => { const it = latest(c); return !it || it.status === "failed"; }).length;
+  const isReady = (slot: string) => { const c = concepts.find((x) => x.slot === slot); const it = c && latest(c); return !!it && it.status !== "failed" && it.images.length > 0; };
+  const aplusReady = kind === "aplus" && isReady("banner") && ["feature1", "feature2", "feature3"].every(isReady);
   return (
     <div className="is">
       <section className="is-pick">
@@ -131,9 +150,13 @@ export function ImageStudio({ token, account, products }: { token: string; accou
           <div><b>{concepts.length} images planned</b><small>{left ? `${left} to make · about a minute each, 3 at a time` : "All made. Edit a brief and remake any one."}</small></div>
           <div className="is-bar-act">
             {left > 0 && <button className="btn" disabled={allBusy || !refs.length} onClick={renderAll}>{allBusy ? `Making ${making.length || ""}…` : left === concepts.length ? `Make all ${left}` : `Make the other ${left}`}</button>}
+            {aplusReady && aplus.step === "idle" && <button className="btn ghost" onClick={() => setAplus({ step: "confirm" })}>Put on my A+ page</button>}
             {readyListing > 0 && <button className="btn ghost" disabled={!!placing && !placing.startsWith("✓")} onClick={placeAll}>Put {readyListing === 1 ? "it" : `all ${readyListing}`} on my listing</button>}
           </div>
           {placing && <p className={placing.startsWith("✓") ? "ok" : "fine"}>{placing}</p>}
+          {aplus.step === "confirm" && <div className="is-confirm"><p>This replaces the A+ page on this product with the one below. Amazon checks it first and reviews it (usually within 7 days). Undo puts your current A+ back.</p><button className="btn" onClick={publishAplus}>Yes, put it on my A+ page</button><button className="linkbtn" onClick={() => setAplus({ step: "idle" })}>Not yet</button></div>}
+          {aplus.step === "busy" && <LoadingText className="is-plan-wait" steps={["Sending each image to Amazon's A+ library…", "Cropping each one to its A+ section…", "Amazon is checking the page…", "Creating the A+ page on this product…", "Submitting it for Amazon's review…"]} every={8000} />}
+          {(aplus.step === "done" || aplus.step === "undone") && <p className={aplus.msg?.startsWith("✓") || aplus.msg?.startsWith("↩") ? "ok" : "err"}>{aplus.msg} {aplus.step === "done" && aplus.msg?.startsWith("✓") && <button className="linkbtn" onClick={undoAplus}>Undo</button>}</p>}
         </div>
       )}
 
@@ -142,6 +165,8 @@ export function ImageStudio({ token, account, products }: { token: string; accou
           {concepts.map((c, i) => <ConceptCard key={`${c.slot}-${i}`} c={c} kind={kind} item={latest(c)} making={making.includes(keyOf(c))} canRender={refs.length > 0} token={token} account={account} onChange={(nc) => setConcepts((cs) => cs.map((x, k) => (k === i ? nc : x)))} onRender={() => render(c)} onUpdate={(n) => setItems((xs) => xs.map((x) => (x.id === n.id ? n : x)))} />)}
         </ol>
       )}
+
+      {kind === "aplus" && concepts.length > 0 && <AplusPreview concepts={concepts} latest={latest} />}
 
       {earlier.length > 0 && (
         <section className="is-made">
@@ -159,11 +184,18 @@ function ConceptCard({ c, kind, item, making, canRender, token, account, onChang
   const has = item && item.status !== "failed" && item.images.length > 0;
   return (
     <li className={`is-c${has ? " has-img" : ""}`}>
-      <div className="is-c-h"><span className="is-slot">{kind === "listing" ? `Image ${c.slot}` : c.slot}</span><b>{c.title}</b><small>{c.aspect}</small></div>
+      <div className="is-c-h"><span className="is-slot">{kind === "listing" ? `Image ${c.slot}` : APLUS_LABEL[c.slot] ?? c.slot}</span><b>{c.title}</b><small>{c.aspect}</small></div>
       {making ? <div className="is-wait" style={{ aspectRatio: c.aspect.replace(":", " / ") }}>Making it… about a minute</div>
         : has ? <Made it={item!} token={token} account={account} onUpdate={onUpdate} />
         : <p>{c.why}</p>}
       {item?.status === "failed" && !making && <p className="err">{item.error ?? "It didn't work. Try again or edit the brief."}</p>}
+      {kind === "aplus" && (
+        <div className="is-copy">
+          {c.slot === "feature1" && <label>Section headline<input value={c.section ?? ""} maxLength={100} onChange={(e) => onChange({ ...c, section: e.target.value })} /></label>}
+          <label>Headline<input value={c.headline ?? ""} maxLength={150} onChange={(e) => onChange({ ...c, headline: e.target.value })} /></label>
+          <label>Text<textarea rows={2} value={c.body ?? ""} maxLength={1000} onChange={(e) => onChange({ ...c, body: e.target.value })} /></label>
+        </div>
+      )}
       {open ? <textarea rows={5} value={c.prompt} onChange={(e) => onChange({ ...c, prompt: e.target.value })} /> : <button className="linkbtn" onClick={() => setOpen(true)}>{has ? "Edit the brief" : "See or edit the brief"}</button>}
       {!making && (!has || open) && <button className={`btn small${has ? " ghost" : ""}`} disabled={!canRender} onClick={onRender}>{has ? "Make it again" : "Make this image"}</button>}
     </li>
@@ -203,5 +235,25 @@ function Made({ it, token, account, onUpdate }: { it: Creative; token: string; a
       {it.kind === "aplus" && it.status === "ready" && <p className="fine">Add it in Seller Central → Advertising → A+ Content Manager.</p>}
       {msg && <p className={msg.startsWith("✓") ? "ok" : "err"}>{msg}</p>}
     </div>
+  );
+}
+
+const APLUS_LABEL: Record<string, string> = { banner: "Banner", feature1: "Feature 1", feature2: "Feature 2", feature3: "Feature 3", story: "Side image" };
+
+/** The A+ page as shoppers will see it: banner with its words, three features side by side, side image with text. */
+function AplusPreview({ concepts, latest }: { concepts: Concept[]; latest: (c: Concept) => Creative | undefined }) {
+  const by = (slot: string) => concepts.find((c) => c.slot === slot);
+  const pic = (c?: Concept) => { const it = c && latest(c); return it && it.status !== "failed" ? it.images[0] : undefined; };
+  const Img = ({ c, ratio }: { c?: Concept; ratio: string }) => { const u = pic(c); return u ? <img src={u} alt="" style={{ aspectRatio: ratio }} /> : <div className="ap-ph" style={{ aspectRatio: ratio }}>Not made yet</div>; };
+  const hero = by("banner"), story = by("story"), feats = ["feature1", "feature2", "feature3"].map(by);
+  return (
+    <section className="ap">
+      <h3>Your A+ page <small>as shoppers see it, under the listing</small></h3>
+      <div className="ap-page">
+        {hero && <div className="ap-hero"><Img c={hero} ratio="970 / 600" /><h4>{hero.headline}</h4>{hero.body && <p>{hero.body}</p>}</div>}
+        {feats.every(Boolean) && <div className="ap-three"><h4>{feats[0]!.section || feats[0]!.headline}</h4><div>{feats.map((f) => <div key={f!.slot}><Img c={f} ratio="1 / 1" /><b>{f!.headline}</b><p>{f!.body}</p></div>)}</div></div>}
+        {story && <div className="ap-side"><Img c={story} ratio="1 / 1" /><div><b>{story.headline}</b><p>{story.body}</p></div></div>}
+      </div>
+    </section>
   );
 }
