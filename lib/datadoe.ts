@@ -176,3 +176,29 @@ export function createReconnect(ref: string, accountId: string): Promise<Invitat
     body: JSON.stringify({ redirectUrl: `${SITE.url}/api/datadoe/callback?ref=${encodeURIComponent(ref)}` }),
   });
 }
+
+/**
+ * Disconnect an account at DataDoe (DELETE /util/sellers-and-vendors/{id}, empty body on success; DataDoe, Dec 8).
+ * Their fetches for it stop; rows and files are purged after 30 days unless another DataDoe user shares the connection.
+ * Amazon's own app authorization stays: the seller removes DataDoe in Seller Central / Vendor Central / Amazon Ads.
+ * Not routed through the stop gateway on purpose: deleting is how a stop becomes final, so a stop never blocks it.
+ * `stillUsed` = another Rocco team still holds this id (we share one DataDoe key), in which case nothing is deleted.
+ */
+export async function deleteDoeAccount(id: string, stillUsed: boolean): Promise<"deleted" | "kept" | "failed"> {
+  if (stillUsed) return "kept";
+  try {
+    const res = await fetch(`${BASE}/util/sellers-and-vendors/${encodeURIComponent(id)}`, { method: "DELETE", headers: doeHeaders(false), cache: "no-store" });
+    if (res.ok || res.status === 404) return "deleted";
+    console.warn(`[datadoe] delete ${id} → ${res.status}: ${(await res.text().catch(() => "")).slice(0, 200)}`);
+    return "failed";
+  } catch (e) {
+    console.warn(`[datadoe] delete ${id} failed: ${String(e).slice(0, 200)}`);
+    return "failed";
+  }
+}
+
+/** True when a Rocco team other than `exceptWs` still has this Amazon account connected. */
+export async function doeAccountShared(store: { listAmazonWorkspaces(): Promise<{ id: string; amazon?: { accounts?: { id: string }[] } }[]> }, id: string, exceptWs: string): Promise<boolean> {
+  const all = await store.listAmazonWorkspaces();
+  return all.some((w) => w.id !== exceptWs && (w.amazon?.accounts ?? []).some((a) => a.id === id));
+}

@@ -4,6 +4,12 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 8, 2026 (later): DataDoe's answers → honest trust claims, real disconnect
+- DataDoe answered the six questions. What changed: our self-ID headers never reach Amazon (Amazon sees DataDoe's app); no pause API (urgent stop = email contact@datadoe.com, no time promise); DELETE /util/sellers-and-vendors/{id} disconnects (rows/files purged after 30 days, audit logs 12 months, AMC first, Amazon authorization stays); no training confirmed in writing (ToS, Privacy, DPA, Dec 3); vendor chargebacks have no reason code or dispute status.
+- Fixed live copy: home Trust card, /agent, docs/data-policy.md (/data-policy), suspension answer; rewrote the compliance draft (still waiting on a lawyer + Praveen's call). Data-policy draft now waits only on Rocco's own DPA.
+- Disconnect and "delete my Rocco" now call DataDoe's DELETE (`deleteDoeAccount`, guarded by `doeAccountShared`); ROUTINE/LIGHTS-ON hand-delete step now only for logged failures. 636 tests pass.
+- Can't be met through DataDoe today (told Praveen): Amazon-visible self-identification as Rocco, and a one-minute stop of DataDoe's own fetching.
+
 ## Dec 8, 2026 (evening): pro tactics 1–6 + dashboard redesign
 - **Pro tactics built** (docs/PRO-TACTICS.md "Built Dec 8"): auto targeting groups, organic cannibalization, SQP keyword choice, brand defense campaign, Sponsored Brands bids + SB/SD findings, best child ASIN swap. New jobs in Today's work; weekly run per account (~10 DataDoe tokens/week). Formats dry-run checked on Habit Nest; nothing live.
 - **Blocker for Praveen:** SQP is disabled for the DataDoe org, so tactics 1 and 2 don't run yet. Switch on Search Query Performance (and per-ASIN SQP) in DataDoe Settings → Data tables.

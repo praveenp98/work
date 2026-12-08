@@ -3,10 +3,10 @@ slug: rocco-data-policy
 question: "Is my Amazon data used to help competitors?"
 buyer: all
 topic: "Trust"
-updated: 2026-12-07
+updated: 2026-12-08
 author: Veen
 must_be_true: "Written data policy; DPA available; matches Agent Policy"
-waiting_for: "A data processing agreement (DPA) to offer"
+waiting_for: "Rocco's own data processing agreement (DPA) to offer (DataDoe's written no-training terms, ToS + Privacy Policy + DPA effective Dec 3 2026, are confirmed; Rocco needs its own DPA covering Rocco, Anthropic and Google)"
 published: false
 source: docs/OBJECTIONS.md
 ---

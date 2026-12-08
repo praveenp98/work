@@ -1,10 +1,10 @@
 /**
- * Self-identification (Amazon Agent Policy, BSA Section 19, in force 4 March 2026): every request Rocco makes toward
- * Amazon (all of them go through DataDoe) says it comes from an automated system.
+ * Self-identification (Amazon Agent Policy, BSA Section 19, in force 4 March 2026). Every DataDoe call carries these
+ * headers (lib/agent-policy.test.ts checks each call path).
  *
- * Status: pending DataDoe's confirmation of how this reaches Amazon (docs/DATADOE-AGENT-POLICY-EMAIL.md). Until they
- * answer, every DataDoe call carries these headers. If DataDoe names another header or an Action field, change it here
- * only: every DataDoe call reads `agentHeaders()`, and lib/agent-policy.test.ts checks each call path sends it.
+ * DataDoe answered (Dec 8): these headers are NOT forwarded to Amazon. DataDoe calls Amazon with its own SP/Ads
+ * application and its own user-agent (DataDoe/Connector, /Actions-API, /Actions-MCP …), so Amazon sees DataDoe's app,
+ * never "Rocco". Don't claim on the site that Rocco's identification reaches Amazon (docs/DECISIONS.md, Dec 8).
  */
 export const AGENT = {
   name: "Rocco",

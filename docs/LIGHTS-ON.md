@@ -70,7 +70,7 @@ What's left before Rocco can take real money and run real accounts. In order. Ch
 17. Log every marketing cost in docs/PROGRESS.md (hackathon rule).
 
 ## Weekly (5 minutes)
-- Vercel → Logs → search `account removed by team` → delete those accounts in DataDoe → Accounts (DataDoe has no API for it; they keep costing rows until removed).
+- Vercel → Logs → search `DataDoe delete failed` → delete those accounts in DataDoe → Accounts (Rocco disconnects the rest automatically since Dec 8).
 
 ## Decisions waiting on you
 - ✅ Accounts per plan: 3 included, +$49/mo each (built Nov 22).
