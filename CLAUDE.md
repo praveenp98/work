@@ -87,6 +87,7 @@ Chosen product: **Amazon Brain** — a hosted MCP server + mascot that runs an A
 | `lib/trends.ts` | Analytics trends from daily numbers (buckets per range). |
 | `content/answers/*.md` / `lib/answers-md.ts` | Answer pages (/answers): Markdown with front matter; live only when every "Must be true" check passes (`mustBeTrue`). Hub grouped by buyer type. |
 | `lib/home-personas.ts` / `components/home/ForYou.tsx` | Home page "Who's reading?" tabs (brand, agency, reseller, vendor) + "Still not sure?" wall. Claims must be true today; links must be live (test). |
+| `lib/founder.ts` / `components/home/Veen.tsx` / `docs/CASE-STUDY.md` | Veen founder section + photo slot (public/veen.jpg) and the gated case study from Veen's own account (needs numbers, screenshots in public/case/, owner's permission). |
 | `docs/OBJECTIONS.md` | Every objection by buyer type + the answer pages that answer them, each with its "Must be true" (Praveen, Dec 7). Pages live in content/answers (`must_be_true`, `waiting_for`). |
 | `docs/build-plan.md` | Dec 7 build plan (Agent Policy gateway, controls, modes, agency, brand/reseller/vendor, trust, billing, answers); section 12 = what wasn't built and why. |
 | `docs/PROGRESS.md` | Running history log. **Append an entry at the end of every session.** |

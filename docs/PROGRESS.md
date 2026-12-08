@@ -4,6 +4,12 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 8, 2026 (later): founder + case study slot on the home page
+- Founder section and hero byline with Veen's round photo slot. x.com and instagram.com are blocked from this session, so the photo couldn't be fetched: Praveen to add public/veen.jpg (square, 400px+).
+- Case study from the Habit Nest account: built, hidden until numbers + screenshots + owner's permission (docs/CASE-STUDY.md lists the 11 stats that work and the best 4 for the page).
+- Not built: cal.com strategy-call link in the FAQ. Hard rule 2 bans call-booking flows; adding it could disqualify the entry. Revisit after Dec 16.
+- Dashboard redesign per buyer type is happening in another chat; nothing touched here.
+
 ## Dec 8, 2026: speed, real analytics, change log filters, fairer result checks
 - **Images page fixed:** it still checked only the old Higgsfield key, so it said "switching on soon" with Gemini on. Now uses `imageEngine()`.
 - **Slow tabs:** server functions ran in Washington (iad1) while Supabase is in Tokyo, so every DB round trip crossed the Pacific. `vercel.json` now pins functions to `hnd1` (Tokyo). Layout + page share one workspace read (`lib/workspace-page.ts`, React cache). New `app/w/[token]/loading.tsx` skeleton shows instantly on every tab tap.
