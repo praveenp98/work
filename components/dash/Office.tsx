@@ -33,7 +33,7 @@ export function Office({ events, state, variant, holdMs = 7000, scope, onRocco }
   const [walking, setWalking] = useState(false);
   const [left, setLeft] = useState(false);
   const [hour, setHour] = useState(12);
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(!!variant);
   const [still, setStill] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [logOpen, setLogOpen] = useState(false);
@@ -82,7 +82,8 @@ export function Office({ events, state, variant, holdMs = 7000, scope, onRocco }
 
   useEffect(() => {
     setHour(new Date().getHours()); setMounted(true);
-    if (!variant) { try { if (localStorage.getItem("rocco_office") === "closed") setOpen(false); } catch {} }
+    // Dashboard: the office strip stays; the room opens only for people who opened it before.
+    if (!variant) { try { if (localStorage.getItem("rocco_office") === "open") setOpen(true); } catch {} }
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
     setStill(reduce);
     if (reduce) settle(); else replay();

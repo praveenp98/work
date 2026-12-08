@@ -71,6 +71,7 @@ import { respectStrategy } from "@/lib/strategy";
 import { respectStockAndBox } from "@/lib/ad-holds";
 import { ModeQuestion } from "@/components/dash/ModeQuestion";
 import { ModeFirstScreen } from "@/components/dash/ModeFirstScreen";
+import { ProChecks } from "@/components/dash/ProChecks";
 
 export const dynamic = "force-dynamic";
 
@@ -312,6 +313,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     nextRunAt: nextRun.toISOString(),
   });
   const cards = (list: typeof jobs) => <JobCards locked={audit ? { url: hireUrl(ws), price: reseller ? RESELLER_PRICE.from : PRICE.from, name: reseller ? RESELLER.name : undefined, found: shownValue >= 1 ? `~${m(shownValue)}/mo` : undefined } : undefined} following={!ads ? undefined : (() => { const bs = brandSettings(ws, b.brand); const g = bs.mainGoal ?? "balance"; return `${g[0].toUpperCase()}${g.slice(1)} · ${Math.round((bs.targetAcos ?? 0.3) * 100)}% target ACoS${bs.monthlyAdBudget ? ` · ad budget cap ${m(bs.monthlyAdBudget)}/mo` : ""}${strategySet(ws.brands[b.brand]) ? "" : " (my defaults: set your strategy above)"}`; })()} week={{ ...week, cooling }} token={token} brand={b.brand} jobs={JSON.parse(localize(JSON.stringify(list), cur))} direct={isDirect} cur={cur} restock={isDirect && account && canRestock(account.country) ? { token, account: account.id, country: account.country, from: ws.shipFrom?.[account.id], sendUrl: sendToAmazonUrl(account.country), recent: (ws.restocks ?? []).filter((r) => r.account === account.id && Date.now() - new Date(r.at).getTime() < 7 * 86_400_000).map(({ id, at, status, items, name, by }) => ({ id, at, status, items, name, by })) } : undefined} />;
+  const resellerJobs = (paid || (!!audit?.active && reseller)) && isDirect && account ? <ResellerJobs token={token} account={account.id} cur={cur} locked={paid ? undefined : { url: hireUrl(ws), price: RESELLER_PRICE.from, name: RESELLER.name }} /> : null;
+  const pro = account ? ws.amazon?.pro?.[account.id] : undefined;
   return (
     <section className="rd">
       <RememberTeam t={token} />
@@ -325,9 +328,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         {brands.length > 1 && <nav className="rd-tabs" aria-label="Accounts">{brands.map((x) => <Link key={x.brand} href={`/w/${token}?brand=${encodeURIComponent(x.brand)}`} className={x.brand === b.brand ? "on" : ""}>{x.brand}</Link>)}</nav>}
       </header>
 
-      {paid && <Office events={office.events} state={office.state} />}
       {isDirect && <DataHealth token={token} brand={b.brand} />}
-      {paid && ads && !strategySet(ws.brands[b.brand]) && <StrategyCard token={token} {...strategyProps(ws, b.brand)} suggestions={productWords(b.open.map((p) => p.campaign))} startOpen />}
 
       {needsReconnect.map((a) => (
         <div key={a.id} className="rd-offer warn">
@@ -356,28 +357,18 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         )}
       </div>
 
-      {paid && <RoiCard cur={cur} realized={last30.total} realizedMeasured={last30.measured} found={shownValue} plan={billingPlan} costMonthly={monthlyCost(billingPlan)} acos={acos} target={target} adSpend={st ? Number(st.stats.spend) : null} />}
-
-      {dailyNums && Object.keys(dailyNums).length >= 3 ? <Numbers daily={dailyNums} sym={cur.symbol.trim()} target={brandSettings(ws, b.brand).targetAcos} costs={{ href: `/w/${token}/products${account ? `?account=${account.id}` : ""}`, missing: (account ? ws.amazon?.products?.[account.id]?.items ?? [] : []).filter((x) => x.cogsMissing).map((x) => x.title.slice(0, 40)) }} /> : <ul className="rd-kpis">{kpis.map((x) => <li key={x.k}><span>{x.k}</span><b>{x.v}</b>{x.d && <small className={x.d.good ? "good" : "bad"}>{x.d.text}</small>}</li>)}</ul>}
 
 
-      {ads && access !== "none" && (() => {
-        // Ad depth (Dec 5): branded vs non-branded from the latest search term report; the schedule view from the daily pull.
-        const split = splitFromStats(st?.stats);
-        const depth = account ? ws.amazon?.depth?.[account.id]?.view : undefined;
-        return <>
-          {split && <BrandSplitCard split={split} target={b.settings.targetAcos} fmt={m} />}
-          {depth && <ScheduleCard view={depth} target={b.settings.targetAcos} />}
-        </>;
-      })()}
-      {access !== "none" && <SeasonCard market={marketOf(account?.country)} token={token} jobKinds={jobs.map((j) => j.kind)} />}
+
 
       <div className="rd-grid">
         <div>
           {/* Free audit started from /reseller (ws.audit.tier): the reseller jobs, read-only, approve → Rocco Reseller sheet. */}
-          {(paid || (!!audit?.active && reseller)) && isDirect && account && <ResellerJobs token={token} account={account.id} cur={cur} locked={paid ? undefined : { url: hireUrl(ws), price: RESELLER_PRICE.from, name: RESELLER.name }} />}
+          {reseller && resellerJobs}
+          {paid && ads && !strategySet(ws.brands[b.brand]) && <StrategyCard token={token} {...strategyProps(ws, b.brand)} suggestions={productWords(b.open.map((p) => p.campaign))} startOpen={false} />}
           <ModeFirstScreen token={token} mode={mode} account={accounts.length > 1 ? b.brand : undefined} hiddenJobs={moreJobs.length} />
           {jobs.length > 0 ? cards(jobs) : <div className="rd-empty"><b>Nothing worth changing today.</b><span>I&apos;ll check again tomorrow morning.</span></div>}
+          {!reseller && resellerJobs}
           {strat.held.length > 0 && <details className="mode-more"><summary>{strat.held.length} change{strat.held.length === 1 ? "" : "s"} held back (strategy, stock or Buy Box)</summary><ul className="log-notes">{strat.held.slice(0, 20).map((x) => <li key={x.p.code}>{x.p.reason}: <b>{x.why}</b></li>)}</ul></details>}
           {moreJobs.length > 0 && <details className="mode-more"><summary>More: {moreJobs.length} job{moreJobs.length === 1 ? "" : "s"} {mode} mode doesn&apos;t lead with</summary>{cards(moreJobs)}</details>}
           {isDirect && ads && (
@@ -406,6 +397,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         <aside className="rd-side">
           {paid && ads && strategySet(ws.brands[b.brand]) && <StrategyCard token={token} {...strategyProps(ws, b.brand)} suggestions={productWords(b.open.map((p) => p.campaign))} />}
           {paid && brainOn() && <AskRocco token={token} brand={b.brand} examples={["What should I do first today?", "Why did ad spend change?", "What worked last month?"]} />}
+          {paid && ads && pro && <ProChecks view={pro} />}
           <section className="rd-card">
             <h3>What worked</h3>
             {brief.totals.applied > 0 ? <p className="fine">{brief.totals.worked} of {brief.totals.applied} changes worked{brief.saved > 0 ? ` · ${savedPhrase({ measured: brief.savedMeasured, estimated: brief.savedEstimated })}` : ""}.</p> : <p className="fine">Approve a fix and I measure what it did once there are 2 weeks of data.</p>}
@@ -426,6 +418,22 @@ export default async function Page({ params, searchParams }: { params: Promise<{
             </details>
           )}
         </aside>
+      </div>
+
+      <div className="rd-below">
+        {paid && <RoiCard cur={cur} realized={last30.total} realizedMeasured={last30.measured} found={shownValue} plan={billingPlan} costMonthly={monthlyCost(billingPlan)} acos={acos} target={target} adSpend={st ? Number(st.stats.spend) : null} />}
+        {dailyNums && Object.keys(dailyNums).length >= 3 ? <Numbers daily={dailyNums} sym={cur.symbol.trim()} target={brandSettings(ws, b.brand).targetAcos} costs={{ href: `/w/${token}/products${account ? `?account=${account.id}` : ""}`, missing: (account ? ws.amazon?.products?.[account.id]?.items ?? [] : []).filter((x) => x.cogsMissing).map((x) => x.title.slice(0, 40)) }} /> : <ul className="rd-kpis">{kpis.map((x) => <li key={x.k}><span>{x.k}</span><b>{x.v}</b>{x.d && <small className={x.d.good ? "good" : "bad"}>{x.d.text}</small>}</li>)}</ul>}
+        {ads && access !== "none" && (() => {
+          // Ad depth (Dec 5): branded vs non-branded from the latest search term report; the schedule view from the daily pull.
+          const split = splitFromStats(st?.stats);
+          const depth = account ? ws.amazon?.depth?.[account.id]?.view : undefined;
+          return <>
+            {split && <BrandSplitCard split={split} target={b.settings.targetAcos} fmt={m} />}
+            {depth && <ScheduleCard view={depth} target={b.settings.targetAcos} />}
+          </>;
+        })()}
+        {access !== "none" && <SeasonCard market={marketOf(account?.country)} token={token} jobKinds={jobs.map((j) => j.kind)} />}
+        {paid && <Office events={office.events} state={office.state} />}
       </div>
 
       {!direct && b.stale.length > 0 && <p className="fine">Not refreshed in 7+ days: {b.stale.map((k) => REPORT_HELP[k].name).join(", ")}.</p>}

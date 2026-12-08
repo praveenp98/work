@@ -2,6 +2,23 @@
 
 Checked against the code (`lib/rules/`, `lib/jobs.ts`, `lib/launch.ts`, `lib/create-campaign.ts`), not against the marketing copy.
 
+## Built Dec 8: gaps 1–6
+Rules: `lib/rules/pro.ts` (pure, 15 tests in `pro.test.ts`). Data + weekly run: `lib/pro-tactics.ts` (`runPro`, saved to `ws.amazon.pro`), called from `lib/datadoe-sync.ts` once a week per account with ads. Apply: `lib/apply.ts`, `lib/pro-apply.ts`; undo: `lib/undo.ts`. Dashboard card: `components/dash/ProChecks.tsx`.
+
+| # | Tactic | Job code | What it does | Data |
+|---|---|---|---|---|
+| 1 | Organic cannibalization | O | Organic click share ≥30%, ≥$20 spend, ≥50 clicks, not a brand term → bid −20% | SQP (**off for the org: Praveen to switch on in DataDoe Settings → Data tables, incl. per-ASIN SQP**) |
+| 2 | SQP keyword choice | Q | Converts ≥1.25× market with <15% click share → bid +15%; ≤0.6× market → "fix the listing first" finding | SQP (same) |
+| 3 | Auto targeting groups | A | Close/loose/substitutes/complements bid on their own; wide groups cut earlier | targeting by campaign + targets |
+| 4 | Brand defense | E | New SP campaign "Rocco · Brand defense" ($10/day, $0.40 bids) targeting your own ASINs with your selling SKUs | sales + targeted ASINs |
+| 5 | Sponsored Brands / Display | V | SB keyword/target bids −20%/+15% like SP; SB and SD summary findings | targeting (SB/SD rows) |
+| 6 | Best child ASIN | Y | Variation converting ≤0.6× its best sibling → add the best sibling's ad, pause the weak one (or only pause if the sibling already runs there) | child-ASIN ads + catalog |
+
+- Formats dry-run validated on Habit Nest (Dec 8): bid updates SP/SB, ads add/update, campaign create chain. Not yet run live.
+- Cost: 4–5 exports a week per account (~10 tokens/week), not daily.
+- Known limit: SB bid results may not get judged (results match the SP search term report) and give up at 45 days as "too little traffic".
+- Gaps 7–8 (category refinements, returns/rating feed) not built.
+
 ## Rocco does these today
 | Tactic | Where |
 |---|---|
