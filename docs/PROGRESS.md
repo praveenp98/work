@@ -4,6 +4,12 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 8, 2026 (later): founder + case study slot on the home page
+- Founder section and hero byline with Veen's round photo slot. x.com and instagram.com are blocked from this session, so the photo couldn't be fetched: Praveen to add public/veen.jpg (square, 400px+).
+- Case study from the Habit Nest account: built, hidden until numbers + screenshots + owner's permission (docs/CASE-STUDY.md lists the 11 stats that work and the best 4 for the page).
+- Not built: cal.com strategy-call link in the FAQ. Hard rule 2 bans call-booking flows; adding it could disqualify the entry. Revisit after Dec 16.
+- Dashboard redesign per buyer type is happening in another chat; nothing touched here.
+
 ## Dec 8, 2026 (later): live for every Amazon account
 - Praveen: don't position only for $3,000+, every Amazon account. Removed the spend floor from the home page, the small-budget answer, compare pages' NotForYou, plan cards, /pricing description and the old /preview/home kicker. Prices unchanged.
 - The honest test everywhere is now: connect free, see the dollar value of every fix, buy only if it beats the price.

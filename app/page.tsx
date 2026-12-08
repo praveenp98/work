@@ -7,6 +7,7 @@ import { LogDemo } from "@/components/home/LogDemo";
 import { StickyHire } from "@/components/home/StickyHire";
 import { JsonLd } from "@/components/JsonLd";
 import { ForYou } from "@/components/home/ForYou";
+import { VeenByline, VeenSection } from "@/components/home/Veen";
 import { EVERYONE, PERSONAS } from "@/lib/home-personas";
 import { googleOn } from "@/lib/google";
 import { PLAN, PRICE, RESELLER_PRICE } from "@/lib/pricing";
@@ -78,6 +79,7 @@ export default async function Home() {
           </div>
           <p className="h5-alt"><ConnectNote /></p>
           <nav className="h5-who" aria-label="Jump to your answers"><span>I&apos;m</span>{PERSONAS.map((p) => <a key={p.id} href={`#${p.id}`}><span aria-hidden>{p.emoji}</span> {p.short}</a>)}</nav>
+          <VeenByline />
         </div>
         <div className="h5-vis"><LiveHero /></div>
       </div>
@@ -98,6 +100,8 @@ export default async function Home() {
         </div>
         <ForYou google={google} />
       </section>
+
+      <VeenSection />
 
       <section className="hband soft" id="how">
         <div className="two">
