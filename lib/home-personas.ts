@@ -20,7 +20,7 @@ export interface Persona {
   hello: string;        // speaks to their day, in their words
   pain: string[];       // what their mornings look like today
   objections: Objection[];
-  plan: { name: string; price: string; note: string; href: string; tier?: "reseller" };
+  plan: { name: string; price: string; note: string; href: string; intent: { plan: string; seats?: number; tier?: "reseller" } };
   notFor: string;       // honest "pick something else if"
 }
 
@@ -39,7 +39,7 @@ export const PERSONAS: Persona[] = [
       { q: "Amazon's Ads Agent is free. Why pay?", a: "Ads Agent works on campaigns when you ask it. Rocco checks ads, stock and listings every morning unasked and decides on your profit, not your spend.", link: { href: "/compare/amazon-ads-agent", label: "Rocco vs Amazon Ads Agent" } },
       { q: "I don't have time to approve things every morning.", a: "Approve in one tap from iMessage, WhatsApp or Slack, or reply 1 to approve the morning batch. Or set rules so small, safe fixes go through inside your limits.", link: { href: "/answers/approval-fatigue", label: "Approving without the busywork" } },
     ],
-    plan: { name: "Hire Rocco", price: `${PRICE.annual}/yr or ${PRICE.monthly}/mo`, note: "Flat at any ad spend. Whole team.", href: "/pricing" },
+    plan: { name: "Hire Rocco", price: `${PRICE.annual}/yr or ${PRICE.monthly}/mo`, note: "Flat at any ad spend. Whole team.", href: "/pricing", intent: { plan: "annual" } },
     notFor: "Spending under about $3,000 a month on ads? A $49 autopilot or Amazon's own tools are a better deal for now.",
   },
   {
@@ -52,7 +52,7 @@ export const PERSONAS: Persona[] = [
       { q: "Our strategy is our edge.", a: "Each client gets its own strategy: goal, target ACoS, budget limits and what never to touch. Rocco follows it and shows the reason for every job.", link: { href: "/answers/custom-ppc-strategy-per-client", label: "Strategy per client" } },
       { q: "Will client data leak or train someone else's tool?", a: "No model is trained on Amazon data, and each client's data is kept separate from every other client's.", link: { href: "/data-policy", label: "Data policy" } },
     ],
-    plan: { name: "Rocco Agency", price: `${agencyFrom}–${agencyTo} per account / mo`, note: `Billed yearly, from ${AGENCY.minSeats} accounts. Cheaper per account as you grow.`, href: "/agency" },
+    plan: { name: "Rocco Agency", price: `${agencyFrom}–${agencyTo} per account / mo`, note: `Billed yearly, from ${AGENCY.minSeats} accounts. Cheaper per account as you grow.`, href: "/agency", intent: { plan: "agency_annual", seats: AGENCY.minSeats } },
     notFor: "Need DSP, Amazon Marketing Cloud or Walmart today? Rocco doesn't cover those yet.",
   },
   {
@@ -64,7 +64,7 @@ export const PERSONAS: Persona[] = [
       { q: "Don't touch my prices without a floor.", a: "Rocco won't reprice on its own without a floor you set, and it never goes past your min and max. Already running a repricer on an account? Rocco leaves prices there alone.", link: { href: "/answers/rocco-and-repricers", label: "Rocco and your repricer" } },
       { q: "$279 is more than I make on 100 units.", a: `That's why Rocco Reseller is ${RESELLER_PRICE.from}, priced for thin margins.`, link: { href: "/answers/rocco-reseller-pricing", label: "Reseller pricing" } },
     ],
-    plan: { name: "Rocco Reseller", price: `${RESELLER_PRICE.from}`, note: "Buy Box, aged stock, price match with your floor.", href: "/reseller", tier: "reseller" },
+    plan: { name: "Rocco Reseller", price: `${RESELLER_PRICE.from}`, note: "Buy Box, aged stock, price match with your floor.", href: "/reseller", intent: { plan: "reseller_annual", tier: "reseller" } },
     notFor: "Small retail arbitrage with a handful of SKUs? The free tools may be all you need.",
   },
   {
@@ -75,7 +75,7 @@ export const PERSONAS: Persona[] = [
       { q: "Do you support Vendor Central?", a: "Vendor mode reads purchase orders, fill rate, shortages, deductions and retail readiness, and suggests which deductions to dispute. It's early access: we haven't run it on a live vendor account yet, so we'll tell you exactly what works on yours." },
       { q: "Will it file disputes for me?", a: "No. Rocco suggests the dispute and why. You file it. The data we get doesn't include the reason codes needed to file safely." },
     ],
-    plan: { name: "Hire Rocco", price: `${PRICE.annual}/yr or ${PRICE.monthly}/mo`, note: "Vendor mode included. Early access.", href: "/pricing" },
+    plan: { name: "Hire Rocco", price: `${PRICE.annual}/yr or ${PRICE.monthly}/mo`, note: "Vendor mode included. Early access.", href: "/pricing", intent: { plan: "annual" } },
     notFor: "Need a vendor tool with a long track record today? Wait for our first live vendor results.",
   },
 ];

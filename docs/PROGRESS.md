@@ -4,6 +4,12 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 8, 2026 (later): home page rebuilt for all four buyers
+- Praveen asked for the whole page to speak to brands, agencies, resellers and vendors, cut the clutter and make it great. Order now: hero (all four) → safety strip → Who's reading? tabs → How it works → What I handle (8 jobs tagged by buyer) → Text me → Still not sure? → three plans → 6 FAQs → final CTA.
+- Cut: 3rd hero button (Try it here), hero step list + tick list, 'I learn how you work' with the made-up $1,284/13x card, 'Nothing happens in the dark' (merged into How it works), the data-tools vs Rocco table, Dr. PPC price bars, countdown, value calculator, 3 FAQs already answered above.
+- Fixed: persona Connect buttons now carry their plan (agency_annual x10 seats, reseller_annual, annual) so checkout opens on the right product.
+- Checked desktop + phone screenshots. 626 tests, build OK. Marketing cost $0.
+
 ## Dec 8, 2026: home page talks to each buyer and answers their objections
 - "Who's reading?" tabs (brand / agency / reseller / vendor) right after the hero: their day in their words, their first objections answered, the plan that fits, and who should pick something else. Hero chips deep-link each tab.
 - "Still not sure?" wall: trust, control, proof (no case studies yet, said plainly), price vs VA/agency/$49 tools, free AI, what if Rocco shuts down.

@@ -54,7 +54,7 @@ export function ForYou({ google }: { google?: boolean }) {
             <span className="fy-plan-p">{p.plan.price}</span>
             <span className="fy-plan-n">{p.plan.note}</span>
             <div className="fy-plan-cta">
-              <HireButton google={google} tier={p.plan.tier} label="Connect your Amazon · free →" className="btn hire-cta" />
+              <HireButton google={google} {...p.plan.intent} label="Connect your Amazon · free →" className="btn hire-cta" />
               <Link className="fy-more" href={p.plan.href}>See {p.plan.name} →</Link>
             </div>
           </div>

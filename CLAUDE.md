@@ -6,6 +6,8 @@ Read this first in every session. Then read `docs/PROGRESS.md` (latest entries a
 Praveen's workspace for the **Ship or Die $100K Hackathon** (Nov 16 – Dec 16, 2026, profit-scored, solo entry).
 Chosen product: **Amazon Brain** — a hosted MCP server + mascot that runs an Amazon account alongside Claude/ChatGPT connectors (see STATUS below).
 
+> **STATUS (Dec 8, 2026): home page (/) speaks to all four buyers: brands, agencies, resellers, vendors (lib/home-personas.ts). Every claim on it must be true today.**
+>
 > **STATUS (Dec 7, 2026): connect-first onboarding. Every CTA = "Connect your Amazon · free" (DataDoe named as the connection partner); the free first look loads everything read-only (history, plan, profit, analytics); checkout opens at the first approved change for the plan picked (`ws.audit.plan` → `hireUrl`). Image studio runs on Gemini (`lib/gemini.ts`); $19 makeover needs `DODO_PRODUCT_ID_MAKEOVER`.**
 >
 > **STATUS (Dec 3, 2026): third product "Rocco Agency" (/agency): per Amazon account per month, 10+ $149 / 25+ $119 / 50+ $99 billed yearly ($179 / $143 / $119 monthly), min 10, `ws.tier = "agency"`, `ws.seats` = accounts paid for (Dodo checkout quantity). Six Dodo products created and set in Vercel (Dec 3); agency checkout goes through Dodo Checkout Sessions (`/api/checkout/agency`) for the exact quantity.**
