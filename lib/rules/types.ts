@@ -17,7 +17,8 @@ export interface Finding {
 /** pacing = daily budget raise for a profitable campaign that hits its budget on many days (lib/rules/pacing.ts);
  *  daypart = an Amazon schedule-based budget rule on the days (and hours, with hourly data) that convert best
  *  (lib/rules/daypart.ts). */
-export type ProposalKind = "negative" | "harvest" | "bid" | "budget" | "placement" | "ads_down" | "structure" | "price" | "removal" | "pacing" | "daypart";
+/** defense = product-targeting campaign on your own ASINs; child = swap a product ad to the best variation (lib/rules/pro.ts). */
+export type ProposalKind = "negative" | "harvest" | "bid" | "budget" | "placement" | "ads_down" | "structure" | "price" | "removal" | "pacing" | "daypart" | "defense" | "child";
 
 /** A schedule-based Sponsored Products budget rule (AMAZON_ADS_SP_BUDGET_RULES_ADD → _ASSOCIATE; undo = _REMOVE). */
 export interface BudgetRuleSpec {
@@ -63,6 +64,12 @@ export interface Proposal {
   placementAdj?: Partial<Record<"top" | "product" | "rest", number>>;
   /** Daypart jobs: the budget rule to create and attach. */
   rule?: BudgetRuleSpec;
+  /** Sponsored Brands target (bids go out with adProduct SPONSORED_BRANDS). Absent = Sponsored Products. */
+  ad?: "sb";
+  /** Best-child jobs: the sibling to advertise instead (its SKU becomes the new product ad); its new ad ID for undo. */
+  swap?: { to: string; sku: string; newAdId?: string; /** the sibling already had an ad in this ad group: only the weak one is paused */ had?: string };
+  /** Brand-defense jobs: your selling SKUs, advertised on your own product pages. */
+  skus?: string[];
 }
 
 export interface Analysis {

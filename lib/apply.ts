@@ -5,6 +5,7 @@ import { runAction, waitForAction, type ActionResult } from "./datadoe";
 import { targetBody } from "./create-campaign";
 import type { Proposal } from "./rules/types";
 import { capCheck } from "./amazon/caps";
+import { swapChildAd } from "./pro-apply";
 
 /**
  * Approve → Rocco makes the change in Amazon (DataDoe write Actions, formats checked with DataDoe dry runs Nov 22):
@@ -20,6 +21,9 @@ import { capCheck } from "./amazon/caps";
  */
 export interface ActionPlan { type: string; details: Record<string, unknown[]> }
 
+/** Sponsored Brands keyword bids (pro tactic V) go out as SPONSORED_BRANDS; everything else is Sponsored Products. */
+export const adProductOf = (p: Pick<Proposal, "ad">) => (p.ad === "sb" ? "SPONSORED_BRANDS" : "SPONSORED_PRODUCTS");
+
 const item = (p: Proposal): { type: string; field: string; value: Record<string, unknown> } | null => {
   const ids = p.ids ?? {};
   if (p.kind === "negative" && ids.campaignId && ids.adGroupId) {
@@ -28,7 +32,7 @@ const item = (p: Proposal): { type: string; field: string; value: Record<string,
     return { type: "AMAZON_ADS_TARGETS_ADD", field: "targets", value: targetBody(asin ? { asin } : { keyword: p.target, match: "EXACT" }, { campaignId: ids.campaignId, adGroupId: ids.adGroupId }, { negative: true }) };
   }
   if (p.kind === "bid" && ids.keywordId && typeof p.proposed === "number" && p.proposed > 0) {
-    return { type: "AMAZON_ADS_TARGETS_UPDATE", field: "targets", value: { targetId: ids.keywordId, adProduct: "SPONSORED_PRODUCTS", bid: Math.round(p.proposed * 100) / 100 } };
+    return { type: "AMAZON_ADS_TARGETS_UPDATE", field: "targets", value: { targetId: ids.keywordId, adProduct: adProductOf(p), bid: Math.round(p.proposed * 100) / 100 } };
   }
   if (p.kind === "placement" && ids.campaignId && p.placementAdj && typeof p.proposed === "number" && typeof p.current === "number") {
     const k = placementKey(p.target);
@@ -64,7 +68,7 @@ export type ApplyOutcome =
 const err = (e: unknown) => ({ ok: false, error: String(e instanceof Error ? e.message : e) }) as ActionResult;
 const readOnly = (e?: string) => /403|READ_ONLY|read only|access level/i.test(e ?? "");
 const disabled = (e?: string) => /disabled|not enabled|enable it/i.test(e ?? "");
-const manualReason = (p: Proposal) => (p.kind === "harvest" ? "New campaigns are created from the job card." : p.ids?.campaignId || p.ids?.keywordId ? "This kind of change is made by hand for now." : "Amazon IDs for this change aren't in the data yet.");
+const manualReason = (p: Proposal) => (p.kind === "harvest" || p.kind === "defense" ? "New campaigns are created from the job card." : p.ids?.campaignId || p.ids?.keywordId ? "This kind of change is made by hand for now." : "Amazon IDs for this change aren't in the data yet.");
 
 function liveFailure(code: string, e?: string): ApplyOutcome {
   if (readOnly(e)) return { code, status: "manual", reason: "Rocco has read-only access to this account. Reconnect with edit access to let me make changes." };
@@ -94,6 +98,13 @@ export async function applyMany(accountId: string, ps: Proposal[], key: string):
       const r = await pauseSkuAds(accountId, p.target, `${key}:${p.code}`).catch((e) => ({ ok: false as const, error: String(e) }));
       if (r.ok) { p.ids = { ...(p.ids ?? {}), adIds: r.adIds }; out.set(p.code, { code: p.code, status: "applied", paused: r.adIds.length }); }
       else out.set(p.code, "none" in r && r.none ? { code: p.code, status: "manual", reason: r.error } : liveFailure(p.code, r.error));
+      continue;
+    }
+    if (p.kind === "child") {
+      // Best variation (pro tactic 6): add the sibling's product ad, then pause the weak one; both IDs kept for undo.
+      const r = await swapChildAd(accountId, p, `${key}:${p.code}`).catch((e) => ({ ok: false as const, error: String(e) }));
+      if (r.ok) { p.swap = { ...p.swap!, ...(r.newAdId ? { newAdId: r.newAdId } : {}) }; out.set(p.code, { code: p.code, status: "applied" }); }
+      else out.set(p.code, !p.swap || !p.ids?.adGroupId || !p.ids?.adIds?.length ? { code: p.code, status: "manual", reason: manualReason(p) } : liveFailure(p.code, r.error));
       continue;
     }
     if (p.kind === "daypart") {
