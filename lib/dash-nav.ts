@@ -16,6 +16,8 @@ export type Item = { path: string; label: string; icon: string; main?: boolean }
  * Hire Rocco includes the Reseller jobs (can() is true for every feature), so Sourcing is there too, under More.
  */
 const SOURCING: Item = { path: "/sourcing", label: "Sourcing", icon: "🔎", main: true };
+/** Invoice vault (lib/invoices.ts): main for resellers, under More for brands. */
+const INVOICES: Item = { path: "/invoices", label: "Invoices", icon: "🧾", main: true };
 /** Agency teams (plan or mode): the all-clients queue right after Today. */
 const QUEUE: Item = { path: "/queue", label: "All clients", icon: "🗂", main: true };
 
@@ -27,11 +29,11 @@ export function itemsFor(tier: "full" | "reseller" | "agency", agencyMode = fals
   let out: Item[];
   if (tier !== "reseller") {
     out = [...ITEMS];
-    out.splice(out.findIndex((i) => i.path === "/analytics") + 1, 0, { ...SOURCING, main: false });
+    out.splice(out.findIndex((i) => i.path === "/analytics") + 1, 0, { ...SOURCING, main: false }, { ...INVOICES, main: false });
     if (tier === "agency" || agencyMode) out.splice(1, 0, QUEUE);
   } else {
     out = ITEMS.filter((i) => i.path !== "/images" && i.path !== "/tidy");
-    out.splice(out.findIndex((i) => i.path === "/products") + 1, 0, SOURCING);
+    out.splice(out.findIndex((i) => i.path === "/products") + 1, 0, SOURCING, INVOICES);
   }
   out.splice(out.findIndex((i) => i.path === "/log"), 0, HEALTH);
   if (vendorMode) out.splice(out.findIndex((i) => i.path === "/products") + 1, 0, VENDOR);

@@ -6,6 +6,8 @@ Read this first in every session. Then read `docs/PROGRESS.md` (latest entries a
 Praveen's workspace for the **Ship or Die $100K Hackathon** (Nov 16 – Dec 16, 2026, profit-scored, solo entry).
 Chosen product: **Amazon Brain** — a hosted MCP server + mascot that runs an Amazon account alongside Claude/ChatGPT connectors (see STATUS below).
 
+> **STATUS (Dec 8, 2026, late night): Invoice vault (/w/<token>/invoices, every paid plan, main nav for resellers): upload invoices → Claude reads → matched to ASINs → sold vs invoiced gaps → per-ASIN PDF pack the seller uploads. Private bucket, kept until deleted, no retailer logins.**
+>
 > **STATUS (Dec 8, 2026, evening): jobs grouped in fixed sections, judged on ACoS/TACoS vs target; per-row results after every live write; stricter blocking; coupons + Brand Tailored Promotions as steps.**
 >
 > **STATUS (Dec 8, 2026): home page (/) speaks to all four buyers: brands, agencies, resellers, vendors (lib/home-personas.ts). Every claim on it must be true today.**
@@ -89,6 +91,7 @@ Chosen product: **Amazon Brain** — a hosted MCP server + mascot that runs an A
 | `docs/PRO-TACTICS.md` | Pro PPC tactics: what Rocco does vs 8 gaps; gaps 1–6 built Dec 8 (codes A/O/Q/V/E/Y). SQP tactics need SQP switched on in DataDoe. |
 | `lib/rules/pro.ts` / `lib/pro-tactics.ts` / `lib/pro-apply.ts` | Pro tactics: pure rules, weekly run per account (`ws.amazon.pro`, from datadoe-sync), brand defense campaign + child ad swap; dashboard card `components/dash/ProChecks.tsx`. |
 | `lib/jobs.ts` / `lib/promos.ts` / `lib/negative-lookup.ts` | Today's work (Dec 8): fixed sections `CATS` (stock, blocks, bids, budgets, new campaigns, coupons & promotions, listings), `ACTION` text per job, ACoS per job (no $/mo ranking); coupons by marketplace moment + Brand Tailored Promotions (steps only, no API); negative undo looks IDs up in the targets export. Live writes report per row (`itemOutcomes` in lib/apply.ts). |
+| `lib/invoices.ts` / `lib/invoice-pack.ts` | Invoice vault: Claude reads invoices (`lib/prompts/invoice.ts`), `matchLine`, `coverage` (30-day sold vs 365-day invoiced), `invoiceProblems`, private bucket `invoices`; pack = cover page + originals (pdf-lib). Routes `app/api/w/invoices/{,file,pack}`. |
 | `lib/trends.ts` | Analytics trends from daily numbers (buckets per range). |
 | `content/answers/*.md` / `lib/answers-md.ts` | Answer pages (/answers): Markdown with front matter; live only when every "Must be true" check passes (`mustBeTrue`). Hub grouped by buyer type. |
 | `lib/home-personas.ts` / `components/home/ForYou.tsx` | Home page "Who's reading?" tabs (brand, agency, reseller, vendor) + "Still not sure?" wall. Claims must be true today; links must be live (test). |

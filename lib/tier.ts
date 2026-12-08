@@ -76,7 +76,7 @@ export const tierOf = (ws: TierInput): Tier => ws.tier ?? ws.audit?.tier ?? "ful
 
 /** Features a reseller team does not get (they open the upgrade sheet instead). */
 export const FULL_ONLY = ["ads", "listings_copy", "aplus", "images", "tidy", "actions_studio", "autopilot_ads"] as const;
-export type Feature = (typeof FULL_ONLY)[number] | "restock" | "buybox" | "aged" | "sourcing" | "profit" | "first_look" | "daily_text";
+export type Feature = (typeof FULL_ONLY)[number] | "restock" | "buybox" | "aged" | "sourcing" | "invoices" | "profit" | "first_look" | "daily_text";
 
 /** Hire Rocco and Rocco Agency get everything; Rocco Reseller everything but FULL_ONLY. */
 export function can(ws: TierInput, f: Feature): boolean {

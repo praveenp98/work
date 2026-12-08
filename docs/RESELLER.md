@@ -54,6 +54,9 @@ Approved by Praveen and live on /reseller (FAQ + FAQPage JSON-LD, and the note u
 - **FAQ, "What if I already use a repricer?"**: "Keep it. Rocco won't fight it. Tick "I use a repricer" (or Rocco notices when your price keeps changing without it) and the Buy Box card switches to read-only: no match buttons, just why each SKU is losing: your price vs the Buy Box, your min floor, FBM vs FBA, no Buy Box at all, or an inactive listing. So you know what to change in your repricer. Aged stock, restock, stranded stock and the sourcing check work as usual."
 - **One-line feature note:** "Already run a repricer? Rocco spots it and switches to read-only, showing why you're losing the Buy Box instead of fighting your repricer."
 
+## 9. Invoice vault (`/w/<token>/invoices`, Dec 8)
+Upload supplier invoices and retail receipts (PDF/JPG/PNG). Claude reads each one; lines match to your ASINs (fix any by hand); each ASIN shows units sold (30 days) vs units invoiced (365 days) and a gap. "Download pack" = one PDF per ASIN (cover page + originals, unedited) to upload in Account Health. No retailer logins. Files private until deleted. Code: `lib/invoices.ts`, `lib/invoice-pack.ts`, `app/api/w/invoices/*`. Next: a forwarding email address.
+
 ## DataDoe Actions to switch on (DataDoe → Settings → Actions)
 | Action | Kind | Used for |
 |---|---|---|

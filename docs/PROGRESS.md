@@ -4,6 +4,19 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 8, 2026 (late night): Invoice vault for Rocco Reseller
+- **Why:** an online-arbitrage seller (TonyGainzzz on X) described the pain: when Amazon asks for invoices on an ASIN, you dig through retailer order history and emails, piece together receipts, and hope they cover what you sold. Nothing in Rocco did this. Praveen said yes to building it, uploads first.
+- **Built** (`/w/<token>/invoices`, nav "Invoices": main for resellers, under More for brands; every paid plan):
+  - Upload PDF/JPG/PNG (≤10 MB, many at once). Files go to a **private** Supabase bucket `invoices` (created on first use) and are only served back to the uploading workspace (`/api/w/invoices/file`).
+  - Claude reads each one (`lib/prompts/invoice.ts` invoice-v1, Opus low effort, PDF as a document block): supplier + address, buyer + address, date, order no, lines (title, qty, unit price, UPC), total. Not-an-invoice and unreadable files are flagged.
+  - Lines match to the seller's ASINs by title (`matchLine`: refuses weak or tied matches); the seller can rematch any line by hand.
+  - Per-ASIN coverage: units sold in the last 30 days vs units on invoices dated in the last 365 days → No invoice / Short by N / Covered.
+  - Per-invoice checks of what Amazon looks for (supplier name+address, buyer name+address, date within 365 days, matched lines).
+  - **Download pack** per ASIN (`lib/invoice-pack.ts`, pdf-lib 1.17.1): cover page (ASIN, invoices, units per invoice) + every original unedited. Seller Central steps + Amazon's invoice rules on the page. The seller uploads it; Rocco doesn't touch Seller Central.
+- **Not built yet:** forwarding email address (needs an inbound email service); retailer logins are out by decision.
+- **Limits:** 60 invoice reads/day per team (`invoiceReads`), 400 kept per account.
+- **Not run live:** Claude reading a real invoice (needs a real upload on the deployed site). Tests: 7 new (matching, coverage, checks, cleaning, pack build with PDF + PNG + a broken file, plans/nav); 681 pass.
+
 ## Dec 8, 2026 (night): image studio fixes; A+ images can go in directly
 - **A+ rebuilt as a real A+ page (Praveen: "this is not A+, this is listing").** Plan is now exactly five images in Amazon's Standard modules: banner (16:9 → 970×600 header image + text), three features (1:1 → 300×300 three-image-text), side image (1:1 → single side image). Images carry no text; Rocco writes the headline/text into A+ fields (editable on each card). A preview shows the page as shoppers see it. Switching Listing ↔ A+ now clears the plan (that's how a listing-style image got made under A+).
 - **"Put on my A+ page"** (`lib/aplus-images.ts`, op `aplus_publish`): reads each image's size, centre-crops to the module, imports it to DataDoe as an APLUS_IMAGES file (`sourceUrl`), then VALIDATE → ADD with the ASIN → PUBLISH. Praveen decided: the tap after seeing the images is the approval and it replaces the live A+; the previous document key is saved and **Undo** links the ASIN back to it and publishes it (`aplus_undo`). Not yet run live; first live run will confirm the sourceUrl import and replace behaviour (open questions in docs/DATADOE-APLUS-EMAIL.md).

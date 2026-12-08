@@ -106,6 +106,8 @@ export interface Workspace {
     aplus?: import("../aplus").AplusRecord[];
     /** Images Rocco made with Higgsfield (lib/creative.ts). */
     creatives?: import("../creative").Creative[];
+    /** Invoice vault: supplier invoices and receipts Claude read, matched to ASINs (lib/invoices.ts). Files are private. */
+    invoices?: import("../invoices").Invoice[];
     /** "Tell Rocco what to change" plans and results (lib/action-agent.ts). */
     actionPlans?: import("../action-agent").ActionPlan[];
     invite?: { id: string; url: string; expiresAt: string; account?: string; /** opened from an agency's client invite link (/i/<code>): the client returns to a neutral page */ client?: boolean };
