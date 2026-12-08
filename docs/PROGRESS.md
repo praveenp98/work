@@ -4,6 +4,11 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 8, 2026 (late night, later): 9 negatives removed; Undo fixed; competitor targeting plan
+- **Praveen approved removing the 9 live negatives on Habit Nest US.** Found them live with AMAZON_ADS_TARGETS_FIND (all 9, created 19:32 UTC by Rocco), dry run OK, then AMAZON_ADS_TARGETS_REMOVE: 9 of 9 archived, 0 errors (DataDoe action 8c88a2b4). The 9 action rows are marked reverted with the note "undone by Praveen". Nothing else changed.
+- **Bug found and fixed: Undo of a negative could never find it.** The targets export comes back with DataDoe column names (ad_group_id…) but the matcher read short names (gid…), so every lookup missed. Now: a live read of the ad group's negatives first (works minutes after the change), the daily table second (`lib/negative-lookup.ts`: `liveRows`, `renameCols`). The "negatives made today can't be undone" line is gone from the change log. 2 new tests; 683 pass.
+- **Competitor targeting (Praveen's post: target only competitors you beat on price, rating or reviews).** Checked the data: competitor prices are available (competitive summary); star rating and review count are in no DataDoe action or table. Amazon's Ads API has them (product metadata), so the ask is added to the DataDoe email draft. Plan and the Helium 10 question are in the reply to Praveen; nothing built yet, waiting for his pick.
+
 ## Dec 8, 2026 (late night): Invoice vault for Rocco Reseller
 - **Why:** an online-arbitrage seller (TonyGainzzz on X) described the pain: when Amazon asks for invoices on an ASIN, you dig through retailer order history and emails, piece together receipts, and hope they cover what you sold. Nothing in Rocco did this. Praveen said yes to building it, uploads first.
 - **Built** (`/w/<token>/invoices`, nav "Invoices": main for resellers, under More for brands; every paid plan):

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { itemOutcomes, friendlyItemError } from "./apply";
 import { adName, amazonError } from "./datadoe";
 import { findNegatives, headTerms, isAsin, mergeByAdGroup } from "./rules/negatives";
-import { matchNegative } from "./negative-lookup";
+import { liveRows, matchNegative, renameCols } from "./negative-lookup";
 import type { TermStats } from "./rules/aggregate";
 
 // Regressions from Praveen's first live approvals on Dec 8 (11 negatives: 9 live, 2 duplicates; campaign name rejected).
@@ -77,4 +77,13 @@ describe("undo finds a negative's ID", () => {
   it("matches ad group, negative, enabled, keyword and exact", () => expect(matchNegative(rows, "g", "Fitness Journal", false)).toBe("1"));
   it("matches a negative product by ASIN", () => expect(matchNegative(rows, "g", "0692726713", true)).toBe("3"));
   it("never picks the positive keyword", () => expect(matchNegative(rows.slice(1, 2), "g", "fitness journal", false)).toBeUndefined());
+  it("reads Amazon's live target list", () => {
+    const live = [{ targetId: "246765584796013", adGroupId: "g", negative: true, state: "ENABLED", targetDetails: { keywordTarget: { keyword: "fitness journal", matchType: "EXACT" } } }, { targetId: "5", adGroupId: "g", negative: true, state: "ARCHIVED", targetDetails: { keywordTarget: { keyword: "workout journal", matchType: "EXACT" } } }];
+    expect(matchNegative(liveRows(live), "g", "fitness journal", false)).toBe("246765584796013");
+    expect(matchNegative(liveRows(live), "g", "workout journal", false)).toBeUndefined();
+  });
+  it("reads DataDoe's raw export column names", () => {
+    const raw = [{ ad_target_id: "9", ad_group_id: "g", ad_target_negative: "true", ad_target_state: "ENABLED", ad_target_match_type: "NEGATIVE_EXACT", ad_target_keyword: "budget planner", ad_target_asin: "" }];
+    expect(matchNegative(renameCols(raw), "g", "budget planner", false)).toBe("9");
+  });
 });
