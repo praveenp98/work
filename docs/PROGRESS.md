@@ -55,7 +55,7 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 - Signed-in team with no plan: the connect card is primary; "Rather pick a plan now?" folds the plan picker under it.
 - **Image studio on Gemini (Nano Banana Pro)** with Higgsfield as fallback: lib/gemini.ts, lib/image-store.ts (Supabase public bucket `creatives`, created on first use), lib/makeover.ts (10 makeovers included in Hire Rocco/Agency, one per SKU; $19 more via Dodo). No live image made yet.
 - Tests 534 pass. chatseo.app couldn't be opened from the build container (DNS blocked), so the flow follows Praveen's description.
-- **Praveen:** create a $19 one-time Dodo product "Rocco · Listing makeover" → Vercel `DODO_PRODUCT_ID_MAKEOVER` (until then the studio says "coming soon" after the 10 free). Optional `GEMINI_IMAGE_MODEL` (default `gemini-3-pro-image`).
+- **Dec 8: Claude created the $19 one-time Dodo product "Rocco · Listing makeover" via the API** (`pdt_0NtedGM9jgR1BFdJGqoOq`, USD, SaaS tax, localized pricing on, no license keys) and set `DODO_PRODUCT_ID_MAKEOVER` in Vercel (Production + Preview); live from the next deploy. Optional `GEMINI_IMAGE_MODEL` (default `gemini-3-pro-image`). Not yet tested: a real $19 purchase adding one makeover credit.
 - Cost note: each first look now costs the history read (4 DataDoe tokens) + one Claude plan call per brand. AI/API costs aren't deducted from contest profit.
 
 ## Dec 6, 2026: new campaigns: ASIN winners + Launch ads
