@@ -4,6 +4,11 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 8, 2026 (night): image studio fixes; A+ images can go in directly
+- Praveen tried the studio: slow planning, had to scroll to find the image, Download opened a tab, no "apply", wanted one full run. Fixed: images land in their own concept card; "Make all N" (3 at a time); "Put all on my listing" (each slot checked by Amazon); Download via `/api/w/creative/file` (attachment); planning reads in parallel, Opus at low effort, live progress steps.
+- A+: DataDoe's action schema (`/api/v1/spec/action-scheme`) takes `fileId` (an APLUS_IMAGES file, from POST /files then PUT to `uploadUrl`, or a `sourceUrl` import) in every A+ image component; DataDoe moves it into Amazon's media library. So "Put on my A+ page" is buildable (VALIDATE → ADD → PUBLISH). Open questions for DataDoe in `docs/DATADOE-APLUS-EMAIL.md` (sizes/crop, existing A+ replace vs UPDATE).
+- Account use tonight on Habit Nest US: reads (actions list, targets export), dry runs, one empty DataDoe file record (probe, expires in 12h). No Amazon change except Praveen's approved jobs.
+
 ## Dec 8, 2026 (later): one-account case study dropped
 - Praveen: the one-account story isn't good. Founder section now says Veen manages Amazon ad accounts daily and automated the job; Proof answers (brand tab, "Where are the case studies?") say Rocco is new and the proof is the reader's own account (free first look + 14-day refund). `CASE` / `caseProblems` removed; docs/CASE-STUDY.md kept for reference only.
 ## Dec 8, 2026 (evening): first live approvals on Habit Nest, what broke, and the jobs redesign
