@@ -10,6 +10,14 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 - Not built: cal.com strategy-call link in the FAQ. Hard rule 2 bans call-booking flows; adding it could disqualify the entry. Revisit after Dec 16.
 - Dashboard redesign per buyer type is happening in another chat; nothing touched here.
 
+## Dec 8, 2026: speed, real analytics, change log filters, fairer result checks
+- **Images page fixed:** it still checked only the old Higgsfield key, so it said "switching on soon" with Gemini on. Now uses `imageEngine()`.
+- **Slow tabs:** server functions ran in Washington (iad1) while Supabase is in Tokyo, so every DB round trip crossed the Pacific. `vercel.json` now pins functions to `hnd1` (Tokyo). Layout + page share one workspace read (`lib/workspace-page.ts`, React cache). New `app/w/[token]/loading.tsx` skeleton shows instantly on every tab tap.
+- **Analytics rebuilt on daily data** (`lib/trends.ts`): it plotted one rolling-30-day point per check, so every line was flat. Now sales/ad sales/profit, listing conversion rate, sessions, ACoS+TACoS vs target, organic share, CPC, CTR per day (30d) / week (90d, 180d) / 2 weeks (1 year); KPIs vs the previous period; last 2 days left out while orders ship.
+- **Change log:** filter by result (with counts) and type, search keyword/ASIN/campaign, sort newest/oldest/biggest/best result.
+- **Result checks:** were judged as soon as one day of data existed (and auto-undo could fire on that). Now: blocked searches 7 days; bids, budgets, new campaigns 14 days; schedules 21 days; plus minimum clicks (bid 20, new keyword 15, budget 30); last 2 days left out for attribution lag; give up at 45 days with "too little traffic". Copy updated site-wide from "a week later" to two weeks.
+- **Pro tactics audit:** docs/PRO-TACTICS.md (what Rocco does, 8 gaps ranked, build order for Praveen to pick).
+- Tests 538 pass.
 ## Dec 8, 2026 (later): live for every Amazon account
 - Praveen: don't position only for $3,000+, every Amazon account. Removed the spend floor from the home page, the small-budget answer, compare pages' NotForYou, plan cards, /pricing description and the old /preview/home kicker. Prices unchanged.
 - The honest test everywhere is now: connect free, see the dollar value of every fix, buy only if it beats the price.

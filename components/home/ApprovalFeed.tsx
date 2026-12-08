@@ -47,7 +47,7 @@ export function ApprovalFeed() {
           </li>
         ))}
       </ul>
-      <p className="fine">Sample brand. Every change is approved by your team, logged, and checked a week later.</p>
+      <p className="fine">Sample brand. Every change is approved by your team, logged, and measured over two weeks.</p>
     </div>
   );
 }

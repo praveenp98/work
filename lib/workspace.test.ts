@@ -7,7 +7,7 @@ const HEADER = ["Date", "Campaign Name", "Ad Group Name", "Targeting", "Match Ty
 /** Daily rows for Nov 5–11, 2026: the negated junk term no longer spends; the bid-cut target improves. */
 function laterReport(): unknown[][] {
   const rows: unknown[][] = [HEADER];
-  for (let d = 5; d <= 11; d++) {
+  for (let d = 4; d <= 22; d++) { // 19 days: 17 settled after the 2-day attribution lag (bids are judged at 14+)
     const date = `2026-11-${String(d).padStart(2, "0")}`;
     rows.push([date, "SP - Bamboo Board - Broad", "Broad", "cutting board", "BROAD", "cutting board", 600, 5, 6.0, 24.0, 1]);
     rows.push([date, "SP - Bamboo Board - Exact", "Exact", "bamboo cutting board", "EXACT", "bamboo cutting board", 500, 5, 7.0, 40.0, 1]);
@@ -85,7 +85,7 @@ describe("budget result checks", () => {
     expect(actions[0].proposal.campaign).toBe("SP - Bamboo Board - Exact");
     for (const a of await store.listActions(ws.id)) { a.appliedAt = "2026-11-03T10:00:00Z"; await store.saveAction(a); }
     const later: unknown[][] = [["Date", "Campaign Name", "Budget", "Impressions", "Clicks", "Spend", "7 Day Total Sales", "7 Day Total Orders (#)"]];
-    for (let d = 5; d <= 11; d++) later.push([`2026-11-${String(d).padStart(2, "0")}`, "SP - Bamboo Board - Exact", "15", "900", "9", "14.5", "70", "2"]);
+    for (let d = 4; d <= 22; d++) later.push([`2026-11-${String(d).padStart(2, "0")}`, "SP - Bamboo Board - Exact", "15", "900", "9", "14.5", "70", "2"]);
     const res = await runAnalysis(store, ws, "main", later);
     expect(res.checked[0].status).toBe("worked");
   });
@@ -105,5 +105,20 @@ describe("benchmarks across workspaces", () => {
     expect(late.bench.ready).toBe(true);
     expect(late.bench.n).toBe(10);
     expect(late.bench.lines[0].median).toBeCloseTo(25, 0); // stricter negatives (Nov 19): less counted as leak
+  });
+});
+
+describe("judging waits for enough data (Dec 8)", () => {
+  it("a bid change isn't judged on a week of data, and isn't marked worse early", async () => {
+    const store = new MemoryStore();
+    const { ws } = await createWorkspace(store);
+    const first = await runAnalysis(store, ws, "main", loadFixture("sp-search-term-report.csv"));
+    const bid = first.run!.proposals.find((p) => p.kind === "bid" && p.target === "cutting board")!;
+    await applyChanges(store, ws, [bid.code]);
+    for (const a of await store.listActions(ws.id)) { a.appliedAt = "2026-11-03T10:00:00Z"; await store.saveAction(a); }
+    const week = laterReport().filter((r, i) => i === 0 || String(r[0]) <= "2026-11-11");
+    const res = await runAnalysis(store, ws, "main", week);
+    expect(res.checked).toHaveLength(0);
+    expect((await store.listActions(ws.id))[0].status).toBe("applied");
   });
 });

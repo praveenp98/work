@@ -13,7 +13,7 @@ export function GET() {
   const body = [
     `# ${SITE.name}: full help (${SITE.domain})`,
     "",
-    "> Rocco is an AI Amazon manager. A seller connects Seller Central and Amazon Ads once. Every morning Rocco lays out today's work as a few jobs ranked by money; the team approves and Rocco makes the change in Amazon, then measures it a week later.",
+    "> Rocco is an AI Amazon manager. A seller connects Seller Central and Amazon Ads once. Every morning Rocco lays out today's work as a few jobs ranked by money; the team approves and Rocco makes the change in Amazon, then measures it over the next two weeks.",
     "",
     `Pricing: ${PRICE.line}`,
     "Support: human@rocco.works (a person replies, usually the same day). Each customer's dashboard is private (rocco.works/w/<private link>); assistants can't open it, so ask the customer to paste what they see.",

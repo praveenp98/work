@@ -13,7 +13,7 @@ export default function Page() {
       <ul>
         <li>Official Amazon APIs only. No scraping, no browser automation, no stored passwords.</li>
         <li>Changes only after a person approves them, or under an auto-approve rule the account owner set, inside hard caps.</li>
-        <li>Every change logged with the old value, reversible where Amazon allows, and measured a week later.</li>
+        <li>Every change logged with the old value, reversible where Amazon allows, and measured over two weeks of real data.</li>
         <li>All Amazon access stops within one minute for an account, an organisation or everyone if Amazon asks.</li>
         <li>No model training on Amazon data.</li>
       </ul>

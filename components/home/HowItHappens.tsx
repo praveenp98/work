@@ -14,7 +14,7 @@ const STEPS_US = [
 const STEPS_INTL = [
   { t: "Amazon emails me your reports", d: "You schedule them to your Rocco inbox once. Every morning they land, and I read them the way a senior Amazon manager would." },
   { t: "I find what's worth doing", d: "Stock to send, bids to move, waste to cut, listings to fix. Ranked by money, with the reason." },
-  { t: "You say yes, I give you the exact clicks", d: "Reply YES and I send the steps for the Ads console. Text DONE, and I check a week later if it worked." },
+  { t: "You say yes, I give you the exact clicks", d: "Reply YES and I send the steps for the Ads console. Text DONE, and I check over the next two weeks if it worked." },
 ];
 const MS = 5200;
 

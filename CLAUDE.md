@@ -83,6 +83,8 @@ Chosen product: **Amazon Brain** — a hosted MCP server + mascot that runs an A
 | `docs/NEW-CAMPAIGNS.md` / `lib/launch.ts` | New campaigns Rocco builds: winners → exact + product-targeting campaigns (`lib/create-campaign.ts`), Launch ads for products with no ads (Products page). Formats dry-run checked Dec 6; not yet run live. |
 | `docs/AD-DEPTH.md` | Placement Boost, budget pacer, day-of-week / day-and-hour schedule (budget rules), branded vs non-branded card, negatives' 2× line: data used, DataDoe actions to switch on, limits. |
 | `docs/RESELLER.md` | Rocco Reseller features: Buy Box check + one-tap price match (min/max, undo), aged stock (price drop / removal order), sourcing ROI check at /w/<token>/sourcing, morning line; DataDoe actions to switch on; costs. |
+| `docs/PRO-TACTICS.md` | Pro PPC tactics: what Rocco does vs 8 gaps (cannibalization, SQP, auto targeting groups, brand defense, SB/SD…), build order. |
+| `lib/trends.ts` | Analytics trends from daily numbers (buckets per range). |
 | `content/answers/*.md` / `lib/answers-md.ts` | Answer pages (/answers): Markdown with front matter; live only when every "Must be true" check passes (`mustBeTrue`). Hub grouped by buyer type. |
 | `lib/home-personas.ts` / `components/home/ForYou.tsx` | Home page "Who's reading?" tabs (brand, agency, reseller, vendor) + "Still not sure?" wall. Claims must be true today; links must be live (test). |
 | `lib/founder.ts` / `components/home/Veen.tsx` / `docs/CASE-STUDY.md` | Veen founder section + photo slot (public/veen.jpg) and the gated case study from Veen's own account (needs numbers, screenshots in public/case/, owner's permission). |

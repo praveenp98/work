@@ -39,7 +39,7 @@ const LEAKS: { ic: string; t: string; d: string; fix: string }[] = [
 const DAYS: { d: string; t: string; p: string }[] = [
   { d: "Day 0", t: "Connect and set your goal", p: "Pay, connect Amazon in about 2 minutes, tell Rocco profit or growth, your target ACoS and a budget limit. A first look at your listings and Amazon's own issue flags shows right away while your history loads." },
   { d: "Day 1", t: "First jobs", p: "Usually within hours of connecting. Each job has the reason and a dollar estimate. Approve what you agree with, skip the rest and say why." },
-  { d: "Day 7", t: "First measured results", p: "Rocco checks each change a week after it was made and tells you if it worked. Something got worse? Undo it, or let Rocco undo it for you." },
+  { d: "Day 14", t: "First measured results", p: "Rocco judges each change once it has two weeks of data and tells you if it worked. Something got worse? Undo it, or let Rocco undo it for you." },
   { d: `Day ${GUARANTEE_DAYS}`, t: "Decide", p: `Keep going, or email human@rocco.works for every cent back. ${GUARANTEE_DAYS}-day money-back guarantee, no call, no forms.` },
 ];
 
@@ -134,7 +134,7 @@ export default function PreviewHome() {
           <li>
             <span className="sv-n">3</span>
             <b>You tap approve. Rocco makes the change.</b>
-            <p>Made in Amazon, logged, undoable, measured a week later. Prefer hands-off? Switch on autopilot inside your limits.</p>
+            <p>Made in Amazon, logged, undoable, measured over two weeks. Prefer hands-off? Switch on autopilot inside your limits.</p>
             <div className="sv-mini sv-log" aria-hidden>
               <span className="sv-log-ok">✓ Done in Amazon</span>
               <small>You approved · logged · check in 7 days · <u>Undo</u></small>

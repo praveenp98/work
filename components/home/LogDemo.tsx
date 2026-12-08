@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 
 /**
- * Home: the change log, animated. Entries slide in one by one (who approved, where, the result a week later), the
+ * Home: the change log, animated. Entries slide in one by one (who approved, where, the result after two weeks), the
  * first one's result flips from "checking" to "worked", then the "Before Rocco" read lands. Loops; static with
  * reduced motion. Example data, labelled as such.
  */

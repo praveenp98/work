@@ -1,3 +1,4 @@
+import { loadWorkspaceForPage } from "@/lib/workspace-page";
 import { SeasonCard } from "@/components/dash/SeasonCard";
 import { marketOf } from "@/lib/season";
 import type { Metadata } from "next";
@@ -118,7 +119,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const sp = await searchParams;
   const store = getStore();
   if (!store) return <section className="prose"><h1>Memory isn&apos;t switched on yet</h1><p>Rocco&apos;s storage isn&apos;t configured on this server.</p></section>;
-  const ws = await loadWorkspace(store, token);
+  const ws = await loadWorkspaceForPage(store, token);
   if (!ws) notFound();
   if (!ws.tokenSealed) await rememberToken(store, ws, token).catch(() => {});
   // Sent by a partner (rocco_partner cookie, set only for approved codes): tag the team before checkout so the code
@@ -407,7 +408,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           {paid && brainOn() && <AskRocco token={token} brand={b.brand} examples={["What should I do first today?", "Why did ad spend change?", "What worked last month?"]} />}
           <section className="rd-card">
             <h3>What worked</h3>
-            {brief.totals.applied > 0 ? <p className="fine">{brief.totals.worked} of {brief.totals.applied} changes worked{brief.saved > 0 ? ` · ${savedPhrase({ measured: brief.savedMeasured, estimated: brief.savedEstimated })}` : ""}.</p> : <p className="fine">Approve a fix and I measure what it did a week later.</p>}
+            {brief.totals.applied > 0 ? <p className="fine">{brief.totals.worked} of {brief.totals.applied} changes worked{brief.saved > 0 ? ` · ${savedPhrase({ measured: brief.savedMeasured, estimated: brief.savedEstimated })}` : ""}.</p> : <p className="fine">Approve a fix and I measure what it did once there are 2 weeks of data.</p>}
             {recent.map((a) => <p key={a.id} className={`rd-res s-${a.status}`}><b>{a.code}</b> {a.result!.summary.slice(0, 90)}</p>)}
           </section>
           <section className="rd-card">

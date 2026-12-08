@@ -1,3 +1,4 @@
+import { loadWorkspaceForPage } from "@/lib/workspace-page";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -10,12 +11,11 @@ import { changeLine } from "@/lib/history";
 import { currencyOf, localize, money as fmtMoney } from "@/lib/currency";
 import type { Proposal } from "@/lib/rules/types";
 import { getStore } from "@/lib/store";
-import { loadWorkspace } from "@/lib/workspace";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Change log · Rocco", robots: { index: false, follow: false } };
 
-const STATUS: Record<string, string> = { applied: "⏳ checking in a week", worked: "✅ worked", no_effect: "➖ no effect", worse: "⚠️ worse", not_enough_data: "⏳ more data", reverted: "↩️ reverted" };
+const STATUS: Record<string, string> = { applied: "⏳ being checked", worked: "✅ worked", no_effect: "➖ no effect", worse: "⚠️ worse", not_enough_data: "⏳ more data", reverted: "↩️ reverted" };
 const when = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 const money = (n?: number) => (n == null ? "" : `$${n.toFixed(n % 1 ? 2 : 0)}`);
 /** A change in plain words: what changed and where. */
@@ -48,13 +48,27 @@ function source(note?: string, a?: { proposedBy?: string; approvedBy?: string })
 }
 
 /**
- * Everything that changed in the account, newest first: Rocco's changes (who approved, the result a week later),
+ * Everything that changed in the account, newest first: Rocco's changes (who approved, the verdict once there's enough data),
  * campaign tidy-ups, and "Before Rocco" (Amazon's own change history from before Rocco was hired).
  */
-export default async function Page({ params }: { params: Promise<{ token: string }> }) {
+type Sp = { status?: string; kind?: string; sort?: string; q?: string };
+const STATUS_FILTERS: { k: string; label: string; match: (st: string) => boolean }[] = [
+  { k: "all", label: "All", match: () => true },
+  { k: "waiting", label: "⏳ Being checked", match: (st) => st === "applied" || st === "not_enough_data" },
+  { k: "worked", label: "✅ Worked", match: (st) => st === "worked" },
+  { k: "no_effect", label: "➖ No effect", match: (st) => st === "no_effect" },
+  { k: "worse", label: "⚠️ Worse", match: (st) => st === "worse" },
+  { k: "reverted", label: "↩️ Reverted", match: (st) => st === "reverted" },
+];
+const KIND_LABEL: Record<string, string> = { negative: "Blocked searches", bid: "Bids", budget: "Budgets", pacing: "Budgets", harvest: "New campaigns", placement: "Placements", daypart: "Schedules", ads_down: "Low stock", price: "Prices", removal: "Removals" };
+const kindOf = (k: string) => KIND_LABEL[k] ?? "Other";
+const SORTS: { k: string; label: string }[] = [{ k: "new", label: "Newest" }, { k: "old", label: "Oldest" }, { k: "worth", label: "Biggest first" }, { k: "result", label: "Best result" }];
+
+export default async function Page({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<Sp> }) {
   const { token } = await params;
+  const sp = await searchParams;
   const store = getStore();
-  const ws = store ? await loadWorkspace(store, token) : null;
+  const ws = store ? await loadWorkspaceForPage(store, token) : null;
   if (!store || !ws) notFound();
   const actions = await store.listActions(ws.id, { limit: 500 });
   const accounts = ws.amazon?.accounts ?? [];
@@ -63,11 +77,27 @@ export default async function Page({ params }: { params: Promise<{ token: string
   const tally = { kept: { n: 0, usd: 0 }, reversed: { n: 0, usd: 0 }, inconclusive: { n: 0, usd: 0 }, measuring: { n: 0, usd: 0 } };
   for (const a of actions) { const v = tally[verdictOf(a)]; v.n++; v.usd += a.result?.savedEstimate ?? 0; }
   const tidies = accounts.flatMap((a) => { const d = ws.tidy?.[a.id]?.done; return d ? [{ a, d }] : []; });
+  // Filters and sort (Dec 8): plain links + a GET search box, so they work without JavaScript and can be shared.
+  const status = STATUS_FILTERS.find((f) => f.k === sp.status) ?? STATUS_FILTERS[0];
+  const kinds = [...new Set(actions.map((a) => kindOf(a.proposal.kind)))].sort();
+  const kind = kinds.includes(sp.kind ?? "") ? sp.kind! : "";
+  const sort = SORTS.find((x) => x.k === sp.sort)?.k ?? "new";
+  const q = (sp.q ?? "").trim().toLowerCase().slice(0, 80);
+  const hit = (a: (typeof actions)[number]) => !q || `${a.proposal.target} ${a.proposal.campaign ?? ""} ${a.code} ${a.brand}`.toLowerCase().includes(q);
+  const shown = actions
+    .filter((a) => status.match(a.status) && (!kind || kindOf(a.proposal.kind) === kind) && hit(a))
+    .sort((a, b) => sort === "old" ? a.appliedAt.localeCompare(b.appliedAt)
+      : sort === "worth" ? (b.proposal.valueMonthly ?? 0) - (a.proposal.valueMonthly ?? 0)
+      : sort === "result" ? (b.result?.savedEstimate ?? -Infinity) - (a.result?.savedEstimate ?? -Infinity)
+      : b.appliedAt.localeCompare(a.appliedAt));
+  const filtered = status.k !== "all" || !!kind || !!q;
+  const href = (o: Partial<Sp>) => { const u = new URLSearchParams(); const m = { status: status.k, kind, sort, q: sp.q ?? "", ...o }; for (const [k, v] of Object.entries(m)) if (v && v !== "all" && !(k === "sort" && v === "new")) u.set(k, v); const s2 = u.toString(); return `/w/${token}/log${s2 ? `?${s2}` : ""}`; };
+  const count = (f: (typeof STATUS_FILTERS)[number]) => actions.filter((a) => f.match(a.status) && (!kind || kindOf(a.proposal.kind) === kind) && hit(a)).length;
 
   return (
     <section className="dash">
       <h1 className="dash-h1">Change log</h1>
-      <p className="muted">Every change in your Amazon: what changed, who approved it, and whether it worked when I checked a week later.</p>
+      <p className="muted">Every change in your Amazon: what changed, who approved it, and whether it worked once enough data came in (two weeks for bids and budgets).</p>
       <p className="fine">Download it all: <a href={`/api/w/log-export?t=${token}&format=csv`}>CSV</a> · <a href={`/api/w/log-export?t=${token}&format=pdf`}>PDF</a>{accounts.length > 1 && <> · one account (CSV): {accounts.map((a, i) => <span key={a.id}>{i ? ", " : ""}<a href={`/api/w/log-export?t=${token}&format=csv&account=${encodeURIComponent(a.id)}`}>{a.name}</a></span>)}</>}</p>
 
       {actions.length > 0 && (
@@ -77,16 +107,32 @@ export default async function Page({ params }: { params: Promise<{ token: string
       )}
 
       <h2 className="log-h">Rocco&apos;s changes</h2>
+      {actions.length > 0 && (
+        <div className="log-filters">
+          <nav className="log-chips" aria-label="Filter by result">{STATUS_FILTERS.map((f) => { const n = count(f); return (f.k === "all" || n > 0) && <Link key={f.k} href={href({ status: f.k })} className={f.k === status.k ? "on" : ""}>{f.label} <small>{n}</small></Link>; })}</nav>
+          {kinds.length > 1 && <nav className="log-chips" aria-label="Filter by type"><Link href={href({ kind: "" })} className={!kind ? "on" : ""}>Every type</Link>{kinds.map((k) => <Link key={k} href={href({ kind: k })} className={k === kind ? "on" : ""}>{k}</Link>)}</nav>}
+          <form className="log-search" action={`/w/${token}/log`} method="get">
+            {status.k !== "all" && <input type="hidden" name="status" value={status.k} />}
+            {kind && <input type="hidden" name="kind" value={kind} />}
+            <input type="search" name="q" defaultValue={sp.q ?? ""} placeholder="Search a keyword, ASIN or campaign" aria-label="Search changes" />
+            <select name="sort" defaultValue={sort} aria-label="Sort">{SORTS.map((x) => <option key={x.k} value={x.k}>{x.label}</option>)}</select>
+            <button className="btn ghost">Apply</button>
+            {filtered && <Link className="linkbtn" href={`/w/${token}/log`}>Clear</Link>}
+          </form>
+          <p className="fine">{shown.length} of {actions.length} change{actions.length === 1 ? "" : "s"}{filtered ? " match" : ""}.</p>
+        </div>
+      )}
       {actions.length === 0 && !tidies.length ? <p className="muted">Nothing yet. Approve a job on your dashboard and it shows up here.</p> : (
         <ul className="loglist">
-          {tidies.map(({ a, d }) => (
+          {!filtered && tidies.map(({ a, d }) => (
             <li key={`tidy-${a.id}`}>
               <div className="log-top"><span className="fix-code">🗂️</span><span className="status applied">Tidy</span><span className="fine">{when(d.at)} · {a.name}</span></div>
               <p className="log-what">Tidied campaigns: {[d.renamed.length && `${d.renamed.length} renamed`, d.portfolios.length && `${d.portfolios.length} portfolio${d.portfolios.length === 1 ? "" : "s"}`, d.paused.length && `${d.paused.length} idle paused`].filter(Boolean).join(", ") || "no changes"}</p>
               <p className="fine">Rocco · approved{d.by ? ` by ${d.by}` : ""} on the dashboard · <Link href={`/w/${token}/tidy`}>undo on the Tidy page</Link></p>
             </li>
           ))}
-          {actions.map((a) => (
+          {filtered && !shown.length && <li className="muted">No changes match. <Link href={`/w/${token}/log`}>Show all</Link></li>}
+          {shown.map((a) => (
             <li key={a.id}>
               <div className="log-top"><span className="fix-code">{a.code}</span><span className={`status ${a.status}`}>{STATUS[a.status]}</span><span className="fine">{when(a.appliedAt)} · {a.brand}</span></div>
               <p className="log-what">{localize(changeWords(a.proposal), curOf(a.brand))}{a.proposal.valueMonthly > 0 && <span className="log-worth"> · worth ~{fmtMoney(a.proposal.valueMonthly, curOf(a.brand))}/mo</span>}</p>

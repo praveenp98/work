@@ -23,7 +23,7 @@ export const metadata: Metadata = { title: TITLE, description: DESC, alternates:
 
 const WHAT: { ic: string; t: string; d: string }[] = [
   { ic: "☀️", t: "Every client's jobs, every morning", d: "For each Amazon account: wasted search terms to block, winners to harvest, bids and budgets to move, out-of-stock ads to pause, restock, Buy Box lost and aged stock. Ranked by dollars." },
-  { ic: "✅", t: "Approve in one tap, made in Amazon", d: "You or a teammate approves; Rocco makes the change in Amazon and checks the result about a week later. Nothing changes without an approval." },
+  { ic: "✅", t: "Approve in one tap, made in Amazon", d: "You or a teammate approves; Rocco makes the change in Amazon and measures the result over the next two weeks. Nothing changes without an approval." },
   { ic: "👥", t: "One agency login, named approvals", d: "Your team signs in with Google. Switch between client accounts in one dashboard. Every change log line says who approved it." },
   { ic: "📄", t: "A client report per account", d: "Changes made, what was measured to work, what's next. Your agency's name on it. Open it each week and save it as a PDF for the client." },
   { ic: "🧾", t: "Change log and one-tap undo", d: "Every change is logged per account, with who approved it. Most changes can be undone in one tap; Rocco says which can't (a removal order, once Amazon starts it)." },

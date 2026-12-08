@@ -43,7 +43,7 @@ const STEPS: { n: string; t: string; d: string }[] = [
   { n: "1", t: "I check everything, every morning", d: "Ads, stock, Buy Box and listings, ranked by how much money is at stake. No asking required." },
   { n: "2", t: "You see the reason and tap approve", d: "On the dashboard, in Slack, or reply 1 to a text. Or let small, safe fixes through inside rules you set." },
   { n: "3", t: "I make the change in Amazon", d: "Checked with Amazon first, logged with who approved it, and undoable in one tap." },
-  { n: "4", t: "A week later, I check it worked", d: "Every change is measured. Skip a fix and tell me why, and I stop suggesting it." },
+  { n: "4", t: "Two weeks later, I check it worked", d: "Every change is measured on real data, never judged on a day or two. Skip a fix and tell me why, and I stop suggesting it." },
 ];
 
 const FAQ: [string, string][] = [
