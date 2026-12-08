@@ -40,7 +40,7 @@ export const PERSONAS: Persona[] = [
       { q: "I don't have time to approve things every morning.", a: "Approve in one tap from iMessage, WhatsApp or Slack, or reply 1 to approve the morning batch. Or set rules so small, safe fixes go through inside your limits.", link: { href: "/answers/approval-fatigue", label: "Approving without the busywork" } },
     ],
     plan: { name: "Hire Rocco", price: `${PRICE.annual}/yr or ${PRICE.monthly}/mo`, note: "Flat at any ad spend. Whole team.", href: "/pricing", intent: { plan: "annual" } },
-    notFor: "Spending under about $3,000 a month on ads? A $49 autopilot or Amazon's own tools are a better deal for now.",
+    notFor: "Selling on Walmart or TikTok Shop too, or need DSP? Rocco is Amazon-only and doesn't do DSP yet.",
   },
   {
     id: "agency", short: "an agency", tab: "I run an agency", emoji: "🏢",

@@ -18,7 +18,7 @@ const AGENCY_FROM = dollars(Math.min(...AGENCY.bands.map((b) => b.perMonthYearly
 
 export const metadata: Metadata = {
   title: "Pricing: Rocco Reseller, Hire Rocco, Rocco Agency",
-  description: `Three plans, one switch. Rocco Reseller for arbitrage and wholesale (${RESELLER_PRICE.monthly}/mo), Hire Rocco for brand owners running ads (${PRICE.monthly}/mo or ${PRICE.annual}/yr), Rocco Agency per client account (from ${AGENCY_FROM}/account). ${PLAN.guaranteeDays}-day money-back guarantee.`,
+  description: `Three plans, one switch. Rocco Reseller for arbitrage and wholesale (${RESELLER_PRICE.monthly}/mo), Hire Rocco for brands and vendors (${PRICE.monthly}/mo or ${PRICE.annual}/yr), Rocco Agency per client account (from ${AGENCY_FROM}/account). ${PLAN.guaranteeDays}-day money-back guarantee.`,
   alternates: { canonical: "/pricing" },
 };
 export const revalidate = 60;

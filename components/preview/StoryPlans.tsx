@@ -63,7 +63,7 @@ export function StoryPlans({ google, hire, reseller, agency, guaranteeDays, rese
         </article>
 
         <article className="sv-card sv-main">
-          <span className="sv-badge">For brand owners</span>
+          <span className="sv-badge">For brands &amp; vendors</span>
           <p className="sv-for">Sponsored Products + Seller Central</p>
           <h3>Hire Rocco</h3>
           <p className="sv-price"><b>{yearly ? hire.perMonthAnnual : hire.monthly}</b><span>/month</span></p>

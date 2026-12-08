@@ -4,6 +4,11 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 8, 2026 (later): live for every Amazon account
+- Praveen: don't position only for $3,000+, every Amazon account. Removed the spend floor from the home page, the small-budget answer, compare pages' NotForYou, plan cards, /pricing description and the old /preview/home kicker. Prices unchanged.
+- The honest test everywhere is now: connect free, see the dollar value of every fix, buy only if it beats the price.
+- Merged main (Listing makeover docs) and pushed the branch to main so Vercel deploys it. After deploy: check rocco.works and the hackathon tracker's 'Check installation'.
+
 ## Dec 8, 2026 (later): home page rebuilt for all four buyers
 - Praveen asked for the whole page to speak to brands, agencies, resellers and vendors, cut the clutter and make it great. Order now: hero (all four) → safety strip → Who's reading? tabs → How it works → What I handle (8 jobs tagged by buyer) → Text me → Still not sure? → three plans → 6 FAQs → final CTA.
 - Cut: 3rd hero button (Try it here), hero step list + tick list, 'I learn how you work' with the made-up $1,284/13x card, 'Nothing happens in the dark' (merged into How it works), the data-tools vs Rocco table, Dr. PPC price bars, countdown, value calculator, 3 FAQs already answered above.
