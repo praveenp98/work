@@ -1,12 +1,12 @@
 /**
  * Branded vs non-branded score (Dec 5, ad depth). Splits search-term spend, sales and orders into searches that
- * contain the seller's brand (the account name, e.g. "Habit Nest US" → "habit nest" / "habitnest", plus any extra
+ * contain the seller's brand (the account name, e.g. "Acme Home US" → "acme home" / "acmehome", plus any extra
  * brand names in BrandSettings.brandTerms) and everything else. Branded searches are shoppers who already know you:
  * cheap, but not growth. The real growth is the share of ad sales from non-branded searches.
  * Pure; the same brand phrases protect brand terms from negatives and bid cuts (lib/analyze.ts).
  */
 
-/** "Habit Nest US" → ["habit nest", "habitnest"]: brand phrases without the marketplace suffix. */
+/** "Acme Home US" → ["acme home", "acmehome"]: brand phrases without the marketplace suffix. */
 export function brandPhrases(names: string[]): string[] {
   const out = new Set<string>();
   for (const n of names) {

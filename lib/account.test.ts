@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { closeBlocker, closeWorkspace } from "./account";
 import type { Workspace } from "./store/types";
 
-const ws = (o: Partial<Workspace> = {}) => ({ id: "w1", licensed: true, ownerEmail: "o@x.com", ownerVerified: true, members: [{ email: "m@x.com" }], amazon: { accounts: [{ id: "a1", name: "Habit Nest US", country: "US", connectedAt: "2026-11-01T00:00:00Z" }] }, reminders: { cadence: "daily", approveByText: true, setAt: "x" }, brands: {}, ...o }) as unknown as Workspace;
+const ws = (o: Partial<Workspace> = {}) => ({ id: "w1", licensed: true, ownerEmail: "o@x.com", ownerVerified: true, members: [{ email: "m@x.com" }], amazon: { accounts: [{ id: "a1", name: "Acme Home US", country: "US", connectedAt: "2026-11-01T00:00:00Z" }] }, reminders: { cadence: "daily", approveByText: true, setAt: "x" }, brands: {}, ...o }) as unknown as Workspace;
 
 describe("delete my Rocco", () => {
   it("is blocked while a plan is active, allowed once cancelled", () => {

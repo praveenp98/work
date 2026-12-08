@@ -71,20 +71,20 @@ describe("actions catalogue", () => {
 });
 
 describe("listing keywords", () => {
-  const raw = { result: [{ sku: "GB-1", asin: "B0TEST0001", attributes: { brand: [{ value: "Habit Nest" }] }, content: { itemName: "The Weightlifting Transformation Gym Buddy Journal by Habit Nest", genericKeyword: "workout log book, fitness planner", bulletPoints: ["12-week workout journal"] } }] };
+  const raw = { result: [{ sku: "GB-1", asin: "B0TEST0001", attributes: { brand: [{ value: "Acme Home" }] }, content: { itemName: "The Weightlifting Transformation Gym Buddy Journal by Acme Home", genericKeyword: "workout log book, fitness planner", bulletPoints: ["12-week workout journal"] } }] };
   it("reads the title from Amazon's itemName and the brand from attributes", () => {
     const l = parseListing(raw, "GB-1")!;
     expect(l.title).toMatch(/^The Weightlifting/);
-    expect(l.brand).toBe("Habit Nest");
+    expect(l.brand).toBe("Acme Home");
     expect(l.bullets).toHaveLength(1);
   });
   it("ties searches to a product only through ad groups that advertise just that product", () => {
     const row = (t: string, g: string, o: number) => ({ date: "2026-11-01", campaign: "C", adGroup: g, targeting: "x", matchType: "BROAD", searchTerm: t, impressions: 100, clicks: 10, spend: 5, sales: o * 30, orders: o, ids: { adGroupId: g } });
-    const terms = termSnapshot([row("weightlifting transformation journal", "g1", 24), row("Finally Become Fit Book", "g2", 19), row("habit nest", "g3", 31), row("habit nest", "g1", 2)] as never);
+    const terms = termSnapshot([row("weightlifting transformation journal", "g1", 24), row("Finally Become Fit Book", "g2", 19), row("acme home", "g3", 31), row("acme home", "g1", 2)] as never);
     const map = { g1: ["GB-1"], g2: ["FBF-1"], g3: ["GB-1", "FBF-1"] };
     const r = termsForProduct(terms, ["GB-1", "B0TEST0001"], map);
     expect(r.linked).toBe(true);
-    expect(r.terms.map((t) => [t.t, t.o])).toEqual([["weightlifting transformation journal", 24], ["habit nest", 2]]);
+    expect(r.terms.map((t) => [t.t, t.o])).toEqual([["weightlifting transformation journal", 24], ["acme home", 2]]);
     expect(r.shared).toEqual({ orders: 31, terms: 1 });
     expect(termsForProduct(terms, ["GB-1"], null).linked).toBe(false);
     const l = parseListing(raw, "GB-1")!;

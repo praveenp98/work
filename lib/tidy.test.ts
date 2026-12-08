@@ -15,11 +15,11 @@ describe("tidy: names a human can read (patterns from a real account)", () => {
     expect(isReadable("SP | Morning Sidekick Journal | Exact | morning routine journal")).toBe(true);
   });
   it("short product names and ranges", () => {
-    expect(shortProduct("The Morning Sidekick Journal: Habit-Building Morning Routine Planner", "Habit Nest")).toBe("Morning Sidekick Journal");
-    expect(shortProduct("Budgeting Sidekick Journal by Habit Nest")).toBe("Budgeting Sidekick Journal");
+    expect(shortProduct("The Morning Sidekick Journal: Habit-Building Morning Routine Planner", "Acme Home")).toBe("Morning Sidekick Journal");
+    expect(shortProduct("Budgeting Sidekick Journal by Acme Home")).toBe("Budgeting Sidekick Journal");
     expect(familyName(["Morning Sidekick Journal", "Morning Sidekick Journal Red"])).toBe("Morning Sidekick Journal");
     expect(familyName(["Morning Sidekick Journal", "Budgeting Sidekick Journal", "Gratitude Sidekick Journal"])).toBe("Sidekick Journal Range");
-    expect(familyName(["Yoga Cards", "Dumbbell Plan", "Diet Log", "Budget Book"], "Habit Nest")).toBe("Habit Nest Range");
+    expect(familyName(["Yoga Cards", "Dumbbell Plan", "Diet Log", "Budget Book"], "Acme Home")).toBe("Acme Home Range");
   });
   it("plans renames, product portfolios, idle and mixed flags", () => {
     const plan = buildTidy({
@@ -36,7 +36,7 @@ describe("tidy: names a human can read (patterns from a real account)", () => {
         { campaignId: "3", type: "KEYWORD", match: "EXACT", negative: true, state: "ENABLED", keyword: "free" },
       ],
       ads: ["1", "2", "3"].map((c) => ({ campaignId: c, products: [{ id: "MSJ-1", type: "SKU" }] })),
-      products: [{ asin: "0692726713", sku: "MSJ-1", title: "The Morning Sidekick Journal: Habit Planner", brand: "Habit Nest" }],
+      products: [{ asin: "0692726713", sku: "MSJ-1", title: "The Morning Sidekick Journal: Habit Planner", brand: "Acme Home" }],
       perf: [{ campaignId: "1", impressions: 900, clicks: 20, spend: 30, sales: 120 }, { campaignId: "3", impressions: 50, clicks: 2, spend: 3, sales: 0 }],
     }, new Date("2026-11-22"));
     expect(plan.total).toBe(3); // live only by default

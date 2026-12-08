@@ -36,7 +36,7 @@ async function team(o: { paid?: boolean; audit?: "reseller" | "plain"; skus?: st
   const w = o.paid === false ? ws : await grantTrial(store, ws.id);
   if (o.audit) startAudit(w, new Date(), o.audit === "reseller" ? "reseller" : undefined);
   const skus = o.skus ?? ["A", "B", "C"];
-  w.amazon = { ...(w.amazon ?? {}), accounts: [{ id: ACC, name: "Habit Nest", country: "US", connectedAt: new Date().toISOString() }] } as Workspace["amazon"];
+  w.amazon = { ...(w.amazon ?? {}), accounts: [{ id: ACC, name: "Acme Home", country: "US", connectedAt: new Date().toISOString() }] } as Workspace["amazon"];
   w.reseller = {
     stock: { [ACC]: { at: new Date().toISOString(), sellerId: "OWN", rows: skus.map((s) => S(s)) } },
     buybox: { [ACC]: { at: new Date().toISOString(), checked: skus.length, items: skus.map((s) => B(s)) } },

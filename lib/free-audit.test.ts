@@ -48,7 +48,7 @@ const history = vi.fn(async () => null);
 vi.mock("./history", async (orig) => ({ ...(await orig<typeof import("./history")>()), importHistory: (...a: unknown[]) => history(...(a as [])) }));
 vi.mock("./datadoe", async (orig) => ({
   ...(await orig<typeof import("./datadoe")>()),
-  getAccount: vi.fn(async (id: string) => ({ id, name: "Habit Nest", marketplaceCountryCode: "US", amazonAdsConnection: { id: "x" } })),
+  getAccount: vi.fn(async (id: string) => ({ id, name: "Acme Home", marketplaceCountryCode: "US", amazonAdsConnection: { id: "x" } })),
   getInvitation: vi.fn(async () => ({ status: "ACCEPTED", sellerOrVendorId: ACC })),
   createInvite: vi.fn(async () => ({ id: "inv-1", invitationUrl: "https://datadoe.example/i/1", expiresAt: new Date(Date.now() + 86_400_000).toISOString() })),
 }));
@@ -105,7 +105,7 @@ describe("access levels: paid vs trial vs audit vs none", () => {
 });
 
 describe("audit pulls: one, a retry only after a failure, never scheduled", () => {
-  const connected = (o: Partial<Workspace> = {}) => base({ audit: { startedAt: T0.toISOString(), pulls: 0 }, amazon: { accounts: [{ id: ACC, name: "Habit Nest", country: "US", connectedAt: T0.toISOString() }] }, ...o });
+  const connected = (o: Partial<Workspace> = {}) => base({ audit: { startedAt: T0.toISOString(), pulls: 0 }, amazon: { accounts: [{ id: ACC, name: "Acme Home", country: "US", connectedAt: T0.toISOString() }] }, ...o });
   it("first pull yes; after a good pull no; after a failed pull yes, up to the cap", () => {
     const ws = connected();
     expect(auditPullOk(ws, T0).ok).toBe(true);
@@ -176,7 +176,7 @@ describe("free audit end to end: start, connect, one pull, read-only", () => {
     const store = new MemoryStore(); setStoreForTests(store);
     const { ws, token } = await createWorkspace(store);
     ws.audit = { startedAt: new Date().toISOString(), pulls: 1, lastPullAt: new Date(Date.now() - 10 * 60_000).toISOString() };
-    ws.amazon = { accounts: [{ id: ACC, name: "Habit Nest", country: "US", connectedAt: new Date().toISOString() }], lastSync: { at: new Date(Date.now() - 5 * 60_000).toISOString(), kinds: [], errors: ["sp_search_term: failed"] } };
+    ws.amazon = { accounts: [{ id: ACC, name: "Acme Home", country: "US", connectedAt: new Date().toISOString() }], lastSync: { at: new Date(Date.now() - 5 * 60_000).toISOString(), kinds: [], errors: ["sp_search_term: failed"] } };
     await store.saveWorkspace(ws);
     const r = await sync(req("/api/w/amazon/sync", { t: token }));
     expect(r.status).toBe(200);
@@ -218,7 +218,7 @@ describe("free audit end to end: start, connect, one pull, read-only", () => {
     const store = new MemoryStore(); setStoreForTests(store);
     const { ws } = await createWorkspace(store);
     ws.audit = { startedAt: new Date().toISOString(), pulls: 1 };
-    ws.amazon = { accounts: [{ id: ACC, name: "Habit Nest", country: "US", connectedAt: new Date().toISOString() }] };
+    ws.amazon = { accounts: [{ id: ACC, name: "Acme Home", country: "US", connectedAt: new Date().toISOString() }] };
     await store.saveWorkspace(ws);
     // What lib/billing.ts sets on a payment tagged with metadata.ref = ws.id.
     const fresh = (await store.getWorkspaceById(ws.id))!;

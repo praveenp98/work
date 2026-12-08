@@ -6,7 +6,7 @@ import type { DoeAccount } from "./datadoe";
  * Inputs: DataDoe's live account status (connections + first-load stage), Rocco's last pull per account
  * (ws.amazon.syncs: kinds that came in, errors per kind), and the latest saved snapshot per report.
  */
-/** "Habit Nest US · US" → "Habit Nest US": add the country only when the name doesn't already end with it. */
+/** "Acme Home US · US" → "Acme Home US": add the country only when the name doesn't already end with it. */
 export const acctLabel = (a: { name: string; country: string }) => (new RegExp(`\\b${a.country}$`, "i").test(a.name.trim()) ? a.name : `${a.name} · ${a.country}`);
 
 export type ReportKind = "business_report" | "inventory" | "sp_search_term" | "sp_campaign";

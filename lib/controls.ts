@@ -114,12 +114,13 @@ export function setPaused(ws: Workspace, accountId: string, paused: boolean, by:
   return true;
 }
 
-/** Seven-day verdict in plain words: kept, reversed or inconclusive (still measuring before day 7). */
+/** Verdict in plain words, the same buckets as the change log filters: worked, worse or undone, no effect, or still
+ * being checked (including "not enough data yet", which is waiting, not a result). */
 export type Verdict = "kept" | "reversed" | "inconclusive" | "measuring";
 export function verdictOf(a: Pick<Action, "status">): Verdict {
   if (a.status === "worked") return "kept";
   if (a.status === "worse" || a.status === "reverted") return "reversed";
-  if (a.status === "no_effect" || a.status === "not_enough_data") return "inconclusive";
+  if (a.status === "no_effect") return "inconclusive";
   return "measuring";
 }
-export const VERDICT_LABEL: Record<Verdict, string> = { kept: "Kept: it worked", reversed: "Reversed", inconclusive: "Inconclusive", measuring: "Measuring (7 days)" };
+export const VERDICT_LABEL: Record<Verdict, string> = { kept: "Worked", reversed: "Worse or undone", inconclusive: "No effect", measuring: "Being checked" };

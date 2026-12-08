@@ -33,7 +33,7 @@ describe("reminders after payment", () => {
   async function team() {
     const store = new MemoryStore(); setStoreForTests(store);
     const { ws, token } = await createWorkspace(store);
-    await runAnalysis(store, ws, "Habit Nest US", loadFixture("sp-search-term-report.csv"));
+    await runAnalysis(store, ws, "Acme Home US", loadFixture("sp-search-term-report.csv"));
     await store.savePhone({ phone: "+14155550123", workspaceId: ws.id, optedOut: false, createdAt: "2026-11-22" });
     return { store, ws, token };
   }
@@ -52,7 +52,7 @@ describe("reminders after payment", () => {
   it("morning message: dashboard nudge by default, YES codes only with approve-by-text, silent when off or not their day", async () => {
     const { store, ws } = await team();
     await grantTrial(store, ws.id);
-    const r = { account: "Habit Nest US", kinds: ["sp_search_term"], errors: [] };
+    const r = { account: "Acme Home US", kinds: ["sp_search_term"], errors: [] };
     const send = async (now = new Date("2026-11-24T13:00:00Z")) => { const n = outbox().length; await tellTeam(store, (await store.getWorkspaceById(ws.id))!, r, now); return outbox().slice(n).map((m) => m.text).join("\n"); };
     const def = await send();
     expect(def).toMatch(/jobs? today, worth ~\$[\d,]+\/mo\. Biggest: .+\. Review \(2 min\): https:\/\/rocco\.works\/(w|me)/); // one-line nudge to the site
@@ -61,7 +61,7 @@ describe("reminders after payment", () => {
     w.reminders = { cadence: "daily", approveByText: true, setAt: "x" }; await store.saveWorkspace(w);
     expect(await send()).toMatch(/Reply 1 to approve .+ \(or YES [A-Z]\d+ to pick\)/);
     const offer = (await store.getWorkspaceById(ws.id))!.textOffer;
-    expect(offer?.brand).toBe("Habit Nest US"); // "1" approves this account's batch only
+    expect(offer?.brand).toBe("Acme Home US"); // "1" approves this account's batch only
     expect(offer?.codes.length).toBeGreaterThan(0);
     w.reminders = { cadence: "weekly", weekday: 1, approveByText: false, setAt: "x" }; await store.saveWorkspace(w);
     expect(await send(new Date("2026-11-25T13:00:00Z"))).toBe(""); // Wednesday

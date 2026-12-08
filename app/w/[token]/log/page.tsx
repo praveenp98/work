@@ -102,7 +102,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
 
       {actions.length > 0 && (
         <p className="log-tally">
-          <b>{VERDICT_LABEL.kept}</b>: {tally.kept.n}{tally.kept.usd > 0 ? ` (~$${Math.round(tally.kept.usd)}/mo saved or earned)` : ""} · <b>Reversed</b>: {tally.reversed.n} · <b>Inconclusive</b>: {tally.inconclusive.n} · <b>Measuring</b>: {tally.measuring.n}
+          <b>{VERDICT_LABEL.kept}</b>: {tally.kept.n}{tally.kept.usd > 0 ? ` (~$${Math.round(tally.kept.usd)}/mo saved or earned)` : ""} · <b>{VERDICT_LABEL.inconclusive}</b>: {tally.inconclusive.n} · <b>{VERDICT_LABEL.reversed}</b>: {tally.reversed.n} · <b>{VERDICT_LABEL.measuring}</b>: {tally.measuring.n}
         </p>
       )}
 

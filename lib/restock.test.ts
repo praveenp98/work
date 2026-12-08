@@ -57,7 +57,7 @@ describe("POST /api/w/restock", () => {
     const store = new MemoryStore(); setStoreForTests(store);
     const { ws, token } = await createWorkspace(store);
     const fresh = (await store.getWorkspaceById(ws.id))!;
-    fresh.amazon = { accounts: [{ id: "acct-1", name: "Habit Nest US", country: "US", connectedAt: new Date().toISOString() }] };
+    fresh.amazon = { accounts: [{ id: "acct-1", name: "Acme Home US", country: "US", connectedAt: new Date().toISOString() }] };
     await store.saveWorkspace(fresh);
     await grantTrial(store, ws.id);
     const call = async (body: object) => (await restock(new Request("https://rocco.works/api/w/restock", { method: "POST", body: JSON.stringify({ t: token, ...body }) }))).json();

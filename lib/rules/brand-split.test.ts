@@ -7,15 +7,15 @@ const R = (searchTerm: string, spend: number, sales: number, orders: number, cli
 
 describe("branded vs non-branded score", () => {
   const rows = [
-    R("habit nest journal", 20, 200, 10), // branded, 10% ACoS
-    R("HabitNest planner", 10, 50, 2), // branded (joined spelling)
+    R("acme home journal", 20, 200, 10), // branded, 10% ACoS
+    R("AcmeHome planner", 10, 50, 2), // branded (joined spelling)
     R("habit tracker journal", 60, 150, 5), // non-branded, 40%
     R("weight loss journal", 40, 100, 4), // non-branded, 40%
     R("bird nest", 5, 0, 0), // not the brand
   ];
   it("splits spend, sales and ACoS by the account's brand phrases", () => {
-    const s = brandSplit(rows, ["Habit Nest US"]);
-    expect(s.phrases).toEqual(["habit nest", "habitnest"]);
+    const s = brandSplit(rows, ["Acme Home US"]);
+    expect(s.phrases).toEqual(["acme home", "acmehome"]);
     expect(s.branded).toMatchObject({ spend: 30, sales: 250, orders: 12, terms: 2 });
     expect(s.nonBranded).toMatchObject({ spend: 105, sales: 250, orders: 9, terms: 3 });
     expect(s.brandedAcos).toBeCloseTo(0.12);
@@ -28,12 +28,12 @@ describe("branded vs non-branded score", () => {
     expect(s.nonBrandedShare).toBe(1);
   });
   it("no ad sales: no share or ACoS", () => {
-    const s = brandSplit([R("habit nest", 5, 0, 0)], ["Habit Nest"]);
+    const s = brandSplit([R("acme home", 5, 0, 0)], ["Acme Home"]);
     expect(s.nonBrandedShare).toBeNull();
     expect(s.brandedAcos).toBeNull();
   });
   it("round-trips through snapshot stats", () => {
-    const s = brandSplit(rows, ["Habit Nest US"]);
+    const s = brandSplit(rows, ["Acme Home US"]);
     const back = splitFromStats(splitStats(s))!;
     expect(back.phrases).toEqual(s.phrases);
     expect(back.nonBrandedShare).toBeCloseTo(0.5);

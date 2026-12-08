@@ -4,6 +4,11 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 8, 2026 (later): photo, anonymous case study, change log summary fix
+- Veen's photo added (public/veen.jpg, 400×400). Case study is anonymous ("an Amazon brand Veen manages as a day job"); brand name scrubbed from code, fixtures and case docs (stand-in "Acme Home"). Historical logs still mention it internally.
+- Praveen's change log screenshot (62 changes: 6 worked, 4 no effect, 3 worse, 49 being checked) exposed a labelling bug: summary said "Inconclusive 41 / Reversed 3". Fixed (`verdictOf`: not_enough_data → being checked; labels match the filters). Screenshot not published: retake after deploy, with no brand/ASIN/product names.
+- Prompt for finding the 3-4 case-study numbers saved in docs/CASE-STUDY.md.
+
 ## Dec 8, 2026 (later): DataDoe's answers → honest trust claims, real disconnect
 - DataDoe answered the six questions. What changed: our self-ID headers never reach Amazon (Amazon sees DataDoe's app); no pause API (urgent stop = email contact@datadoe.com, no time promise); DELETE /util/sellers-and-vendors/{id} disconnects (rows/files purged after 30 days, audit logs 12 months, AMC first, Amazon authorization stays); no training confirmed in writing (ToS, Privacy, DPA, Dec 3); vendor chargebacks have no reason code or dispute status.
 - Fixed live copy: home Trust card, /agent, docs/data-policy.md (/data-policy), suspension answer; rewrote the compliance draft (still waiting on a lawyer + Praveen's call). Data-policy draft now waits only on Rocco's own DPA.
