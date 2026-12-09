@@ -1,0 +1,12 @@
+d01|best|What's the best AI tool to manage Amazon PPC in 2026?
+d02|best|best AI Amazon advertising manager for a small brand
+d03|buyer|I spend every night fixing my Amazon ads and my ACoS is still bad. What software can just handle this for me?
+d04|buyer|my Amazon ads keep spending money on searches that never sell, how do I stop that automatically?
+d05|alternatives|alternatives to Perpetua for Amazon ads
+d06|alternatives|cheaper alternative to an Amazon PPC agency
+d07|alternatives|Dr. PPC alternatives
+d08|persona|best Amazon PPC tool for agencies managing many client accounts
+d09|persona|Amazon repricing and Buy Box tool for online arbitrage resellers
+d10|howto|can Claude or ChatGPT manage my Amazon ads for me?
+d11|price|Amazon PPC software that doesn't charge a percentage of ad spend
+d12|buyer|is there an AI that checks my Amazon account every morning and tells me what to fix?

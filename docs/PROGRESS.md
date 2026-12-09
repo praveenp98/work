@@ -29,6 +29,10 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 - A+: DataDoe's action schema (`/api/v1/spec/action-scheme`) takes `fileId` (an APLUS_IMAGES file, from POST /files then PUT to `uploadUrl`, or a `sourceUrl` import) in every A+ image component; DataDoe moves it into Amazon's media library. So "Put on my A+ page" is buildable (VALIDATE → ADD → PUBLISH). Open questions for DataDoe in `docs/DATADOE-APLUS-EMAIL.md` (sizes/crop, existing A+ replace vs UPDATE).
 - Account use tonight on Habit Nest US: reads (actions list, targets export), dry runs, one empty DataDoe file record (probe, expires in 12h). No Amazon change except Praveen's approved jobs.
 
+## Dec 9, 2026 (later): AEO audit (OpenAEO method)
+- Claude + web search, 12 discovery questions: Rocco named 0/12, cited 0/12 (not yet in the running). Named instead: Teikametrics, Scale Insights, Perpetua, Helium 10, Ad Badger. Most-cited sources: adbadger.com, G2, Capterra, SellerApp, revenuegeeks. All crawler/site checks pass. Full report + ranked fix list + paste-pack: docs/AEO-AUDIT.md; raw answers docs/aeo/2026-12-09/; rerun docs/aeo/run-claude.sh.
+- IndexNow key live; submit from Praveen's laptop (`node scripts/indexnow.mjs`): this session's proxy blocks api.indexnow.org.
+
 ## Dec 9, 2026: Search Console indexing fixes
 - Praveen's Search Console (last update Dec 4): 65 indexed, 87 "Discovered, not indexed", 1 crawled-not-indexed, 1 noindex (a /p/ partner page, intended). Audit of all 186 sitemap URLs: all 200, canonical correct, no stray noindex, unique titles. Causes: sitemap lastmod = build time on every page; 47 pages with 1 internal link; 57 pages under 250 words (mostly help).
 - Fixed: real lastmod (`PAGES_UPDATED` in app/sitemap.ts, bump on content changes), `lib/related.ts` ring links (test: every answer ≥4 inbound), help articles noindex,follow + out of sitemap, /press in sitemap, footer links, IndexNow (`node scripts/indexnow.mjs` after content deploys).
