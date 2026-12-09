@@ -181,6 +181,8 @@ export interface Workspace {
   clientReports?: Record<string, { to: string[]; day: number; lastSentAt?: string; by: string }>;
   /** Client invite links (connect a client's Amazon into this agency's Rocco); bump v to revoke. */
   clientInvite?: { v: number; createdAt: string; by: string };
+  /** Changes Claude listed for the seller through the Rocco connector, waiting for their "yes" (lib/mcp/amazonTools.ts). One at a time, 15 minutes. */
+  mcpConfirm?: { id: string; brand: string; codes: string[]; keys: Record<string, string>; at: string };
   /** Changes a proposer put forward, waiting for an approver (lib/roles.ts). */
   proposed?: { code: string; brand: string; runId: string; by: string; at: string }[];
   /** Arbitrage / wholesale features (lib/reseller.ts): min/max prices per SKU, FBA stock snapshot, last Buy Box check. */

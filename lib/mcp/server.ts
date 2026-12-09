@@ -12,19 +12,22 @@ import { SITE } from "../site";
 import { PLAYBOOK, PLAYBOOK_TOPICS } from "./playbook";
 import type { Store, Workspace } from "../store/types";
 import { registerMemoryTools, registerStatelessTools } from "./memoryTools";
+import { registerAmazonTools } from "./amazonTools";
 
 export const MAX_REPORT_CHARS = 3_000_000;
 
 const INSTRUCTIONS_BASE = `Rocco is an AI Amazon manager for sellers: it analyzes Amazon reports, proposes changes as a numbered approval list, remembers what was changed and checks whether it worked.
 Data: analyze_report accepts rows from Amazon's own connectors (Amazon Ads API, Selling Partner API) or an exported report, and detects the type (SP search terms, SP campaigns, SP placements, Sales & Traffic, Restock inventory, SP bulk files). rocco_plan lists which reports and columns a job needs. setup_check explains how to connect Amazon's official connectors.
-Changes: proposals have codes (N negative, H harvest, B bid, G budget, P placement, S stock, F structure). Rocco never changes anything itself and nothing should be applied without the seller's explicit approval of specific codes. export_changes returns the approved change list (Amazon Ads API format or a bulk file); after the seller applies it, apply_changes records it so Rocco can measure results.
+Changes: proposals have codes (N negative, H harvest, B bid, G budget, P placement, S stock, F structure). Nothing is ever changed in Amazon without the seller's explicit approval of specific codes in the chat. Never choose codes for the seller.
 amazon_ads_playbook has Rocco's rules and thresholds. Rocco is not affiliated with Amazon.`;
 
 const INSTRUCTIONS_MEMORY = `${INSTRUCTIONS_BASE}
-This connector has memory (a personal Rocco workspace). rocco_brief returns the seller's daily brief; rocco_plan("morning_check") lists what a full account check needs. apply_changes records changes the seller applied; set_brand_settings saves target ACoS, breakeven and protected brand terms.`;
+This connector has memory (a personal Rocco workspace). rocco_brief returns the seller's daily brief; rocco_plan("morning_check") lists what a full account check needs. set_brand_settings saves target ACoS, breakeven and protected brand terms.
+Amazon connected to Rocco: todays_jobs lists today's jobs and the account's 30-day numbers (the same jobs and codes as the dashboard). To make jobs in Amazon: the seller picks the codes → prepare_changes → show its list to the seller and ask → only after a clear yes, make_changes with the confirm_id it returned. Never call make_changes on your own initiative, with an old confirm_id, or after the seller changed the list (prepare again). Every change is logged; undo_change puts one back (ids from list_changes).
+Amazon not connected to Rocco: export_changes returns the change list for Amazon's own Ads connector (or a bulk file); after the seller applies it, apply_changes records it so Rocco can measure results.`;
 
 const INSTRUCTIONS_STATELESS = `${INSTRUCTIONS_BASE}
-This is the shared connector without memory. create_workspace creates a personal workspace (change log and result checks) and returns its connector URL.`;
+This is the shared connector without memory: it can't change anything in Amazon. create_workspace creates a personal workspace (change log and result checks) and returns its connector URL.`;
 
 const money = (c: string, n: number) => `${c}${Math.round(n).toLocaleString("en-US")}`;
 const pct = (n: number) => (n < 0 ? "n/a" : `${Math.round(n * 100)}%`);
@@ -70,7 +73,7 @@ export interface McpContext {
 export function buildServer(ctx?: McpContext) {
   const server = new McpServer({ name: "rocco", version: "2.0.0", title: "Rocco: your AI Amazon teammate" }, { instructions: ctx ? INSTRUCTIONS_MEMORY : INSTRUCTIONS_STATELESS });
   registerCoreTools(server, ctx);
-  if (ctx) registerMemoryTools(server, ctx);
+  if (ctx) { registerMemoryTools(server, ctx); registerAmazonTools(server, ctx); }
   else registerStatelessTools(server);
   return server;
 }

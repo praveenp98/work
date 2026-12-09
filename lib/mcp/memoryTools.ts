@@ -191,10 +191,13 @@ export function registerMemoryTools(server: McpServer, { store, ws, token }: Mcp
 
   server.registerTool("revert_changes", {
     title: "Undo changes",
-    description: "Mark logged changes as reverted and return the exact steps to undo each one in Amazon Ads. Use the 8-character ids from list_changes, or the codes a teammate asked to undo by text.",
+    description: "For changes the seller made by hand (Amazon not connected to Rocco): marks logged changes as reverted and returns the exact steps to undo each one in Amazon Ads. Use the 8-character ids from list_changes, or the codes a teammate asked to undo by text. When Rocco made the change in Amazon, use undo_change instead: it puts it back in Amazon.",
     inputSchema: { change_ids: z.array(z.string().max(40)).min(1).max(100) },
     annotations: wr,
   }, async ({ change_ids }) => {
+    // Made by Rocco in Amazon: marking it reverted here would leave it live in Amazon. undo_change puts it back there.
+    const live = (await store.listActions(ws.id, { limit: 500 })).filter((a) => a.status !== "reverted" && /made by Rocco/.test(a.note ?? "") && change_ids.some((id) => a.id.startsWith(id.trim().toLowerCase())));
+    if (live.length) return fail(`Rocco made ${live.map((a) => a.code).join(", ")} in Amazon: use undo_change with ${live.map((a) => `"${a.id.slice(0, 8)}"`).join(", ")} to put ${live.length === 1 ? "it" : "them"} back in Amazon.`);
     const hit = await revertChanges(store, ws, change_ids);
     if (!hit.length) return fail("No matching changes. Use the ids from list_changes.");
     await clearPending(store, ws, "undo", [...hit.map((x) => x.code), ...change_ids]);

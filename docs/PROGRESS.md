@@ -4,6 +4,18 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 9, 2026: Rocco connector can make approved changes in Amazon
+- **Built (Praveen: "yes yes yes" to upgrading the MCP):** the personal connector (`/mcp/<key>`, `/mcp/login`) now reads today's jobs and makes the ones the seller approves in the chat, through the same gateway as the dashboard.
+  - `todays_jobs` (read only): the dashboard's own jobs and codes, in the same sections, each with "In Amazon:" (what changes), the ACoS of what it touches, plus 30-day sales, ad spend, ACoS vs target and TACoS. One pipeline for both: `lib/today.ts` (`todaysWork`), now used by the dashboard page too.
+  - `prepare_changes` (changes nothing): exact list of what will change for the codes the seller chose, the question to ask word for word, and a one-time `confirm_id` (15 minutes, those codes only, saved as `ws.mcpConfirm`). Manual jobs and unknown codes are explained, not prepared.
+  - `make_changes` (destructive, needs the id): clears the id first (works once), refuses if today's jobs refreshed (basisKey check), then makes the changes through `lib/make-approved.ts` (the dashboard approve route's own apply path, moved there): daily write cap, approval recorded, dry run then live, logged with "approved in Claude (Rocco connector)", per-row results with steps for anything not made. New exact / brand defense campaigns (H, E) go through the create-campaign builders.
+  - `undo_change` (destructive): real undo in Amazon (`undoInAmazon`), marks the change undone. `revert_changes` now refuses changes Rocco made in Amazon and points to `undo_change` (marking them reverted would leave them live).
+  - Same checks as the dashboard: paid plan (free first look stays read only), approver role (the connector key acts like the private link; "sign-in required" teams must approve on the dashboard), reseller plan gate, Rocco's kill switch and caps in the gateway.
+  - Instructions no longer say "Rocco never changes anything itself"; they spell out pick → prepare → ask → yes → make. /connector page and docs/DIRECTORY-LISTINGS.md updated to match (two "Changes Amazon (after your yes)" tools).
+- **Tests:** `lib/mcp/amazonTools.test.ts` (6, real MCP client, Amazon writes mocked). 698 pass, typecheck clean.
+- **Not run live yet:** a make_changes call on a real account. First live use should be Praveen in Claude on his own workspace.
+- **Next:** resubmit the directory listing text when submitting (it changed); consider a "made from Claude" tag on the dashboard change log.
+
 ## Dec 9, 2026: Competitors to target (price only)
 - **Built (Praveen: "yes build with price only"):** Products page → "Competitors to target →" on every product with ads and an ASIN (Hire Rocco and Agency; not Reseller, it's an ads feature).
   - Candidates: competitor ASINs shoppers bought through this product's own ads (ASIN search terms tied to its ad groups), plus ASINs or Amazon links the seller pastes (e.g. the category's top sellers). Up to 20 per check.
