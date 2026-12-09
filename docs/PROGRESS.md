@@ -29,6 +29,9 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 - A+: DataDoe's action schema (`/api/v1/spec/action-scheme`) takes `fileId` (an APLUS_IMAGES file, from POST /files then PUT to `uploadUrl`, or a `sourceUrl` import) in every A+ image component; DataDoe moves it into Amazon's media library. So "Put on my A+ page" is buildable (VALIDATE → ADD → PUBLISH). Open questions for DataDoe in `docs/DATADOE-APLUS-EMAIL.md` (sizes/crop, existing A+ replace vs UPDATE).
 - Account use tonight on Habit Nest US: reads (actions list, targets export), dry runs, one empty DataDoe file record (probe, expires in 12h). No Amazon change except Praveen's approved jobs.
 
+## Dec 9, 2026 (later): outreach drafts for AI-cited lists
+- docs/OUTREACH-AEO.md: base + agency + news + follow-up emails, per-site openers for the 9 neutral lists Claude cited (The Retail Exec first, cited in 6 of 12 answers), competitor lists skipped, tracker. Contacts not looked up (those sites are outside this session's network); Praveen sends from his own mailbox. Praveen doing G2 + Capterra (+3 Gartner sites) now.
+
 ## Dec 9, 2026 (later): AEO audit (OpenAEO method)
 - Claude + web search, 12 discovery questions: Rocco named 0/12, cited 0/12 (not yet in the running). Named instead: Teikametrics, Scale Insights, Perpetua, Helium 10, Ad Badger. Most-cited sources: adbadger.com, G2, Capterra, SellerApp, revenuegeeks. All crawler/site checks pass. Full report + ranked fix list + paste-pack: docs/AEO-AUDIT.md; raw answers docs/aeo/2026-12-09/; rerun docs/aeo/run-claude.sh.
 - IndexNow key live; submit from Praveen's laptop (`node scripts/indexnow.mjs`): this session's proxy blocks api.indexnow.org.

@@ -48,6 +48,7 @@ Chosen product: **Amazon Brain** — a hosted MCP server + mascot that runs an A
 | `docs/DEMO-SCRIPT.md` | Demo film v2: word-for-word script, shot list, recording guide, edit plan (Praveen records, Claude edits). |
 | `docs/VIDEO-SCRIPTS.md` | Marketing video scripts from sellers' home conversations (spouse, sibling, midnight), hooks, recording notes. |
 | `docs/AEO-AUDIT.md` / `docs/aeo/` | AEO audit (OpenAEO method, Dec 9): baseline 0/12 on Claude, who AI recommends and cites instead, ranked fix list, paste-pack for other engines, rerun script. |
+| `docs/OUTREACH-AEO.md` | Emails to get Rocco onto the "best Amazon PPC tools" lists AI cites (base, agency, news, follow-up), per-site angles, tracker. |
 | `docs/AI-VISIBILITY.md` | Getting Rocco cited in Claude/ChatGPT answers (AEO) + listing Rocco inside Claude/ChatGPT (decision pending). |
 | `docs/DIRECTORY-LISTINGS.md` | Claude Connectors Directory + ChatGPT plugin listings (paste-ready), review checklist, pre-submit test. Public docs at /connector. |
 | `docs/X-DRPPC.md` | Launch-day posts riding Dr. PPC's launch. |
