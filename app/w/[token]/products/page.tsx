@@ -39,7 +39,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       ) : !data?.items.length ? (
         <div className="rd-empty"><b>Profit per product fills in after the next data pull.</b><span>It needs the profit table switched on in DataDoe (Settings → Data → &ldquo;Profit by SKU &amp; Date&rdquo;). Then tap Check connection now on your Rocco page, or wait for tomorrow morning&apos;s pull.</span></div>
       ) : (
-        <ProductsStudio token={token} account={{ id: account.id, name: account.name, country: account.country }} items={data.items} at={data.at} sym={currencyOf(account.country).symbol.trim()} listings={can(ws, "listings_copy")} ads={can(ws, "ads")} launches={(ws.amazon?.launches ?? []).filter((l) => l.account === account.id)} upgrade={upgradeUrl(ws)} hire={isAudit(ws) ? hireUrl(ws) : undefined} />
+        <ProductsStudio token={token} account={{ id: account.id, name: account.name, country: account.country }} items={data.items} at={data.at} sym={currencyOf(account.country).symbol.trim()} listings={can(ws, "listings_copy")} ads={can(ws, "ads")} launches={(ws.amazon?.launches ?? []).filter((l) => l.account === account.id)} comps={(ws.amazon?.competitorCampaigns ?? []).filter((l) => l.account === account.id)} upgrade={upgradeUrl(ws)} hire={isAudit(ws) ? hireUrl(ws) : undefined} />
       )}
     </section>
   );

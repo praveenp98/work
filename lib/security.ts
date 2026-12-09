@@ -40,6 +40,7 @@ export const LIMITS = {
   actionPlans: { max: 30, hours: 24 }, // Opus action plans ("tell Rocco what to change")
   resellerReads: { max: 8, hours: 24 }, // Buy Box checks + FBA stock refreshes (lib/reseller-amazon.ts), DataDoe tokens each
   sourcing: { max: 10, hours: 24 }, // sourcing checks, ≤ 50 ASINs each (2 DataDoe read actions)
+  competitorChecks: { max: 20, hours: 24 }, // competitor price checks (one Amazon competitive summary read each, ≤ 21 ASINs)
   invoiceReads: { max: 60, hours: 24 }, // Claude reads one uploaded invoice each (lib/invoices.ts)
   auditReads: { max: 3, hours: 24 * 14 }, // free audit from /reseller: FBA stock + one Buy Box check (+ one retry) for the whole audit
 } as const;
@@ -69,6 +70,7 @@ export async function spend(store: Store, ws: Workspace, key: LimitKey, n = 1, n
 }
 
 export const LIMIT_MSG: Record<LimitKey, string> = {
+  competitorChecks: "That's 20 competitor checks today. Try again tomorrow.",
   invoiceReads: "I've read 60 invoices today. Upload the rest tomorrow.",
   ask: "That's a lot of questions for one day. Ask me again tomorrow.",
   tidyScan: "I've scanned your campaigns a few times today. Try again tomorrow.",
