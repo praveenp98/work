@@ -40,3 +40,9 @@ My recommendation is (a): it's free, it's the channel Praveen named, and the pro
 
 ## Positioning to test (from Praveen's research, Nov 25)
 "The independent watchdog for your Amazon business." Claude and agencies give advice and make changes; Rocco checks every morning, keeps the receipts and measures what worked. Test it in posts first (docs/VIDEO-SCRIPTS.md hooks) before rewriting the homepage. Validate with 5 seller conversations.
+
+## Status check (Dec 9, 2026)
+- On site: 186 URLs in the sitemap (70 live answer pages, 18 compare, 36 help, 12 free tools, 11 guides, 9 sell-on-amazon, 8 calendar); 17 answer drafts held by their "must be true" checks.
+- Plumbing in place: llms.txt (47 KB) and llms-full.txt (27 KB) live; robots.txt allows GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot, PerplexityBot, Google-Extended; answer pages carry FAQPage + Organization + Person + Breadcrumb JSON-LD.
+- Not yet: a web search for "rocco.works AI Amazon PPC manager" and "Dr. PPC alternative" returns nothing from rocco.works, so the pages aren't showing up in search (or being cited) yet. Next: submit the sitemap in Google Search Console and Bing Webmaster Tools (Bing feeds ChatGPT search), get 3-5 outside links (directory listings in docs/LAUNCH-KIT.md, X/Reddit posts), then run the weekly check above.
+- Praveen wants to try the openaeo plugin (wespreadjam/openaeo); /plugin commands run in his own Claude Code terminal, not in this cloud session.
