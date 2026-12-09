@@ -11,7 +11,9 @@ export const generateStaticParams = () => HELP.map((h) => ({ slug: h.slug }));
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const h = helpBySlug((await params).slug);
   if (!h) return {};
-  return { title: h.q, description: h.short.slice(0, 158), alternates: { canonical: `/help/${h.slug}` } };
+  // Help articles are short product support (80-250 words): kept for customers and llms-full.txt, out of Google's index
+  // so thin pages don't drag down the site (Dec 9, Search Console: 87 "Discovered, not indexed"). Links still followed.
+  return { title: h.q, description: h.short.slice(0, 158), alternates: { canonical: `/help/${h.slug}` }, robots: { index: false, follow: true } };
 }
 
 /** One help answer: the answer first, then exact steps. */

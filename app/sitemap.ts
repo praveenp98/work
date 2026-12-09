@@ -3,7 +3,6 @@ import { publicSourcingOn } from "@/lib/public-sourcing";
 import { COMPETITORS } from "@/lib/compare";
 import { ANSWERS } from "@/lib/answers";
 import { GUIDES } from "@/lib/guides";
-import { HELP } from "@/lib/help";
 import { SITE } from "@/lib/site";
 import { liveTools } from "@/lib/tools";
 import { MAGNETS } from "@/lib/magnets";
@@ -12,8 +11,15 @@ import { SELL_PUBLISHED } from "@/lib/sell";
 import { MARKETS } from "@/lib/season";
 import { ALL_PARTNER_PAGES } from "@/lib/partners";
 
+/**
+ * lastmod must be the real last change, never the build time: a sitemap that says every page changed today teaches
+ * Google to ignore it (Dec 9 indexing fix). Answers, guides and sell guides carry their own `updated` date; the rest use
+ * PAGES_UPDATED. Bump it when you change those pages' content. Help articles are noindex (app/help/[slug]) so not listed.
+ */
+export const PAGES_UPDATED = new Date("2026-12-09T00:00:00Z");
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
+  const now = PAGES_UPDATED;
   return [
     { url: SITE.url, lastModified: now, priority: 1 },
     ...liveTools().map((t) => ({ url: `${SITE.url}/tools/${t.slug}`, lastModified: now, priority: 0.9 })),
@@ -30,6 +36,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE.url}/connector`, lastModified: now, priority: 0.7 },
     { url: `${SITE.url}/data-policy`, lastModified: now, priority: 0.6 },
     { url: `${SITE.url}/agent`, lastModified: now, priority: 0.4 },
+    { url: `${SITE.url}/press`, lastModified: now, priority: 0.4 },
     ...["claude", "chatgpt"].map((s) => ({ url: `${SITE.url}/compare/${s}`, lastModified: now, priority: 0.8 })),
     ...COMPETITORS.map((c) => ({ url: `${SITE.url}/compare/${c.slug}`, lastModified: now, priority: 0.7 })),
     { url: `${SITE.url}/demo`, lastModified: now, priority: 0.9 },
@@ -41,7 +48,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...(publicSourcingOn() ? [{ url: `${SITE.url}/free/sourcing-roi-check`, lastModified: now, priority: 0.9 }] : []), // hidden until a public account is set
     ...ALL_PARTNER_PAGES.map((p) => ({ url: `${SITE.url}${p.path}`, lastModified: now, priority: 0.5 })), // not /p/<code> (noindex)
     { url: `${SITE.url}/help`, lastModified: now, priority: 0.7 },
-    ...HELP.map((h) => ({ url: `${SITE.url}/help/${h.slug}`, lastModified: new Date(h.updated), priority: 0.6 })),
     ...["privacy", "terms", "refunds"].map((p) => ({ url: `${SITE.url}/${p}`, lastModified: now, priority: 0.2 })),
   ];
 }

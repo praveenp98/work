@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { relatedAnswers } from "@/lib/related";
 import { notFound } from "next/navigation";
 import { HireButton } from "@/components/home/HireButton";
 import { googleOn } from "@/lib/google";
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const a = answerBySlug((await params).slug);
   if (!a) notFound();
-  const related = ANSWERS.filter((x) => x.buyer === a.buyer && x.slug !== a.slug).sort((x, y) => Number(y.topic === a.topic) - Number(x.topic === a.topic)).slice(0, 3);
+  const related = relatedAnswers(a, ANSWERS);
   const url = `${SITE.url}/answers/${a.slug}`;
   return (
     <article className="answer">

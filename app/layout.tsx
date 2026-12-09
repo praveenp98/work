@@ -74,8 +74,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/press">Press</Link>
             <Link href="/partners">Partners</Link>
             <Link href="/agency">For agencies</Link>
+            <Link href="/rocco">Meet Rocco</Link>
+            <Link href="/data-policy">Data policy</Link>
+            <Link href="/agent">Automated agent</Link>
             <Link href="/privacy">Privacy</Link>
             <Link href="/terms">Terms</Link>
+            <Link href="/refunds">Refunds</Link>
             <Link href="/help">Help</Link>
             <a href={`mailto:${SITE.contactEmail}`}>Contact</a>
           </nav>

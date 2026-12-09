@@ -2,6 +2,9 @@
 
 Newest first. One short entry per shipped item (see docs/build-plan.md for the plan, docs/PROGRESS.md for the log).
 
+## 2026-12-09
+- **Indexing fixes (Search Console: 87 "Discovered, not indexed").** Sitemap lastmod is now the real change date, not the build time; every answer links 6 related answers in a fixed ring so each is linked from at least 4 others (was 47 pages with one link); 36 thin help articles set to noindex,follow and taken out of the sitemap; /press added to the sitemap; footer links Meet Rocco, Data policy, Automated agent, Refunds; IndexNow key + `scripts/indexnow.mjs` for Bing/ChatGPT search.
+
 ## 2026-12-08
 - **Founder story simplified.** The home page no longer promises a case study from one account. Veen's section now reads "Built by someone who runs Amazon ads every day. Then automated the boring part."; the byline says the same. The Proof answers now point to the free first look on the reader's own account and the 14-day refund. The case study gate was removed.
 - **Veen's photo is live** (public/veen.jpg) in the founder section and the hero byline. Case study set to anonymous: the brand is never named (code and fixtures now use "Acme Home").
