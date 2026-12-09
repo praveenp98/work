@@ -102,6 +102,8 @@ export interface Workspace {
     listingEdits?: import("../listings").ListingEdit[];
     /** Ad launches Rocco made for products with no ads (lib/launch.ts): campaign IDs for pause/undo, 14-day check. */
     launches?: { id: string; at: string; account: string; sku: string; asin: string; by: string; budget: number; keywords: string[]; campaignIds: string[]; status: "applied" | "failed" | "paused"; done: string[]; reason?: string; checkAt: string }[];
+    /** Competitor-page campaigns Rocco made (lib/competitors.ts): campaign IDs for pause/undo, 14-day check. */
+    competitorCampaigns?: import("../competitor-targets").CompRecord[];
     /** A+ drafts and submissions (lib/aplus.ts). */
     aplus?: import("../aplus").AplusRecord[];
     /** Images Rocco made with Higgsfield (lib/creative.ts). */

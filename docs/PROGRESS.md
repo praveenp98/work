@@ -4,6 +4,17 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 9, 2026: Competitors to target (price only)
+- **Built (Praveen: "yes build with price only"):** Products page → "Competitors to target →" on every product with ads and an ASIN (Hire Rocco and Agency; not Reseller, it's an ads feature).
+  - Candidates: competitor ASINs shoppers bought through this product's own ads (ASIN search terms tied to its ad groups), plus ASINs or Amazon links the seller pastes (e.g. the category's top sellers). Up to 20 per check.
+  - Price check: one Amazon competitive summary read for the product and its competitors (`competitorChecks` limit 20/day). Shopper price = the featured offer with the biggest share, else the lowest offer.
+  - Rule: pre-tick only pages where the product is at least 5% cheaper; "about the same" and "they're cheaper" stay unticked, with the reason on each row. Bid = what that page's clicks cost so far (≥3 clicks), else the product's average CPC, capped $0.30–$3.
+  - One tap → product-targeting campaign "Rocco - Competitors - <product> - <date>" (dry run then live per step), logged in `ws.amazon.competitorCampaigns`, judged in 14 days; Pause = undo.
+  - Code: `lib/competitor-targets.ts` (new; `lib/competitors.ts` is the unrelated /compare pricing data), ops `comp_check` / `comp_target` / `comp_pause` in `app/api/w/products/route.ts`, `CompPanel` in `components/dash/ProductsStudio.tsx`. 7 tests; 692 pass.
+- **Live read check (read only, Habit Nest US):** the price read works on book ASINs. The two competitor pages Habit Nest's product ads target (0692726713, 1792339496) are both cheaper ($28.50 and $12.99 vs $39.90), so the card would not tick them.
+- Rating and review count: waiting on DataDoe (ask in docs/DATADOE-APLUS-EMAIL.md). They slot into `compare()`.
+- **MCP review (Praveen asked what it does):** answer in chat; the MCP is still the Nov version (analysis + change log; never writes to Amazon; no DataDoe data). Upgrade is waiting for his pick.
+
 ## Dec 8, 2026 (late night, later): 9 negatives removed; Undo fixed; competitor targeting plan
 - **Praveen approved removing the 9 live negatives on Habit Nest US.** Found them live with AMAZON_ADS_TARGETS_FIND (all 9, created 19:32 UTC by Rocco), dry run OK, then AMAZON_ADS_TARGETS_REMOVE: 9 of 9 archived, 0 errors (DataDoe action 8c88a2b4). The 9 action rows are marked reverted with the note "undone by Praveen". Nothing else changed.
 - **Bug found and fixed: Undo of a negative could never find it.** The targets export comes back with DataDoe column names (ad_group_id…) but the matcher read short names (gid…), so every lookup missed. Now: a live read of the ad group's negatives first (works minutes after the change), the daily table second (`lib/negative-lookup.ts`: `liveRows`, `renameCols`). The "negatives made today can't be undone" line is gone from the change log. 2 new tests; 683 pass.

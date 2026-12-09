@@ -6,6 +6,7 @@ import type { KeywordPlan, Listing, ListingEdit } from "@/lib/listings";
 import type { ProductProfit } from "@/lib/profit";
 import { officeAct } from "@/lib/client/office";
 import type { LaunchPlan } from "@/lib/launch";
+import type { Compared, CompRecord } from "@/lib/competitor-targets";
 
 type Launch = { id: string; at: string; sku: string; budget: number; keywords: string[]; campaignIds: string[]; status: "applied" | "failed" | "paused"; done: string[]; reason?: string; checkAt: string };
 
@@ -19,9 +20,11 @@ const post = (body: object) => fetch("/api/w/products", { method: "POST", header
  * product cost netted), product costs entered once, and listing work per product: keyword fixes, listing issue
  * fixes, A+ drafts. Every Amazon change is checked by Amazon first and can be undone.
  */
-export function ProductsStudio({ token, account, items, sym, at, listings = true, ads = false, launches = [], upgrade, hire }: { token: string; account: Acc; items: ProductProfit[]; sym: string; at?: string; listings?: boolean; ads?: boolean; launches?: Launch[]; upgrade?: string; hire?: string }) {
+export function ProductsStudio({ token, account, items, sym, at, listings = true, ads = false, launches = [], comps = [], upgrade, hire }: { token: string; account: Acc; items: ProductProfit[]; sym: string; at?: string; listings?: boolean; ads?: boolean; launches?: Launch[]; comps?: CompRecord[]; upgrade?: string; hire?: string }) {
   HIRE = hire;
   const [launchOpen, setLaunchOpen] = useState<string | null>(null);
+  const [compOpen, setCompOpen] = useState<string | null>(null);
+  const [compMade, setCompMade] = useState<CompRecord[]>(comps);
   const [made, setMade] = useState<Launch[]>(launches);
   const m = (x: number) => `${x < 0 ? "−" : ""}${sym}${Math.abs(Math.round(x)).toLocaleString("en-US")}`;
   const pct = (x: number | null) => (x === null ? "—" : `${Math.round(x * 100)}%`);
@@ -64,8 +67,9 @@ export function ProductsStudio({ token, account, items, sym, at, listings = true
           <thead><tr><th>Product</th><th>Sales</th><th>Units</th><th>Fees</th><th>Ads</th><th>Product cost</th><th>Profit</th><th>Margin</th><th title="Ad spend ÷ total sales of this product">TACoS</th><th title="Margin before ads: the most you can pay in ACoS and still break even">Break-even ACoS</th><th></th></tr></thead>
           <tbody>
             {items.map((p) => (
-              <ProductRow key={p.sku} p={p} m={m} pct={pct} sym={sym} cost={costs[p.sku]} onCost={(v) => setCosts((c) => ({ ...c, [p.sku]: v }))} open={open === p.sku} onOpen={() => { setLaunchOpen(null); setOpen(open === p.sku ? null : p.sku); }} token={token} account={account} listings={listings}
-                launch={ads && p.adSpend === 0 && !!p.asin ? { open: launchOpen === p.sku, onOpen: () => { setOpen(null); setLaunchOpen(launchOpen === p.sku ? null : p.sku); }, made: made.filter((l) => l.sku === p.sku), onMade: (l) => setMade((x) => [...x, l]) } : undefined} />
+              <ProductRow key={p.sku} p={p} m={m} pct={pct} sym={sym} cost={costs[p.sku]} onCost={(v) => setCosts((c) => ({ ...c, [p.sku]: v }))} open={open === p.sku} onOpen={() => { setLaunchOpen(null); setCompOpen(null); setOpen(open === p.sku ? null : p.sku); }} token={token} account={account} listings={listings}
+                launch={ads && p.adSpend === 0 && !!p.asin ? { open: launchOpen === p.sku, onOpen: () => { setOpen(null); setCompOpen(null); setLaunchOpen(launchOpen === p.sku ? null : p.sku); }, made: made.filter((l) => l.sku === p.sku), onMade: (l) => setMade((x) => [...x, l]) } : undefined}
+                comp={ads && p.adSpend > 0 && !!p.asin ? { open: compOpen === p.sku, onOpen: () => { setOpen(null); setLaunchOpen(null); setCompOpen(compOpen === p.sku ? null : p.sku); }, made: compMade.filter((l) => l.sku === p.sku), onMade: (l) => setCompMade((x) => [...x, l]) } : undefined} />
             ))}
           </tbody>
         </table>
@@ -80,11 +84,12 @@ export function ProductsStudio({ token, account, items, sym, at, listings = true
 }
 
 type LaunchSlot = { open: boolean; onOpen: () => void; made: Launch[]; onMade: (l: Launch) => void };
-function ProductRow({ p, m, pct, sym, cost, onCost, open, onOpen, token, account, listings, launch }: { launch?: LaunchSlot; listings: boolean; p: ProductProfit; m: (x: number) => string; pct: (x: number | null) => string; sym: string; cost?: { cost: string; shipping: string }; onCost: (v: { cost: string; shipping: string }) => void; open: boolean; onOpen: () => void; token: string; account: Acc }) {
+type CompSlot = { open: boolean; onOpen: () => void; made: CompRecord[]; onMade: (l: CompRecord) => void };
+function ProductRow({ p, m, pct, sym, cost, onCost, open, onOpen, token, account, listings, launch, comp }: { launch?: LaunchSlot; comp?: CompSlot; listings: boolean; p: ProductProfit; m: (x: number) => string; pct: (x: number | null) => string; sym: string; cost?: { cost: string; shipping: string }; onCost: (v: { cost: string; shipping: string }) => void; open: boolean; onOpen: () => void; token: string; account: Acc }) {
   return (
     <>
       <tr className={open ? "on" : ""}>
-        <td className="ps-name"><b title={p.title}>{p.title || p.sku}</b><small>{p.sku}{p.asin ? ` · ${p.asin}` : ""}</small>{launch && (launch.made.some((l) => l.status === "applied") ? <span className="ps-tag ok">Ads launched</span> : <button className="ps-tag" onClick={launch.onOpen} aria-expanded={launch.open}>No ads · Launch ads →</button>)}</td>
+        <td className="ps-name"><b title={p.title}>{p.title || p.sku}</b><small>{p.sku}{p.asin ? ` · ${p.asin}` : ""}</small>{launch && (launch.made.some((l) => l.status === "applied") ? <span className="ps-tag ok">Ads launched</span> : <button className="ps-tag" onClick={launch.onOpen} aria-expanded={launch.open}>No ads · Launch ads →</button>)}{comp && <button className="ps-tag" onClick={comp.onOpen} aria-expanded={comp.open}>{comp.made.some((l) => l.status === "applied") ? "On competitor pages ✓" : "Competitors to target →"}</button>}</td>
         <td>{m(p.sales)}</td><td>{p.units}</td><td>{m(p.fees)}</td><td>{m(p.adSpend)}</td>
         <td>{p.cogsMissing
           ? <span className="ps-cost"><span>{sym}</span><input inputMode="decimal" placeholder="cost/unit" value={cost?.cost ?? ""} onChange={(e) => onCost({ cost: e.target.value, shipping: cost?.shipping ?? "" })} aria-label={`Cost per unit for ${p.sku}`} /><input inputMode="decimal" placeholder="+ship" value={cost?.shipping ?? ""} onChange={(e) => onCost({ cost: cost?.cost ?? "", shipping: e.target.value })} aria-label={`Inbound shipping per unit for ${p.sku}`} /></span>
@@ -95,6 +100,7 @@ function ProductRow({ p, m, pct, sym, cost, onCost, open, onOpen, token, account
       </tr>
       {open && listings && <tr className="ps-panel-row"><td colSpan={11}><ListingPanel token={token} account={account} sku={p.sku} /></td></tr>}
       {launch?.open && <tr className="ps-panel-row"><td colSpan={11}><LaunchPanel token={token} account={account} p={p} sym={sym} slot={launch} /></td></tr>}
+      {comp?.open && <tr className="ps-panel-row"><td colSpan={11}><CompPanel token={token} account={account} p={p} sym={sym} slot={comp} /></td></tr>}
     </>
   );
 }
@@ -332,5 +338,93 @@ function LaunchPanel({ token, account, p, sym, slot }: { token: string; account:
       <button className="btn small" disabled={!!busy} onClick={go}>{busy ? "Building in Amazon (about a minute)…" : `Launch ads · ${sym}${b}/day`}</button>
       {msg && <p className="fine" role="status">{msg}</p>}
     </section></div>
+  );
+}
+
+/**
+ * Competitors to target (lib/competitor-targets.ts): this product's price vs each competitor page shoppers came from
+ * (from its own ad data) or the seller pasted. Rocco ticks only the pages where this product is the better deal;
+ * one tap makes a product-targeting campaign; Pause = undo. Price only for now (rating + reviews when DataDoe has them).
+ */
+function CompPanel({ token, account, p, sym, slot }: { token: string; account: Acc; p: ProductProfit; sym: string; slot: CompSlot }) {
+  const [paste, setPaste] = useState("");
+  const [state, setState] = useState<"idle" | "loading" | "ready" | "error">("idle");
+  const [err, setErr] = useState(""); const [note, setNote] = useState("");
+  const [ours, setOurs] = useState<number | null>(null);
+  const [list, setList] = useState<Compared[]>([]);
+  const [on, setOn] = useState<Set<string>>(new Set());
+  const [budget, setBudget] = useState("10");
+  const [busy, setBusy] = useState(""); const [msg, setMsg] = useState("");
+  const check = async () => {
+    setState("loading"); setErr(""); setNote(""); officeAct("dock", `Checking ${p.sku}'s price against competitor pages…`);
+    const d = await post({ t: token, account: account.id, op: "comp_check", sku: p.sku, asins: paste });
+    if (!d.ok) { setState("error"); setErr(d.error ?? "Couldn't check."); return; }
+    setOurs(d.ours); setList(d.list ?? []); setNote(d.note ?? ""); setOn(new Set((d.list ?? []).filter((c: Compared) => c.beat).map((c: Compared) => c.asin))); setState("ready");
+    track("competitors_checked", { candidates: (d.list ?? []).length });
+  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!slot.made.length) void check(); }, []);
+  const day = (s: string) => new Date(s).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  const last = slot.made[slot.made.length - 1];
+  const pause = async (l: CompRecord) => {
+    if (!confirm("Pause the competitor campaign in Amazon?")) return;
+    setBusy("pause"); const d = await post({ t: token, account: account.id, op: "comp_pause", launch: l.id }); setBusy("");
+    setMsg(d.ok ? "Paused in Amazon ✓ Nothing more will be spent." : d.error);
+  };
+  const picked = list.filter((c) => on.has(c.asin));
+  const b = Math.max(5, Math.min(100, Math.round(Number(budget) || 0)));
+  const go = async () => {
+    if (!picked.length) return;
+    if (!confirm(`Create a campaign in Amazon that shows ${p.title || p.sku} on ${picked.length} competitor page${picked.length === 1 ? "" : "s"} at ${sym}${b}/day?`)) return;
+    setBusy("go"); setMsg(""); officeAct("dock", `Building ${p.sku}'s competitor campaign in Amazon…`);
+    const d = await post({ t: token, account: account.id, op: "comp_target", sku: p.sku, budget: b, targets: picked.map((c) => ({ asin: c.asin, bid: c.bid, why: c.why })) });
+    setBusy("");
+    if (d.made) slot.onMade(d.made);
+    if (!d.ok) setMsg(d.error ?? "It didn't go through.");
+    else { track("competitors_targeted", { pages: picked.length, budget: b }); officeAct("lab", `${p.sku} is on ${picked.length} competitor pages ✓ Judging it in 14 days.`); }
+  };
+  return (
+    <div className="lp">
+      {last && (
+        <section className="lp-sec">
+          <h4>{last.status === "applied" ? "On competitor pages ✓" : last.status === "paused" ? "Competitor campaign paused" : "Competitor campaign didn't finish"}</h4>
+          <p className="fine">{day(last.at)} · {sym}{last.budget}/day · {last.done.join(", ")}.{last.reason ? ` ${last.reason}` : ""}</p>
+          {last.status === "applied" && <p className="fine">I&apos;ll judge it on {day(last.checkAt)}. Pages that sell stay; pages that only cost clicks get blocked by the daily jobs.</p>}
+          {last.status !== "paused" && last.campaignIds.length > 0 && !msg.startsWith("Paused") && <button className="btn small ghost" disabled={!!busy} onClick={() => pause(last)}>{busy === "pause" ? "Pausing…" : "Pause this campaign (undo)"}</button>}
+          {msg && <p className="fine" role="status">{msg}</p>}
+        </section>
+      )}
+      <section className="lp-sec">
+        <h4>Competitors to target</h4>
+        <p className="fine">A shopper on a competitor&apos;s page is ready to buy. Your ad there works when you&apos;re the better deal, so I only tick the pages where you&apos;re at least 5% cheaper. I compare the price a shopper sees on each page today (from Amazon). Star rating and review count come next.</p>
+        <label className="lp-f">Add competitors (optional): paste ASINs or Amazon links of your category&apos;s top sellers
+          <textarea rows={2} value={paste} onChange={(e) => setPaste(e.target.value)} placeholder="B0XXXXXXXX, B0YYYYYYYY" />
+        </label>
+        <button className="btn small ghost" disabled={state === "loading"} onClick={check}>{state === "loading" ? "Asking Amazon for prices…" : state === "idle" ? "Check prices" : "Check again"}</button>
+        {state === "error" && <p className="lp-err">{err}</p>}
+        {state === "ready" && (
+          <>
+            {note && <p className="fine">{note}</p>}
+            {list.length > 0 && (
+              <>
+                <p className="fine">Your price on Amazon today: <b>{ours === null ? "not shown" : `${sym}${ours.toFixed(2)}`}</b>. {list.filter((c) => c.beat).length} of {list.length} competitor pages make you the better deal.</p>
+                <ul className="cp-list">{list.map((c) => (
+                  <li key={c.asin} className={c.verdict}>
+                    <label><input type="checkbox" checked={on.has(c.asin)} onChange={() => setOn((s) => { const n = new Set(s); if (n.has(c.asin)) n.delete(c.asin); else n.add(c.asin); return n; })} />
+                      <span><b>{c.asin}</b> <small>{c.from === "ads" ? `from your ads: ${c.clicks} clicks, ${c.orders} orders` : "you added it"}</small><br /><span className="cp-why">{c.why}</span></span>
+                    </label>
+                    <small>bid {sym}{c.bid.toFixed(2)}</small>
+                  </li>
+                ))}</ul>
+                <label className="lp-f">Daily budget <span className="ps-cost"><span>{sym}</span><input inputMode="numeric" value={budget} onChange={(e) => setBudget(e.target.value)} aria-label="Daily budget" /></span><small>{sym}5 to {sym}100.</small></label>
+                <Note>Ticking a page where you&apos;re pricier works against you: the shopper sees your ad next to a cheaper product. Bids come from what those clicks cost you so far, capped at {sym}3. Amazon checks everything before it goes live, and Pause undoes it in one tap.</Note>
+                <button className="btn small" disabled={!!busy || !picked.length} onClick={go}>{busy === "go" ? "Building in Amazon (about a minute)…" : picked.length ? `Show my ad on ${picked.length} page${picked.length === 1 ? "" : "s"} · ${sym}${b}/day` : "Tick at least one page"}</button>
+                {msg && !last && <p className="fine" role="status">{msg}</p>}
+              </>
+            )}
+          </>
+        )}
+      </section>
+    </div>
   );
 }

@@ -2633,3 +2633,13 @@ h1, h2, .display { font-family: var(--display); }
   .iv-lines tr { display: grid; gap: 4px; padding: 8px 0; border-bottom: 1px solid #f1ede5; }
   .iv-lines td { border: 0; padding: 0; }
 }
+
+/* Competitors to target (ProductsStudio CompPanel) */
+.cp-list { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 6px; }
+.cp-list li { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; border: 1px solid var(--line, #e7e2d8); border-radius: 12px; padding: 10px 12px; background: #fff; }
+.cp-list li.cheaper { border-color: #b9dfc4; background: #f3fbf5; }
+.cp-list li.pricier { opacity: .8; }
+.cp-list label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-size: 14px; }
+.cp-list small { color: var(--muted, #6b7280); font-size: 12px; white-space: nowrap; }
+.cp-why { font-size: 13px; }
+.lp-f textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--line, #e7e2d8); border-radius: 10px; font: inherit; }

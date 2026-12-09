@@ -7,6 +7,8 @@ import { aplusProblems, canAplus, draftAplus, hasAplus, newAplus, submitAplus, t
 import { currencyOf } from "@/lib/currency";
 import { datadoeOn, missingCogs, runAction, upsertCogs } from "@/lib/datadoe";
 import { LAUNCH, launchProduct, planLaunch, suggestKeywords } from "@/lib/launch";
+import { candidatesFromTerms, COMP, compare, createCompetitorCampaign, mergeCandidates, parseAsins, rank, shopperPrice, type CompRecord } from "@/lib/competitor-targets";
+import { competitive } from "@/lib/reseller-amazon";
 import { randomUUID } from "node:crypto";
 import { allow } from "@/lib/human";
 import { adGroupMap, termsForProduct } from "@/lib/term-products";
@@ -30,10 +32,12 @@ import type { TermLite } from "@/lib/rules/terms";
  *  { t, account, op: "aplus_draft", sku } · { op: "aplus_submit", sku, asin, draft }
  *  { t, account, op: "launch_plan", sku } · { op: "launch", sku, budget, keywords } · { op: "launch_pause", launch }
  *     Launch ads for a product with no ads (lib/launch.ts): Amazon's suggested keywords + bids, one tap, pause = undo.
+ *  { t, account, op: "comp_check", sku, asins? } · { op: "comp_target", sku, targets: [{asin, bid}], budget } · { op: "comp_pause", launch }
+ *     Competitors to target (lib/competitors.ts): price check vs competitor pages, product-targeting campaign, pause = undo.
  */
 export const maxDuration = 300;
 
-type Body = { t?: string; account?: string; op?: string; sku?: string; asin?: string; value?: unknown; items?: unknown; productType?: string; attribute?: string; edit?: string; draft?: AplusDraft; budget?: unknown; keywords?: unknown; launch?: string };
+type Body = { t?: string; account?: string; op?: string; sku?: string; asin?: string; value?: unknown; items?: unknown; productType?: string; attribute?: string; edit?: string; draft?: AplusDraft; budget?: unknown; keywords?: unknown; launch?: string; asins?: unknown; targets?: unknown };
 
 export async function POST(req: Request) {
   const b = (await req.json().catch(() => ({}))) as Body;
@@ -43,7 +47,7 @@ export async function POST(req: Request) {
   // The free first look reads (listing plan, missing costs, a launch plan); every write opens the hire sheet (402).
   if (!hasAccess(ws) && !(isAudit(ws) && ["listing", "missing", "launch_plan"].includes(String(b.op)))) return NextResponse.json(isAudit(ws) ? { ok: false, audit: true, error: AUDIT_READ_ONLY } : { ok: false, error: "Hire Rocco to work on your listings." }, { status: 402 });
   // Rocco Reseller: profit per product and product costs stay; listing edits and A+ are Hire Rocco (lib/plan-gate.ts).
-  { const no = b.op === "cogs" || b.op === "missing" ? null : refusal(ws, String(b.op).startsWith("launch") ? "ads" : String(b.op).startsWith("aplus") ? "aplus" : "listings_copy"); if (no) return NextResponse.json(no.body, { status: no.status }); }
+  { const no = b.op === "cogs" || b.op === "missing" ? null : refusal(ws, String(b.op).startsWith("launch") || String(b.op).startsWith("comp_") ? "ads" : String(b.op).startsWith("aplus") ? "aplus" : "listings_copy"); if (no) return NextResponse.json(no.body, { status: no.status }); }
   if (!datadoeOn()) return NextResponse.json({ ok: false, error: "Connect Amazon first." }, { status: 400 });
   const account = ws.amazon?.accounts?.find((a) => a.id === b.account);
   if (!account) return NextResponse.json({ ok: false, error: "Pick an Amazon account." }, { status: 400 });
@@ -152,6 +156,51 @@ export async function POST(req: Request) {
     const r = await asUndo(store, ws, () => runAction(account.id, "AMAZON_ADS_CAMPAIGNS_UPDATE", { campaigns: l.campaignIds.map((campaignId) => ({ campaignId, state: "PAUSED" })) }, { idempotencyKey: `rocco:${ws.id}:launchpause:${l.id}` })).catch((e) => ({ ok: false, error: String(e) }));
     if (r.ok) { l.status = "paused"; await save(); }
     return NextResponse.json({ ok: r.ok, error: r.ok ? undefined : "Amazon didn't take the pause. Pause the two campaigns in the Ads console." });
+  }
+
+  // ---- competitors to target (lib/competitors.ts): price only for now ----
+  if (b.op === "comp_check" || b.op === "comp_target") {
+    const p = ws.amazon?.products?.[account.id]?.items.find((x) => x.sku === sku);
+    if (!sku || !p?.asin) return NextResponse.json({ ok: false, error: "Which product? (It needs an ASIN in the profit data.)" }, { status: 400 });
+    if (account.ads === false) return NextResponse.json({ ok: false, error: "Connect your Amazon Ads account first (Connect page)." }, { status: 400 });
+    const own = new Set((ws.amazon?.products?.[account.id]?.items ?? []).map((x) => x.asin?.toUpperCase()).filter(Boolean) as string[]);
+    if (b.op === "comp_check") {
+      const mine = termsForProduct(terms, [sku, p.asin], await adGroupMap(store, ws, account.id));
+      const pasted = parseAsins(String(b.asins ?? ""), own);
+      const cands = mergeCandidates(candidatesFromTerms(mine.terms, own), pasted);
+      if (!cands.length) return NextResponse.json({ ok: true, ours: null, list: [], linked: mine.linked, note: "No competitor pages in your ad data for this product yet. Paste the ASINs of the top sellers in your category to compare." });
+      if (!(await spend(store, ws, "competitorChecks", 1))) return NextResponse.json({ ok: false, error: LIMIT_MSG.competitorChecks }, { status: 429 });
+      const cs = await competitive(account.id, [p.asin, ...cands.map((c) => c.asin)]);
+      if (!cs.ok) return NextResponse.json({ ok: false, error: cs.error });
+      const sym = currencyOf(account.country).symbol;
+      const clicks = mine.terms.reduce((t, x) => t + x.c, 0), cost = mine.terms.reduce((t, x) => t + x.s, 0);
+      const avgCpc = clicks >= 10 ? cost / clicks : null;
+      const ours = shopperPrice(cs.map.get(p.asin));
+      const list = rank(cands.map((c) => compare(ours, c, shopperPrice(cs.map.get(c.asin)), sym, avgCpc)));
+      trackServer(ws.id, "competitors_checked", { candidates: list.length, beat: list.filter((x) => x.beat).length, pasted: pasted.length });
+      return NextResponse.json({ ok: true, ours, list, linked: mine.linked });
+    }
+    // comp_target: only ASINs the seller ticked, with bids inside Rocco's caps. The tap is the approval.
+    const targets = (Array.isArray(b.targets) ? b.targets : []).map((x) => x as { asin?: unknown; bid?: unknown; why?: unknown })
+      .map((x) => ({ asin: String(x.asin ?? "").toUpperCase(), bid: Math.round(Math.min(COMP.bid.max, Math.max(COMP.bid.min, Number(x.bid) || COMP.bid.fallback)) * 100) / 100, why: String(x.why ?? "").slice(0, 160) }))
+      .filter((x, i, a) => /^[A-Z0-9]{10}$/.test(x.asin) && !own.has(x.asin) && a.findIndex((y) => y.asin === x.asin) === i).slice(0, COMP.maxCheck);
+    if (!targets.length) return NextResponse.json({ ok: false, error: "Tick at least one competitor page." }, { status: 400 });
+    const budget = Math.round(Math.min(COMP.budget.max, Math.max(COMP.budget.min, Number(b.budget) || COMP.budget.start)));
+    if (!(await spend(store, ws, "campaigns", 1))) return NextResponse.json({ ok: false, error: LIMIT_MSG.campaigns }, { status: 429 });
+    const id = randomUUID();
+    trackServer(ws.id, "job_approved", { kind: "competitors", mode: "create", changes: targets.length });
+    const r = await asPerson(store, ws, () => createCompetitorCampaign({ id: account.id, country: account.country }, { sku, title: p.title }, targets, budget, `rocco:${ws.id}:comp:${id}`));
+    const rec: CompRecord = { id, at: new Date().toISOString(), account: account.id, sku, asin: p.asin, by, budget, targets, campaignIds: r.campaignIds, status: r.status === "applied" ? "applied" : "failed", done: r.done, reason: r.reason, checkAt: new Date(Date.now() + 14 * 86_400_000).toISOString() };
+    if (r.campaignIds.length) { ws.amazon = { ...(ws.amazon ?? { accounts: [] }), competitorCampaigns: [...(ws.amazon?.competitorCampaigns ?? []), rec].slice(-100) }; await save(); }
+    return NextResponse.json({ ok: r.status === "applied", made: rec, error: r.status === "applied" ? undefined : r.reason });
+  }
+  if (b.op === "comp_pause") {
+    const l = ws.amazon?.competitorCampaigns?.find((x) => x.id === b.launch && x.account === account.id);
+    if (!l || l.status === "paused" || !l.campaignIds.length) return NextResponse.json({ ok: false, error: "Nothing to pause." }, { status: 400 });
+    if (!(await spend(store, ws, "writes", 1))) return NextResponse.json({ ok: false, error: LIMIT_MSG.writes }, { status: 429 });
+    const r = await asUndo(store, ws, () => runAction(account.id, "AMAZON_ADS_CAMPAIGNS_UPDATE", { campaigns: l.campaignIds.map((campaignId) => ({ campaignId, state: "PAUSED" })) }, { idempotencyKey: `rocco:${ws.id}:comppause:${l.id}` })).catch((e) => ({ ok: false, error: String(e) }));
+    if (r.ok) { l.status = "paused"; await save(); }
+    return NextResponse.json({ ok: r.ok, error: r.ok ? undefined : "Amazon didn't take the pause. Pause the campaign in the Ads console." });
   }
 
   if (b.op === "aplus_draft") {
