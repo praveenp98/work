@@ -6,6 +6,8 @@ Read this first in every session. Then read `docs/PROGRESS.md` (latest entries a
 Praveen's workspace for the **Ship or Die $100K Hackathon** (Nov 16 – Dec 16, 2026, profit-scored, solo entry).
 Chosen product: **Amazon Brain** — a hosted MCP server + mascot that runs an Amazon account alongside Claude/ChatGPT connectors (see STATUS below).
 
+> **STATUS (Dec 9, 2026, evening): the Rocco connector (MCP) reads today's jobs and makes approved ones in Amazon: `todays_jobs` → seller picks codes → `prepare_changes` (exact list + one-time 15-min id) → seller says yes → `make_changes`; `undo_change` puts one back. Same gateway as the dashboard (`lib/make-approved.ts`, `lib/today.ts`).**
+>
 > **STATUS (Dec 9, 2026): Competitors to target (Products page): price check vs competitor pages from the product's own ads + pasted ASINs, pre-ticks only pages where it's ≥5% cheaper, one-tap product-targeting campaign, Pause = undo (`lib/competitor-targets.ts`). Rating/reviews wait on DataDoe.**
 >
 > **STATUS (Dec 8, 2026, late night): Invoice vault (/w/<token>/invoices, every paid plan, main nav for resellers): upload invoices → Claude reads → matched to ASINs → sold vs invoiced gaps → per-ASIN PDF pack the seller uploads. Private bucket, kept until deleted, no retailer logins.**
@@ -96,6 +98,7 @@ Chosen product: **Amazon Brain** — a hosted MCP server + mascot that runs an A
 | `lib/rules/pro.ts` / `lib/pro-tactics.ts` / `lib/pro-apply.ts` | Pro tactics: pure rules, weekly run per account (`ws.amazon.pro`, from datadoe-sync), brand defense campaign + child ad swap; dashboard card `components/dash/ProChecks.tsx`. |
 | `lib/jobs.ts` / `lib/promos.ts` / `lib/negative-lookup.ts` | Today's work (Dec 8): fixed sections `CATS` (stock, blocks, bids, budgets, new campaigns, coupons & promotions, listings), `ACTION` text per job, ACoS per job (no $/mo ranking); coupons by marketplace moment + Brand Tailored Promotions (steps only, no API); negative undo looks IDs up in the targets export. Live writes report per row (`itemOutcomes` in lib/apply.ts). |
 | `lib/invoices.ts` / `lib/invoice-pack.ts` | Invoice vault: Claude reads invoices (`lib/prompts/invoice.ts`), `matchLine`, `coverage` (30-day sold vs 365-day invoiced), `invoiceProblems`, private bucket `invoices`; pack = cover page + originals (pdf-lib). Routes `app/api/w/invoices/{,file,pack}`. |
+| `lib/mcp/amazonTools.ts` / `lib/today.ts` / `lib/make-approved.ts` | Connector Amazon tools (Dec 9): `todays_jobs`, `prepare_changes` (`ws.mcpConfirm`, 15 min, one use), `make_changes`, `undo_change`. `todaysWork` = the one jobs pipeline (dashboard + connector); `makeApproved` = the one apply path (dashboard approve route + connector). Approver in the log: "the team in Claude (Rocco connector)". |
 | `lib/competitor-targets.ts` | Competitors to target: candidates (own ad data + pasted), `shopperPrice`, `compare` (price, ≥5% = beat), `bidFor`, `createCompetitorCampaign`; records in `ws.amazon.competitorCampaigns`. Not to be confused with `lib/competitors.ts` (/compare page data). |
 | `lib/trends.ts` | Analytics trends from daily numbers (buckets per range). |
 | `content/answers/*.md` / `lib/answers-md.ts` | Answer pages (/answers): Markdown with front matter; live only when every "Must be true" check passes (`mustBeTrue`). Hub grouped by buyer type. |

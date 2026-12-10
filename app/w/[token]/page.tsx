@@ -44,17 +44,13 @@ import { auditOf, canStartAudit } from "@/lib/free-audit";
 import { hostOf, planOf, trackServer } from "@/lib/track-server";
 import { REPORT_HELP } from "@/lib/analyze";
 import { datadoeOn, getAccount, loadStatus } from "@/lib/datadoe";
-import { howTo } from "@/lib/howto";
 import { allow } from "@/lib/human";
 import { inboxAddress } from "@/lib/inbox-address";
-import { buildJobs } from "@/lib/jobs";
-import { promoJobs } from "@/lib/promos";
-import { basisKey, basisOf, refreshManager } from "@/lib/manager";
-import { accountMemory, applyTuning, tuning } from "@/lib/memory";
+import { todaysWork } from "@/lib/today";
+import { basisOf, refreshManager } from "@/lib/manager";
 import { brainOn } from "@/lib/brain";
 import { amazonNote } from "@/lib/messages";
 import { hireUrl, upgradeUrl } from "@/lib/paywall";
-import { visibleProposals } from "@/lib/plan-gate";
 import { can, tierOf } from "@/lib/tier";
 import { UpgradeNote } from "@/components/dash/UpgradeNote";
 import { BrandSplitCard, ScheduleCard } from "@/components/dash/AdDepthCards";
@@ -63,13 +59,10 @@ import { monthlyCost, PRICE, RESELLER_PRICE } from "@/lib/pricing";
 import { RESELLER } from "@/lib/tier";
 import type { Proposal } from "@/lib/rules/types";
 import { savedPhrase, savingsOf } from "@/lib/savings";
-import { cooldown, tagAll, weekTotal } from "@/lib/job-history";
 import { getStore } from "@/lib/store";
 import type { Snapshot } from "@/lib/store/types";
 import { brandSettings, buildBrief, loadWorkspace, rememberToken } from "@/lib/workspace";
 import { jobsForMode, modeOf, suggestMode } from "@/lib/modes";
-import { respectStrategy } from "@/lib/strategy";
-import { respectStockAndBox } from "@/lib/ad-holds";
 import { ModeQuestion } from "@/components/dash/ModeQuestion";
 import { ModeFirstScreen } from "@/components/dash/ModeFirstScreen";
 import { ProChecks } from "@/components/dash/ProChecks";
@@ -217,41 +210,12 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     st && { k: "Wasted / mo", v: m(Number(st.stats.leakMonthly)), d: delta("sp_search_term", "leakMonthly", true) },
   ].filter(Boolean) as { k: string; v: string; d: { text: string; good: boolean } | null }[];
 
-  // What this account taught Rocco (skips, results) decides what's shown; Claude's manager pass decides today's order.
-  const tune = tuning(accountMemory(actions, ws.skips), ws.skips);
-  // Rocco Reseller: no ad jobs (negatives, harvests, bids, budgets, placements, structure); stock and price jobs stay.
-  // Per-client strategy (lib/strategy.ts): ACoS ceiling, TACoS target, launch / seasonal phase hold changes back.
-  const strat0 = respectStrategy(ws.brands[b.brand], visibleProposals(ws, b.open), { tacos: tacos !== null ? tacos / 100 : null });
-  // Stock-aware ads (all modes) and Buy Box-aware ads (reseller mode): no added spend the product can't use (lib/ad-holds.ts).
-  const holdAcct = ws.amazon?.accounts?.find((a) => a.name === b.brand);
-  const box = respectStockAndBox(ws, holdAcct?.id, strat0.kept, { mode: modeOf(ws, holdAcct), stockDays: ws.brands[b.brand]?.stockDays });
-  const strat = { kept: box.kept, held: [...strat0.held, ...box.held] };
-  const tuned = applyTuning(strat.kept, tune);
-  // Day to day (lib/job-history.ts): nothing changed in the last 7 days comes back; each item says new / repeat / follow-up.
-  const allRuns = (await store.listRuns(ws.id, { limit: 60 })).filter((r) => r.brand === b.brand);
-  const latestIds = new Set<string>(); const kindsSeen = new Set<string>();
-  for (const r of allRuns) if (!kindsSeen.has(r.kind)) { kindsSeen.add(r.kind); latestIds.add(r.id); }
-  const brandActions = actions.filter((a) => a.brand === b.brand);
-  const { kept: shown, cooling } = cooldown(tuned.shown, brandActions);
-  const held = tuned.held;
-  const tags = tagAll(shown, allRuns.filter((r) => !latestIds.has(r.id)), brandActions);
-  const week = weekTotal(allRuns.map((r) => ({ ...r, proposals: visibleProposals(ws, r.proposals) })), brandActions); // resellers: no ad fixes in the weekly count
-  const byCode = new Map(shown.map((p) => [p.code, p]));
-  const plan = ws.manager?.[b.brand];
-  const stratAt = ws.brands[b.brand]?.strategySetAt;
-  // AI notes written before the owner changed the strategy quote the old target: drop them until the next pass.
-  const planBasis = new Set((plan?.basis ?? "").split(","));
-  const planOk = plan && plan.picks.length > 0 && (!stratAt || plan.at >= stratAt) && plan.picks.every((pk) => pk.codes.every((c) => byCode.has(c) && planBasis.has(basisKey(byCode.get(c)!))));
+  // Today's work (lib/today.ts): the same pipeline the Rocco connector uses, so Claude and this page show the same jobs.
+  const allRuns = await store.listRuns(ws.id, { limit: 60 });
+  const { strat, held, shown, cooling, week, byCode, plan, planOk, stratAt, jobs: allJobs } = todaysWork(ws, { brand: b.brand, open: b.open, actions, runs: allRuns, tacos, inv, biz, lh });
   if (paid && brainOn() && shown.length && (!plan || plan.basis !== basisOf(shown) || (!!stratAt && plan.at < stratAt)) && allow(`mgr:${ws.id}`, 1, 30 * 60_000)) {
     after(() => refreshManager(store, ws.id).catch(() => 0)); // fresh plan for the next visit
   }
-  // Today's work as jobs (lib/jobs.ts): one section per kind of change (stock, blocks, bids, budgets, new campaigns,
-  // coupons & promotions, listings); inside a section, Claude's picks then risks.
-  const allJobs = buildJobs(shown, { plan: planOk ? plan : null, inv, biz, lh, promos: promoJobs({ country: ws.amazon?.accounts?.find((x) => x.name === b.brand)?.country, biz, brandRegistry: !reseller }) })
-    .map((j) => (j.mode === "manual" && !j.steps && j.codes[0] && byCode.get(j.codes[0]) ? { ...j, steps: howTo(byCode.get(j.codes[0])!) } : j))
-    .map((j) => ({ ...j, items: j.items.map((it) => (tags[it.code] ? { ...it, tag: tags[it.code] } : it)) }))
-    // What each code meant when this page was drawn, so a tap on an old page can't approve a different keyword.
-    .map((j) => ({ ...j, keys: Object.fromEntries(j.codes.filter((c) => byCode.has(c)).map((c) => [c, basisKey(byCode.get(c)!)])) }));
   // Mode (lib/modes.ts): this account's mode orders today's jobs and tucks the ones it doesn't lead with under More.
   const modeAcct = ws.amazon?.accounts?.find((a) => a.name === b.brand);
   const mode = modeOf(ws, modeAcct);

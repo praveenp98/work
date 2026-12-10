@@ -34,9 +34,10 @@ Portal: **claude.ai/directory/manage** → Submit new → **MCP connector**.
 - **Authentication:** OAuth 2.0 (dynamic client registration)
 - **Short description (one line):** Your Amazon account's memory and watchdog: daily brief, report audits, a change log and results for every change.
 - **Detail card description:**
-  > Rocco is an AI Amazon manager for sellers. Inside Claude, it analyzes your Amazon Ads and Seller Central reports (from Amazon's own connectors or an exported file) and returns a numbered approval list: wasted searches to block, bids to fix, budgets to move, converting searches to harvest into exact campaigns. It remembers what you changed and why, and checks a week later whether each change worked. Ask "Rocco, what needs my attention today?" for your daily brief. Rocco never changes anything in Amazon from a chat; you decide what to apply. Not affiliated with Amazon.
+  > Rocco is an AI Amazon manager for sellers. Inside Claude, it analyzes your Amazon Ads and Seller Central reports (from Amazon's own connectors or an exported file) and returns a numbered approval list: wasted searches to block, bids to fix, budgets to move, converting searches to harvest into exact campaigns. It remembers what you changed and why, and checks a week later whether each change worked. Ask "Rocco, what needs my attention today?" for your daily brief. With your Amazon connected to Rocco, it shows today's jobs and makes the ones you approve: it lists exactly what will change, and only after your yes in the chat does it change Amazon. Every change is logged and can be undone. Not affiliated with Amazon.
 - **Example prompts:**
   - Rocco, what needs my attention today?
+  - Show me today's jobs, then block the wasted searches.
   - Analyze my last 30 days of search terms and show me what to block.
   - Did the bid changes I made last week work?
   - Claude suggested restructuring my campaigns. Check that against what's worked in my account.

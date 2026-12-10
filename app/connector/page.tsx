@@ -10,7 +10,11 @@ export const metadata: Metadata = {
 };
 
 const URL = `${SITE.url}/mcp/login`;
-const TOOLS: [string, string, "Read" | "Adds a record" | "Changes saved data"][] = [
+const TOOLS: [string, string, "Read" | "Adds a record" | "Changes saved data" | "Changes Amazon (after your yes)"][] = [
+  ["todays_jobs", "Today's jobs from your connected Amazon account: the same jobs and codes as your dashboard, what each changes in Amazon, and your 30-day sales, ad spend, ACoS and TACoS.", "Read"],
+  ["prepare_changes", "Lists exactly what will change in Amazon for the codes you picked, and asks for your yes. Changes nothing.", "Adds a record"],
+  ["make_changes", "Makes the changes you said yes to in Amazon (dry run first), logs each one, and reports the result per change. Works once, within 15 minutes of your yes.", "Changes Amazon (after your yes)"],
+  ["undo_change", "Puts one change Rocco made back the way it was in Amazon.", "Changes Amazon (after your yes)"],
   ["rocco_brief", "Your daily brief: results of past changes, changes due for a check, approved fixes not applied yet, trends per brand.", "Read"],
   ["analyze_report", "Analyzes Amazon report rows (from Amazon's own connectors or an exported file) and returns findings plus a numbered approval list. Saves a snapshot so results can be measured later.", "Adds a record"],
   ["rocco_plan", "Which reports and columns a job needs (morning check, wasted searches, budgets, restock...).", "Read"],
@@ -31,6 +35,7 @@ const TOOLS: [string, string, "Read" | "Adds a record" | "Changes saved data"][]
 ];
 const PROMPTS = [
   "Rocco, what needs my attention today?",
+  "Show me today's jobs, then block the wasted searches.",
   "Analyze my last 30 days of search terms and show me what to block.",
   "Did the bid changes I made last week work?",
   "Claude suggested restructuring my campaigns. Check that against what's worked in my account.",
@@ -56,7 +61,7 @@ export default function Page() {
           <li>For your Amazon data, also connect Amazon&apos;s own Ads and Selling Partner connectors where available, or upload a report. Rocco analyzes what you give it.</li>
           <li>In a new chat, ask: <i>&ldquo;Rocco, what needs my attention today?&rdquo;</i></li>
         </ol>
-        <p className="fine">Rocco never changes anything in Amazon from a chat. It proposes a numbered approval list; you decide what to apply. A full Rocco plan (daily checks, one-tap changes made in Amazon, iMessage/WhatsApp/Slack) is at <Link href="/pricing">rocco.works/pricing</Link>.</p>
+        <p className="fine">Nothing changes in Amazon unless you say yes. Rocco lists exactly what it will change; only after your yes in the chat does it make those changes (with an active Rocco plan and your Amazon connected to Rocco). Every change is logged with who approved it and can be undone. Plans: <Link href="/pricing">rocco.works/pricing</Link>.</p>
       </section>
 
       <section className="pr-sec">
@@ -72,7 +77,7 @@ export default function Page() {
             <tbody>{TOOLS.map(([n, d, t]) => <tr key={n}><th scope="row"><code>{n}</code></th><td data-label="What it does">{d}</td><td data-label="Type">{t}</td></tr>)}</tbody>
           </table>
         </div>
-        <p className="fine">&ldquo;Changes saved data&rdquo; means Rocco&apos;s own records (your change log and settings), never your Amazon account. Your assistant asks you before running these.</p>
+        <p className="fine">&ldquo;Changes saved data&rdquo; means Rocco&apos;s own records (your change log and settings). Only the two &ldquo;Changes Amazon&rdquo; tools touch your Amazon account, and only after you approved the exact list in the chat. Your assistant asks you before running these.</p>
       </section>
 
       <section className="pr-sec">

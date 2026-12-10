@@ -1,4 +1,5 @@
-import { asPerson, personApproval } from "@/lib/amazon/approve";
+import { personApproval } from "@/lib/amazon/approve";
+import { makeApproved } from "@/lib/make-approved";
 import { permit, whoIsActing } from "@/lib/roles";
 import { displayName } from "@/lib/team";
 import { NextResponse } from "next/server";
@@ -6,16 +7,13 @@ import { isAdProposal, UPGRADE_ERROR } from "@/lib/plan-gate";
 import { can } from "@/lib/tier";
 import { hasAccess, isAudit } from "@/lib/access";
 import { AUDIT_READ_ONLY } from "@/lib/free-audit";
-import { applyMany, type ApplyOutcome } from "@/lib/apply";
 import { datadoeOn } from "@/lib/datadoe";
-import { howTo } from "@/lib/howto";
 import type { Proposal } from "@/lib/rules/types";
-import { LIMIT_MSG, spend } from "@/lib/security";
 import { getStore } from "@/lib/store";
 import { hostOf, planOf, trackServer } from "@/lib/track-server";
 import { approvedBy } from "@/lib/team";
 import { basisKey } from "@/lib/manager";
-import { applyChanges, clearPending, FREE_PROPOSALS, latestRuns, loadWorkspace, queuePending } from "@/lib/workspace";
+import { clearPending, FREE_PROPOSALS, latestRuns, loadWorkspace, queuePending } from "@/lib/workspace";
 
 /**
  * Approve fixes from the dashboard.
@@ -76,36 +74,9 @@ export async function POST(req: Request) {
     // Changes in a real Amazon account: paying teams only, under a daily safety cap.
     if (!hasAccess(ws)) return NextResponse.json({ ok: false, error: "Hire Rocco to make changes in Amazon." }, { status: 402 });
     approved();
-    const done = new Set((await store.listActions(ws.id, { brand })).map((a) => `${a.runId}:${a.code}`));
-    const out: (ApplyOutcome & { how?: string })[] = [];
-    const todo = ok.filter((c) => { const { runId } = props.get(c)!; if (done.has(`${runId}:${c}`)) { out.push({ code: c, status: "applied" }); return false; } return true; });
-    if (todo.length && !(await spend(store, ws, "writes", todo.length))) return NextResponse.json({ ok: false, error: LIMIT_MSG.writes }, { status: 429 });
-    const by = await approvedBy(ws);
-    // One job = one batch per change type (lib/apply.ts).
-    const results = await asPerson(store, ws, () => applyMany(account.id, todo.map((c) => props.get(c)!.p), `rocco:${ws.id}:${todo.map((c) => `${props.get(c)!.runId.slice(0, 8)}${c}`).join(",")}`));
-    // Log every applied change in one write per note (one write each took 50 bids past the time limit on Dec 6).
-    const byNote = new Map<string, { codes: string[]; patch: Record<string, Partial<Proposal>> }>();
-    for (const r of results) {
-      const { p } = props.get(r.code)!;
-      out.push(r.status === "applied" ? r : { ...r, how: howTo(p) });
-      if (r.status !== "applied") continue;
-      const note = `made by Rocco in Amazon${r.actionId ? ` (action ${r.actionId})` : ""}${r.paused ? `: paused ${r.paused} ad${r.paused === 1 ? "" : "s"}` : ""}${by}`;
-      const g = byNote.get(note) ?? { codes: [], patch: {} };
-      g.codes.push(r.code);
-      if (p.ids?.adIds || p.ids?.budgetRuleId || p.ids?.targetId) g.patch[r.code] = { ids: p.ids };
-      byNote.set(note, g);
-    }
-    const who = (await personApproval(ws)) as { who: string };
-    // Who put each change forward: a proposer on the team, else Rocco. Their proposals are cleared once made.
-    const proposer = new Map((ws.proposed ?? []).filter((x) => x.brand === brand).map((x) => [x.code, x.by]));
-    for (const [note, g] of byNote) {
-      const groups = new Map<string, string[]>();
-      for (const c of g.codes) { const k = proposer.get(c) ?? "Rocco"; groups.set(k, [...(groups.get(k) ?? []), c]); }
-      for (const [proposedBy, cs] of groups) await applyChanges(store, ws, cs, { brand, note, patch: Object.keys(g.patch).length ? g.patch : undefined, meta: { accountId: account.id, proposedBy, approvedBy: who.who } });
-    }
-    if (proposer.size) { const f = await store.getWorkspaceById(ws.id); if (f?.proposed) { const made = new Set(results.filter((r) => r.status === "applied").map((r) => r.code)); f.proposed = f.proposed.filter((x) => !(x.brand === brand && made.has(x.code))); await store.saveWorkspace(f); } }
-    trackServer(ws.id, "changes_made", { made: out.filter((x) => x.status === "applied").length, failed: out.filter((x) => x.status === "failed").length });
-    return NextResponse.json({ ok: true, direct: true, results: out, locked });
+    const made = await makeApproved(store, ws, { brand, account, codes: ok, props, approval: (await personApproval(ws)) as { by: "person"; who: string }, byLine: await approvedBy(ws) });
+    if (!made.ok) return NextResponse.json({ ok: false, error: made.error }, { status: made.status });
+    return NextResponse.json({ ok: true, direct: true, results: made.results, locked });
   }
 
   approved();
