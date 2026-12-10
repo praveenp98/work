@@ -119,3 +119,15 @@ Hi [FIRST NAME], a short nudge on this in case it got buried. If Rocco isn't a f
 | 7 | Jungle Scout | | | | |
 | 8 | Listicler | | | | |
 | 9 | Hackceleration | | | | |
+
+## What it costs (checked Dec 10, 2026; any paid option is paid marketing, deducted from contest profit, ask Praveen first and log in `marketing_costs`)
+| Route | Cost | Source |
+|---|---|---|
+| G2, Capterra (+ GetApp, Software Advice) basic profile | Free | third-party guides; Capterra's paid PPC (from $2/click bid) optional, skip |
+| The Retail Exec | Unknown: they sell vendor advertising, no public rates; ask whether editorial inclusion is free | theretailexec.com/about |
+| eCommerce Fastlane | Pitch the free guest slot first; podcast sponsorship $3,000 (4 episodes) / $5,000 (8) | ecommercefastlane.com/sponsor-the-podcast |
+| DesignRush | Paid: sponsorship from $500/mo (billed quarterly); membership $200-500/mo with a 1-year minimum. Skip | designrush.com/sponsorship |
+| Webtonic, SalesDuo, Listicler, Hackceleration, Tools for Humans, Jungle Scout | Unknown (not checked: sites outside this session's network); start with the free ask | — |
+| News pitch, MCP registries, Claude/ChatGPT directories, Product Hunt | Free | — |
+| Reviewer access | $0 cash: 30 days via /api/admin/tester | — |
+**Plan:** spend $0 now: free listings + free editorial asks. Revisit paid only if a site says "paid only" and is one of the top-cited (The Retail Exec), and only after the first sale.
