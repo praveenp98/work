@@ -47,6 +47,7 @@ import { datadoeOn, getAccount, loadStatus } from "@/lib/datadoe";
 import { allow } from "@/lib/human";
 import { inboxAddress } from "@/lib/inbox-address";
 import { todaysWork } from "@/lib/today";
+import { plainChat } from "@/lib/answers-md";
 import { basisOf, refreshManager } from "@/lib/manager";
 import { brainOn } from "@/lib/brain";
 import { amazonNote } from "@/lib/messages";
@@ -315,7 +316,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         <Greeting className="rd-kicker" />
         {/* Judged on ACoS and TACoS against the owner's targets (Praveen, Dec 8), not on estimated dollars. */}
         <h1>{jobs.length ? (acos !== null ? <>{jobs.length} job{jobs.length === 1 ? "" : "s"} today. ACoS <em className={acos > target ? "over" : ""}>{acos}%</em> vs your {target}% target{tacos !== null ? <>, TACoS <em>{tacos}%</em></> : null}.</> : <>{jobs.length} job{jobs.length === 1 ? "" : "s"} today to <em>protect your sales</em>.</>) : "All clear today."}</h1>
-        {planOk && plan!.brief && <p className="rd-brief">{localize(plan!.brief, cur)}</p>}
+        {planOk && plan!.brief && <p className="rd-brief">{localize(plainChat(plan!.brief), cur)}</p>}
         {acos !== null && (
           <div className="rd-acos" aria-label={`ACoS ${acos}%, target ${target}%`}>
             <div className="rd-acos-bar"><i style={{ width: `${Math.min(100, (acos / Math.max(target * 2, 1)) * 100)}%` }} className={acos > target ? "over" : ""} /><span style={{ left: "50%" }} /></div>

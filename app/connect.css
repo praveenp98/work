@@ -342,6 +342,7 @@ main > section.home { margin-top: 0; }
 .answer-short { font-size: 19px; line-height: 1.5; margin: 0; }
 .answer-steps { padding-left: 22px; display: grid; gap: 8px; font-size: 17px; }
 .answer-p { font-size: 17px; color: var(--ink); }
+.answer-ul { font-size: 17px; color: var(--ink); padding-left: 1.2em; margin: 0 0 1em; display: grid; gap: 8px; }
 .answer-cta { margin: 28px 0 8px; padding: 20px; border-radius: 24px; background: color-mix(in srgb, var(--accent) 7%, var(--card)); border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--line)); display: grid; gap: 10px; justify-items: start; }
 .answer-cta p { margin: 0; font-size: 17px; }
 .answer-faq div { padding: 12px 0; border-bottom: 1px solid var(--line); }

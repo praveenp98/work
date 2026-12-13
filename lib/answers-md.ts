@@ -98,6 +98,8 @@ export function parseAnswer(src: string): (Answer & { h1: string }) | null {
     if (/^### /.test(l)) { flush(); if (section === "faq") faq.push({ q: l.slice(4).trim(), a: "" }); continue; }
     const li = l.match(/^\s*(?:\d+[.)]|[-*])\s+(.*)$/);
     if (li && section === "steps") { flush(); steps.push(li[1].trim()); continue; }
+    // A bullet outside the steps: its own "- " entry in details; the page groups a run of them into one list.
+    if (li && (section === "details" || (section === "intro" && short))) { flush(); details.push(`- ${li[1].trim()}`); continue; }
     if (!l.trim()) { flush(); continue; }
     para.push(l.trim());
   }
@@ -110,6 +112,23 @@ export function parseAnswer(src: string): (Answer & { h1: string }) | null {
 }
 
 /** The "Must be true" list. Empty = the page can go live. */
+/** `**bold**` → plain text, for meta tags, JSON-LD and llms.txt. */
+export const plainText = (t: string) => t.replace(/\*\*([^*]+)\*\*/g, "$1");
+
+/** AI text shown as plain text (Ask Rocco, the morning brief): bold markers and headings dropped, list dashes → "•". */
+export const plainChat = (t: string) => t.replace(/\*\*([^*]+)\*\*/g, "$1").replace(/^\s*#{1,6}\s+/gm, "").replace(/^\s*[-*]\s+/gm, "• ").replace(/\*\*/g, "").trim();
+
+/** Text the page can't render (only `**bold**` and "- " bullets are supported): stray stars, links, code, headings. */
+export function rawMarkdown(t: string): string | null {
+  const s = plainText(t);
+  if (s.includes("**")) return "unclosed **bold**";
+  if (/\[[^\]]+\]\([^)]+\)/.test(s)) return "Markdown link";
+  if (s.includes("`")) return "code backticks";
+  if (/(^|\s)#{1,6}\s/.test(s)) return "heading marker";
+  if (/\s-\s\*\*|^\*\s|\s\*\s/.test(s)) return "bullet inside a paragraph";
+  return null;
+}
+
 export function mustBeTrue(a: Answer & { h1: string }, file: string, now = new Date()): string[] {
   const bad: string[] = [];
   if (a.published !== true) bad.push("published must be true");
@@ -124,5 +143,6 @@ export function mustBeTrue(a: Answer & { h1: string }, file: string, now = new D
   if (a.versus && !(a.versus in VERSUS)) bad.push(`versus must be a comparison page (${a.versus} isn't)`);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(a.updated) || Number.isNaN(Date.parse(a.updated)) || Date.parse(a.updated) > now.getTime() + 86_400_000) bad.push("updated must be a real date, not in the future");
   if (!a.faq.length || a.faq.some((f) => !f.q.endsWith("?") || !f.a)) bad.push("at least one FAQ, each a question with an answer");
+  for (const t of [a.short, ...(a.steps ?? []), ...a.details, ...a.faq.flatMap((f) => [f.q, f.a])]) { const r = rawMarkdown(t); if (r) { bad.push(`raw Markdown shows on the page (${r}): "${t.slice(0, 60)}"`); break; } }
   return bad;
 }

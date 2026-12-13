@@ -4,6 +4,12 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 13, 2026: no raw Markdown on any page
+- Praveen saw "**" and " - " on the ranking answer page on his phone. Cause: answer pages rendered Markdown as plain text.
+- Fix: answer pages now render `**bold**` and "- " bullet lists (`Rich`, `Details` in app/answers/[slug]/page.tsx); meta tags, JSON-LD, the answers hub and llms.txt use `plainText`. `mustBeTrue` refuses anything else (stray stars, links, backticks, headings), so a page with raw Markdown can't go live (`lib/answers-markdown.test.ts`).
+- Ask Rocco answers and the AI morning brief go through `plainChat` (no stray ** or #, lists as •).
+- Checked all 154 sitemap pages plus the main pages in a browser: no raw Markdown left.
+
 ## Dec 13, 2026: "Is it only automation, or strategy like ranking?" answered
 - A prospect asked after the video: "is this only for specific actions / automation or does it include more info like applying strategies for ranking or anything else".
 - **Home page:** new first card in "Still not sure?" (Strategy, full width; CSS leads with the first card when the count doesn't fill the last row of 3). Also in the home FAQ JSON-LD.

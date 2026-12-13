@@ -1,3 +1,4 @@
+import { plainText } from "@/lib/answers-md";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ANSWERS, BUYERS, type Buyer } from "@/lib/answers";
@@ -24,7 +25,7 @@ export default function Page() {
           <div key={b} id={b}>
             <h2>{BUYERS[b].label}</h2>
             <p className="fine">{BUYERS[b].blurb}</p>
-            <ul className="answer-list">{list.map((a) => <li key={a.slug}><Link href={`/answers/${a.slug}`}><b>{a.q}</b><span>{a.topic} · {a.short.slice(0, 110)}…</span></Link></li>)}</ul>
+            <ul className="answer-list">{list.map((a) => <li key={a.slug}><Link href={`/answers/${a.slug}`}><b>{a.q}</b><span>{a.topic} · {plainText(a.short).slice(0, 110)}…</span></Link></li>)}</ul>
           </div>
         );
       })}

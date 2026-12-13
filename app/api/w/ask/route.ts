@@ -1,3 +1,4 @@
+import { plainChat } from "@/lib/answers-md";
 import { NextResponse } from "next/server";
 import { hasAccess } from "@/lib/access";
 import { brainOn } from "@/lib/brain";
@@ -20,5 +21,5 @@ export async function POST(req: Request) {
   if (!(await spend(store, ws, "ask"))) return NextResponse.json({ ok: false, error: "That's a lot of questions today. Ask me again tomorrow." }, { status: 429 });
   const answer = await askAccount(store, ws, q, b.brand);
   if (!answer) return NextResponse.json({ ok: false, error: "I couldn't answer that just now. Try again in a minute." }, { status: 502 });
-  return NextResponse.json({ ok: true, answer });
+  return NextResponse.json({ ok: true, answer: plainChat(answer) }); // shown as plain text: no raw ** or # (Dec 13)
 }
