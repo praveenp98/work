@@ -3,6 +3,7 @@ import type { Pull } from "./datadoe-sync";
 import type { ProductProfit } from "./profit";
 import { brandPhrases } from "./rules/brand-split";
 import { autoGroupOf, autoGroups, bestChild, brandDefense, organicCannibal, sponsoredBrands, sqpChoice, type ChildAd, type ProOut, type SqpRow, type TargetAgg } from "./rules/pro";
+import { baRows, medianCpc, rankSearches, untestedKeywords, type RankProduct, type Suggested } from "./rules/rank";
 import { sortFindings, type Finding, type Proposal } from "./rules/types";
 import type { Run, Store, Workspace } from "./store/types";
 import { brandSettings } from "./workspace";
@@ -30,7 +31,8 @@ export const PRO_PULLS = {
   sqp: { kind: "business_report", table: "amazon_child_product_organic_search_ranks_per_week", query: "search query performance", days: 35, shape: "daily", optional: true, cols: { child_asin: "_asin", date: "_d", search_query: "_q", search_query_volume: "_v", search_query_total_impression_count: "_ti", child_asin_impression_count: "_ai", child_asin_click_count: "_ac", search_query_total_click_count: "_tc", child_asin_purchase_count: "_ap", search_query_total_purchase_count: "_tp", child_asin_median_purchase_price_value: "_apr", search_query_total_median_purchase_price_value: "_tpr" } },
 } satisfies Record<string, Pull>;
 export type ProTable = keyof typeof PRO_PULLS;
-export type ProRows = Partial<Record<ProTable, Record<string, unknown>[]>>;
+/** ba: Brand Analytics Search Terms rows already filtered to searches that could fit a product (lib/rank-data.ts). */
+export type ProRows = Partial<Record<ProTable | "ba", Record<string, unknown>[]>>;
 
 const num = (v: unknown) => { const x = Number(String(v ?? "").replace(/[$,%\s]/g, "")); return Number.isFinite(x) ? x : 0; };
 const str = (v: unknown) => String(v ?? "").trim();
@@ -108,12 +110,12 @@ export interface ProView {
   at: string;
   findings: Finding[];
   /** What each tactic ran on, so the dashboard can say what's missing ("switch on SQP in DataDoe"). */
-  has: { targeting: boolean; bids: boolean; sqp: boolean; childAds: boolean; catalog: boolean };
-  counts: Record<"auto" | "organic" | "sqp" | "defense" | "sb" | "child", number>;
+  has: { targeting: boolean; bids: boolean; sqp: boolean; childAds: boolean; catalog: boolean; ba?: boolean; suggested?: boolean };
+  counts: Record<"auto" | "organic" | "sqp" | "defense" | "sb" | "child", number> & { rank?: number };
 }
 
 /** All six tactics for one account from the exported rows (pure apart from the settings read). */
-export function proTactics(ws: Workspace, brand: string, rows: ProRows, products: ProductProfit[] = [], days = 30): { proposals: Proposal[]; view: Omit<ProView, "at"> } {
+export function proTactics(ws: Workspace, brand: string, rows: ProRows, products: ProductProfit[] = [], days = 30, suggested: Map<string, Suggested[]> = new Map()): { proposals: Proposal[]; view: Omit<ProView, "at"> } {
   const st = brandSettings(ws, brand);
   const s = { targetAcos: st.targetAcos, breakevenAcos: st.breakevenAcos, days, brands: brandPhrases([...(st.brandTerms ?? []), brand]) };
   const targets = targetAggs(rows.targeting ?? [], rows.targets ?? []);
@@ -121,7 +123,7 @@ export function proTactics(ws: Workspace, brand: string, rows: ProRows, products
   const adClicks = new Map<string, number>();
   for (const t of targets) if (t.ad === "sp") adClicks.set(t.text.toLowerCase(), (adClicks.get(t.text.toLowerCase()) ?? 0) + t.clicks);
   const own = products.filter((p) => p.asin && p.sku).map((p) => ({ asin: p.asin, sku: p.sku, title: p.title, orders: p.units, sales: p.sales }));
-  const parts: Record<keyof ProView["counts"], ProOut> = {
+  const parts: Record<"auto" | "organic" | "sqp" | "defense" | "sb" | "child", ProOut> = {
     auto: autoGroups(targets, s),
     organic: sqp.length ? organicCannibal(sqp, targets, adClicks, s) : { findings: [], proposals: [] },
     sqp: sqp.length ? sqpChoice(sqp, targets, s) : { findings: [], proposals: [] },
@@ -129,23 +131,48 @@ export function proTactics(ws: Workspace, brand: string, rows: ProRows, products
     sb: sponsoredBrands(targets, s),
     child: bestChild(childAds(rows.childAds ?? [], rows.catalog ?? []), s),
   };
+  // Keywords to rank for (lib/rules/rank.ts): R from Brand Analytics, K from Amazon's suggestions; never the same search twice.
+  const rp = rankProducts(products);
+  const rs = { brands: s.brands, targeted: targetedKeywords(targets), cpc: medianCpc(targets) };
+  const r = rankSearches(baRows(rows.ba ?? []), rp, rs);
+  const k = untestedKeywords(suggested, rp.filter((p) => suggested.has(p.asin.toUpperCase())), { ...rs, taken: new Set(r.proposals.map((p) => p.target)) });
+  const rank: ProOut = { findings: r.findings, proposals: [...r.proposals, ...k] };
   return {
-    proposals: Object.values(parts).flatMap((p) => p.proposals),
+    proposals: [...Object.values(parts).flatMap((p) => p.proposals), ...rank.proposals],
     view: {
-      findings: sortFindings(Object.values(parts).flatMap((p) => p.findings)).slice(0, 20),
-      has: { targeting: targets.length > 0, bids: targets.some((t) => t.bid), sqp: sqp.length > 0, childAds: (rows.childAds ?? []).length > 0, catalog: (rows.catalog ?? []).length > 0 },
-      counts: Object.fromEntries(Object.entries(parts).map(([k, v]) => [k, v.proposals.length])) as ProView["counts"],
+      findings: sortFindings([...Object.values(parts).flatMap((p) => p.findings), ...rank.findings]).slice(0, 20),
+      has: { targeting: targets.length > 0, bids: targets.some((t) => t.bid), sqp: sqp.length > 0, childAds: (rows.childAds ?? []).length > 0, catalog: (rows.catalog ?? []).length > 0, ba: (rows.ba ?? []).length > 0, suggested: suggested.size > 0 },
+      counts: { ...(Object.fromEntries(Object.entries(parts).map(([k, v]) => [k, v.proposals.length])) as ProView["counts"]), rank: rank.proposals.length },
     },
   };
 }
 
 /** Run, save (even empty, so last week's jobs don't linger) and return the view. */
-export async function runPro(store: Store, ws: Workspace, brand: string, rows: ProRows, products: ProductProfit[] = [], now = new Date()): Promise<ProView> {
-  const { proposals, view } = proTactics(ws, brand, rows, products);
+export async function runPro(store: Store, ws: Workspace, brand: string, rows: ProRows, products: ProductProfit[] = [], now = new Date(), suggested?: Map<string, Suggested[]>): Promise<ProView> {
+  const { proposals, view } = proTactics(ws, brand, rows, products, 30, suggested);
   const at = now.toISOString();
   const run: Run = { id: randomUUID(), workspaceId: ws.id, brand, kind: PRO_KIND, createdAt: at, proposals };
   await store.addRun(run);
   return { ...view, at };
+}
+
+/** Your products that can be advertised (an ASIN and a SKU), best sellers first. */
+export function rankProducts(products: ProductProfit[]): RankProduct[] {
+  return products.filter((p) => p.asin && p.sku).map((p) => ({ asin: p.asin.toUpperCase(), sku: p.sku, title: p.title, sales: p.sales })).sort((a, b) => b.sales - a.sales);
+}
+
+/** Every keyword you already bid on (Sponsored Products and Brands, any match type), lower-case. */
+export function targetedKeywords(targets: TargetAgg[]): Set<string> {
+  return new Set(targets.filter((t) => t.matchType).map((t) => t.text.trim().toLowerCase()));
+}
+
+/** The products to ask Amazon for keyword suggestions: the top 3 by ad sales (one read Action each, weekly). */
+export function suggestAsins(rows: ProRows, products: ProductProfit[], max = 3): string[] {
+  const own = new Set(rankProducts(products).map((p) => p.asin));
+  const ads = childAds(rows.childAds ?? []).filter((a) => own.has(a.asin));
+  const by = new Map<string, number>();
+  for (const a of ads) by.set(a.asin, (by.get(a.asin) ?? 0) + a.sales);
+  return [...by.entries()].sort((a, b) => b[1] - a[1]).map(([a]) => a).slice(0, max);
 }
 
 /** Due once a week per account (or never run). */

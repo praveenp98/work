@@ -25,6 +25,7 @@ Both. You set the strategy once per account: profit, balance or growth (growth a
 ## Details
 
 Other ranking work Rocco does:
+- **Searches to rank for:** once a week Rocco looks for popular searches that describe your product where you don't bid yet. They come from Amazon Brand Analytics (where other sellers take the clicks) and from Amazon's own suggested keywords for products you already advertise. You approve one new exact campaign, $5 a search a day, capped, and Undo pauses it. Brand Analytics needs Brand Registry.
 - **Launch ads** for products with no ads yet, using Amazon's suggested keywords and bids.
 - **Placement boost:** more top-of-search bid where it pays.
 - **Best variation in the ad:** if one size or colour converts better, Rocco swaps it in.

@@ -55,6 +55,9 @@ export function reversePlan(p: Proposal): UndoPlan | null {
     // remove them by hand if you want those searches back there.
     return { type: "AMAZON_ADS_CAMPAIGNS_UPDATE", details: { campaigns: [{ campaignId: ids.campaignId, state: "PAUSED" }] }, back: "new winners campaign paused" };
   }
+  if (p.kind === "rank" && ids.campaignId) {
+    return { type: "AMAZON_ADS_CAMPAIGNS_UPDATE", details: { campaigns: [{ campaignId: ids.campaignId, state: "PAUSED" }] }, back: "rank campaign paused" };
+  }
   if (p.kind === "defense" && ids.campaignId) {
     return { type: "AMAZON_ADS_CAMPAIGNS_UPDATE", details: { campaigns: [{ campaignId: ids.campaignId, state: "PAUSED" }] }, back: "brand defense campaign paused" };
   }

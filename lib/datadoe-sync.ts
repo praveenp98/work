@@ -9,7 +9,8 @@ import { STOCK_COLS, parseStock, resellerLine } from "./reseller";
 import type { Store, Workspace } from "./store/types";
 import { buildBrief, runAnalysis } from "./workspace";
 import { runAdDepth } from "./ad-depth";
-import { PRO_PULLS, proDue, runPro, type ProRows, type ProView } from "./pro-tactics";
+import { PRO_PULLS, proDue, rankProducts, runPro, suggestAsins, type ProRows, type ProView } from "./pro-tactics";
+import { baForRank, suggestionsFor } from "./rank-data";
 import { parseAdjustments } from "./rules/placement";
 import Papa from "papaparse";
 import { accountIdsOf, doeHeaders } from "./datadoe";
@@ -369,7 +370,12 @@ export async function syncGroup(store: Store, jobs: Job[], now = new Date()): Pr
     }
     const pr = proRows.get(job.id);
     if (pr && pr.targeting?.length) {
-      try { pro.set(job.id, await runPro(store, ws, job.name, pr, products.get(job.id) ?? ws.amazon?.products?.[job.id]?.items ?? [], now)); }
+      const items = products.get(job.id) ?? ws.amazon?.products?.[job.id]?.items ?? [];
+      // Searches to rank for (lib/rank-data.ts): Brand Analytics + Amazon's suggested keywords. Missing data = no job.
+      let suggested: Awaited<ReturnType<typeof suggestionsFor>> | undefined;
+      try { pr.ba = await baForRank(job.id, rankProducts(items), now); } catch (e) { console.warn(`[sync] brand analytics ${job.id}: ${msg(e)}`); }
+      try { suggested = await suggestionsFor(job.id, suggestAsins(pr, items), now); } catch (e) { console.warn(`[sync] suggested keywords ${job.id}: ${msg(e)}`); }
+      try { pro.set(job.id, await runPro(store, ws, job.name, pr, items, now, suggested)); }
       catch (e) { console.warn(`[sync] pro tactics ${job.id}: ${msg(e)}`); }
     }
     // Save the result; retire this account's old per-account recurring exports.

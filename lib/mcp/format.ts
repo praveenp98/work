@@ -15,6 +15,7 @@ const KIND_NAME: Record<string, string> = { sp_search_term: "Search terms", sp_c
 export function proposalLine(p: Proposal): string {
   const change = p.kind === "negative" ? `add ${p.matchType} "${p.target}" in ${p.campaign} / ${p.adGroup}`
     : p.kind === "harvest" ? `add "${p.target}" as ${p.matchType} keyword, start bid $${p.proposed}`
+    : p.kind === "rank" ? `new rank campaign: "${p.target}" as exact keyword for ${p.asin ?? p.adGroup}, bid $${p.proposed}`
     : p.kind === "bid" ? `${p.target} (${p.matchType}) in ${p.campaign} / ${p.adGroup}: bid → $${p.proposed} (avg CPC $${p.current})`
     : p.kind === "budget" ? `${p.campaign}: daily budget $${p.current} → $${p.proposed}`
     : p.kind === "placement" ? `${p.campaign}: ${p.target} placement adjustment ${typeof p.current === "number" && typeof p.proposed === "number" ? `${p.current}% → ${p.proposed}%` : `${(p.changePct ?? 0) > 0 ? "+" : ""}${p.changePct ?? 0} points`}`

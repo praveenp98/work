@@ -41,6 +41,7 @@ function what(a: Action): string {
     case "budget": case "pacing": return `Daily budget on ${p.campaign || p.target} ${m(p.current)} -> ${m(p.proposed)}`;
     case "placement": return `${p.target} placement on ${p.campaign} ${p.current}% -> ${p.proposed}%`;
     case "harvest": return `New exact campaign for "${p.target}"`;
+    case "rank": return `Started bidding on the search "${p.target}" (rank campaign)`;
     case "price": return `Price on ${p.target} ${m(p.current)} -> ${m(p.proposed)}`;
     case "ads_down": return `Paused ads on ${p.target} while it's out of stock`;
     default: return `${p.kind} change on ${p.target}`;

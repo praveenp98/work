@@ -1,5 +1,6 @@
 import { budgetBody, stepper, targetBody, type CreateResult } from "./create-campaign";
 import { DEFENSE_BID } from "./rules/pro";
+import { RANK, rankBudget } from "./rules/rank";
 import { adsState } from "./stock-ads";
 import type { Proposal } from "./rules/types";
 
@@ -50,5 +51,38 @@ export async function createDefenseCampaign(account: { id: string; country: stri
   const t = await step("AMAZON_ADS_TARGETS_ADD", { targets: asins.map((asin) => targetBody({ asin }, { campaignId: c.id!, adGroupId: g.id! }, { bid: DEFENSE_BID })) });
   if (!t.ok) return stop("Adding your product pages as targets", t.error, c.id);
   done.push(`${asins.length} of your product page${asins.length === 1 ? "" : "s"} targeted`);
+  return { status: "applied", campaignId: c.id, done };
+}
+
+/**
+ * Searches to rank for (R codes, Brand Analytics) and untested suggested keywords (K codes): one Sponsored Products
+ * campaign "Rocco - Rank - date" ($5 a search, $10–50/day), one ad group per product (its SKU as the product ad), each
+ * search an exact keyword at the bid shown. Same steps and formats as winner campaigns (lib/create-campaign.ts, dry-run
+ * checked Dec 6); every step dry-run first. Undo pauses the campaign (lib/undo.ts).
+ */
+export async function createRankCampaign(account: { id: string; country: string }, ps: Proposal[], key: string, now = new Date()): Promise<CreateResult> {
+  const done: string[] = [];
+  const rows = ps.filter((p) => p.kind === "rank" && p.skus?.[0]);
+  if (!rows.length) return { status: "manual", reason: "I couldn't tell which of your products to advertise yet.", done };
+  const bySku = new Map<string, Proposal[]>();
+  for (const p of rows) bySku.set(p.skus![0], [...(bySku.get(p.skus![0]) ?? []), p]);
+  const step = stepper(account.id, key);
+  const name = `Rocco - Rank - ${now.toISOString().slice(0, 10)}`;
+  const budget = rankBudget(rows.length);
+  const stop = (what: string, e?: string, campaignId?: string): CreateResult => ({ status: done.length ? "failed" : "manual", reason: `${what} didn't go through (${(e ?? "").slice(0, 160)}).${done.length ? ` Done so far: ${done.join(", ")}. Finish the rest in the Ads console, or pause what was made.` : " Nothing was changed."}`, campaignId, done });
+  const c = await step("AMAZON_ADS_CAMPAIGNS_ADD", { campaigns: [{ name, adProduct: "SPONSORED_PRODUCTS", state: "ENABLED", startDateTime: now.toISOString(), marketplaceScope: "SINGLE_MARKETPLACE", marketplaces: [account.country], budgets: budgetBody(budget) }] }, "campaignId");
+  if (!c.ok || !c.id) return stop("Creating the rank campaign", c.error);
+  done.push(`campaign "${name}" ($${budget}/day)`);
+  for (const [sku, group] of bySku) {
+    const bids = group.map((p) => p.proposed ?? 0).filter((b) => b > 0);
+    const defaultBid = Math.round((bids.length ? bids.reduce((a, b) => a + b, 0) / bids.length : RANK.defaultBid) * 100) / 100;
+    const g = await step("AMAZON_ADS_AD_GROUPS_ADD", { adGroups: [{ campaignId: c.id, name: (group[0].adGroup || sku).slice(0, 60), adProduct: "SPONSORED_PRODUCTS", state: "ENABLED", defaultBid }] }, "adGroupId");
+    if (!g.ok || !g.id) return stop(`Adding the ad group for ${sku}`, g.error, c.id);
+    const a = await step("AMAZON_ADS_ADS_ADD", { ads: [{ adProduct: "SPONSORED_PRODUCTS", adGroupId: g.id, state: "ENABLED", adType: "PRODUCT_AD", creative: { productCreative: { productCreativeSettings: { advertisedProduct: { productIdType: "SKU", productId: sku } } } } }] });
+    if (!a.ok) return stop(`Adding the product ad for ${sku}`, a.error, c.id);
+    const t = await step("AMAZON_ADS_TARGETS_ADD", { targets: group.map((p) => targetBody({ keyword: p.target, match: "EXACT" }, { campaignId: c.id!, adGroupId: g.id! }, { bid: p.proposed && p.proposed > 0 ? p.proposed : defaultBid })) });
+    if (!t.ok) return stop(`Adding the exact keywords for ${sku}`, t.error, c.id);
+    done.push(`${sku}: ${group.length} exact keyword${group.length === 1 ? "" : "s"}`);
+  }
   return { status: "applied", campaignId: c.id, done };
 }

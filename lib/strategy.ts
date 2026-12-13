@@ -55,7 +55,7 @@ export function strategyText(s: BrandSettings & { targetAcos: number; breakevenA
 
 /** Raises: changes that spend more. */
 export function isRaise(p: Proposal): boolean {
-  if (p.kind === "harvest") return true;
+  if (p.kind === "harvest" || p.kind === "rank") return true;
   if ((p.kind === "bid" || p.kind === "budget" || p.kind === "pacing" || p.kind === "placement" || p.kind === "daypart") && (p.kind === "daypart" || (typeof p.current === "number" && typeof p.proposed === "number" && p.proposed > p.current))) return true;
   return false;
 }

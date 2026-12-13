@@ -68,7 +68,7 @@ export type ApplyOutcome =
 const err = (e: unknown) => ({ ok: false, error: String(e instanceof Error ? e.message : e) }) as ActionResult;
 const readOnly = (e?: string) => /403|READ_ONLY|read only|access level/i.test(e ?? "");
 const disabled = (e?: string) => /disabled|not enabled|enable it/i.test(e ?? "");
-const manualReason = (p: Proposal) => (p.kind === "harvest" || p.kind === "defense" ? "New campaigns are created from the job card." : p.ids?.campaignId || p.ids?.keywordId ? "This kind of change is made by hand for now." : "Amazon IDs for this change aren't in the data yet.");
+const manualReason = (p: Proposal) => (p.kind === "harvest" || p.kind === "defense" || p.kind === "rank" ? "New campaigns are created from the job card." : p.ids?.campaignId || p.ids?.keywordId ? "This kind of change is made by hand for now." : "Amazon IDs for this change aren't in the data yet.");
 
 function liveFailure(code: string, e?: string): ApplyOutcome {
   if (readOnly(e)) return { code, status: "manual", reason: "Rocco has read-only access to this account. Reconnect with edit access to let me make changes." };

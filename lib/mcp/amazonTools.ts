@@ -12,7 +12,7 @@ import { makeApproved } from "../make-approved";
 import { basisKey } from "../manager";
 import { jobsForMode, modeOf } from "../modes";
 import { hireUrl } from "../paywall";
-import { createDefenseCampaign } from "../pro-apply";
+import { createDefenseCampaign, createRankCampaign } from "../pro-apply";
 import { noteRoccoPrice } from "../reseller-amazon";
 import { permit } from "../roles";
 import type { Proposal } from "../rules/types";
@@ -47,7 +47,7 @@ const fail = (t: string) => ({ isError: true, content: [{ type: "text" as const,
 const brandArg = z.string().max(80).optional().describe("Brand / Amazon account name. Defaults to the first one.");
 const s = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const approvable = (j: Pick<Job, "mode" | "codes">) => j.mode !== "manual" && j.codes.length > 0;
-const isCreate = (p: Pick<Proposal, "kind">) => p.kind === "harvest" || p.kind === "defense";
+const isCreate = (p: Pick<Proposal, "kind">) => p.kind === "harvest" || p.kind === "defense" || p.kind === "rank";
 
 /** Today's work for one brand: the dashboard's own pipeline (lib/today.ts) plus the 30-day numbers it's judged on. */
 export async function todayFor(store: Store, ws: Workspace, want?: string) {
@@ -201,18 +201,19 @@ export function registerAmazonTools(server: McpServer, { store, ws, token }: Mcp
         else { if (x.status === "failed") failed++; L.push(`- ${x.status === "failed" ? "⚠️" : "✋"} **${x.code}** ${p.target}: not made. ${x.reason}${x.how ? ` Steps: ${x.how}` : ""}`); }
       }
     }
-    // New campaigns (H winners → exact / product-targeting campaign; E brand defense): built step by step (lib/create-campaign.ts).
-    for (const group of [creates.filter((code) => props.get(code)!.p.kind === "harvest"), creates.filter((code) => props.get(code)!.p.kind === "defense")]) {
+    // New campaigns (H winners → exact / product-targeting campaign; E brand defense; R/K rank): built step by step (lib/create-campaign.ts, lib/pro-apply.ts).
+    for (const group of (["harvest", "defense", "rank"] as const).map((k) => creates.filter((code) => props.get(code)!.p.kind === k))) {
       if (!group.length) continue;
       if (!(await spend(store, ws, "campaigns"))) { L.push(`- ⚠️ ${group.join(", ")}: ${LIMIT_MSG.campaigns}`); continue; }
       const ps = group.map((code) => props.get(code)!.p);
-      const defense = ps[0].kind === "defense";
-      const r = await withAmazon(store, ws, approval, () => (defense ? createDefenseCampaign : createExactCampaign)({ id: account.id, country: account.country }, ps, `rocco:${ws.id}:create:${group.join(",")}`));
-      const patch = defense && r.campaignId ? Object.fromEntries(ps.map((p) => [p.code, { ids: { ...(p.ids ?? {}), campaignId: r.campaignId } }])) : undefined;
+      const defense = ps[0].kind === "defense", rank = ps[0].kind === "rank";
+      const label = defense ? "brand defense campaign" : rank ? "rank campaign" : "new exact campaign";
+      const r = await withAmazon(store, ws, approval, () => (defense ? createDefenseCampaign : rank ? createRankCampaign : createExactCampaign)({ id: account.id, country: account.country }, ps, `rocco:${ws.id}:create:${group.join(",")}`));
+      const patch = (defense || rank) && r.campaignId ? Object.fromEntries(ps.map((p) => [p.code, { ids: { ...(p.ids ?? {}), campaignId: r.campaignId } }])) : undefined;
       if (r.status === "applied") {
         made += group.length;
-        await applyChanges(store, ws, group, { brand: c.brand, patch, note: `${defense ? "brand defense campaign" : "new exact campaign"} made by Rocco in Amazon (${r.done.join(", ")})${byLine}`, meta: { accountId: account.id, proposedBy: "Rocco", approvedBy: MCP_WHO } });
-        L.push(`- ✅ ${group.join(", ")}: ${defense ? "brand defense campaign" : "new campaign"} made (${r.done.join(", ")})`);
+        await applyChanges(store, ws, group, { brand: c.brand, patch, note: `${label} made by Rocco in Amazon (${r.done.join(", ")})${byLine}`, meta: { accountId: account.id, proposedBy: "Rocco", approvedBy: MCP_WHO } });
+        L.push(`- ✅ ${group.join(", ")}: ${label} made (${r.done.join(", ")})`);
       } else { if (r.status === "failed") failed += group.length; L.push(`- ${r.status === "failed" ? "⚠️" : "✋"} ${group.join(", ")}: not made. ${r.reason ?? ""}${r.done.length ? ` Done before it stopped: ${r.done.join(", ")}.` : ""}`); }
     }
     return text([`## ${made ? `Made ${s(made, "change")} in ${account.name}` : "Nothing was made"}${failed ? ` · ${failed} didn't go through` : ""}`, ...L, "",

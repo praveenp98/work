@@ -17,8 +17,9 @@ export interface Finding {
 /** pacing = daily budget raise for a profitable campaign that hits its budget on many days (lib/rules/pacing.ts);
  *  daypart = an Amazon schedule-based budget rule on the days (and hours, with hourly data) that convert best
  *  (lib/rules/daypart.ts). */
-/** defense = product-targeting campaign on your own ASINs; child = swap a product ad to the best variation (lib/rules/pro.ts). */
-export type ProposalKind = "negative" | "harvest" | "bid" | "budget" | "placement" | "ads_down" | "structure" | "price" | "removal" | "pacing" | "daypart" | "defense" | "child";
+/** defense = product-targeting campaign on your own ASINs; child = swap a product ad to the best variation (lib/rules/pro.ts).
+ *  rank = a search you don't bid on yet, as an exact keyword in a new "Rocco - Rank" campaign (lib/rules/rank.ts). */
+export type ProposalKind = "negative" | "harvest" | "bid" | "budget" | "placement" | "ads_down" | "structure" | "price" | "removal" | "pacing" | "daypart" | "defense" | "child" | "rank";
 
 /** A schedule-based Sponsored Products budget rule (AMAZON_ADS_SP_BUDGET_RULES_ADD → _ASSOCIATE; undo = _REMOVE). */
 export interface BudgetRuleSpec {
@@ -70,6 +71,9 @@ export interface Proposal {
   swap?: { to: string; sku: string; newAdId?: string; /** the sibling already had an ad in this ad group: only the weak one is paused */ had?: string };
   /** Brand-defense jobs: your selling SKUs, advertised on your own product pages. */
   skus?: string[];
+  /** Rank jobs: the product the search is for, and where the search came from. */
+  asin?: string;
+  source?: "brand_analytics" | "amazon_suggested";
 }
 
 export interface Analysis {

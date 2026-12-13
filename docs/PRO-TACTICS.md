@@ -47,3 +47,6 @@ Rules: `lib/rules/pro.ts` (pure, 15 tests in `pro.test.ts`). Data + weekly run: 
 
 ## Suggested next build order
 1, 4, 3 first: no new data source needed except (1), and (4) and (3) are small. Then 2 and 5. Praveen to choose.
+
+## Keywords to rank for (Dec 13)
+Built: `lib/rules/rank.ts` (R = Brand Analytics popular searches that fit a product, K = Amazon's suggested keywords you don't bid on), data in `lib/rank-data.ts`, apply `createRankCampaign` (lib/pro-apply.ts). Weekly with the pro checks. Needs Brand Analytics switched on in DataDoe for R codes; K codes need only Ads.

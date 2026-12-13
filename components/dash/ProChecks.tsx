@@ -13,17 +13,19 @@ export function ProChecks({ view }: { view: ProView }) {
   const missing = [
     !view.has.sqp && "Search Query Performance (organic share and keyword choice)",
     !view.has.childAds && "ads by variation (best child)",
+    view.has.ba === false && "Brand Analytics search terms (searches to rank for)",
   ].filter(Boolean) as string[];
+  const turnOn = [!view.has.sqp && "Search Query Performance", view.has.ba === false && "Brand Analytics"].filter(Boolean).join(" and ");
   return (
     <section className="rd-card rd-pro">
       <h3>Pro checks</h3>
-      <p className="fine">Weekly deep look · {d === 0 ? "today" : d === 1 ? "yesterday" : `${d} days ago`}. Auto groups, brand defense, Sponsored Brands, variations{view.has.sqp ? ", organic overlap, keyword choice" : ""}.</p>
+      <p className="fine">Weekly deep look · {d === 0 ? "today" : d === 1 ? "yesterday" : `${d} days ago`}. Auto groups, brand defense, Sponsored Brands, variations{view.has.sqp ? ", organic overlap, keyword choice" : ""}{view.has.ba || view.has.suggested ? ", searches to rank for" : ""}.</p>
       {top.length ? (
         <ul className="rd-pro-list">
           {top.map((f, i) => <li key={i} className={`s-${f.severity}`}><b>{f.title}</b>{f.line && <span>{f.line}</span>}</li>)}
         </ul>
       ) : <p className="fine">Nothing unusual this week.</p>}
-      {missing.length > 0 && <p className="rd-pro-miss">Not checked yet: {missing.join("; ")}. {!view.has.sqp && "It needs Search Query Performance switched on in DataDoe."}</p>}
+      {missing.length > 0 && <p className="rd-pro-miss">Not checked yet: {missing.join("; ")}. {turnOn && `It needs ${turnOn} switched on in DataDoe.`}</p>}
     </section>
   );
 }
