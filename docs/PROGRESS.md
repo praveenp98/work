@@ -4,6 +4,13 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 13, 2026: "Is it only automation, or strategy like ranking?" answered
+- A prospect asked after the video: "is this only for specific actions / automation or does it include more info like applying strategies for ranking or anything else".
+- **Home page:** new first card in "Still not sure?" (Strategy, full width; CSS leads with the first card when the count doesn't fill the last row of 3). Also in the home FAQ JSON-LD.
+- **Answer page (live):** /answers/does-rocco-do-ranking-strategy: strategy per account (profit / balance / growth, launch phase), searches that sell → own exact campaigns → into the listing, brand defense, stock-aware ads, results measured; honest limits (no daily organic rank tracking, no rank manipulation, SQP tactics wait for SQP data in DataDoe).
+- **docs/OBJECTIONS.md:** added under brand objections.
+- **Reply to the prospect:** drafted in chat for Praveen to send in his own words.
+
 ## Dec 9, 2026: Rocco connector can make approved changes in Amazon
 - **Built (Praveen: "yes yes yes" to upgrading the MCP):** the personal connector (`/mcp/<key>`, `/mcp/login`) now reads today's jobs and makes the ones the seller approves in the chat, through the same gateway as the dashboard.
   - `todays_jobs` (read only): the dashboard's own jobs and codes, in the same sections, each with "In Amazon:" (what changes), the ACoS of what it touches, plus 30-day sales, ad spend, ACoS vs target and TACoS. One pipeline for both: `lib/today.ts` (`todaysWork`), now used by the dashboard page too.

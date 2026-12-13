@@ -2434,6 +2434,8 @@ h1, h2, .display { font-family: var(--display); }
 .hw a { font-size: 14px; font-weight: 500; color: var(--accent); text-decoration: none; margin-top: 4px; }
 .hw a:hover { text-decoration: underline; }
 .hw-more { text-align: center; margin: 28px 0 0; }
+/* A count that doesn't fill the last row of 3: the first card leads, full width. */
+.hw li:first-child:nth-last-child(3n+1) { grid-column: 1 / -1; }
 @media (max-width: 900px) {
   .fy-panel { grid-template-columns: minmax(0, 1fr); border-radius: 22px; }
   .fy-left, .fy-right { padding: 26px 22px; }

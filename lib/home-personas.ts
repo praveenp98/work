@@ -80,8 +80,9 @@ export const PERSONAS: Persona[] = [
   },
 ];
 
-/** The five objections everyone shares (docs/OBJECTIONS.md Part 1), answered honestly. */
+/** The objections everyone shares (docs/OBJECTIONS.md Part 1), answered honestly. Strategy first (a real buyer's question after the video, Dec 13). */
 export const EVERYONE: { k: string; icon: string; q: string; a: string; link: { href: string; label: string } }[] = [
+  { k: "Strategy", icon: "🧭", q: "Is it only automations, or real strategy, like ranking?", a: "Strategy first. You set the goal per account (profit, balance or growth, which buys rank) and a launch phase. Rocco picks every job to fit it: no cuts while a launch ranks, winning searches moved into their own campaigns and written into your listing, and your brand defended.", link: { href: "/answers/does-rocco-do-ranking-strategy", label: "How Rocco handles ranking" } },
   { k: "Trust", icon: "🛡️", q: "Will this get my account in trouble?", a: "Rocco never logs in to Seller Central or scrapes it. Every change goes through official Amazon APIs via DataDoe, an Amazon-approved developer, only after you approve it, and one switch stops Rocco on an account within a minute.", link: { href: "/answers/can-ai-tools-get-amazon-account-suspended", label: "Can AI tools get you suspended?" } },
   { k: "Control", icon: "✋", q: "Will it change things I didn't approve?", a: "Not by default. Every change waits for your tap, is logged with who approved it, and can be undone.", link: { href: "/answers/undo-rocco-changes", label: "Undoing a change" } },
   { k: "Proof", icon: "🔍", q: "Where are the case studies?", a: `Rocco is new, so we won't show made-up ones. The proof is your own account: connect free, see every job Rocco finds with its dollar value, and pay only when you approve the first change. Then ${GUARANTEE_DAYS} days to ask for every cent back.`, link: { href: "/answers/rocco-results", label: "What results to expect" } },

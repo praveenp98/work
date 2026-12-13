@@ -116,6 +116,7 @@ Brands want profit, not activity. Their first objection is proof that Rocco make
 - "Who is Veen, and what happens to my data if Rocco shuts down?"
 - "I don't have time to approve things every morning."
 - "My account is different: seasonal, niche, gated category, launch phase."
+- "Is this only specific actions and automation, or does it apply strategies, like for ranking?" (a real prospect after watching the demo video, Dec 13). Answered on the home page "Still not sure?" (Strategy, first card) and /answers/does-rocco-do-ranking-strategy. Must be true: strategy per account (goal, target ACoS, launch phase), harvest to exact, listing keyword fixes, launch ads, competitor and brand defense campaigns. Honest limits: no daily organic rank tracking, no rank manipulation, SQP tactics wait for SQP data.
 
 ### Small private-label sellers (under $3k/mo ad spend)
 
