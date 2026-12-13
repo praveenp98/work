@@ -10,6 +10,7 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
   - **K codes (Amazon suggested):** Amazon's suggested keywords (`AMAZON_ADS_SP_TARGET_RECOMMENDATIONS_FIND`) for your top 3 advertised products, minus every keyword you bid on and the R picks. Bid = Amazon's suggested exact bid, capped.
 - Approve = one campaign "Rocco - Rank - date" ($5 a search, $10–50/day), one ad group per product, exact keywords (`createRankCampaign` in lib/pro-apply.ts, every step dry-run first). Undo pauses it. Same route as the other create jobs (dashboard `/api/w/create-campaign`, connector `make_changes`).
 - Data: `lib/rank-data.ts`. Brand Analytics last 7 days, filtered while parsing to searches that could fit a product (Amazon's report covers every search in the marketplace). Costs per account per week: 2 DataDoe tokens (export) + 1 per suggested-keywords read (max 3).
+- Ranking answer page (/answers/does-rocco-do-ranking-strategy): new step 2 "Find new searches to rank for", how picks are made, FAQ "How does Rocco find keywords to rank for?". Home Strategy card mentions it.
 - Pro checks card says "Brand Analytics … switched on in DataDoe" when it's missing. Ranking answer page updated.
 - Tests: `lib/rules/rank.test.ts`, `lib/pro-apply.rank.test.ts`. 714 pass, tsc clean.
 - **Not run on a real account yet.** Blocked on Praveen: switch on Brand Analytics + Search Query Performance in DataDoe (Settings → Data tables). First run: check the Brand Analytics export size and that the picks make sense before approving any.
