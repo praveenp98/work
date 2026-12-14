@@ -6,14 +6,17 @@ import { aplusLocale } from "./aplus";
  * Layout (Standard modules, sellers' EBC):
  *   hero      → STANDARD_HEADER_IMAGE_TEXT   image 970×600, headline + text
  *   feature1–3 → STANDARD_THREE_IMAGE_TEXT    three 300×300 images, each with headline + text, one section headline
- *   story     → STANDARD_SINGLE_SIDE_IMAGE   300×300 image beside headline + text
+ *   step1–4    → STANDARD_FOUR_IMAGE_TEXT     four 220×220 images, each with headline + text, one section headline
+ *   story     → STANDARD_SINGLE_SIDE_IMAGE   300×300 image left of headline + text
+ *   story2    → STANDARD_SINGLE_SIDE_IMAGE   300×300 image right of headline + text
+ * Five modules = Amazon's maximum for Basic A+ (Dec 14; was banner + three + one side image).
  * Images carry no text; the words live in A+ text fields (that's what makes it A+, not a listing poster).
  * Each image goes to DataDoe as an APLUS_IMAGES file (sourceUrl import) and is referenced by `fileId`; DataDoe moves
  * it into Amazon's A+ media library. Then VALIDATE → ADD (with the ASIN) → PUBLISH. The tap is the approval, and it
  * replaces the current A+: the previous document's key is kept so Undo can link the ASIN back and publish it again.
  */
-export const APLUS_SIZE: Record<string, { w: number; h: number }> = { banner: { w: 970, h: 600 }, feature: { w: 300, h: 300 }, story: { w: 300, h: 300 } };
-export const sizeOf = (slot: string) => APLUS_SIZE[slot.startsWith("feature") ? "feature" : slot === "story" ? "story" : "banner"];
+export const APLUS_SIZE: Record<string, { w: number; h: number }> = { banner: { w: 970, h: 600 }, feature: { w: 300, h: 300 }, step: { w: 220, h: 220 }, story: { w: 300, h: 300 } };
+export const sizeOf = (slot: string) => APLUS_SIZE[slot.startsWith("feature") ? "feature" : slot.startsWith("step") ? "step" : slot.startsWith("story") ? "story" : "banner"];
 
 /** Width and height from PNG, JPEG or WebP bytes (no image library on the server). */
 export function imageDims(b: Uint8Array): { w: number; h: number } | null {
@@ -50,13 +53,14 @@ const txt = (v: string) => ({ value: v.trim() });
 const para = (v: string) => ({ textList: [txt(v)] });
 const img = (p: AplusPart) => ({ fileId: p.fileId, altText: p.alt.slice(0, 100), imageCropSpecification: p.crop });
 
-/** The A+ document for the studio's images (hero, three features, optional story). */
+/** The A+ document for the studio's images (hero, three features, four steps, two side images; rows only when complete). */
 export function aplusImageDocument(parts: AplusPart[], country: string, name: string) {
-  const hero = parts.find((p) => p.slot === "banner"), feats = parts.filter((p) => p.slot.startsWith("feature")).slice(0, 3), story = parts.find((p) => p.slot === "story");
+  const hero = parts.find((p) => p.slot === "banner"), feats = parts.filter((p) => p.slot.startsWith("feature")).slice(0, 3), steps = ["step1", "step2", "step3", "step4"].map((x) => parts.find((p) => p.slot === x)), story = parts.find((p) => p.slot === "story"), story2 = parts.find((p) => p.slot === "story2");
   const modules: Record<string, unknown>[] = [];
   if (hero) modules.push({ contentModuleType: "STANDARD_HEADER_IMAGE_TEXT", standardHeaderImageText: { headline: txt(hero.headline), block: { image: img(hero), ...(hero.body.trim() ? { body: para(hero.body) } : {}) } } });
   if (feats.length === 3) modules.push({ contentModuleType: "STANDARD_THREE_IMAGE_TEXT", standardThreeImageText: { headline: txt(feats[0].section || feats[0].headline), ...Object.fromEntries(feats.map((f, i) => [`block${i + 1}`, { image: img(f), headline: txt(f.headline), body: para(f.body) }])) } });
-  if (story) modules.push({ contentModuleType: "STANDARD_SINGLE_SIDE_IMAGE", standardSingleSideImage: { imagePositionType: "LEFT", block: { image: img(story), headline: txt(story.headline), body: para(story.body) } } });
+  if (steps.every(Boolean)) { const st = steps as AplusPart[]; modules.push({ contentModuleType: "STANDARD_FOUR_IMAGE_TEXT", standardFourImageText: { headline: txt(st[0].section || st[0].headline), ...Object.fromEntries(st.map((f, i) => [`block${i + 1}`, { image: img(f), headline: txt(f.headline), body: para(f.body) }])) } }); }
+  for (const [p, side] of [[story, "LEFT"], [story2, "RIGHT"]] as const) if (p) modules.push({ contentModuleType: "STANDARD_SINGLE_SIDE_IMAGE", standardSingleSideImage: { imagePositionType: side, block: { image: img(p), headline: txt(p.headline), body: para(p.body) } } });
   return { name: name.slice(0, 100), contentType: "EBC", locale: aplusLocale(country) ?? "en-US", contentModuleList: modules };
 }
 
@@ -65,6 +69,8 @@ const BANNED = /\b(free shipping|money[- ]back|guarantee[ds]?|warrant(y|ies)|bes
 export function aplusPartProblems(parts: Pick<AplusPart, "slot" | "headline" | "body" | "section">[]): string | null {
   if (!parts.some((p) => p.slot === "banner")) return "Make the banner image first.";
   if (parts.filter((p) => p.slot.startsWith("feature")).length < 3) return "Make all three feature images first.";
+  const steps = parts.filter((p) => p.slot.startsWith("step")).length;
+  if (steps > 0 && steps < 4) return "The four-step row needs all four images (or none).";
   for (const p of parts) {
     for (const t of [p.headline, p.body, p.section ?? ""]) { const m = t.match(BANNED); if (m) return `A+ text can't include "${m[0]}" (prices, guarantees, reviews, "best seller", health claims or links).`; }
     if (!p.headline.trim() || p.headline.length > 150) return `Give "${p.slot}" a headline of 1–150 characters.`;

@@ -43,10 +43,13 @@ export function ImageStudio({ token, account, products }: { token: string; accou
     return () => clearInterval(t);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const [site, setSite] = useState("");
   async function plan() {
     setBusy(true); setErr(""); setConcepts([]);
+    setSite("");
     const r = await post({ op: "plan", sku, kind, note });
     if (r.ok) { setConcepts(r.concepts); setPhotos(r.photos ?? []); setRefs((r.photos ?? []).slice(0, 1)); } else setErr(r.error ?? "Couldn't plan images.");
+    if (r.site) setSite(r.site.error ? `⚠️ ${r.site.error}` : `✓ Planned from your brand page too: ${r.site.sections} sections${r.site.photos ? ` and ${r.site.photos} photos` : ""} read from ${r.site.url.replace(/^https:\/\//, "").slice(0, 60)}. Prices, offers and reviews from the page are left out (Amazon doesn't allow them on A+), and so is anything not true of this Amazon product.`);
     setBusy(false);
   }
   async function upload(f: File) {
@@ -112,7 +115,7 @@ export function ImageStudio({ token, account, products }: { token: string; accou
   const readyListing = concepts.filter((c) => { const it = latest(c); return it && kind === "listing" && it.status === "ready"; }).length;
   const left = concepts.filter((c) => { const it = latest(c); return !it || it.status === "failed"; }).length;
   const isReady = (slot: string) => { const c = concepts.find((x) => x.slot === slot); const it = c && latest(c); return !!it && it.status !== "failed" && it.images.length > 0; };
-  const aplusReady = kind === "aplus" && isReady("banner") && ["feature1", "feature2", "feature3"].every(isReady);
+  const aplusReady = kind === "aplus" && isReady("banner") && ["feature1", "feature2", "feature3"].every(isReady) && (["step1", "step2", "step3", "step4"].every(isReady) || !["step1", "step2", "step3", "step4"].some(isReady));
   return (
     <div className="is">
       <section className="is-pick">
@@ -121,10 +124,10 @@ export function ImageStudio({ token, account, products }: { token: string; accou
         </label>
         <div className="is-kind" role="radiogroup" aria-label="What to make">
           <button role="radio" aria-checked={kind === "listing"} className={kind === "listing" ? "on" : ""} onClick={() => setKind("listing")}>Listing images <small>slots 2–7, square</small></button>
-          <button role="radio" aria-checked={kind === "aplus"} className={kind === "aplus" ? "on" : ""} onClick={() => setKind("aplus")}>A+ images <small>banner + feature tiles</small></button>
+          <button role="radio" aria-checked={kind === "aplus"} className={kind === "aplus" ? "on" : ""} onClick={() => setKind("aplus")}>A+ images <small>a full page: 10 images, 5 sections</small></button>
         </div>
         <label>Anything Rocco should know? <em>(optional)</em>
-          <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. our buyers are new runners; keep it bright and outdoorsy" />
+          <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. paste your brand page link to match its look, or: our buyers are new runners, keep it bright" />
         </label>
         <button className="btn" disabled={busy || !sku} onClick={plan}>{busy ? "Planning…" : concepts.length ? "Plan again" : "Plan my images"}</button>
         {busy && <LoadingText className="is-plan-wait" steps={["Reading this listing from Amazon…", "Finding the searches that sell this product…", "Picking what each image has to prove…", "Writing a brief for every image…", "Almost there…"]} every={6000} />}
@@ -133,6 +136,7 @@ export function ImageStudio({ token, account, products }: { token: string; accou
 
       {credits && <p className="fine is-credits">Listing makeovers: <b>{credits.left} of {credits.total} left</b>. One product = one makeover, however many images you make for it.{credits.left === 0 && credits.buyUrl ? <> <a className="btn small" href={credits.buyUrl}>Add a makeover · ${credits.priceUsd ?? 19}</a></> : null}</p>}
       {err && <p className="err">{err}</p>}
+      {site && <p className={site.startsWith("✓") ? "fine is-site" : "err"}>{site}</p>}
 
       {concepts.length > 0 && (
         <section className="is-refs">
@@ -191,7 +195,7 @@ function ConceptCard({ c, kind, item, making, canRender, token, account, onChang
       {item?.status === "failed" && !making && <p className="err">{item.error ?? "It didn't work. Try again or edit the brief."}</p>}
       {kind === "aplus" && (
         <div className="is-copy">
-          {c.slot === "feature1" && <label>Section headline<input value={c.section ?? ""} maxLength={100} onChange={(e) => onChange({ ...c, section: e.target.value })} /></label>}
+          {(c.slot === "feature1" || c.slot === "step1") && <label>Section headline<input value={c.section ?? ""} maxLength={100} onChange={(e) => onChange({ ...c, section: e.target.value })} /></label>}
           <label>Headline<input value={c.headline ?? ""} maxLength={150} onChange={(e) => onChange({ ...c, headline: e.target.value })} /></label>
           <label>Text<textarea rows={2} value={c.body ?? ""} maxLength={1000} onChange={(e) => onChange({ ...c, body: e.target.value })} /></label>
         </div>
@@ -238,21 +242,22 @@ function Made({ it, token, account, onUpdate }: { it: Creative; token: string; a
   );
 }
 
-const APLUS_LABEL: Record<string, string> = { banner: "Banner", feature1: "Feature 1", feature2: "Feature 2", feature3: "Feature 3", story: "Side image" };
+const APLUS_LABEL: Record<string, string> = { banner: "Banner", feature1: "Feature 1", feature2: "Feature 2", feature3: "Feature 3", step1: "Step 1", step2: "Step 2", step3: "Step 3", step4: "Step 4", story: "Side image", story2: "Side image 2" };
 
-/** The A+ page as shoppers will see it: banner with its words, three features side by side, side image with text. */
+/** The A+ page as shoppers will see it: banner, three features, four steps, two side images (image left, then right). */
 function AplusPreview({ concepts, latest }: { concepts: Concept[]; latest: (c: Concept) => Creative | undefined }) {
   const by = (slot: string) => concepts.find((c) => c.slot === slot);
   const pic = (c?: Concept) => { const it = c && latest(c); return it && it.status !== "failed" ? it.images[0] : undefined; };
   const Img = ({ c, ratio }: { c?: Concept; ratio: string }) => { const u = pic(c); return u ? <img src={u} alt="" style={{ aspectRatio: ratio }} /> : <div className="ap-ph" style={{ aspectRatio: ratio }}>Not made yet</div>; };
-  const hero = by("banner"), story = by("story"), feats = ["feature1", "feature2", "feature3"].map(by);
+  const hero = by("banner"), feats = ["feature1", "feature2", "feature3"].map(by), steps = ["step1", "step2", "step3", "step4"].map(by);
   return (
     <section className="ap">
       <h3>Your A+ page <small>as shoppers see it, under the listing</small></h3>
       <div className="ap-page">
         {hero && <div className="ap-hero"><Img c={hero} ratio="970 / 600" /><h4>{hero.headline}</h4>{hero.body && <p>{hero.body}</p>}</div>}
         {feats.every(Boolean) && <div className="ap-three"><h4>{feats[0]!.section || feats[0]!.headline}</h4><div>{feats.map((f) => <div key={f!.slot}><Img c={f} ratio="1 / 1" /><b>{f!.headline}</b><p>{f!.body}</p></div>)}</div></div>}
-        {story && <div className="ap-side"><Img c={story} ratio="1 / 1" /><div><b>{story.headline}</b><p>{story.body}</p></div></div>}
+        {steps.every(Boolean) && <div className="ap-three ap-four"><h4>{steps[0]!.section || steps[0]!.headline}</h4><div>{steps.map((f) => <div key={f!.slot}><Img c={f} ratio="1 / 1" /><b>{f!.headline}</b><p>{f!.body}</p></div>)}</div></div>}
+        {(["story", "story2"] as const).map((k) => { const c = by(k); return c ? <div key={k} className={`ap-side${k === "story2" ? " ap-right" : ""}`}><Img c={c} ratio="1 / 1" /><div><b>{c.headline}</b><p>{c.body}</p></div></div> : null; })}
       </div>
     </section>
   );

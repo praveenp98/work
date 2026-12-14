@@ -35,7 +35,7 @@ export const LIMITS = {
   writes: { max: 300, hours: 24 }, // Amazon changes (items) made by Rocco
   campaigns: { max: 10, hours: 24 }, // new exact campaigns
   team: { max: 30, hours: 24 }, // teammates added
-  images: { max: 24, hours: 24 }, // Higgsfield renders (paid per image)
+  images: { max: 40, hours: 24 }, // image renders (paid per image); 40 = a full 10-image A+ page + listing images + retries (Dec 14)
   imagePlans: { max: 10, hours: 24 }, // Opus image plans
   actionPlans: { max: 30, hours: 24 }, // Opus action plans ("tell Rocco what to change")
   resellerReads: { max: 8, hours: 24 }, // Buy Box checks + FBA stock refreshes (lib/reseller-amazon.ts), DataDoe tokens each

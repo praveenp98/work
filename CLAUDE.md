@@ -6,6 +6,8 @@ Read this first in every session. Then read `docs/PROGRESS.md` (latest entries a
 Praveen's workspace for the **Ship or Die $100K Hackathon** (Nov 16 – Dec 16, 2026, profit-scored, solo entry).
 Chosen product: **Amazon Brain** — a hosted MCP server + mascot that runs an Amazon account alongside Claude/ChatGPT connectors (see STATUS below).
 
+> **STATUS (Dec 14, 2026): A+ studio plans a full page: 10 images in 5 Standard modules (banner, 3 features, 4 steps, side images left/right), and reads a brand page link pasted in the note (`lib/brand-site.ts`) to match its look and story; facts stay from the Amazon listing.**
+>
 > **STATUS (Dec 13, 2026): "Searches to rank for" job (New campaigns): R = Brand Analytics popular searches that fit a product title and you don't bid on, K = Amazon's suggested keywords not yet bid on; approve = one "Rocco - Rank" exact campaign, Undo pauses (`lib/rules/rank.ts`, `lib/rank-data.ts`). Weekly with pro checks; R needs Brand Analytics on in DataDoe.**
 >
 > **STATUS (Dec 9, 2026, evening): the Rocco connector (MCP) reads today's jobs and makes approved ones in Amazon: `todays_jobs` → seller picks codes → `prepare_changes` (exact list + one-time 15-min id) → seller says yes → `make_changes`; `undo_change` puts one back. Same gateway as the dashboard (`lib/make-approved.ts`, `lib/today.ts`).**
@@ -91,7 +93,7 @@ Chosen product: **Amazon Brain** — a hosted MCP server + mascot that runs an A
 | `content/sell/*.json` | Beginner guides per marketplace (/sell-on-amazon), live; how they were checked + URLs in `docs/BEGINNER-GUIDES.md`. Switch: `SELL_PUBLISHED` in lib/sell.ts. |
 | `lib/doe-actions-data.ts` | All 103 DataDoe Action types (area, read/write, risk, details field). Actions page + planner use it. |
 | `lib/free-audit.ts` / `components/dash/Audit.tsx` | Free first look (connect-first, Dec 7): plan intent (`noteAuditPlan`), read-only writes (402), live checklist in `components/start/ConnectAmazon.tsx`. |
-| `lib/aplus-images.ts` | A+ studio → A+ page (Dec 8): banner/3 features/side image → Standard modules, crop to 970×600 / 300×300, DataDoe APLUS_IMAGES file (`fileId`), validate → add → publish, replaces live A+, Undo restores the previous document. |
+| `lib/aplus-images.ts` / `lib/brand-site.ts` | A+ studio → A+ page (Dec 8; full page Dec 14): banner / 3 features / 4 steps / side images left+right → 5 Standard modules, crop to 970×600 / 300×300 / 220×220; brand page link in the note is read for look and story (brand-site.ts), DataDoe APLUS_IMAGES file (`fileId`), validate → add → publish, replaces live A+, Undo restores the previous document. |
 | `lib/creative.ts` / `lib/gemini.ts` / `lib/higgsfield.ts` | Listing & A+ image studio: Opus plans, a model renders text-free scenes, Rocco draws the text, DataDoe puts it in a slot. **Decided Dec 6:** switch to Nano Banana Pro via Google's Gemini API (Higgsfield has no public API); $19 per listing, 10 free in Hire Rocco. |
 | `docs/NEW-CAMPAIGNS.md` / `lib/launch.ts` | New campaigns Rocco builds: winners → exact + product-targeting campaigns (`lib/create-campaign.ts`), Launch ads for products with no ads (Products page). Formats dry-run checked Dec 6; not yet run live. |
 | `docs/AD-DEPTH.md` | Placement Boost, budget pacer, day-of-week / day-and-hour schedule (budget rules), branded vs non-branded card, negatives' 2× line: data used, DataDoe actions to switch on, limits. |

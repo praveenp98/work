@@ -4,6 +4,14 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 14, 2026: A+ plans a full page and follows the brand's own website
+- Praveen: the A+ plan was "so basic… just 3 sections" and ignored his note ("make the A+ like https://habitnest.com/pages/weightlifting-challenge"). Cause: the note went to the planner as plain text (the page was never read), and the layout was fixed at 5 images in 3 modules.
+- **Full page:** A+ is now 10 images in 5 Standard modules (Amazon's maximum for Basic A+): banner (header), 3 features, 4 steps (four-image module, 220×220), side image left, side image right. Preview, labels, "Put on my A+ page" and the A+ document (`STANDARD_FOUR_IMAGE_TEXT`, right-side `STANDARD_SINGLE_SIDE_IMAGE`) updated. The four-step row goes on only when all four are made.
+- **Brand page:** a link pasted in "Anything Rocco should know?" is read (`lib/brand-site.ts`): the page's sections in order and its content photos (no logos, icons, stars, stock fillers). Opus sees the text and up to 6 photos, follows the page's story order, voice and look, and names colours and styling in every image brief. Facts still come from the Amazon listing: prices, offers, reviews, subscriptions and anything not true of the Amazon product are left out. Never reads Amazon or local addresses. If a photo can't be fetched, the plan runs on the page's words only. The studio says what it read ("Planned from your brand page too: N sections and N photos").
+- Prompt `creative-v3`. Daily image cap 24 → 40 (one full A+ page is 10 images).
+- Tests: `lib/brand-site.test.ts`, updated `lib/creative.test.ts`, `lib/aplus-images.test.ts`. tsc clean.
+- Not checked live: the new plan on Habit Nest (no API key in this container). Praveen: Plan again with the same note and look at the 10 briefs before pressing Make all. The four-image module format is from Amazon's A+ API spec; Amazon's validate step runs before anything is published.
+
 ## Dec 13, 2026: searches to rank for (two new keyword jobs)
 - New job "Searches to rank for" in the New campaigns section (kind `rank`, `lib/rules/rank.ts`), run with the weekly pro checks:
   - **R codes (Brand Analytics):** popular searches (search frequency rank ≤ 250,000, latest week) where every meaningful word is in one of your product titles, you're not the #1 clicked product, it isn't your brand name, and you don't bid on it yet. Up to 10, 5 per product, most searched first. Bid = your median exact CPC × 1.1 (or $0.75), capped $0.30–$2.50.

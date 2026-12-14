@@ -5,6 +5,7 @@ import { refusal } from "@/lib/plan-gate";
 import { hasAccess } from "@/lib/access";
 import { imageEngine, imageSlotBody, newCreative, planCreatives, promptProblems, renderWithGemini, type Concept, type CreativeKind } from "@/lib/creative";
 import { storeImage } from "@/lib/image-store";
+import { brandUrls, readBrandSite } from "@/lib/brand-site";
 import { aplusImageDocument, aplusPartProblems, cropFor, currentAplusKey, imageDims, importAplusImage, publishAplusDocument, restoreAplus, sizeOf, type AplusPart } from "@/lib/aplus-images";
 import { canAplus } from "@/lib/aplus";
 import { asUndo } from "@/lib/amazon/approve";
@@ -86,10 +87,13 @@ export async function POST(req: Request) {
     const all = (snaps[0]?.extra?.terms ?? []) as TermLite[];
     // This product's own selling searches only (exact, through its ad groups); none rather than another product's.
     const terms = termsForProduct(all, [sku, l.asin ?? ""], groups).terms;
-    const concepts = await planCreatives(l, terms, kind, b.note);
+    // The seller's own brand page, when they pasted its link in the note (lib/brand-site.ts).
+    const siteUrl = brandUrls(b.note)[0];
+    const site = siteUrl ? await readBrandSite(siteUrl) : null;
+    const concepts = await planCreatives(l, terms, kind, b.note, site);
     if (!concepts) return NextResponse.json({ ok: false, error: "Rocco couldn't plan images from this listing. Add a few more bullets and try again." });
     trackServer(ws.id, "images_planned", { kind, n: concepts.length });
-    return NextResponse.json({ ok: true, concepts, photos: l.images ?? [], productType: l.productType, asin: l.asin });
+    return NextResponse.json({ ok: true, concepts, photos: l.images ?? [], productType: l.productType, asin: l.asin, ...(siteUrl ? { site: site ? { url: site.url, sections: site.sections.length, photos: site.images.length } : { url: siteUrl, error: "Rocco couldn't open that page, so the plan uses your listing only." } } : {}) });
   }
 
   if (b.op === "render") {
@@ -123,7 +127,7 @@ export async function POST(req: Request) {
 
   if (b.op === "aplus_publish") {
     if (!canAplus(account.country)) return NextResponse.json({ ok: false, error: "A+ pages from Rocco work in English-language stores for now. Download the images and add them in A+ Content Manager." }, { status: 400 });
-    const want = (b.parts ?? []).slice(0, 5).map((p) => ({ ...p, headline: String(p.headline ?? "").slice(0, 150), body: String(p.body ?? "").slice(0, 1000), section: p.section ? String(p.section).slice(0, 100) : undefined, rec: list.find((c) => c.id === p.id && c.account === account.id && c.sku === sku && c.kind === "aplus" && c.images.length > 0) }));
+    const want = (b.parts ?? []).slice(0, 10).map((p) => ({ ...p, headline: String(p.headline ?? "").slice(0, 150), body: String(p.body ?? "").slice(0, 1000), section: p.section ? String(p.section).slice(0, 100) : undefined, rec: list.find((c) => c.id === p.id && c.account === account.id && c.sku === sku && c.kind === "aplus" && c.images.length > 0) }));
     if (want.some((p) => !p.rec)) return NextResponse.json({ ok: false, error: "One of the images isn't here any more. Make it again." }, { status: 400 });
     const problem = aplusPartProblems(want);
     if (problem) return NextResponse.json({ ok: false, error: problem }, { status: 400 });

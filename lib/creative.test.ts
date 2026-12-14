@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanConcepts, imageSlotBody, promptProblems } from "./creative";
+import { cleanConcepts, planInput, imageSlotBody, promptProblems } from "./creative";
 import { keywordPlan, listingImages, parseListing } from "./listings";
 import { productsByAdGroup, termsForProduct } from "./term-products";
 import { termSnapshot } from "./rules/terms";
@@ -26,13 +26,24 @@ describe("image studio", () => {
     expect(c[0].negative).toMatch(/altered product/);
   });
 
-  it("A+ plans are one page: banner 16:9 + three 1:1 features + story, no text in the image, words in A+ fields", () => {
-    const mk = (slot: string, aspect = "3:2") => ({ slot, title: slot, why: "w", prompt: "The journal on a gym bench, chalk dust, soft side light, dark background", negative: "blur", aspect, headline: `${slot} headline`, body: `${slot} body`, section: slot === "feature1" ? "Built for real lifters" : "" });
-    const c = cleanConcepts([mk("story"), mk("feature2"), mk("banner", "21:9"), mk("feature1"), mk("feature3"), mk("feature3")], "aplus");
-    expect(c.map((x) => `${x.slot}:${x.aspect}`)).toEqual(["banner:16:9", "feature1:1:1", "feature2:1:1", "feature3:1:1", "story:1:1"]);
+  it("A+ plans are one full page: banner 16:9 + 3 features + 4 steps + 2 side images, no text in the image, words in A+ fields", () => {
+    const mk = (slot: string, aspect = "3:2") => ({ slot, title: slot, why: "w", prompt: "The journal on a gym bench, chalk dust, soft side light, dark background", negative: "blur", aspect, headline: `${slot} headline`, body: `${slot} body`, section: slot === "feature1" ? "Built for real lifters" : slot === "step1" ? "How it works" : "" });
+    const c = cleanConcepts([mk("story2"), mk("step3"), mk("story"), mk("feature2"), mk("banner", "21:9"), mk("step1"), mk("feature1"), mk("step4"), mk("feature3"), mk("feature3"), mk("step2")], "aplus");
+    expect(c.map((x) => `${x.slot}:${x.aspect}`)).toEqual(["banner:16:9", "feature1:1:1", "feature2:1:1", "feature3:1:1", "step1:1:1", "step2:1:1", "step3:1:1", "step4:1:1", "story:1:1", "story2:1:1"]);
     expect(c[0].prompt).toMatch(/No text/);
     expect(c[0].negative).toMatch(/any text/);
     expect(c[1]).toMatchObject({ headline: "feature1 headline", section: "Built for real lifters" });
+    expect(c[4]).toMatchObject({ section: "How it works" });
+    expect(c[5].section).toBeUndefined();
+  });
+
+  it("the plan input carries the seller's brand page and says the listing's facts win", () => {
+    const site = { url: "https://brand.example/p", title: "Brand", sections: ["Hero | 12 workouts"], images: [{ url: "https://cdn.example/a.jpg", alt: "journal on a bench" }] };
+    const t = planInput({ title: "Gym Journal", bullets: ["65 workouts"], description: "" }, [], "aplus", "make it like https://brand.example/p", site);
+    expect(t).toContain("Brand page the seller wants matched: https://brand.example/p");
+    expect(t).toContain("1. Hero | 12 workouts");
+    expect(t).toContain("journal on a bench");
+    expect(t).toContain("photos attached");
   });
 
   it("puts an image into Amazon's other_product_image_locator slot", () => {

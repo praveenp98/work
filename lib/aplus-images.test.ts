@@ -12,6 +12,17 @@ describe("A+ images → A+ page", () => {
     expect(cropFor(2048, 2048, sizeOf("feature2"))).toEqual({ size: { width: 2048, height: 2048 }, offset: { x: 0, y: 0 } });
     expect(cropFor(200, 200, sizeOf("story"))).toBeNull(); // below Amazon's 300×300
   });
+  it("builds the full page: header, three-image, four-image, side images left and right", () => {
+    const doc = aplusImageDocument([part("banner"), part("feature1"), part("feature2"), part("feature3"), part("step1", { section: "How it works" }), part("step2"), part("step3"), part("step4"), part("story"), part("story2")], "US", "Rocco A+");
+    expect(doc.contentModuleList.map((m) => m.contentModuleType)).toEqual(["STANDARD_HEADER_IMAGE_TEXT", "STANDARD_THREE_IMAGE_TEXT", "STANDARD_FOUR_IMAGE_TEXT", "STANDARD_SINGLE_SIDE_IMAGE", "STANDARD_SINGLE_SIDE_IMAGE"]);
+    const four = doc.contentModuleList[2].standardFourImageText as Record<string, { image: { fileId: string } }> & { headline: { value: string } };
+    expect(four.headline.value).toBe("How it works");
+    expect(four.block4.image.fileId).toBeTruthy();
+    expect((doc.contentModuleList[4].standardSingleSideImage as { imagePositionType: string }).imagePositionType).toBe("RIGHT");
+    expect(sizeOf("step2")).toEqual({ w: 220, h: 220 });
+    expect(sizeOf("story2")).toEqual({ w: 300, h: 300 });
+    expect(aplusPartProblems([part("banner"), part("feature1"), part("feature2"), part("feature3"), part("step1")])).toMatch(/four-step/);
+  });
   it("builds header + three-image + side-image modules with fileIds and text in A+ fields", () => {
     const doc = aplusImageDocument([part("banner"), part("feature1", { section: "Why lifters love it" }), part("feature2"), part("feature3"), part("story")], "US", "Rocco A+");
     expect(doc.contentModuleList.map((m) => m.contentModuleType)).toEqual(["STANDARD_HEADER_IMAGE_TEXT", "STANDARD_THREE_IMAGE_TEXT", "STANDARD_SINGLE_SIDE_IMAGE"]);

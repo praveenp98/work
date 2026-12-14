@@ -10,6 +10,7 @@ import { MARKETPLACE } from "./restock";
 import { CREATIVE_SYSTEM, CREATIVE_VERSION } from "./prompts/creative";
 import type { Listing } from "./listings";
 import type { TermLite } from "./rules/terms";
+import { brandSiteText, type BrandSite } from "./brand-site";
 
 /**
  * Listing and A+ images on demand: Claude Opus plans each image from the listing (lib/prompts/creative.ts), Nano Banana
@@ -19,8 +20,14 @@ import type { TermLite } from "./rules/terms";
  * added in A+ Content Manager. Pure helpers tested in lib/creative.test.ts.
  */
 export type CreativeKind = "listing" | "aplus";
-/** The five images of one A+ page, in page order (lib/aplus-images.ts maps them to Standard modules). */
-export const APLUS_SLOTS = ["banner", "feature1", "feature2", "feature3", "story"] as const;
+/**
+ * The ten images of one A+ page, in page order: five Standard modules, Amazon's maximum for Basic A+
+ * (lib/aplus-images.ts): banner (header), feature1–3 (three images), step1–4 (four images), story (image left),
+ * story2 (image right). Dec 14: was 5 images in 3 modules; Praveen: "so basic… the site has so many sections".
+ */
+export const APLUS_SLOTS = ["banner", "feature1", "feature2", "feature3", "step1", "step2", "step3", "step4", "story", "story2"] as const;
+/** The first image of a row also carries the row's headline (the words over the three / four images). */
+export const SECTION_SLOTS = new Set(["feature1", "step1"]);
 export interface Concept { slot: string; title: string; why: string; prompt: string; negative: string; aspect: Aspect; /** A+ only: the words that sit in Amazon's A+ text fields with this image. */ headline?: string; body?: string; section?: string }
 export interface Creative {
   id: string; at: string; by: string; account: string; sku: string; asin?: string; kind: CreativeKind;
@@ -57,25 +64,33 @@ export function cleanConcepts(raw: z.infer<typeof Plan>["concepts"], kind: Creat
     // A+: the five slots of one A+ page; images carry no text (the words go in A+ text fields).
     const slot = APLUS_SLOTS.find((x) => x === c.slot.trim().toLowerCase()) ?? APLUS_SLOTS.find((x) => !out.some((o) => o.slot === x));
     if (!slot || out.some((o) => o.slot === slot)) continue;
-    out.push({ slot, title: c.title.slice(0, 60), why: c.why.slice(0, 240), prompt: `${prompt} No text, words, letters or numbers anywhere in the image.`.slice(0, 1500), negative: `${c.negative.slice(0, 600)}, any text, words, letters, numbers, captions, labels, altered product, extra logos, watermark, badges`.slice(0, 900), aspect: slot === "banner" ? "16:9" : "1:1", headline: c.headline.trim().slice(0, 80) || c.title.slice(0, 60), body: c.body.trim().slice(0, 250), ...(slot === "feature1" ? { section: c.section.trim().slice(0, 60) } : {}) });
+    out.push({ slot, title: c.title.slice(0, 60), why: c.why.slice(0, 240), prompt: `${prompt} No text, words, letters or numbers anywhere in the image.`.slice(0, 1500), negative: `${c.negative.slice(0, 600)}, any text, words, letters, numbers, captions, labels, altered product, extra logos, watermark, badges`.slice(0, 900), aspect: slot === "banner" ? "16:9" : "1:1", headline: c.headline.trim().slice(0, 80) || c.title.slice(0, 60), body: c.body.trim().slice(0, 250), ...(SECTION_SLOTS.has(slot) ? { section: c.section.trim().slice(0, 60) } : {}) });
   }
   if (kind === "aplus") return APLUS_SLOTS.map((x) => out.find((o) => o.slot === x)).filter((o): o is Concept => !!o);
   return out.slice(0, 6);
 }
 
 let client: Anthropic | null = null;
-/** Opus plans 4–6 images for this listing. Null when the brain is off or the answer can't be used. */
-export async function planCreatives(l: Listing, terms: TermLite[], kind: CreativeKind, note?: string): Promise<Concept[] | null> {
-  if (!brainOn()) return null;
+/** The planner's input text (pure, tested): listing facts, selling searches, the seller's note and their brand page. */
+export function planInput(l: Pick<Listing, "title" | "bullets" | "description">, terms: TermLite[], kind: CreativeKind, note?: string, site?: BrandSite | null): string {
   const selling = terms.filter((t) => t.o > 0).sort((a, b) => b.sa - a.sa).slice(0, 10).map((t) => t.t);
-  const input = [`Kind: ${kind}`, `Title: ${l.title}`, `Bullets:\n${l.bullets.map((b) => `- ${b}`).join("\n")}`, l.description ? `Description: ${l.description.slice(0, 1500)}` : "", `Searches that sell: ${selling.join("; ") || "(none yet)"}`, note ? `Seller's note: ${note.slice(0, 400)}` : ""].filter(Boolean).join("\n\n");
+  return [`Kind: ${kind}`, `Title: ${l.title}`, `Bullets:\n${l.bullets.map((b) => `- ${b}`).join("\n")}`, l.description ? `Description: ${l.description.slice(0, 1500)}` : "", `Searches that sell: ${selling.join("; ") || "(none yet)"}`, note ? `Seller's note: ${note.slice(0, 1000)}` : "", site ? brandSiteText(site) : "", site?.images.length ? "The photos attached are from that brand page, in order: match their look (palette, light, props, settings, mood)." : ""].filter(Boolean).join("\n\n");
+}
+
+/** Opus plans the images for this listing (listing: up to 6; A+: 10). Null when the brain is off or the answer can't be used. */
+export async function planCreatives(l: Listing, terms: TermLite[], kind: CreativeKind, note?: string, site?: BrandSite | null): Promise<Concept[] | null> {
+  if (!brainOn()) return null;
+  const input = planInput(l, terms, kind, note, site);
+  const photos = (site?.images ?? []).slice(0, 6).map((i) => ({ type: "image" as const, source: { type: "url" as const, url: i.url } }));
+  const ask = (withPhotos: boolean) => (client ??= new Anthropic()).beta.messages.parse({
+    model: "claude-opus-5-5", max_tokens: kind === "aplus" ? 12000 : 6000, betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
+    output_config: { effort: "low", format: betaZodOutputFormat(Plan) }, // briefs, not deep reasoning: low keeps the wait short (Praveen, Dec 8)
+    system: [{ type: "text", text: CREATIVE_SYSTEM, cache_control: { type: "ephemeral" } }],
+    messages: [{ role: "user", content: withPhotos && photos.length ? [...photos, { type: "text" as const, text: input }] : input }],
+  });
   try {
-    const res = await (client ??= new Anthropic()).beta.messages.parse({
-      model: "claude-opus-5-5", max_tokens: 6000, betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
-      output_config: { effort: "low", format: betaZodOutputFormat(Plan) }, // briefs, not deep reasoning: low keeps the wait short (Praveen, Dec 8)
-      system: [{ type: "text", text: CREATIVE_SYSTEM, cache_control: { type: "ephemeral" } }],
-      messages: [{ role: "user", content: input }],
-    });
+    // A brand photo Amazon's API can't fetch must not sink the plan: try again with the page's words only.
+    const res = await ask(true).catch((e) => { if (!photos.length) throw e; console.warn(`[${CREATIVE_VERSION}] brand photos skipped`, e instanceof Error ? e.message : e); return ask(false); });
     console.info(`[ai] ${CREATIVE_VERSION} in=${res.usage?.input_tokens ?? 0} out=${res.usage?.output_tokens ?? 0}`);
     if (res.stop_reason === "refusal" || !res.parsed_output) return null;
     const c = cleanConcepts(res.parsed_output.concepts, kind);

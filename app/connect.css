@@ -2646,3 +2646,9 @@ h1, h2, .display { font-family: var(--display); }
 .cp-list small { color: var(--muted, #6b7280); font-size: 12px; white-space: nowrap; }
 .cp-why { font-size: 13px; }
 .lp-f textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--line, #e7e2d8); border-radius: 10px; font: inherit; }
+/* A+ preview: four-step row and the right-hand side image (Dec 14, full 5-module page). */
+.ap-four > div { grid-template-columns: repeat(4, 1fr); }
+.ap-side.ap-right { grid-template-columns: 1fr minmax(120px, 300px); }
+.ap-side.ap-right > :first-child { order: 2; }
+.ap-page > * + * { margin-top: 28px; }
+@media (max-width: 640px) { .ap-four > div { grid-template-columns: 1fr 1fr; } .ap-side.ap-right { grid-template-columns: 1fr; } .ap-side.ap-right > :first-child { order: 0; } }
