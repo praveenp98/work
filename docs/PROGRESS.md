@@ -4,6 +4,15 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 14, 2026 (later): A+ skill in Claude, $19 per listing
+- Praveen: "add it as a Rocco skill… they turn on Rocco, see the A+ changes in Claude itself, if approved Rocco does that change, and we collect per listing price."
+- **Connector tools** (`lib/mcp/aplusTools.ts`): `aplus_plan` (listing + brand page link in the note → 10 images in 5 sections), `aplus_make_images` (renders from the product's own photos, shows the page inside Claude as an MCP App view + a preview link `/aplus-preview/<ws>/<key>`), `aplus_prepare_publish` (exact change + one-time 15-min confirm id, or the $19 link first), `aplus_publish` (after the seller's yes; Amazon reviews it), `aplus_undo`, `aplus_status`.
+- **Money:** $19 per listing (the existing makeover product, `DODO_PRODUCT_ID_MAKEOVER`). Without a Rocco plan: one listing's images are free to preview, the $19 is asked when they approve putting it on Amazon, counted only when it goes up. Hire Rocco / Agency keep 10 included. Resellers pay per listing too. After paying, the Dodo page returns to `/aplus-skill?paid=1` ("go back to Claude and say paid").
+- **Skill:** `skills/rocco-aplus/SKILL.md`, download `public/skills/rocco-aplus.zip`, landing page `/aplus-skill` (setup: add connector `rocco.works/mcp/login`, connect Amazon, upload the skill). `/connector` lists the new tools.
+- One A+ path for both: `lib/aplus-flow.ts` (plan, render, publish, undo) is used by the dashboard route and the connector. `lib/aplus-page.ts` draws the page for Claude and the preview link. MCP route timeout 60 → 300 s (one call makes 10 images).
+- Tests: `lib/mcp/aplusTools.test.ts` (free preview → $19 link → paid → yes → published once → undo; plan users; connect first). 722 pass, tsc clean.
+- **Not checked live:** the in-Claude view (MCP Apps) has not been opened in Claude yet. If Claude doesn't show it, the preview link in the same answer still works. Also not tried: a real $19 payment returning to the chat, a real publish. Praveen: add the connector in a fresh Claude chat, upload the skill zip, run it on one listing, pay $19 with a test card.
+
 ## Dec 14, 2026: A+ plans a full page and follows the brand's own website
 - Praveen: the A+ plan was "so basic… just 3 sections" and ignored his note ("make the A+ like https://habitnest.com/pages/weightlifting-challenge"). Cause: the note went to the planner as plain text (the page was never read), and the layout was fixed at 5 images in 3 modules.
 - **Full page:** A+ is now 10 images in 5 Standard modules (Amazon's maximum for Basic A+): banner (header), 3 features, 4 steps (four-image module, 220×220), side image left, side image right. Preview, labels, "Put on my A+ page" and the A+ document (`STANDARD_FOUR_IMAGE_TEXT`, right-side `STANDARD_SINGLE_SIDE_IMAGE`) updated. The four-step row goes on only when all four are made.

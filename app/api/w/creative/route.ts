@@ -1,13 +1,10 @@
 import { asPerson } from "@/lib/amazon/approve";
-import { adGroupMap, termsForProduct } from "@/lib/term-products";
 import { NextResponse } from "next/server";
 import { refusal } from "@/lib/plan-gate";
 import { hasAccess } from "@/lib/access";
-import { imageEngine, imageSlotBody, newCreative, planCreatives, promptProblems, renderWithGemini, type Concept, type CreativeKind } from "@/lib/creative";
+import { imageEngine, imageSlotBody, newCreative, promptProblems, renderWithGemini, type Concept, type CreativeKind } from "@/lib/creative";
 import { storeImage } from "@/lib/image-store";
-import { brandUrls, readBrandSite } from "@/lib/brand-site";
-import { aplusImageDocument, aplusPartProblems, cropFor, currentAplusKey, imageDims, importAplusImage, publishAplusDocument, restoreAplus, sizeOf, type AplusPart } from "@/lib/aplus-images";
-import { canAplus } from "@/lib/aplus";
+import { planImages, publishAplus, undoAplus } from "@/lib/aplus-flow";
 import { asUndo } from "@/lib/amazon/approve";
 import { canMakeover, makeoverState, MAKEOVER, useMakeover } from "@/lib/makeover";
 import { makeoverUrl } from "@/lib/payments";
@@ -21,7 +18,6 @@ import { getStore } from "@/lib/store";
 import { approvedBy } from "@/lib/team";
 import { trackServer } from "@/lib/track-server";
 import { loadWorkspace } from "@/lib/workspace";
-import type { TermLite } from "@/lib/rules/terms";
 
 /**
  * Image studio (lib/creative.ts + lib/higgsfield.ts), per product:
@@ -79,21 +75,10 @@ export async function POST(req: Request) {
 
   if (b.op === "plan") {
     if (!sku) return NextResponse.json({ ok: false, error: "Which product?" }, { status: 400 });
-    if (!(await spend(store, ws, "imagePlans", 1))) return NextResponse.json({ ok: false, error: LIMIT_MSG.imagePlans }, { status: 429 });
-    // Listing, search terms and ad groups in parallel (the listing read is the slow part).
-    const [ls, snaps, groups] = await Promise.all([fetchListings(account.id, [sku]), store.listSnapshots(ws.id, { brand: account.name, kind: "sp_search_term", limit: 1 }), adGroupMap(store, ws, account.id)]);
-    const l = ls.listings[0];
-    if (!l) return NextResponse.json({ ok: false, error: "Couldn't read this listing from Amazon right now." });
-    const all = (snaps[0]?.extra?.terms ?? []) as TermLite[];
-    // This product's own selling searches only (exact, through its ad groups); none rather than another product's.
-    const terms = termsForProduct(all, [sku, l.asin ?? ""], groups).terms;
-    // The seller's own brand page, when they pasted its link in the note (lib/brand-site.ts).
-    const siteUrl = brandUrls(b.note)[0];
-    const site = siteUrl ? await readBrandSite(siteUrl) : null;
-    const concepts = await planCreatives(l, terms, kind, b.note, site);
-    if (!concepts) return NextResponse.json({ ok: false, error: "Rocco couldn't plan images from this listing. Add a few more bullets and try again." });
-    trackServer(ws.id, "images_planned", { kind, n: concepts.length });
-    return NextResponse.json({ ok: true, concepts, photos: l.images ?? [], productType: l.productType, asin: l.asin, ...(siteUrl ? { site: site ? { url: site.url, sections: site.sections.length, photos: site.images.length } : { url: siteUrl, error: "Rocco couldn't open that page, so the plan uses your listing only." } } : {}) });
+    const r = await planImages(store, ws, account, sku, kind, b.note);
+    if (!r.ok) return NextResponse.json({ ok: false, error: r.error }, { status: r.status ?? 200 });
+    trackServer(ws.id, "images_planned", { kind, n: r.concepts.length });
+    return NextResponse.json({ ok: true, concepts: r.concepts, photos: r.photos, productType: r.productType, asin: r.asin, ...(r.site ? { site: r.site } : {}) });
   }
 
   if (b.op === "render") {
@@ -126,47 +111,15 @@ export async function POST(req: Request) {
   }
 
   if (b.op === "aplus_publish") {
-    if (!canAplus(account.country)) return NextResponse.json({ ok: false, error: "A+ pages from Rocco work in English-language stores for now. Download the images and add them in A+ Content Manager." }, { status: 400 });
-    const want = (b.parts ?? []).slice(0, 10).map((p) => ({ ...p, headline: String(p.headline ?? "").slice(0, 150), body: String(p.body ?? "").slice(0, 1000), section: p.section ? String(p.section).slice(0, 100) : undefined, rec: list.find((c) => c.id === p.id && c.account === account.id && c.sku === sku && c.kind === "aplus" && c.images.length > 0) }));
-    if (want.some((p) => !p.rec)) return NextResponse.json({ ok: false, error: "One of the images isn't here any more. Make it again." }, { status: 400 });
-    const problem = aplusPartProblems(want);
-    if (problem) return NextResponse.json({ ok: false, error: problem }, { status: 400 });
-    if (!(await spend(store, ws, "writes", 1))) return NextResponse.json({ ok: false, error: LIMIT_MSG.writes }, { status: 429 });
-    const l = (await fetchListings(account.id, [sku])).listings[0];
-    if (!l?.asin) return NextResponse.json({ ok: false, error: "Couldn't read this product's ASIN from Amazon, so nothing was changed." });
-    const asin = l.asin;
-    // Each image: its real size → centre crop to the module's shape → DataDoe A+ file.
-    const parts: AplusPart[] = [];
-    for (const p of want) {
-      const url = p.rec!.images[0];
-      const bytes = await fetch(url, { cache: "no-store" }).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
-      const dims = bytes ? imageDims(new Uint8Array(bytes)) : null;
-      const crop = dims ? cropFor(dims.w, dims.h, sizeOf(p.slot)) : null;
-      if (!crop) return NextResponse.json({ ok: false, error: `The "${p.rec!.concept.title}" image is too small for A+. Make it again.` });
-      const f = await importAplusImage(account.id, url, `rocco-${sku}-${p.slot}.png`);
-      if (!f.ok) return NextResponse.json({ ok: false, error: f.error });
-      parts.push({ slot: p.slot, headline: p.headline, body: p.body, section: p.section, fileId: f.fileId!, crop, alt: `${l.title ?? sku}: ${p.headline}` });
-    }
-    const prev = await currentAplusKey(account.id, asin);
-    const doc = aplusImageDocument(parts, account.country, `Rocco ${asin} ${new Date().toISOString().slice(0, 10)}`);
-    const res = await asPerson(store, ws, () => publishAplusDocument(account.id, asin, doc, `rocco:${ws.id}:aplus:${sku}:${want.map((p) => p.id.slice(0, 6)).join("")}`));
-    if (res.ok) {
-      const at = new Date().toISOString();
-      for (const p of want) Object.assign(p.rec!, { status: "used", usedUrl: p.rec!.images[0], usedAt: at, aplusKey: res.contentKey, aplusPrev: prev, aplusAsin: asin, aplusUndone: false });
-      await save();
-    }
-    trackServer(ws.id, "aplus_images_published", { ok: res.ok, replaced: !!prev });
-    return NextResponse.json({ ok: res.ok, error: res.error, replaced: !!prev, items: want.map((p) => p.rec) });
+    const r = await publishAplus(store, ws, account, sku, b.parts ?? [], (fn) => asPerson(store, ws, fn));
+    if (!("items" in r)) return NextResponse.json({ ok: false, error: r.error }, { status: r.status ?? 200 });
+    trackServer(ws.id, "aplus_images_published", { ok: r.ok, replaced: r.replaced });
+    return NextResponse.json({ ok: r.ok, error: r.error, replaced: r.replaced, items: r.items });
   }
 
   if (b.op === "aplus_undo") {
-    const recs = list.filter((c) => c.account === account.id && c.sku === sku && c.kind === "aplus" && c.aplusKey && !c.aplusUndone).sort((x, y) => (y.usedAt ?? "").localeCompare(x.usedAt ?? ""));
-    const last = recs[0];
-    if (!last) return NextResponse.json({ ok: false, error: "There's no A+ page from Rocco to undo on this product." }, { status: 400 });
-    if (!last.aplusPrev) return NextResponse.json({ ok: false, error: "This product had no A+ before, so there's nothing to go back to. Remove it in A+ Content Manager if you want it gone." });
-    const r = await asUndo(store, ws, () => restoreAplus(account.id, last.aplusAsin!, last.aplusPrev!, `rocco:${ws.id}:aplus-undo:${last.aplusKey}`));
-    if (r.ok) { for (const c of recs.filter((x) => x.aplusKey === last.aplusKey)) c.aplusUndone = true; await save(); }
-    return NextResponse.json({ ok: r.ok, error: r.error });
+    const r = await undoAplus(store, ws, account, sku, (fn) => asUndo(store, ws, fn));
+    return NextResponse.json({ ok: r.ok, error: r.error }, { status: ("status" in r && r.status) || 200 });
   }
 
   const rec = list.find((c) => c.id === b.id && c.account === account.id);

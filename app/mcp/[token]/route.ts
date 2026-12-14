@@ -10,7 +10,8 @@ import { loadWorkspace, rememberToken } from "@/lib/workspace";
  */
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+// 300: the A+ skill plans with Opus and makes 10 images in one call (lib/mcp/aplusTools.ts).
+export const maxDuration = 300;
 
 async function handle(req: Request, { params }: { params: Promise<{ token: string }> }): Promise<Response> {
   const { token } = await params;

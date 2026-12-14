@@ -34,6 +34,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE.url}/compare/dr-ppc`, lastModified: now, priority: 0.8 },
     { url: `${SITE.url}/compare`, lastModified: now, priority: 0.7 },
     { url: `${SITE.url}/connector`, lastModified: now, priority: 0.7 },
+    { url: `${SITE.url}/aplus-skill`, lastModified: now, priority: 0.7 },
     { url: `${SITE.url}/data-policy`, lastModified: now, priority: 0.6 },
     { url: `${SITE.url}/agent`, lastModified: now, priority: 0.4 },
     { url: `${SITE.url}/press`, lastModified: now, priority: 0.4 },

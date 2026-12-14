@@ -159,7 +159,7 @@ export interface Workspace {
   /** Extra Amazon account subscriptions (+$49/mo each, lib/accounts.ts). */
   extraAccounts?: import("../accounts").ExtraSlot[];
   /** Listing makeovers (lib/makeover.ts): products counted (account:sku), $19 payments bought (Dodo payment ids). */
-  makeovers?: { used: string[]; paid: string[]; log?: { key: string; at: string }[] };
+  makeovers?: { used: string[]; paid: string[]; log?: { key: string; at: string }[]; /** Listings whose A+ images were made free to preview (lib/makeover.ts FREE_PREVIEWS). */ previews?: string[] };
   /** Accounts the team removed (slot held 30 days; Praveen also removes them in DataDoe to stop row costs). */
   removedAccounts?: import("../accounts").RemovedAccount[];
   /** When the "You hired me" message went out (sent once, whichever confirms the payment first). */
@@ -183,6 +183,8 @@ export interface Workspace {
   clientInvite?: { v: number; createdAt: string; by: string };
   /** Changes Claude listed for the seller through the Rocco connector, waiting for their "yes" (lib/mcp/amazonTools.ts). One at a time, 15 minutes. */
   mcpConfirm?: { id: string; brand: string; codes: string[]; keys: Record<string, string>; at: string };
+  /** The A+ page being made in Claude (lib/mcp/aplusTools.ts): the plan, the images made for it, the one-time publish id. */
+  mcpAplus?: import("../mcp/aplusTools").AplusDraftMcp;
   /** Changes a proposer put forward, waiting for an approver (lib/roles.ts). */
   proposed?: { code: string; brand: string; runId: string; by: string; at: string }[];
   /** Arbitrage / wholesale features (lib/reseller.ts): min/max prices per SKU, FBA stock snapshot, last Buy Box check. */

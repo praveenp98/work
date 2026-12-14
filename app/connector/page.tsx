@@ -15,6 +15,12 @@ const TOOLS: [string, string, "Read" | "Adds a record" | "Changes saved data" | 
   ["prepare_changes", "Lists exactly what will change in Amazon for the codes you picked, and asks for your yes. Changes nothing.", "Adds a record"],
   ["make_changes", "Makes the changes you said yes to in Amazon (dry run first), logs each one, and reports the result per change. Works once, within 15 minutes of your yes.", "Changes Amazon (after your yes)"],
   ["undo_change", "Puts one change Rocco made back the way it was in Amazon.", "Changes Amazon (after your yes)"],
+  ["aplus_plan", "Plans a full A+ page (10 images in 5 sections) from your live listing, and from your brand page when you paste its link. Changes nothing.", "Adds a record"],
+  ["aplus_make_images", "Makes the A+ images from your product photos and shows the whole page in the chat, plus a preview link. Changes nothing in Amazon.", "Adds a record"],
+  ["aplus_prepare_publish", "Shows exactly which product's A+ page will be replaced and asks for your yes (or gives the $19 link for that listing first).", "Adds a record"],
+  ["aplus_publish", "Puts the A+ page you approved on the product in Amazon. Amazon reviews it before shoppers see it.", "Changes Amazon (after your yes)"],
+  ["aplus_undo", "Puts the A+ page the product had before back.", "Changes Amazon (after your yes)"],
+  ["aplus_status", "Listings left and the price of another.", "Read"],
   ["rocco_brief", "Your daily brief: results of past changes, changes due for a check, approved fixes not applied yet, trends per brand.", "Read"],
   ["analyze_report", "Analyzes Amazon report rows (from Amazon's own connectors or an exported file) and returns findings plus a numbered approval list. Saves a snapshot so results can be measured later.", "Adds a record"],
   ["rocco_plan", "Which reports and columns a job needs (morning check, wasted searches, budgets, restock...).", "Read"],
@@ -40,6 +46,7 @@ const PROMPTS = [
   "Did the bid changes I made last week work?",
   "Claude suggested restructuring my campaigns. Check that against what's worked in my account.",
   "Set my target ACoS to 25% and never negate my brand name.",
+  "Make an A+ page for my best seller that looks like my website: <link>.",
 ];
 
 /** Public docs for the Claude / ChatGPT directory listings (required by both). */
@@ -77,7 +84,7 @@ export default function Page() {
             <tbody>{TOOLS.map(([n, d, t]) => <tr key={n}><th scope="row"><code>{n}</code></th><td data-label="What it does">{d}</td><td data-label="Type">{t}</td></tr>)}</tbody>
           </table>
         </div>
-        <p className="fine">&ldquo;Changes saved data&rdquo; means Rocco&apos;s own records (your change log and settings). Only the two &ldquo;Changes Amazon&rdquo; tools touch your Amazon account, and only after you approved the exact list in the chat. Your assistant asks you before running these.</p>
+        <p className="fine">&ldquo;Changes saved data&rdquo; means Rocco&apos;s own records (your change log and settings). Only the &ldquo;Changes Amazon&rdquo; tools touch your Amazon account, and only after you approved the exact list in the chat. Your assistant asks you before running these.</p>
       </section>
 
       <section className="pr-sec">
