@@ -6,6 +6,8 @@ Read this first in every session. Then read `docs/PROGRESS.md` (latest entries a
 Praveen's workspace for the **Ship or Die $100K Hackathon** (Nov 16 – Dec 16, 2026, profit-scored, solo entry).
 Chosen product: **Amazon Brain** — a hosted MCP server + mascot that runs an Amazon account alongside Claude/ChatGPT connectors (see STATUS below).
 
+> **STATUS (Dec 16, 2026): outbound lead engine (`lib/outbound/engine.ts`, `scripts/leads/`, docs/LEAD-ENGINE.md): intent signals (hiring an Amazon role from Supabase `hiring_leads`, Shopify brands with an Amazon app from StoreRadar, LinkedIn engagement via Gojiberry once its key works) → free Monid people + email → scored → 3 Smartlead DRAFT campaigns (hire / A+ / agency). Nothing sends until Praveen approves; postal address and Rocco-owned mailboxes still needed.**
+>
 > **STATUS (Dec 14, 2026, later): A+ skill in Claude (`lib/mcp/aplusTools.ts`, `skills/rocco-aplus`, /aplus-skill): aplus_plan → aplus_make_images (page shown in the chat + preview link) → aplus_prepare_publish ($19 link per listing first, or confirm id) → aplus_publish after the yes → aplus_undo. One free preview listing without a plan; Hire Rocco keeps 10 included.**
 >
 > **STATUS (Dec 14, 2026): A+ studio plans a full page: 10 images in 5 Standard modules (banner, 3 features, 4 steps, side images left/right), and reads a brand page link pasted in the note (`lib/brand-site.ts`) to match its look and story; facts stay from the Amazon listing.**
@@ -114,6 +116,7 @@ Chosen product: **Amazon Brain** — a hosted MCP server + mascot that runs an A
 | `lib/founder.ts` / `components/home/Veen.tsx` | Veen founder section + photo (public/veen.jpg): "manages Amazon ad accounts every day and automated the job". No single-account case study (dropped Dec 8; docs/CASE-STUDY.md is reference only). |
 | `docs/OBJECTIONS.md` | Every objection by buyer type + the answer pages that answer them, each with its "Must be true" (Praveen, Dec 7). Pages live in content/answers (`must_be_true`, `waiting_for`). |
 | `docs/build-plan.md` | Dec 7 build plan (Agent Policy gateway, controls, modes, agency, brand/reseller/vendor, trust, billing, answers); section 12 = what wasn't built and why. |
+| `docs/LEAD-ENGINE.md` / `lib/outbound/engine.ts` / `scripts/leads/` | Outbound lead engine (Dec 16): signals, scores, offers, copy (prices tested against lib/pricing, tier, makeover), suppression, daily run, costs, compliance. Lead data in `data/leads/` (gitignored). Smartlead drafts only. |
 | `docs/PROGRESS.md` | Running history log. **Append an entry at the end of every session.** |
 | `docs/DECISIONS.md` | Decisions with dates and reasons. Add one whenever a choice is made. |
 
