@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Listing images · Rocco", robots: { index: false, follow: false } };
 
 /** Listing and A+ images made on demand (Opus plans, Gemini renders from the real product photo; Higgsfield fallback). */
-export default async function Page({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ account?: string; sku?: string }> }) {
+export default async function Page({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ account?: string; sku?: string; link?: string }> }) {
   const { token } = await params;
   const sp = await searchParams;
   const store = getStore();
@@ -38,7 +38,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         : !paid ? <p><a className="btn" href={hireUrl(ws)}>Hire Rocco to make listing images</a></p>
         : !imageEngine() ? <div className="rd-empty"><b>Image making is switching on soon.</b><span>It needs Rocco&apos;s image engine key. Everything else works now.</span></div>
         : !account ? <p className="fine">Connect Amazon first: <Link href={`/w/${token}`}>your Rocco page</Link>.</p>
-        : <ImageStudio token={token} account={account.id} products={products} />}
+        : <ImageStudio token={token} account={account.id} products={products} startWithLink={sp.link === "1"} />}
     </section>
   );
 }

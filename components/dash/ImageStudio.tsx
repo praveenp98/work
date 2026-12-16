@@ -10,9 +10,9 @@ type Product = { sku: string; asin: string; title: string };
  * renders each from the product's real photo, the seller picks one and Rocco puts it into a listing image slot (Amazon
  * checks it first). Each product counts as one listing makeover: 10 included with Hire Rocco, then $19 each.
  */
-export function ImageStudio({ token, account, products }: { token: string; account: string; products: Product[] }) {
+export function ImageStudio({ token, account, products, startWithLink = false }: { token: string; account: string; products: Product[]; startWithLink?: boolean }) {
   const LINK = "__link";
-  const [pick, setPick] = useState(products[0]?.sku ?? LINK);
+  const [pick, setPick] = useState(startWithLink ? LINK : products[0]?.sku ?? LINK);
   // Any Amazon product link (Dec 16): a preview for a product outside this account, e.g. a new brand's demo.
   const linkMode = pick === LINK;
   const [link, setLink] = useState("");
@@ -136,9 +136,15 @@ export function ImageStudio({ token, account, products }: { token: string; accou
   return (
     <div className="is">
       <section className="is-pick">
-        <label>Product
-          <select value={pick} onChange={(e) => setPick(e.target.value)}>{products.map((p) => <option key={p.sku} value={p.sku}>{p.title.slice(0, 70)} · {p.sku}</option>)}<option value={LINK}>🔗 Any Amazon product link (preview only)</option></select>
-        </label>
+        <div className="is-kind is-src" role="radiogroup" aria-label="Which product">
+          <button role="radio" aria-checked={!linkMode} className={!linkMode ? "on" : ""} disabled={!products.length} onClick={() => setPick(products[0]?.sku ?? LINK)}>Your products <small>{products.length ? `${products.length} in this account` : "none yet"}</small></button>
+          <button role="radio" aria-checked={linkMode} className={linkMode ? "on" : ""} onClick={() => setPick(LINK)}>🔗 Any Amazon link <small>paste a product link · preview only</small></button>
+        </div>
+        {!linkMode && (
+          <label>Product
+            <select value={pick} onChange={(e) => setPick(e.target.value)}>{products.map((p) => <option key={p.sku} value={p.sku}>{p.title.slice(0, 70)} · {p.sku}</option>)}</select>
+          </label>
+        )}
         {linkMode && (
           <div className="is-link">
             <label>Amazon product link or ASIN
