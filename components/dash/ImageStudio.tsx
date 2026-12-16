@@ -11,7 +11,15 @@ type Product = { sku: string; asin: string; title: string };
  * checks it first). Each product counts as one listing makeover: 10 included with Hire Rocco, then $19 each.
  */
 export function ImageStudio({ token, account, products }: { token: string; account: string; products: Product[] }) {
-  const [sku, setSku] = useState(products[0]?.sku ?? "");
+  const LINK = "__link";
+  const [pick, setPick] = useState(products[0]?.sku ?? LINK);
+  // Any Amazon product link (Dec 16): a preview for a product outside this account, e.g. a new brand's demo.
+  const linkMode = pick === LINK;
+  const [link, setLink] = useState("");
+  const [linkSku, setLinkSku] = useState("");
+  const [linkTitle, setLinkTitle] = useState("");
+  const [manual, setManual] = useState<{ on: boolean; title: string; bullets: string }>({ on: false, title: "", bullets: "" });
+  const sku = linkMode ? linkSku : pick;
   const [kind, setKind] = useState<CreativeKind>("listing");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
@@ -25,7 +33,8 @@ export function ImageStudio({ token, account, products }: { token: string; accou
   const post = (body: Record<string, unknown>) => fetch("/api/w/creative", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ t: token, account, ...body }) }).then((r) => r.json()).catch(() => ({ ok: false, error: "Network hiccup. Try again." }));
 
   useEffect(() => { post({ op: "credits" }).then((r) => r.ok && setCredits(r)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { post({ op: "list", sku }).then((r) => r.ok && setItems(r.items ?? [])); setConcepts([]); setPhotos([]); setRefs([]); }, [sku]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (sku) post({ op: "list", sku }).then((r) => r.ok && setItems(r.items ?? [])); else setItems([]); if (!linkMode) { setConcepts([]); setPhotos([]); setRefs([]); } }, [sku]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setConcepts([]); setPhotos([]); setRefs([]); setErr(""); }, [pick]);
   // A plan belongs to its kind: switching Listing ↔ A+ clears it so nothing is made from the wrong plan.
   useEffect(() => { setConcepts([]); setAplus({ step: "idle" }); }, [kind]);
 
@@ -47,8 +56,16 @@ export function ImageStudio({ token, account, products }: { token: string; accou
   async function plan() {
     setBusy(true); setErr(""); setConcepts([]);
     setSite("");
-    const r = await post({ op: "plan", sku, kind, note });
-    if (r.ok) { setConcepts(r.concepts); setPhotos(r.photos ?? []); setRefs((r.photos ?? []).slice(0, 1)); } else setErr(r.error ?? "Couldn't plan images.");
+    const r = linkMode
+      ? await post({ op: "link_plan", link, kind, note, ...(manual.on ? { title: manual.title, bullets: manual.bullets } : {}) })
+      : await post({ op: "plan", sku, kind, note });
+    if (r.ok) {
+      if (linkMode) { setLinkSku(r.sku); setLinkTitle(r.title ?? ""); }
+      setConcepts(r.concepts);
+      // Uploaded photos stay when the page gave none (typed-in product).
+      const got: string[] = r.photos ?? [];
+      setPhotos((p) => (got.length ? got : p)); setRefs((x) => (got.length ? got.slice(0, 1) : x));
+    } else { setErr(r.error ?? "Couldn't plan images."); if (r.needManual) setManual((m) => ({ ...m, on: true })); }
     if (r.site) setSite(r.site.error ? `⚠️ ${r.site.error}` : `✓ Planned from your brand page too: ${r.site.sections} sections${r.site.photos ? ` and ${r.site.photos} photos` : ""} read from ${r.site.url.replace(/^https:\/\//, "").slice(0, 60)}. Prices, offers and reviews from the page are left out (Amazon doesn't allow them on A+), and so is anything not true of this Amazon product.`);
     setBusy(false);
   }
@@ -120,8 +137,24 @@ export function ImageStudio({ token, account, products }: { token: string; accou
     <div className="is">
       <section className="is-pick">
         <label>Product
-          <select value={sku} onChange={(e) => setSku(e.target.value)}>{products.map((p) => <option key={p.sku} value={p.sku}>{p.title.slice(0, 70)} · {p.sku}</option>)}</select>
+          <select value={pick} onChange={(e) => setPick(e.target.value)}>{products.map((p) => <option key={p.sku} value={p.sku}>{p.title.slice(0, 70)} · {p.sku}</option>)}<option value={LINK}>🔗 Any Amazon product link (preview only)</option></select>
         </label>
+        {linkMode && (
+          <div className="is-link">
+            <label>Amazon product link or ASIN
+              <input value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://www.amazon.com/dp/B0… or B0…" inputMode="url" />
+            </label>
+            <p className="fine">Rocco reads the product page (title, bullets, photos) and makes the images as a preview. Nothing is sent to any Amazon account. To put them live, connect that brand&apos;s Amazon account to Rocco.</p>
+            {manual.on ? (
+              <div className="is-manual">
+                <label>Product title<input value={manual.title} maxLength={500} onChange={(e) => setManual((m) => ({ ...m, title: e.target.value }))} /></label>
+                <label>Bullets <em>(one per line)</em><textarea rows={4} value={manual.bullets} onChange={(e) => setManual((m) => ({ ...m, bullets: e.target.value }))} /></label>
+                <label className="is-up">+ Upload product photos<input type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} /></label>
+                {photos.length > 0 && <small>{photos.length} photo{photos.length === 1 ? "" : "s"} uploaded</small>}
+              </div>
+            ) : <button className="linkbtn" onClick={() => setManual((m) => ({ ...m, on: true }))}>Or type the title and bullets and upload photos</button>}
+          </div>
+        )}
         <div className="is-kind" role="radiogroup" aria-label="What to make">
           <button role="radio" aria-checked={kind === "listing"} className={kind === "listing" ? "on" : ""} onClick={() => setKind("listing")}>Listing images <small>slots 2–7, square</small></button>
           <button role="radio" aria-checked={kind === "aplus"} className={kind === "aplus" ? "on" : ""} onClick={() => setKind("aplus")}>A+ images <small>a full page: 10 images, 5 sections</small></button>
@@ -129,8 +162,8 @@ export function ImageStudio({ token, account, products }: { token: string; accou
         <label>Anything Rocco should know? <em>(optional)</em>
           <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. paste your brand page link to match its look, or: our buyers are new runners, keep it bright" />
         </label>
-        <button className="btn" disabled={busy || !sku} onClick={plan}>{busy ? "Planning…" : concepts.length ? "Plan again" : "Plan my images"}</button>
-        {busy && <LoadingText className="is-plan-wait" steps={["Reading this listing from Amazon…", "Finding the searches that sell this product…", "Picking what each image has to prove…", "Writing a brief for every image…", "Almost there…"]} every={6000} />}
+        <button className="btn" disabled={busy || (linkMode ? !link.trim() || (manual.on && !manual.title.trim()) : !sku)} onClick={plan}>{busy ? "Planning…" : concepts.length ? "Plan again" : "Plan my images"}</button>
+        {busy && <LoadingText className="is-plan-wait" steps={[linkMode ? "Reading the product page…" : "Reading this listing from Amazon…", "Finding the searches that sell this product…", "Picking what each image has to prove…", "Writing a brief for every image…", "Almost there…"]} every={6000} />}
         <p className="fine">Rocco keeps your main white-background image. Every new image starts from your real product photo, so the product stays exactly as it is. Amazon's image rules are built in: no badges, prices, reviews or claims your listing doesn't make.</p>
       </section>
 
@@ -154,8 +187,9 @@ export function ImageStudio({ token, account, products }: { token: string; accou
           <div><b>{concepts.length} images planned</b><small>{left ? `${left} to make · about a minute each, 3 at a time` : "All made. Edit a brief and remake any one."}</small></div>
           <div className="is-bar-act">
             {left > 0 && <button className="btn" disabled={allBusy || !refs.length} onClick={renderAll}>{allBusy ? `Making ${making.length || ""}…` : left === concepts.length ? `Make all ${left}` : `Make the other ${left}`}</button>}
-            {aplusReady && aplus.step === "idle" && <button className="btn ghost" onClick={() => setAplus({ step: "confirm" })}>Put on my A+ page</button>}
-            {readyListing > 0 && <button className="btn ghost" disabled={!!placing && !placing.startsWith("✓")} onClick={placeAll}>Put {readyListing === 1 ? "it" : `all ${readyListing}`} on my listing</button>}
+            {linkMode && <span className="fine">Preview only · download what you like</span>}
+            {!linkMode && aplusReady && aplus.step === "idle" && <button className="btn ghost" onClick={() => setAplus({ step: "confirm" })}>Put on my A+ page</button>}
+            {!linkMode && readyListing > 0 && <button className="btn ghost" disabled={!!placing && !placing.startsWith("✓")} onClick={placeAll}>Put {readyListing === 1 ? "it" : `all ${readyListing}`} on my listing</button>}
           </div>
           {placing && <p className={placing.startsWith("✓") ? "ok" : "fine"}>{placing}</p>}
           {aplus.step === "confirm" && <div className="is-confirm"><p>This replaces the A+ page on this product with the one below. Amazon checks it first and reviews it (usually within 7 days). Undo puts your current A+ back.</p><button className="btn" onClick={publishAplus}>Yes, put it on my A+ page</button><button className="linkbtn" onClick={() => setAplus({ step: "idle" })}>Not yet</button></div>}
@@ -174,7 +208,7 @@ export function ImageStudio({ token, account, products }: { token: string; accou
 
       {earlier.length > 0 && (
         <section className="is-made">
-          <h3>{concepts.length ? "Earlier images" : "Images"} for {product?.title.slice(0, 60) ?? sku}</h3>
+          <h3>{concepts.length ? "Earlier images" : "Images"} for {product?.title.slice(0, 60) ?? (linkTitle.slice(0, 60) || sku)}</h3>
           <div className="is-grid">{earlier.map((it) => <div key={it.id} className="is-m"><small>{it.concept.title} · {new Date(it.at).toLocaleDateString()}</small><Made it={it} token={token} account={account} onUpdate={(n) => setItems((xs) => xs.map((x) => (x.id === n.id ? n : x)))} /></div>)}</div>
           <p className="fine">Images are saved in your Rocco. Download any you also want to keep yourself.</p>
         </section>
@@ -226,7 +260,7 @@ function Made({ it, token, account, onUpdate }: { it: Creative; token: string; a
           <img src={u} alt={it.concept.title} />
           <div className="is-act">
             <a className="btn ghost small" href={`/api/w/creative/file?t=${encodeURIComponent(token)}&id=${it.id}&i=${i}`} download>Download</a>
-            {it.kind === "listing" && it.status !== "used" && (
+            {it.kind === "listing" && it.status !== "used" && !it.sku.startsWith("link-") && (
               <>
                 <select value={slot} onChange={(e) => setSlot(Number(e.target.value))} aria-label="Image slot">{[2, 3, 4, 5, 6, 7, 8].map((n) => <option key={n} value={n}>Image {n}</option>)}</select>
                 <button className="btn small" disabled={busy} onClick={() => use(u)}>{busy ? "Checking with Amazon…" : "Put on my listing"}</button>
@@ -236,7 +270,7 @@ function Made({ it, token, account, onUpdate }: { it: Creative; token: string; a
           </div>
         </div>
       ))}
-      {it.kind === "aplus" && it.status === "ready" && <p className="fine">Add it in Seller Central → Advertising → A+ Content Manager.</p>}
+      {it.kind === "aplus" && it.status === "ready" && !it.sku.startsWith("link-") && <p className="fine">Add it in Seller Central → Advertising → A+ Content Manager.</p>}
       {msg && <p className={msg.startsWith("✓") ? "ok" : "err"}>{msg}</p>}
     </div>
   );

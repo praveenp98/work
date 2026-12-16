@@ -4,6 +4,15 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 16, 2026: images from any Amazon product link (preview only)
+- Praveen: a new-brand lead is interested; he wants to demo listing + A+ images for their product before they connect their account.
+- Image studio (/w/<token>/images) has a new product choice, "🔗 Any Amazon product link (preview only)". Paste a link or an ASIN; Rocco reads that one product page (title, bullets, brand, gallery photos; `lib/amazon-page.ts`) and plans + makes the images as usual.
+- If Amazon doesn't show the page (a robot check), the studio asks for the title and bullets, plus uploaded photos. The brand page link in the note still works.
+- Preview only: these images are saved as `link-<ASIN>`. "Put on my listing", "Put on my A+ page" and A+ undo refuse them on the server, and the buttons are hidden. Nothing reads or writes any Amazon account's data. Each product counts as one makeover, like any other.
+- The studio now opens even before the account's products arrive, so a brand-new account can use link mode.
+- Rule 6: the Dec 6 decision allows the public page as a fallback when official data is incomplete. Here there is none: the product isn't in the connected account. Decision logged.
+- Checked: the page read works on a real product page from this container (8 bullets, gallery photos). Tests `lib/amazon-page.test.ts`; 725 pass, tsc clean. Not checked: from Vercel's servers (Amazon may show a robot check there; the typed-in fallback covers it). Not clicked through in a browser.
+
 ## Dec 14, 2026 (later): A+ skill in Claude, $19 per listing
 - Praveen: "add it as a Rocco skill… they turn on Rocco, see the A+ changes in Claude itself, if approved Rocco does that change, and we collect per listing price."
 - **Connector tools** (`lib/mcp/aplusTools.ts`): `aplus_plan` (listing + brand page link in the note → 10 images in 5 sections), `aplus_make_images` (renders from the product's own photos, shows the page inside Claude as an MCP App view + a preview link `/aplus-preview/<ws>/<key>`), `aplus_prepare_publish` (exact change + one-time 15-min confirm id, or the $19 link first), `aplus_publish` (after the seller's yes; Amazon reviews it), `aplus_undo`, `aplus_status`.

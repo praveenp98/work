@@ -5,6 +5,9 @@ import { hasAccess } from "@/lib/access";
 import { imageEngine, imageSlotBody, newCreative, promptProblems, renderWithGemini, type Concept, type CreativeKind } from "@/lib/creative";
 import { storeImage } from "@/lib/image-store";
 import { planImages, publishAplus, undoAplus } from "@/lib/aplus-flow";
+import { asinFromLink, isLinkSku, manualListing, readAmazonPage } from "@/lib/amazon-page";
+import { brandUrls, readBrandSite } from "@/lib/brand-site";
+import { planCreatives } from "@/lib/creative";
 import { asUndo } from "@/lib/amazon/approve";
 import { canMakeover, makeoverState, MAKEOVER, useMakeover } from "@/lib/makeover";
 import { makeoverUrl } from "@/lib/payments";
@@ -36,7 +39,7 @@ import { loadWorkspace } from "@/lib/workspace";
  */
 export const maxDuration = 300;
 
-type Body = { t?: string; account?: string; op?: string; sku?: string; kind?: CreativeKind; note?: string; concept?: Concept; refs?: string[]; id?: string; url?: string; slot?: number; parts?: { id: string; slot: string; headline: string; body: string; section?: string }[] };
+type Body = { link?: string; title?: string; bullets?: string; t?: string; account?: string; op?: string; sku?: string; kind?: CreativeKind; note?: string; concept?: Concept; refs?: string[]; id?: string; url?: string; slot?: number; parts?: { id: string; slot: string; headline: string; body: string; section?: string }[] };
 
 export async function POST(req: Request) {
   const multipart = (req.headers.get("content-type") ?? "").startsWith("multipart/");
@@ -72,6 +75,29 @@ export async function POST(req: Request) {
 
   const sku = String(b.sku ?? "").trim();
   const kind: CreativeKind = b.kind === "aplus" ? "aplus" : "listing";
+
+  // Any Amazon product link (Dec 16): images for a product outside the connected account, e.g. a new brand's demo.
+  // Preview only: the record's sku is "link-<ASIN>", so "use" and "aplus_publish" refuse it below.
+  if (b.op === "link_plan") {
+    const a = asinFromLink(String(b.link ?? ""));
+    if (!a) return NextResponse.json({ ok: false, error: "Paste a full Amazon product link (amazon.com/…/dp/B0…) or the ASIN." }, { status: 400 });
+    if (!(await spend(store, ws, "imagePlans", 1))) return NextResponse.json({ ok: false, error: LIMIT_MSG.imagePlans }, { status: 429 });
+    const typed = String(b.title ?? "").trim();
+    const read = typed ? null : await readAmazonPage(a.url);
+    if (read && !read.ok) return NextResponse.json({ ok: false, needManual: true, asin: a.asin, error: read.error });
+    const l = read?.ok ? read.listing : manualListing(a.asin, typed, String(b.bullets ?? ""));
+    if (!l.title) return NextResponse.json({ ok: false, needManual: true, asin: a.asin, error: "Paste at least the product title." }, { status: 400 });
+    const siteUrl = brandUrls(b.note)[0];
+    const site = siteUrl ? await readBrandSite(siteUrl) : null;
+    const concepts = await planCreatives(l, [], kind, b.note, site);
+    if (!concepts) return NextResponse.json({ ok: false, error: "Rocco couldn't plan images for this product. Paste a few more bullets and try again." });
+    trackServer(ws.id, "images_planned", { kind, n: concepts.length, via: "link" });
+    return NextResponse.json({ ok: true, sku: l.sku, asin: a.asin, title: l.title, concepts, photos: l.images ?? [], ...(siteUrl ? { site: site ? { url: site.url, sections: site.sections.length, photos: site.images.length } : { url: siteUrl, error: "Rocco couldn't open that page, so the plan uses the product page only." } } : {}) });
+  }
+
+  if ((b.op === "use" || b.op === "aplus_publish" || b.op === "aplus_undo") && isLinkSku(String(b.sku ?? list.find((c) => c.id === b.id)?.sku ?? ""))) {
+    return NextResponse.json({ ok: false, error: "Images from a pasted link are a preview: download them, or connect that brand's Amazon account to Rocco to put them live." }, { status: 400 });
+  }
 
   if (b.op === "plan") {
     if (!sku) return NextResponse.json({ ok: false, error: "Which product?" }, { status: 400 });

@@ -38,7 +38,6 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         : !paid ? <p><a className="btn" href={hireUrl(ws)}>Hire Rocco to make listing images</a></p>
         : !imageEngine() ? <div className="rd-empty"><b>Image making is switching on soon.</b><span>It needs Rocco&apos;s image engine key. Everything else works now.</span></div>
         : !account ? <p className="fine">Connect Amazon first: <Link href={`/w/${token}`}>your Rocco page</Link>.</p>
-        : !products.length ? <div className="rd-empty"><b>Your products show up after the next data pull.</b><span>Then pick one here and Rocco plans its images.</span></div>
         : <ImageStudio token={token} account={account.id} products={products} />}
     </section>
   );
