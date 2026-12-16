@@ -2652,3 +2652,8 @@ h1, h2, .display { font-family: var(--display); }
 .ap-side.ap-right > :first-child { order: 2; }
 .ap-page > * + * { margin-top: 28px; }
 @media (max-width: 640px) { .ap-four > div { grid-template-columns: 1fr 1fr; } .ap-side.ap-right { grid-template-columns: 1fr; } .ap-side.ap-right > :first-child { order: 0; } }
+/* Any Amazon product link (ImageStudio link mode, Dec 16) */
+.is-link { display: grid; gap: 8px; }
+.is-link .fine { margin: 0; }
+.is-manual { display: grid; gap: 8px; padding: 12px; border: 1px dashed var(--line); border-radius: 14px; }
+.is-manual .is-up { justify-self: start; cursor: pointer; }
