@@ -18,7 +18,7 @@ export function ImageStudio({ token, account, products, startWithLink = false }:
   const [link, setLink] = useState("");
   const [linkSku, setLinkSku] = useState("");
   const [linkTitle, setLinkTitle] = useState("");
-  const [manual, setManual] = useState<{ on: boolean; title: string; bullets: string }>({ on: false, title: "", bullets: "" });
+  const [manual, setManual] = useState<{ on: boolean; title: string; bullets: string; blocked?: boolean }>({ on: false, title: "", bullets: "" });
   const sku = linkMode ? linkSku : pick;
   const [kind, setKind] = useState<CreativeKind>("listing");
   const [note, setNote] = useState("");
@@ -65,7 +65,8 @@ export function ImageStudio({ token, account, products, startWithLink = false }:
       // Uploaded photos stay when the page gave none (typed-in product).
       const got: string[] = r.photos ?? [];
       setPhotos((p) => (got.length ? got : p)); setRefs((x) => (got.length ? got.slice(0, 1) : x));
-    } else { setErr(r.error ?? "Couldn't plan images."); if (r.needManual) setManual((m) => ({ ...m, on: true })); }
+    } else if (r.needManual) setManual((m) => ({ ...m, on: true, blocked: true }));
+    else setErr(r.error ?? "Couldn't plan images.");
     if (r.site) setSite(r.site.error ? `⚠️ ${r.site.error}` : `✓ Planned from your brand page too: ${r.site.sections} sections${r.site.photos ? ` and ${r.site.photos} photos` : ""} read from ${r.site.url.replace(/^https:\/\//, "").slice(0, 60)}. Prices, offers and reviews from the page are left out (Amazon doesn't allow them on A+), and so is anything not true of this Amazon product.`);
     setBusy(false);
   }
@@ -153,12 +154,20 @@ export function ImageStudio({ token, account, products, startWithLink = false }:
             <p className="fine">Rocco reads the product page (title, bullets, photos) and makes the images as a preview. Nothing is sent to any Amazon account. To put them live, connect that brand&apos;s Amazon account to Rocco.</p>
             {manual.on ? (
               <div className="is-manual">
-                <label>Product title<input value={manual.title} maxLength={500} onChange={(e) => setManual((m) => ({ ...m, title: e.target.value }))} /></label>
-                <label>Bullets <em>(one per line)</em><textarea rows={4} value={manual.bullets} onChange={(e) => setManual((m) => ({ ...m, bullets: e.target.value }))} /></label>
-                <label className="is-up">+ Upload product photos<input type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} /></label>
-                {photos.length > 0 && <small>{photos.length} photo{photos.length === 1 ? "" : "s"} uploaded</small>}
+                {manual.blocked && (
+                  <p className="is-manual-why"><b>Amazon didn&apos;t open this page for Rocco.</b> Amazon sometimes shows a robot check to servers, so the photos and text didn&apos;t come through. Add them here and Rocco makes the images the same way.</p>
+                )}
+                <label>Product title<input value={manual.title} maxLength={500} placeholder="Copy the title from the Amazon page" onChange={(e) => setManual((m) => ({ ...m, title: e.target.value }))} /></label>
+                <label><span>Bullets <em>· one per line, optional</em></span><textarea rows={4} value={manual.bullets} placeholder="Copy the &quot;About this item&quot; bullets" onChange={(e) => setManual((m) => ({ ...m, bullets: e.target.value }))} /></label>
+                <div className="is-manual-photos">
+                  <span className="is-manual-lab">Product photos <em>· 1 to 3, saved from the Amazon page</em></span>
+                  <div className="is-manual-row">
+                    {photos.map((u) => <img key={u} src={u} alt="" />)}
+                    <label className="is-addpic">{photos.length ? "+ Add another" : "+ Add photos"}<input type="file" multiple accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => { Array.from(e.target.files ?? []).slice(0, 3).forEach((f) => upload(f)); e.target.value = ""; }} /></label>
+                  </div>
+                </div>
               </div>
-            ) : <button className="linkbtn" onClick={() => setManual((m) => ({ ...m, on: true }))}>Or type the title and bullets and upload photos</button>}
+            ) : <button className="linkbtn" onClick={() => setManual((m) => ({ ...m, on: true }))}>Or type the title and bullets and add photos yourself</button>}
           </div>
         )}
         <div className="is-kind" role="radiogroup" aria-label="What to make">
@@ -168,7 +177,7 @@ export function ImageStudio({ token, account, products, startWithLink = false }:
         <label>Anything Rocco should know? <em>(optional)</em>
           <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. paste your brand page link to match its look, or: our buyers are new runners, keep it bright" />
         </label>
-        <button className="btn" disabled={busy || (linkMode ? !link.trim() || (manual.on && !manual.title.trim()) : !sku)} onClick={plan}>{busy ? "Planning…" : concepts.length ? "Plan again" : "Plan my images"}</button>
+        <button className="btn" disabled={busy || (linkMode ? !link.trim() || (manual.on && (!manual.title.trim() || (!!manual.blocked && !photos.length))) : !sku)} onClick={plan}>{busy ? "Planning…" : concepts.length ? "Plan again" : "Plan my images"}</button>
         {busy && <LoadingText className="is-plan-wait" steps={[linkMode ? "Reading the product page…" : "Reading this listing from Amazon…", "Finding the searches that sell this product…", "Picking what each image has to prove…", "Writing a brief for every image…", "Almost there…"]} every={6000} />}
         <p className="fine">Rocco keeps your main white-background image. Every new image starts from your real product photo, so the product stays exactly as it is. Amazon's image rules are built in: no badges, prices, reviews or claims your listing doesn't make.</p>
       </section>

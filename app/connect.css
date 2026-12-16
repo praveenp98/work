@@ -2655,5 +2655,14 @@ h1, h2, .display { font-family: var(--display); }
 /* Any Amazon product link (ImageStudio link mode, Dec 16) */
 .is-link { display: grid; gap: 8px; }
 .is-link .fine { margin: 0; }
-.is-manual { display: grid; gap: 8px; padding: 12px; border: 1px dashed var(--line); border-radius: 14px; }
-.is-manual .is-up { justify-self: start; cursor: pointer; }
+.is-manual { display: grid; gap: 14px; padding-top: 4px; }
+.is-manual label > span { display: block; }
+.is-pick textarea { font: inherit; font-weight: 400; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); max-width: 100%; resize: vertical; min-height: 96px; }
+.is-pick input::placeholder, .is-pick textarea::placeholder { color: var(--muted); opacity: .8; }
+.is-manual-why { margin: 0; padding: 12px 14px; border-radius: 14px; background: #fff7e6; border: 1px solid #f5d9a0; font-size: 14px; line-height: 1.45; }
+.is-manual-photos { display: grid; gap: 8px; }
+.is-manual-lab { font-weight: 600; } .is-manual-lab em { font-weight: 400; color: var(--muted); font-style: normal; }
+.is-manual-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.is-manual-row img { width: 64px; height: 64px; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); background: #fff; }
+.is-pick label.is-addpic { display: inline-flex; align-items: center; gap: 0; padding: 10px 16px; border-radius: 999px; border: 1px solid var(--accent); color: var(--accent); background: #fff; font-weight: 600; font-size: 14px; cursor: pointer; }
+.is-pick label.is-addpic:hover { background: var(--accent); color: #fff; }

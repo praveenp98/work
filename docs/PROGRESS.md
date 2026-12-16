@@ -4,6 +4,12 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 16, 2026 (later): cleaner fallback when Amazon blocks a link
+- Praveen tried an amazon.fr link (Yelsi collagen). Amazon didn't show the page to Rocco's server, so the typed-in form opened. He called it junky and asked why it wanted photos.
+- Why: Amazon showed the server a robot check, so no title, bullets or photos came through. DataDoe has no catalog read for products outside the connected account, so there is no official source to fall back on.
+- The form is redesigned: a clear yellow note saying Amazon didn't open the page and why; title and bullets with placeholders and a rounded textarea; photos added from a pill button (several at once), with thumbnails; no nested dashed box. "Plan" needs a title, plus at least one photo when the page was blocked.
+- Next: let the page read try again a few ways (mobile page, English page), so links like this one load on their own. That change needs Praveen's OK first.
+
 ## Dec 16, 2026: images from any Amazon product link (preview only)
 - Praveen: a new-brand lead is interested; he wants to demo listing + A+ images for their product before they connect their account.
 - Image studio (/w/<token>/images) has a new product choice, "🔗 Any Amazon product link (preview only)". Paste a link or an ASIN; Rocco reads that one product page (title, bullets, brand, gallery photos; `lib/amazon-page.ts`) and plans + makes the images as usual.
