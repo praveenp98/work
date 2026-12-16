@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Listing review · Rocco", robots: { 
 export default async function Page({ params }: { params: Promise<{ ws: string; key: string }> }) {
   const { ws: id, key } = await params;
   const store = getStore();
-  const ws = store && /^[A-Za-z0-9-]{8,64}$/.test(id) && isReviewKey(key) ? await store.getWorkspaceById(id) : null;
+  const ws = store && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id) && isReviewKey(key) ? await store.getWorkspaceById(id).catch(() => null) : null;
   const r = ws?.reviews?.find((x) => x.key === key);
   if (!ws || !r) notFound();
   const byId = new Map((ws.amazon?.creatives ?? []).map((c) => [c.id, c]));

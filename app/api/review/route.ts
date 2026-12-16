@@ -10,8 +10,8 @@ export async function POST(req: Request) {
   const b = (await req.json().catch(() => ({}))) as { ws?: string; key?: string; name?: string; target?: string; text?: string };
   const id = String(b.ws ?? ""), key = String(b.key ?? "");
   const store = getStore();
-  if (!store || !/^[A-Za-z0-9-]{8,64}$/.test(id) || !isReviewKey(key)) return NextResponse.json({ ok: false, error: "Not found" }, { status: 404 });
-  const ws = await store.getWorkspaceById(id);
+  if (!store || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id) || !isReviewKey(key)) return NextResponse.json({ ok: false, error: "Not found" }, { status: 404 });
+  const ws = await store.getWorkspaceById(id).catch(() => null);
   const r = ws?.reviews?.find((x) => x.key === key);
   if (!ws || !r) return NextResponse.json({ ok: false, error: "This review link isn't live any more." }, { status: 404 });
   const c = addComment(r, b);
