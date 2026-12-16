@@ -8,6 +8,8 @@ Chosen product: **Amazon Brain** — a hosted MCP server + mascot that runs an A
 
 > **STATUS (Dec 16, 2026): outbound lead engine (`lib/outbound/engine.ts`, `scripts/leads/`, docs/LEAD-ENGINE.md): intent signals (hiring an Amazon role from Supabase `hiring_leads`, Shopify brands with an Amazon app from StoreRadar, LinkedIn engagement via Gojiberry once its key works) → free Monid people + email → scored → 3 Smartlead DRAFT campaigns (hire / A+ / agency). Nothing sends until Praveen approves; postal address and Rocco-owned mailboxes still needed.**
 >
+> **STATUS (Dec 16, 2026, evening): Rocco writes listings for new products: in link mode add photos → "Write it for me" → 3 titles, 5 bullets, search terms (`lib/listing-copy.ts`, op `write_copy`); no link needed for a product not on Amazon yet. Free for now.**
+>
 > **STATUS (Dec 16, 2026): image studio "Any Amazon product link (preview only)": paste a link/ASIN → Rocco reads that one page (`lib/amazon-page.ts`) → listing + A+ images as a preview (`link-<ASIN>`, never put on an account; typed-in fallback when Amazon blocks).**
 >
 > **STATUS (Dec 14, 2026, later): A+ skill in Claude (`lib/mcp/aplusTools.ts`, `skills/rocco-aplus`, /aplus-skill): aplus_plan → aplus_make_images (page shown in the chat + preview link) → aplus_prepare_publish ($19 link per listing first, or confirm id) → aplus_publish after the yes → aplus_undo. One free preview listing without a plan; Hire Rocco keeps 10 included.**

@@ -2666,3 +2666,14 @@ h1, h2, .display { font-family: var(--display); }
 .is-manual-row img { width: 64px; height: 64px; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); background: #fff; }
 .is-pick label.is-addpic { display: inline-flex; align-items: center; gap: 0; padding: 10px 16px; border-radius: 999px; border: 1px solid var(--accent); color: var(--accent); background: #fff; font-weight: 600; font-size: 14px; cursor: pointer; }
 .is-pick label.is-addpic:hover { background: var(--accent); color: #fff; }
+
+.is-write { display: grid; gap: 8px; padding: 14px; border-radius: 16px; background: #f6f8ff; border: 1px solid var(--line); }
+.is-write-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.is-write-row input { flex: 1 1 240px; }
+.is-write-row .btn { white-space: nowrap; }
+.is-copy { display: grid; gap: 8px; }
+.is-copy .fine { margin: 0; }
+.is-title-opt { display: grid; gap: 2px; text-align: left; font: inherit; font-weight: 600; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: #fff; cursor: pointer; line-height: 1.35; }
+.is-title-opt small { font-weight: 500; color: var(--muted); font-size: 12px; }
+.is-title-opt.on { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent); }
+.is-terms { font-family: ui-monospace, monospace; font-size: 12px; word-break: break-word; }

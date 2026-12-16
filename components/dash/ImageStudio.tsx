@@ -53,6 +53,16 @@ export function ImageStudio({ token, account, products, startWithLink = false }:
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const [site, setSite] = useState("");
+  const [what, setWhat] = useState("");
+  const [writing, setWriting] = useState(false);
+  const [copy, setCopy] = useState<{ titles: { style: string; text: string }[]; bullets: string[]; searchTerms: string; searches: string[]; missing: string[] } | null>(null);
+  async function writeCopy() {
+    setWriting(true); setErr("");
+    const r = await post({ op: "write_copy", what, photos, link, title: manual.title, bullets: manual.bullets });
+    if (r.ok) { setCopy(r.copy); setManual((m) => ({ ...m, title: r.copy.titles[0]?.text ?? m.title, bullets: r.copy.bullets.join("\n") })); }
+    else setErr(r.error ?? "Rocco couldn't write it.");
+    setWriting(false);
+  }
   async function plan() {
     setBusy(true); setErr(""); setConcepts([]);
     setSite("");
@@ -148,26 +158,48 @@ export function ImageStudio({ token, account, products, startWithLink = false }:
         )}
         {linkMode && (
           <div className="is-link">
-            <label>Amazon product link or ASIN
+            <label><span>Amazon product link or ASIN {manual.on && <em>· optional for a new product</em>}</span>
               <input value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://www.amazon.com/dp/B0… or B0…" inputMode="url" />
             </label>
             <p className="fine">Rocco reads the product page (title, bullets, photos) and makes the images as a preview. Nothing is sent to any Amazon account. To put them live, connect that brand&apos;s Amazon account to Rocco.</p>
             {manual.on ? (
               <div className="is-manual">
                 {manual.blocked && (
-                  <p className="is-manual-why"><b>Amazon didn&apos;t open this page for Rocco.</b> Amazon sometimes shows a robot check to servers, so the photos and text didn&apos;t come through. Add them here and Rocco makes the images the same way.</p>
+                  <p className="is-manual-why"><b>Amazon didn&apos;t open this page for Rocco.</b> Amazon sometimes shows a robot check to servers, so the photos and text didn&apos;t come through. Add 1 to 3 photos and Rocco writes the title and bullets for you.</p>
                 )}
-                <label>Product title<input value={manual.title} maxLength={500} placeholder="Copy the title from the Amazon page" onChange={(e) => setManual((m) => ({ ...m, title: e.target.value }))} /></label>
-                <label><span>Bullets <em>· one per line, optional</em></span><textarea rows={4} value={manual.bullets} placeholder="Copy the &quot;About this item&quot; bullets" onChange={(e) => setManual((m) => ({ ...m, bullets: e.target.value }))} /></label>
                 <div className="is-manual-photos">
-                  <span className="is-manual-lab">Product photos <em>· 1 to 3, saved from the Amazon page</em></span>
+                  <span className="is-manual-lab">1. Product photos <em>· 1 to 3</em></span>
                   <div className="is-manual-row">
                     {photos.map((u) => <img key={u} src={u} alt="" />)}
                     <label className="is-addpic">{photos.length ? "+ Add another" : "+ Add photos"}<input type="file" multiple accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => { Array.from(e.target.files ?? []).slice(0, 3).forEach((f) => upload(f)); e.target.value = ""; }} /></label>
                   </div>
                 </div>
+                <div className="is-write">
+                  <span className="is-manual-lab">2. No listing yet? Rocco writes it <em>· title, 5 bullets, search terms</em></span>
+                  <div className="is-write-row">
+                    <input value={what} maxLength={600} placeholder="A few words, e.g. raspberry collagen gummies, 60 per jar, vegan" onChange={(e) => setWhat(e.target.value)} />
+                    <button className="btn" disabled={writing || (!what.trim() && !photos.length)} onClick={writeCopy}>{writing ? "Writing…" : copy ? "Write again" : "✨ Write it for me"}</button>
+                  </div>
+                  {writing && <LoadingText className="is-plan-wait" steps={["Looking at your photos…", "Finding what shoppers search for…", "Writing three titles…", "Writing five bullets…"]} every={5000} />}
+                  {copy && (
+                    <div className="is-copy">
+                      <span className="is-manual-lab">Pick a title</span>
+                      {copy.titles.map((t) => (
+                        <button key={t.style} className={`is-title-opt${manual.title === t.text ? " on" : ""}`} onClick={() => setManual((m) => ({ ...m, title: t.text }))}>
+                          <small>{t.style === "search" ? "Most searches" : t.style === "clear" ? "Clearest" : "Bold"} · {t.text.length} chars</small>{t.text}
+                        </button>
+                      ))}
+                      {copy.searches.length > 0 && <p className="fine">Written for: {copy.searches.join(" · ")}</p>}
+                      {copy.searchTerms && <p className="fine"><b>Backend search terms</b> (Seller Central → Keywords): <span className="is-terms">{copy.searchTerms}</span> <button className="linkbtn" onClick={() => navigator.clipboard?.writeText(copy.searchTerms)}>Copy</button></p>}
+                      {copy.missing.length > 0 && <p className="fine">Make it stronger: {copy.missing.join(" ")} Add the answer above and write again.</p>}
+                    </div>
+                  )}
+                </div>
+                <label>3. Product title<input value={manual.title} maxLength={500} placeholder="Copy it from the Amazon page, or let Rocco write it" onChange={(e) => setManual((m) => ({ ...m, title: e.target.value }))} /></label>
+                <label><span>Bullets <em>· one per line</em></span><textarea rows={6} value={manual.bullets} placeholder="Copy the &quot;About this item&quot; bullets, or let Rocco write them" onChange={(e) => setManual((m) => ({ ...m, bullets: e.target.value }))} /></label>
+                {copy && <button className="linkbtn" onClick={() => navigator.clipboard?.writeText(`${manual.title}\n\n${manual.bullets}`)}>Copy title and bullets</button>}
               </div>
-            ) : <button className="linkbtn" onClick={() => setManual((m) => ({ ...m, on: true }))}>Or type the title and bullets and add photos yourself</button>}
+            ) : <button className="linkbtn" onClick={() => setManual((m) => ({ ...m, on: true }))}>New product, no Amazon page yet? Add photos and Rocco writes the title and bullets</button>}
           </div>
         )}
         <div className="is-kind" role="radiogroup" aria-label="What to make">
@@ -177,7 +209,7 @@ export function ImageStudio({ token, account, products, startWithLink = false }:
         <label>Anything Rocco should know? <em>(optional)</em>
           <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. paste your brand page link to match its look, or: our buyers are new runners, keep it bright" />
         </label>
-        <button className="btn" disabled={busy || (linkMode ? !link.trim() || (manual.on && (!manual.title.trim() || (!!manual.blocked && !photos.length))) : !sku)} onClick={plan}>{busy ? "Planning…" : concepts.length ? "Plan again" : "Plan my images"}</button>
+        <button className="btn" disabled={busy || (linkMode ? (!link.trim() && !(manual.on && manual.title.trim())) || (manual.on && (!manual.title.trim() || (!!manual.blocked && !photos.length))) : !sku)} onClick={plan}>{busy ? "Planning…" : concepts.length ? "Plan again" : "Plan my images"}</button>
         {busy && <LoadingText className="is-plan-wait" steps={[linkMode ? "Reading the product page…" : "Reading this listing from Amazon…", "Finding the searches that sell this product…", "Picking what each image has to prove…", "Writing a brief for every image…", "Almost there…"]} every={6000} />}
         <p className="fine">Rocco keeps your main white-background image. Every new image starts from your real product photo, so the product stays exactly as it is. Amazon's image rules are built in: no badges, prices, reviews or claims your listing doesn't make.</p>
       </section>

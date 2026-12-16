@@ -4,6 +4,12 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 16, 2026 (evening): Rocco writes the title and bullets for a new product
+- Praveen: "when a fresh listing person is coming they don't know" what to write, and he wants to send the lead a demo now.
+- Image studio, link mode, typed-in form: 1) add photos, 2) "✨ Write it for me" (a few words, optional), and Rocco writes 3 titles (most searches / clearest / bold), 5 bullets, backend search terms, the searches it aimed at and up to 3 questions that would make it stronger. 3) Pick a title; the bullets fill in; Copy buttons. Then plan images as usual.
+- No link needed for a product that isn't on Amazon yet (preview sku `link-NEW…`).
+- `lib/listing-copy.ts` + `lib/prompts/listing-copy.ts` (Opus, low effort, reads the photos, writes in the marketplace's language). Every line passes the listing compliance check plus a health-claim filter (no cure / weight loss / anti-ageing). Route op `write_copy` (counts against the image-plan limit). Free for now; pricing it as a product is Praveen's call.
+
 ## Dec 16, 2026 (later): cleaner fallback when Amazon blocks a link
 - Praveen tried an amazon.fr link (Yelsi collagen). Amazon didn't show the page to Rocco's server, so the typed-in form opened. He called it junky and asked why it wanted photos.
 - Why: Amazon showed the server a robot check, so no title, bullets or photos came through. DataDoe has no catalog read for products outside the connected account, so there is no official source to fall back on.

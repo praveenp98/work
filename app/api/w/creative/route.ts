@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { writeListingCopy } from "@/lib/listing-copy";
 import { asPerson } from "@/lib/amazon/approve";
 import { NextResponse } from "next/server";
 import { refusal } from "@/lib/plan-gate";
@@ -39,7 +41,7 @@ import { loadWorkspace } from "@/lib/workspace";
  */
 export const maxDuration = 300;
 
-type Body = { link?: string; title?: string; bullets?: string; t?: string; account?: string; op?: string; sku?: string; kind?: CreativeKind; note?: string; concept?: Concept; refs?: string[]; id?: string; url?: string; slot?: number; parts?: { id: string; slot: string; headline: string; body: string; section?: string }[] };
+type Body = { what?: string; photos?: string[]; link?: string; title?: string; bullets?: string; t?: string; account?: string; op?: string; sku?: string; kind?: CreativeKind; note?: string; concept?: Concept; refs?: string[]; id?: string; url?: string; slot?: number; parts?: { id: string; slot: string; headline: string; body: string; section?: string }[] };
 
 export async function POST(req: Request) {
   const multipart = (req.headers.get("content-type") ?? "").startsWith("multipart/");
@@ -78,8 +80,22 @@ export async function POST(req: Request) {
 
   // Any Amazon product link (Dec 16): images for a product outside the connected account, e.g. a new brand's demo.
   // Preview only: the record's sku is "link-<ASIN>", so "use" and "aplus_publish" refuse it below.
+  if (b.op === "write_copy") {
+    // Fresh sellers don't know what to write (Dec 16): titles, bullets and search terms from a few words + photos.
+    if (!(await spend(store, ws, "imagePlans", 1))) return NextResponse.json({ ok: false, error: LIMIT_MSG.imagePlans }, { status: 429 });
+    const photos = (Array.isArray(b.photos) ? b.photos : []).map(String).filter((u: string) => /^https:\/\//.test(u)).slice(0, 3);
+    const what = String(b.what ?? "").slice(0, 600).trim();
+    if (!what && !photos.length) return NextResponse.json({ ok: false, error: "Add a photo or say in a few words what the product is." }, { status: 400 });
+    const copy = await writeListingCopy({ what, photos, link: String(b.link ?? "") || undefined, title: String(b.title ?? "").slice(0, 300) || undefined, bullets: String(b.bullets ?? "").slice(0, 3000) || undefined });
+    if (!copy) return NextResponse.json({ ok: false, error: "Rocco couldn't write this one. Add a clearer photo or a few more words and try again." });
+    trackServer(ws.id, "listing_copy_written", { titles: copy.titles.length, bullets: copy.bullets.length });
+    return NextResponse.json({ ok: true, copy });
+  }
+
   if (b.op === "link_plan") {
-    const a = asinFromLink(String(b.link ?? ""));
+    const typedTitle = String(b.title ?? "").trim();
+    // A product with no Amazon page yet (fresh seller): no link, a typed or Rocco-written title. Stays a preview.
+    const a = asinFromLink(String(b.link ?? "")) ?? (!String(b.link ?? "").trim() && typedTitle ? { asin: `NEW${createHash("sha1").update(typedTitle).digest("hex").slice(0, 7).toUpperCase()}`, url: "" } : null);
     if (!a) return NextResponse.json({ ok: false, error: "Paste a full Amazon product link (amazon.com/…/dp/B0…) or the ASIN." }, { status: 400 });
     if (!(await spend(store, ws, "imagePlans", 1))) return NextResponse.json({ ok: false, error: LIMIT_MSG.imagePlans }, { status: 429 });
     const typed = String(b.title ?? "").trim();
