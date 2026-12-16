@@ -4,6 +4,12 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 16, 2026 (night): download all + share for review
+- Praveen: some downloads came back as "File wasn't available on site" (.txt), there's no way to get all the images at once, the search-terms text is too small, and teams need one link to review copy and images and send back changes.
+- Download now links straight to the stored image with Supabase's `?download=` name, with no server hop that can time out. "Download all images" zips every image in the browser (`components/DownloadAll.tsx`, fflate).
+- Share with your team (studio, under the images): "Get a review link" makes `/review/<ws>/<key>` (one per product, `lib/review.ts`, `ws.reviews`). It shows the title, bullets, search terms (with Copy), every image (Download + Download all), and a comment box on each part plus overall notes (`/api/review`). Comments show back in the studio. "Update the shared page" keeps the same link and its comments. Noindex; the key is the only access; nothing touches Amazon.
+- Copy results text is bigger (15px).
+
 ## Dec 16, 2026 (evening): Rocco writes the title and bullets for a new product
 - Praveen: "when a fresh listing person is coming they don't know" what to write, and he wants to send the lead a demo now.
 - Image studio, link mode, typed-in form: 1) add photos, 2) "✨ Write it for me" (a few words, optional), and Rocco writes 3 titles (most searches / clearest / bold), 5 bullets, backend search terms, the searches it aimed at and up to 3 questions that would make it stronger. 3) Pick a title; the bullets fill in; Copy buttons. Then plan images as usual.

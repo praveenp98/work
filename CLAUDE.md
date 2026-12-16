@@ -8,6 +8,8 @@ Chosen product: **Amazon Brain** — a hosted MCP server + mascot that runs an A
 
 > **STATUS (Dec 16, 2026): outbound lead engine (`lib/outbound/engine.ts`, `scripts/leads/`, docs/LEAD-ENGINE.md): intent signals (hiring an Amazon role from Supabase `hiring_leads`, Shopify brands with an Amazon app from StoreRadar, LinkedIn engagement via Gojiberry once its key works) → free Monid people + email → scored → 3 Smartlead DRAFT campaigns (hire / A+ / agency). Nothing sends until Praveen approves; postal address and Rocco-owned mailboxes still needed.**
 >
+> **STATUS (Dec 16, 2026, night): share for review: studio → "Get a review link" → `/review/<ws>/<key>` (copy + images + Download all .zip + comments per part, `lib/review.ts`, `/api/review`); downloads go straight to storage (`?download=`).**
+>
 > **STATUS (Dec 16, 2026, evening): Rocco writes listings for new products: in link mode add photos → "Write it for me" → 3 titles, 5 bullets, search terms (`lib/listing-copy.ts`, op `write_copy`); no link needed for a product not on Amazon yet. Free for now.**
 >
 > **STATUS (Dec 16, 2026): image studio "Any Amazon product link (preview only)": paste a link/ASIN → Rocco reads that one page (`lib/amazon-page.ts`) → listing + A+ images as a preview (`link-<ASIN>`, never put on an account; typed-in fallback when Amazon blocks).**

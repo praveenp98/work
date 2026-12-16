@@ -185,6 +185,8 @@ export interface Workspace {
   mcpConfirm?: { id: string; brand: string; codes: string[]; keys: Record<string, string>; at: string };
   /** The A+ page being made in Claude (lib/mcp/aplusTools.ts): the plan, the images made for it, the one-time publish id. */
   mcpAplus?: import("../mcp/aplusTools").AplusDraftMcp;
+  /** Share-for-review links: product copy + images + team comments (lib/review.ts). */
+  reviews?: import("../review").Review[];
   /** Changes a proposer put forward, waiting for an approver (lib/roles.ts). */
   proposed?: { code: string; brand: string; runId: string; by: string; at: string }[];
   /** Arbitrage / wholesale features (lib/reseller.ts): min/max prices per SKU, FBA stock snapshot, last Buy Box check. */

@@ -2677,3 +2677,48 @@ h1, h2, .display { font-family: var(--display); }
 .is-title-opt small { font-weight: 500; color: var(--muted); font-size: 12px; }
 .is-title-opt.on { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent); }
 .is-terms { font-family: ui-monospace, monospace; font-size: 12px; word-break: break-word; }
+
+/* Bigger copy results (Dec 16: "backend search terms text is very small") */
+.is-copy .fine { font-size: 15px; line-height: 1.5; color: var(--ink, #1a1a1a); }
+.is-terms { font-family: inherit; font-size: 15px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 2px 8px; }
+
+/* Download all + share box */
+.dl-all { display: inline-flex; flex-direction: column; gap: 4px; }
+.dl-all small { color: var(--muted); }
+.is-share { display: grid; gap: 12px; padding: 18px; border-radius: 22px; background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow); margin-top: 18px; }
+.is-share-h { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
+.is-share-h > div:first-child { display: grid; gap: 4px; max-width: 520px; } .is-share-h small { color: var(--muted); font-size: 14px; }
+.is-share-link { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.is-share-link input { flex: 1 1 280px; font: inherit; font-size: 14px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: #f7f8fb; }
+.is-comments { display: grid; gap: 8px; } .is-comments ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.is-comments li { padding: 10px 12px; border-radius: 12px; background: #f7f8fb; } .is-comments li p { margin: 4px 0 0; }
+.is-comments small { color: var(--muted); }
+.is-c-tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #e8eeff; color: var(--accent); }
+
+/* Shared review page (/review/<ws>/<key>) */
+.rv { max-width: 1080px; margin: 0 auto; padding: 32px 16px 80px; display: grid; gap: 16px; }
+.rv-h { display: grid; gap: 8px; }
+.rv-eyebrow { font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: .06em; font-size: 12px; }
+.rv-h h1 { margin: 0; font-size: clamp(24px, 4vw, 36px); line-height: 1.15; }
+.rv-sub { margin: 0; color: var(--muted); font-size: 16px; max-width: 680px; }
+.rv-act { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 6px; }
+.rv-who { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; }
+.rv-who input { font: inherit; font-weight: 400; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line); width: 230px; max-width: 100%; }
+.rv-card { display: grid; gap: 10px; padding: 18px; border-radius: 22px; background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow); min-width: 0; }
+.rv-card-h { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; }
+.rv-card-h h2 { margin: 0; font-size: 18px; } .rv-card-h small { color: var(--muted); font-size: 14px; flex: 1; }
+.rv-title { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.4; }
+.rv-bullets { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 16px; line-height: 1.5; }
+.rv-terms { margin: 0; font-size: 16px; line-height: 1.6; padding: 10px 12px; border-radius: 12px; background: #f7f8fb; word-break: break-word; }
+.rv-h2 { margin: 12px 0 0; font-size: 22px; } .rv-h2 small { color: var(--muted); font-weight: 500; }
+.rv-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.rv-img img { width: 100%; height: auto; object-fit: cover; border-radius: 14px; background: #f4f4f4; }
+.rv-img .btn { justify-self: start; }
+.rv-aplus, .rv-why { margin: 0; font-size: 14px; line-height: 1.45; } .rv-why { color: var(--muted); }
+.rv-thread { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 10px; }
+.rv-c { padding: 8px 12px; border-radius: 12px; background: #f7f8fb; } .rv-c small { color: var(--muted); } .rv-c p { margin: 4px 0 0; white-space: pre-wrap; }
+.rv-new { display: grid; gap: 8px; }
+.rv-new textarea { font: inherit; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); resize: vertical; }
+.rv-new .btn { justify-self: start; }
+.rv-thread .linkbtn { justify-self: start; }
+.rv-foot { color: var(--muted); font-size: 14px; text-align: center; }

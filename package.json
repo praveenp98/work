@@ -12,6 +12,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.9.0",
     "@modelcontextprotocol/sdk": "1.32.2",
+    "fflate": "^0.8.2",
     "next": "16.4.6",
     "papaparse": "5.5.3",
     "pdf-lib": "^1.17.1",

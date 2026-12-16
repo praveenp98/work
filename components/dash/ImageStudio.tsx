@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { LoadingText } from "@/components/LoadingText";
+import { DownloadAll, fileLink } from "@/components/DownloadAll";
 import type { Concept, Creative, CreativeKind } from "@/lib/creative";
 
 type Product = { sku: string; asin: string; title: string };
@@ -253,6 +254,12 @@ export function ImageStudio({ token, account, products, startWithLink = false }:
 
       {kind === "aplus" && concepts.length > 0 && <AplusPreview concepts={concepts} latest={latest} />}
 
+      {sku && (items.some((x) => x.status !== "failed" && x.images.length) || copy) && (
+        <ShareBox post={post} sku={sku} name={(linkMode ? linkTitle || manual.title : product?.title) || sku}
+          title={manual.title || product?.title || linkTitle} bullets={manual.bullets} searchTerms={copy?.searchTerms ?? ""}
+          files={items.filter((x) => x.status !== "failed").flatMap((x) => x.images.map((u, i) => ({ url: u, name: `${x.kind === "aplus" ? "aplus" : "image"}-${x.concept.slot}-${x.concept.title}${i ? `-${i + 1}` : ""}` })))} />
+      )}
+
       {earlier.length > 0 && (
         <section className="is-made">
           <h3>{concepts.length ? "Earlier images" : "Images"} for {product?.title.slice(0, 60) ?? (linkTitle.slice(0, 60) || sku)}</h3>
@@ -306,7 +313,7 @@ function Made({ it, token, account, onUpdate }: { it: Creative; token: string; a
         <div key={u} className="is-img">
           <img src={u} alt={it.concept.title} />
           <div className="is-act">
-            <a className="btn ghost small" href={`/api/w/creative/file?t=${encodeURIComponent(token)}&id=${it.id}&i=${i}`} download>Download</a>
+            <a className="btn ghost small" href={fileLink(u, `${it.sku}-${it.kind === "aplus" ? "aplus" : "image"}-${it.concept.slot}-${i + 1}`)} download>Download</a>
             {it.kind === "listing" && it.status !== "used" && !it.sku.startsWith("link-") && (
               <>
                 <select value={slot} onChange={(e) => setSlot(Number(e.target.value))} aria-label="Image slot">{[2, 3, 4, 5, 6, 7, 8].map((n) => <option key={n} value={n}>Image {n}</option>)}</select>
@@ -340,6 +347,48 @@ function AplusPreview({ concepts, latest }: { concepts: Concept[]; latest: (c: C
         {steps.every(Boolean) && <div className="ap-three ap-four"><h4>{steps[0]!.section || steps[0]!.headline}</h4><div>{steps.map((f) => <div key={f!.slot}><Img c={f} ratio="1 / 1" /><b>{f!.headline}</b><p>{f!.body}</p></div>)}</div></div>}
         {(["story", "story2"] as const).map((k) => { const c = by(k); return c ? <div key={k} className={`ap-side${k === "story2" ? " ap-right" : ""}`}><Img c={c} ratio="1 / 1" /><div><b>{c.headline}</b><p>{c.body}</p></div></div> : null; })}
       </div>
+    </section>
+  );
+}
+
+type ReviewLite = { key: string; url: string; comments: { id: string; at: string; name: string; target: string; text: string }[]; items: string[] };
+function ShareBox({ post, sku, name, title, bullets, searchTerms, files }: { post: (b: Record<string, unknown>) => Promise<any>; sku: string; name: string; title: string; bullets: string; searchTerms: string; files: { url: string; name: string }[] }) { // eslint-disable-line @typescript-eslint/no-explicit-any
+  const [r, setR] = useState<ReviewLite | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  useEffect(() => { setR(null); setMsg(""); post({ op: "review_get", sku }).then((x) => x.ok && x.review && setR(x.review)); }, [sku]); // eslint-disable-line react-hooks/exhaustive-deps
+  async function share() {
+    setBusy(true); setMsg("");
+    const x = await post({ op: "share", sku, name, title, bullets, searchTerms });
+    if (x.ok) { setR(x.review); navigator.clipboard?.writeText(x.review.url).then(() => setMsg("✓ Link copied. Send it to your team."), () => {}); } else setMsg(x.error ?? "Couldn't make the link.");
+    setBusy(false);
+  }
+  const label = (t: string) => (t === "title" ? "Title" : t === "bullets" ? "Bullets" : t === "terms" ? "Search terms" : t === "general" ? "Overall" : `Image ${(r?.items.indexOf(t) ?? -1) + 1}`);
+  return (
+    <section className="is-share">
+      <div className="is-share-h">
+        <div><b>Share with your team</b><small>One link with the title, bullets, search terms and every image. They can download it all and leave comments; you see them here.</small></div>
+        <div className="is-bar-act">
+          <DownloadAll files={files} zipName={`${sku}-images`} label="Download all images" className="btn ghost" />
+          <button className="btn" disabled={busy} onClick={share}>{busy ? "Making the link…" : r ? "Update the shared page" : "Get a review link"}</button>
+        </div>
+      </div>
+      {r && (
+        <div className="is-share-link">
+          <input readOnly value={r.url} onFocus={(e) => e.target.select()} />
+          <button className="btn ghost small" onClick={() => navigator.clipboard?.writeText(r.url).then(() => setMsg("✓ Link copied."), () => {})}>Copy link</button>
+          <a className="btn ghost small" href={r.url} target="_blank" rel="noreferrer">Open</a>
+        </div>
+      )}
+      {msg && <p className={msg.startsWith("✓") ? "ok" : "err"}>{msg}</p>}
+      {r && <p className="fine">Changed the copy or made new images? Tap &quot;Update the shared page&quot;: same link, comments stay.</p>}
+      {r && r.comments.length > 0 && (
+        <div className="is-comments">
+          <b>{r.comments.length} comment{r.comments.length === 1 ? "" : "s"} from your team</b>
+          <button className="linkbtn" onClick={() => post({ op: "review_get", sku }).then((x) => x.ok && x.review && setR(x.review))}>Refresh</button>
+          <ul>{[...r.comments].reverse().map((c) => <li key={c.id}><span className="is-c-tag">{label(c.target)}</span> <b>{c.name}</b> <small>{new Date(c.at).toLocaleString()}</small><p>{c.text}</p></li>)}</ul>
+        </div>
+      )}
     </section>
   );
 }

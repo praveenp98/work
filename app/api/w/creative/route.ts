@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { writeListingCopy } from "@/lib/listing-copy";
+import { reviewPath, upsertReview, type Review } from "@/lib/review";
 import { asPerson } from "@/lib/amazon/approve";
 import { NextResponse } from "next/server";
 import { refusal } from "@/lib/plan-gate";
@@ -41,7 +42,7 @@ import { loadWorkspace } from "@/lib/workspace";
  */
 export const maxDuration = 300;
 
-type Body = { what?: string; photos?: string[]; link?: string; title?: string; bullets?: string; t?: string; account?: string; op?: string; sku?: string; kind?: CreativeKind; note?: string; concept?: Concept; refs?: string[]; id?: string; url?: string; slot?: number; parts?: { id: string; slot: string; headline: string; body: string; section?: string }[] };
+type Body = { name?: string; searchTerms?: string; what?: string; photos?: string[]; link?: string; title?: string; bullets?: string; t?: string; account?: string; op?: string; sku?: string; kind?: CreativeKind; note?: string; concept?: Concept; refs?: string[]; id?: string; url?: string; slot?: number; parts?: { id: string; slot: string; headline: string; body: string; section?: string }[] };
 
 export async function POST(req: Request) {
   const multipart = (req.headers.get("content-type") ?? "").startsWith("multipart/");
@@ -80,6 +81,20 @@ export async function POST(req: Request) {
 
   // Any Amazon product link (Dec 16): images for a product outside the connected account, e.g. a new brand's demo.
   // Preview only: the record's sku is "link-<ASIN>", so "use" and "aplus_publish" refuse it below.
+  if (b.op === "share" || b.op === "review_get") {
+    if (!sku) return NextResponse.json({ ok: false, error: "Which product?" }, { status: 400 });
+    const asReview = (r: Review) => ({ key: r.key, url: `${SITE.url}${reviewPath(ws.id, r.key)}`, comments: r.comments, items: r.items });
+    if (b.op === "review_get") {
+      const r = ws.reviews?.find((x) => x.account === account.id && x.sku === sku);
+      return NextResponse.json({ ok: true, review: r ? asReview(r) : null });
+    }
+    const r = upsertReview(ws, { account: account.id, sku, name: String(b.name ?? ""), title: String(b.title ?? ""), bullets: String(b.bullets ?? ""), searchTerms: String(b.searchTerms ?? "") });
+    if (!r.items.length && !r.copy.title) return NextResponse.json({ ok: false, error: "Make an image or write the title first." }, { status: 400 });
+    await store.saveWorkspace(ws);
+    trackServer(ws.id, "review_shared", { items: r.items.length });
+    return NextResponse.json({ ok: true, review: asReview(r) });
+  }
+
   if (b.op === "write_copy") {
     // Fresh sellers don't know what to write (Dec 16): titles, bullets and search terms from a few words + photos.
     if (!(await spend(store, ws, "imagePlans", 1))) return NextResponse.json({ ok: false, error: LIMIT_MSG.imagePlans }, { status: 429 });
