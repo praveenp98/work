@@ -12,3 +12,6 @@ coverage/
 marketing/out/
 marketing/**/node_modules/
 .claude/worktrees/
+
+# Outbound lead data: names and emails stay out of git (docs/LEAD-ENGINE.md)
+data/leads/
