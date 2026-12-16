@@ -17,9 +17,9 @@ const norm = (s) => (s ?? "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const sameCompany = (a, b) => { const x = norm(a), y = norm(b); return !!x && !!y && (x.includes(y) || y.includes(x)); };
 
 const out = [];
-let quotaHit = false;
+let emailQuota = false, searchQuota = false;
 for (const t of targets) {
-  if (quotaHit) { out.push({ ...t, firstName: "", email: null, note: "not looked up: daily free limit reached" }); continue; }
+  if (searchQuota) { out.push({ ...t, firstName: "", email: null, note: "not looked up: daily free search limit reached" }); continue; }
   let person = null;
   try {
     for (const title of t.titles ?? (t.orgType === "agency" ? AGENCY_TITLES : BRAND_TITLES)) {
@@ -27,17 +27,20 @@ for (const t of targets) {
       people.sort((a, b) => roleFit(b.title) - roleFit(a.title));
       if (people[0] && roleFit(people[0].title) > 0) { person = people[0]; break; }
     }
-    const found = person?.linkedinUrl ? await findEmail(person.linkedinUrl) : null;
+    let found = null;
+    if (person?.linkedinUrl && !emailQuota) {
+      try { found = await findEmail(person.linkedinUrl); } catch (e) { if (!e.quota) throw e; emailQuota = true; }
+    }
     const [firstName, ...rest] = (person?.name ?? "").split(/\s+/);
     out.push({
       firstName: firstName ?? "", lastName: rest.join(" ") || null, title: person?.title ?? null, company: t.company,
       domain: t.domain ?? found?.domain ?? null, email: found?.email ?? null, emailVerified: found?.verified ?? null,
       linkedinUrl: person?.linkedinUrl ?? null, country: t.country ?? "US", orgType: t.orgType ?? "unknown", employees: t.employees ?? null,
-      evidence: t.evidence, note: person ? (found ? null : "no work email found") : "no decision maker found",
+      evidence: t.evidence, note: person ? (found ? null : emailQuota ? "email not looked up yet: daily free limit" : "no work email found") : "no decision maker found",
     });
     console.log(`${t.company}: ${person ? `${person.name} (${person.title})` : "nobody"}${found ? ` <${found.email}>` : ""}`);
   } catch (e) {
-    if (e.quota) quotaHit = true;
+    if (e.quota) searchQuota = true;
     console.error(`${t.company}: ${e.message}`);
     out.push({ ...t, firstName: person?.name?.split(/\s+/)[0] ?? "", linkedinUrl: person?.linkedinUrl ?? null, email: null, note: e.message });
   }
