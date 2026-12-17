@@ -46,4 +46,6 @@ There are no independent user reviews of the MCP itself yet. The "what people lo
 | 8 | **Inventory spread across warehouses** (stock by fulfilment centre). | DataDoe inventory, if it returns FC-level data | S if available | Check DataDoe first. |
 | 9 | **Usage tool in the connector:** makeovers left, image plans today, jobs approved. | Have | XS | Matches their `get_quota`. |
 
+How Rank Radar gets organic rank (checked Dec 17): DataDive doesn't say. Their FAQ only admits gaps ("gathering vast amounts of data daily… sometimes our technology may falter"). Amazon has no official API that returns an organic rank position: SP-API, Ads API, Brand Analytics and SQP give shares and clicks, not "#7 for this search". So rank numbers come from collecting Amazon's search pages, either their own crawler or a data vendor. That is the industry norm (Helium 10, Jungle Scout, DataDive). We can't confirm which.
+
 Not taking: a Rank Radar copy that shows organic rank numbers. That needs search-result scraping (Hard rule 6).
