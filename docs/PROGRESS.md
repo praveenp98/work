@@ -4,6 +4,13 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 17, 2026 (later): cold email copy v2, lead with a free listing
+- Praveen: the emails sent so far got (almost) no replies; mail-tester says they land in the inbox, so the copy was the problem. Checked: the Nov 28 Rocco campaign ("your ads pay for searches that never sold", upload a report) went to 188 people, 7 replies, 2 bounces.
+- **v2 (all three drafts: HIRE 4859104, APLUS 4859105, AGENCY 4859106):** 4 emails. #1 offers a free listing made by Rocco (3 titles, 5 bullets + backend terms, listing images + A+ page from their own photos, on a shareable review page; nothing touches their account), reply with a product link, **no link in the email**. #2 explains the daily work + the click-through demo (/demo). #3 per offer: price vs a $4–6K hire, guarantee, free read-only look (hire) / A+ skill in Claude, $19 (A+) / agency pricing + 20% partners. #4 a short close. Footer uses the business address from the Nov 28 campaign (postal-address blocker closed).
+- Engine: `sequence(offer, campaign, sender)` rewritten, `pageLink()`, `FACTS.makeoverIncluded` (tested against lib/makeover.ts); tests updated, 18 pass, tsc clean.
+- docs/LEAD-ENGINE.md section 3: the v2 table and the 24-hour reply routine (link mode → Write it for me → images → Get a review link → reply).
+- Still needed before START: which Smartlead mailboxes are Rocco's (hard rule 1), schedule. Nothing sent.
+
 ## Dec 17, 2026 (night): LinkedIn content engine, first 10 posts
 - New `docs/LINKEDIN-CONTENT.md`: positioning (claims checked against lib/pricing, tier, makeover, home-personas), 5 pillars, post types (comment-to-get, teardown, build-in-public, myth vs fact, carousel), lead-magnet map (17 magnets: link + UTM `utm_source=linkedin&utm_medium=social&utm_campaign=<post_slug>`, keyword, reply text, DM text), 4-week calendar (Dec 21 to Jan 15, weekdays, none on Dec 24/25/31/Jan 1, 8:30 AM ET = 7 PM IST), daily + weekly routine, Zernio rules.
 - First 10 posts in `content/linkedin/` (Dec 21 to Jan 7), status `draft`, each with its source checks. No customer results or invented numbers; the roast teardown uses the labelled sample account; the break-even example is the answer page's own.

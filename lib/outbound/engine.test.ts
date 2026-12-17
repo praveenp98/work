@@ -5,7 +5,7 @@ import { MAKEOVER, FREE_PREVIEWS } from "../makeover";
 import { GUARANTEE_DAYS } from "../guarantee";
 import { PARTNER_SHARE } from "../partners";
 import {
-  BUILT_IN_SUPPRESSION, FACTS, ctaLink, dedupe, firstLine, leadKey, mergeSuppression, pickOffer, rank, recency, roleFit, score,
+  BUILT_IN_SUPPRESSION, FACTS, dedupe, firstLine, leadKey, mergeSuppression, pickOffer, rank, recency, roleFit, score,
   sequence, smartleadRow, suppressedBy, toHtml, type Lead,
 } from "./engine";
 
@@ -28,6 +28,7 @@ describe("facts the copy states match the product", () => {
     expect(FACTS.agencyPerAccountYearlyUsd * 100).toBe(AGENCY.bands[0].perMonthYearlyCents);
     expect(FACTS.agencyPerAccountMonthlyUsd * 100).toBe(AGENCY.bands[0].monthlyCents);
     expect(FACTS.partnerSharePct / 100).toBe(PARTNER_SHARE);
+    expect(FACTS.makeoverIncluded).toBe(MAKEOVER.included);
   });
 });
 
@@ -116,9 +117,10 @@ describe("first line", () => {
 describe("copy", () => {
   const sender = { name: "Veen", postalAddress: "Rocco, 1 Main St, City, ST 00000" };
   for (const offer of ["hire", "aplus", "agency"] as const) {
-    it(`${offer}: one link with UTM, opt-out, address, no banned names`, () => {
-      const link = ctaLink(offer, `${offer}_dec16`, "hiring");
-      for (const step of sequence(offer, link, sender)) {
+    it(`${offer}: at most one link with UTM, opt-out, address, no banned names`, () => {
+      const steps = sequence(offer, `${offer}_dec17`, sender);
+      expect(steps).toHaveLength(4);
+      for (const step of steps) {
         const urls = step.body.match(/https?:\/\/\S+/g) ?? [];
         expect(urls.length).toBeLessThanOrEqual(1);
         for (const u of urls) expect(u).toContain("utm_source=coldemail");
@@ -127,11 +129,15 @@ describe("copy", () => {
         expect(step.body.toLowerCase()).not.toMatch(/shelfpilot|fbamz|fb-amz|guarantee(d)? results|#1|best in/);
         expect(step.subject).not.toMatch(/^(re|fw|fwd):/i);
       }
-      expect(sequence(offer, link, sender)[0].body).toContain(link);
+      // Email 1 offers the free listing by reply and carries no link at all; the follow-ups thread as replies.
+      expect(steps[0].body.match(/https?:\/\//g)).toBeNull();
+      expect(steps[0].body).toContain("reply with the link");
+      expect(steps.slice(1).every((s) => s.subject === "")).toBe(true);
+      expect(steps[1].body).toContain("rocco.works/demo?");
     });
   }
   it("flags a missing postal address in the copy itself", () => {
-    expect(sequence("hire", "https://rocco.works/pricing", { name: "Veen", postalAddress: "" })[0].body).toContain("POSTAL ADDRESS NEEDED");
+    expect(sequence("hire", "hire_dec17", { name: "Veen", postalAddress: "" })[0].body).toContain("POSTAL ADDRESS NEEDED");
   });
   it("html keeps the text and escapes it", () => {
     expect(toHtml("a <b>\n c\n\nd")).toBe("<p>a &lt;b&gt;<br> c</p><p>d</p>");

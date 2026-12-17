@@ -36,7 +36,18 @@ Not used, on purpose: scraped Amazon seller lists (hard rule 6, e.g. Monid's "Fi
 | Hiring a listing / catalog / content role; A+ or listing complaints; Shopify brand with an Amazon app and nothing else | **A+ skill in Claude:** $19 per listing, the first listing's images free to preview | rocco.works/aplus-skill |
 | Agencies (hiring or engaging) | **Rocco Agency** from $149 per account a month billed yearly ($179 monthly), from 10 accounts; or the partner program, 20% of every payment for as long as the client stays | rocco.works/agency |
 
-The exact text is `sequence()` in `lib/outbound/engine.ts` (2 emails each, plain text, one link, the follow-up threads as a reply). Rules every email follows (tested): one CTA link, a reply-"no" opt-out, the sender's business name and **postal address** (missing today: the copy says "[POSTAL ADDRESS NEEDED BEFORE LAUNCH]" until Praveen sets one), no "Re:" subject, honest "it's new, no customer results yet".
+**Copy v2 (Dec 17, in all three drafts).** Praveen: the v1-style emails (Nov 28 "Track A": "your ads pay for searches that never sold", upload a report) went to 188 people and got 7 replies; inboxes are fine (mail-tester clean), so the offer was the problem. v2 leads with something free they can see: **one listing redone by Rocco**. Four emails, plain text, the follow-ups thread as replies:
+
+| # | Day | What it says | Link |
+|---|---|---|---|
+| 1 | 0 | Their signal (first line) → "reply with one product link and I'll send you back, free: 3 titles aimed at the searches shoppers type, 5 bullets + backend terms, listing images and a full A+ page (up to 10 images) from your own photos, on one page you can share and comment on; nothing touches your Amazon account". Hire: "whoever you hire will spend their first weeks rewriting listings and checking ads". Agency: "one of your clients' products". | none (reply to get it) |
+| 2 | +2 | The rest of Rocco: the morning list of what to fix, approve, it makes the change in Amazon, logs it, undo. Click-through demo account, no sign-up, or the 2-minute tour. Offer still stands. | /demo |
+| 3 | +3 | Hire: $4–6K a person vs $279/mo or $2,790/yr, 14-day guarantee, 10 listing makeovers included, free read-only look first, "new, no customer results yet". A+: the A+ skill in Claude, first listing free to preview, $19 when published. Agency: one login for every client, $149/$179 per account from 10, partner 20%. | /pricing, /aplus-skill, /agency |
+| 4 | +5 | "I'll leave it here; reply with a product link any time." | none |
+
+Footer on every email: Veen, Rocco (rocco.works), the business address used in the Nov 28 campaign, "Not affiliated with Amazon", reply "no" to opt out. The source is `sequence()` in `lib/outbound/engine.ts` (tests: 4 steps, email 1 has no link, at most one link each, UTM on every link, opt-out + address on every email, prices match the code).
+
+**When someone replies with a product link (within 24 hours):** in Praveen's workspace, Image studio → "Any Amazon product link" → paste it → "✨ Write it for me" (3 titles, 5 bullets, search terms) → plan the images (listing + A+) → Make all → "Get a review link" (`/review/<ws>/<key>`, noindex, comments on every part). Reply with that link and one line: "Here it is. Change anything you like in the comments. If you want Rocco to keep doing this (and the daily ad work) on your account, the free read-only look is at rocco.works." Nothing goes onto their Amazon listing; it's a preview made by the software, the same thing a paid user gets (hard rule 2: no service). Image generation and Claude are API costs, not marketing costs (hard rule 3).
 
 **Claims check (Dec 16):** $279 / $2,790 / 14 days (`lib/pricing.ts`, `lib/guarantee.ts`); $19, 1 free preview (`lib/makeover.ts`); Agency 10+ band $149 / $179, min 10 (`lib/tier.ts`); partner 20% recurring (`lib/partners.ts`, docs/PARTNERSHIPS.md); "lists what to fix every morning, you approve, it makes the change in Amazon, logs it, undo" (STATUS Dec 8–9, `lib/today.ts`, `lib/make-approved.ts`); A+ flow plan → images from your product photos → see in chat → publish after yes → Amazon review → undo (STATUS Dec 14, `lib/mcp/aplusTools.ts`); brand page link in the note (Dec 14, `lib/brand-site.ts`). Not claimed: results, savings numbers, customer counts.
 
@@ -61,13 +72,13 @@ Never emailed, checked on every run:
 
 | Campaign | id | Status |
 |---|---|---|
-| Rocco 2026-12-16 HIRE - hiring an Amazon role | 4859104 | DRAFTED: 2-step sequence saved; no mailboxes, no schedule |
-| Rocco 2026-12-16 APLUS - Shopify + Amazon / listing roles | 4859105 | DRAFTED: same |
-| Rocco 2026-12-16 AGENCY - agencies hiring Amazon roles | 4859106 | DRAFTED: same |
+| Rocco 2026-12-16 HIRE - hiring an Amazon role | 4859104 | DRAFTED: copy v2 (4 emails), 6 leads; no mailboxes, no schedule |
+| Rocco 2026-12-16 APLUS - Shopify + Amazon / listing roles | 4859105 | DRAFTED: copy v2, 2 leads; same |
+| Rocco 2026-12-16 AGENCY - agencies hiring Amazon roles | 4859106 | DRAFTED: copy v2, 1 lead; same |
 
 Already in the account from an earlier session (left untouched): "Rocco Agency - hiring signal (DRAFT, awaiting Veen's approval)" (4770480, 6 agency leads, no mailboxes). Its leads are skipped by the new drafts.
 
-To launch one (Praveen only): replace "[POSTAL ADDRESS NEEDED BEFORE LAUNCH]" in both steps, attach Rocco-owned mailboxes, set the schedule (US business hours, Mon–Fri), keep tracking off (plain text), then START.
+To launch one (Praveen only): attach Rocco-owned mailboxes, set the schedule (US business hours, Mon–Fri), keep tracking off (plain text), then START.
 
 ## 5c. LinkedIn "posting about a problem" (Traxy-style), done ourselves for $0
 

@@ -22,6 +22,7 @@ export const FACTS = {
   agencyPerAccountYearlyUsd: 149, // per account per month, billed yearly (10+ band)
   agencyPerAccountMonthlyUsd: 179,
   partnerSharePct: 20,
+  makeoverIncluded: 10, // listing makeovers included in Hire Rocco
 } as const;
 
 export const SITE_URL = "https://rocco.works";
@@ -319,70 +320,102 @@ export interface Sender {
 
 export interface Step { subject: string; body: string; delayDays: number }
 
+/** A rocco.works link with the cold-email UTM; `step` says which email it was in (utm_content). */
+export function pageLink(path: string, campaign: string, step: string): string {
+  const u = new URL(path, SITE_URL);
+  u.searchParams.set("utm_source", "coldemail");
+  u.searchParams.set("utm_medium", "email");
+  u.searchParams.set("utm_campaign", campaign.toLowerCase().replace(/[^a-z0-9_]+/g, "_").slice(0, 60));
+  u.searchParams.set("utm_content", step);
+  return u.toString();
+}
+
 /**
- * Plain-text copy per offer. {{first_name}} and {{first_line}} are Smartlead merge tags (first_line is a custom field).
- * Every email: one link (the CTA), a reply-to-opt-out line and the sender's postal address.
- * Claims: only what is true today (docs/LEAD-ENGINE.md "Claims check").
+ * The copy (v2, Dec 17). Praveen: the v1-style emails ("your ads waste money", upload a report) got almost no replies.
+ * v2 leads with something they can have for free and see: one listing redone by Rocco (3 titles, 5 bullets, backend
+ * search terms, listing images and an A+ page from their own photos) on a review page they can share. Email 1 has no
+ * link at all (reply to get it); the follow-ups explain one part of Rocco each and send them to the site.
+ * {{first_name}}, {{company_name}} and {{first_line}} are Smartlead merge tags (first_line is a custom field).
+ * Every email: at most one link, a reply-"no" opt-out, the sender's postal address and "not affiliated with Amazon".
+ * Claims: only what is true today (docs/LEAD-ENGINE.md "Claims check"). The free listing is a sample of the software's
+ * own output, made in Praveen's workspace with link mode and shared with a /review link (hard rule 2: no service).
  */
-export function sequence(offer: Offer, link: string, sender: Sender): Step[] {
+export function sequence(offer: Offer, campaign: string, sender: Sender): Step[] {
   const f = FACTS;
-  const foot = `\n\n${sender.name}\nRocco (rocco.works)\n${sender.postalAddress || "[POSTAL ADDRESS NEEDED BEFORE LAUNCH]"}\nNot for you? Reply "no" and I won't email again.`;
-  if (offer === "hire") {
-    return [
-      {
-        subject: "before the new Amazon hire starts",
-        delayDays: 0,
-        body:
-          `Hi {{first_name}},\n\n{{first_line}}\n\n` +
-          `Before you sign someone at $4-6K a month: I built Rocco to do the daily part of that job. Every morning it lists what to fix in your Amazon account (wasted searches, bids, budgets running dry, stock running low). You tap approve, it makes the change in Amazon, logs it, and you can undo it.\n\n` +
-          `It's $${f.hireMonthlyUsd} a month (or $${f.hireAnnualUsd.toLocaleString("en-US")} a year), with a ${f.guaranteeDays}-day money-back guarantee. The first look at your account is free and read-only.\n\n` +
-          `It's new, so I don't have customer results to show you yet. You'd see your own numbers first.\n\n` +
-          `Worth a look before you hire? ${link}` + foot,
-      },
-      {
-        subject: "",
-        delayDays: 3,
-        body:
-          `Hi {{first_name}},\n\nOne question instead of a pitch: what would the new hire do in their first month?\n\n` +
-          `If the answer is mostly negatives, bids and budget checks, Rocco does that part every morning and you approve each change. The strategy stays with you (or with the person you hire).` + foot,
-      },
-    ];
-  }
-  if (offer === "aplus") {
-    return [
-      {
-        subject: "your A+ page, redone in Claude",
-        delayDays: 0,
-        body:
-          `Hi {{first_name}},\n\n{{first_line}}\n\n` +
-          `I built a skill for Claude that plans a full A+ page for one of your listings (banner, features, steps, side images), makes the images from your own product photos, and shows you the page right in the chat. If you like it, it goes onto your Amazon listing after you say yes (Amazon reviews it first), and you can undo it.\n\n` +
-          `The first listing's images are free to preview. It's $${f.makeoverUsd} per listing only when you put one on Amazon.\n\n` +
-          `Want to try it on one listing? ${link}` + foot,
-      },
-      {
-        subject: "",
-        delayDays: 4,
-        body:
-          `Hi {{first_name}},\n\nQuick one: if you paste your own website's product page into the note, it follows that page's look and story, and keeps the facts from your Amazon listing.\n\nFree to preview the first listing, $${f.makeoverUsd} only if you publish it.` + foot,
-      },
-    ];
-  }
-  return [
-    {
-      subject: "the morning account check, for every client",
+  const foot = `\n\n${sender.name}\nRocco (rocco.works)\n${sender.postalAddress || "[POSTAL ADDRESS NEEDED BEFORE LAUNCH]"}\nNot affiliated with Amazon. Not for you? Reply "no" and I won't email again.`;
+  const demo = pageLink("/demo", campaign, "e2_demo");
+  const listingOffer = (whose: string) =>
+    `Send me the link to ${whose} (or just tell me which one) and I'll send you back, free:\n\n` +
+    `- 3 title options, aimed at the searches shoppers actually type\n` +
+    `- 5 bullets and the backend search terms\n` +
+    `- a set of listing images and a full A+ page (up to 10 images), made from your own product photos\n\n` +
+    `It all comes on one page you can share with your team and comment on. Nothing touches your Amazon account; you copy what you like.`;
+
+  const step1: Record<Offer, Step> = {
+    hire: {
+      subject: "a better listing for {{company_name}}",
       delayDays: 0,
       body:
-        `Hi {{first_name}},\n\n{{first_line}}\n\n` +
-        `I manage Amazon ad accounts too, and the morning check across accounts was eating my day, so I built Rocco. Each morning it lists what to fix in every client account. Your team approves, it makes the change in Amazon, and it logs who approved.\n\n` +
-        `Rocco Agency is from $${f.agencyPerAccountYearlyUsd} per account a month billed yearly ($${f.agencyPerAccountMonthlyUsd} monthly), from ${f.agencyMinAccounts} accounts. If you'd rather refer clients than run it yourself, partners get ${f.partnerSharePct}% of every payment for as long as the client stays.\n\n` +
-        `It's new, so no customer results to show yet. Have a look: ${link}` + foot,
+        `Hi {{first_name}},\n\n{{first_line}} Whoever you hire will spend their first weeks rewriting listings and checking ads every morning. I built Rocco, an AI that does both, and I'd like to show you on your own product before you decide anything.\n\n` +
+        listingOffer("one of your products") + `\n\nJust reply with the link.` + foot,
     },
-    {
+    aplus: {
+      subject: "a better listing for {{company_name}}",
+      delayDays: 0,
+      body:
+        `Hi {{first_name}},\n\n{{first_line}} I built Rocco, an AI that writes and designs Amazon listings, and I'd like to show you what it does with one of yours.\n\n` +
+        listingOffer("one of your products") + `\n\nJust reply with the link.` + foot,
+    },
+    agency: {
+      subject: "a listing rewrite for one of your clients",
+      delayDays: 0,
+      body:
+        `Hi {{first_name}},\n\n{{first_line}} I manage Amazon accounts too, and I built Rocco to take the repetitive work off my plate: listings and the morning ad checks across every account.\n\n` +
+        listingOffer("one of your clients' products") + `\n\nJust reply with the link. If it's good, it's something you can show that client this week.` + foot,
+    },
+  };
+
+  const step2: Step = {
+    subject: "",
+    delayDays: 2,
+    body:
+      `Hi {{first_name}},\n\nListings are the part people try first. The rest of Rocco is the daily work: every morning it reads your ads, stock and listings and lists what to fix (searches that spend and never sell, bids, budgets running out, stock running low). You tap approve, it makes the change in Amazon, logs who approved it, and you can undo any change.\n\n` +
+      `You can click through it on a demo account, no sign-up, or watch the 2-minute tour: ${demo}\n\nThe free listing offer still stands: reply with a product link.` + foot,
+  };
+
+  const step3: Record<Offer, Step> = {
+    hire: {
       subject: "",
       delayDays: 3,
-      body: `Hi {{first_name}},\n\nOne question: how many accounts does each of your Amazon managers carry right now? That's the number Rocco is built to raise.` + foot,
+      body:
+        `Hi {{first_name}},\n\nOne comparison before you hire: a good Amazon PPC person costs $4-6K a month. Rocco is $${f.hireMonthlyUsd} a month (or $${f.hireAnnualUsd.toLocaleString("en-US")} a year), with a ${f.guaranteeDays}-day money-back guarantee, and it includes ${f.makeoverIncluded} listing makeovers.\n\n` +
+        `It doesn't replace strategy. It does the checks and the changes every morning, so whoever owns Amazon (you, or the person you hire) spends their time on decisions.\n\n` +
+        `You can connect your account and see everything Rocco would do, read-only and free, before you pay anything: ${pageLink("/pricing", campaign, "e3_pricing")}\n\nIt's new, so I don't have customer results to show you yet; you'd see your own numbers first.` + foot,
     },
-  ];
+    aplus: {
+      subject: "",
+      delayDays: 3,
+      body:
+        `Hi {{first_name}},\n\nIf you use Claude, you can do the A+ part yourself: add Rocco to Claude, ask for an A+ page for a listing, and it plans the page, makes the images from your own photos and shows you the page right in the chat. It goes on Amazon only after you say yes (Amazon reviews it first), and you can undo it.\n\n` +
+        `Your first listing's images are free to preview. It's $${f.makeoverUsd} per listing when you publish one. Setup takes a few minutes: ${pageLink("/aplus-skill", campaign, "e3_aplus")}` + foot,
+    },
+    agency: {
+      subject: "",
+      delayDays: 3,
+      body:
+        `Hi {{first_name}},\n\nHow it works for agencies: one login, every client account. Each morning Rocco lists what to fix per account; your team approves; it makes the change in Amazon and logs who approved it, so you have a record for every client.\n\n` +
+        `Rocco Agency is from $${f.agencyPerAccountYearlyUsd} per account a month billed yearly ($${f.agencyPerAccountMonthlyUsd} monthly), from ${f.agencyMinAccounts} accounts. If you'd rather refer clients than run it yourself, partners get ${f.partnerSharePct}% of every payment for as long as the client stays.\n\n` +
+        `Details: ${pageLink("/agency", campaign, "e3_agency")}` + foot,
+    },
+  };
+
+  const step4: Step = {
+    subject: "",
+    delayDays: 5,
+    body: `Hi {{first_name}},\n\nI'll leave it here. If a better listing for one of your products would help in the new year, reply with the product link any time and I'll send it over.` + foot,
+  };
+
+  return [step1[offer], step2, step3[offer], step4];
 }
 
 /** Plain text → the HTML Smartlead stores, with no styling (reads like a typed email). */
