@@ -127,6 +127,7 @@ Chosen product: **Amazon Brain** — a hosted MCP server + mascot that runs an A
 | `lib/founder.ts` / `components/home/Veen.tsx` | Veen founder section + photo (public/veen.jpg): "manages Amazon ad accounts every day and automated the job". No single-account case study (dropped Dec 8; docs/CASE-STUDY.md is reference only). |
 | `docs/OBJECTIONS.md` | Every objection by buyer type + the answer pages that answer them, each with its "Must be true" (Praveen, Dec 7). Pages live in content/answers (`must_be_true`, `waiting_for`). |
 | `docs/build-plan.md` | Dec 7 build plan (Agent Policy gateway, controls, modes, agency, brand/reseller/vendor, trust, billing, answers); section 12 = what wasn't built and why. |
+| `docs/LINKEDIN-CONTENT.md` / `content/linkedin/` | LinkedIn engine (Dec 17): pillars, post types, lead-magnet map (keyword, UTM, reply/DM text), 4-week calendar, routine; posts ready to paste. Zernio drafts only; nothing posted, replied or DMed without Praveen's yes on the exact text. Commenters go to the lead engine as `engaged` signals. |
 | `docs/LEAD-ENGINE.md` / `lib/outbound/engine.ts` / `scripts/leads/` | Outbound lead engine (Dec 16): signals, scores, offers, copy (prices tested against lib/pricing, tier, makeover), suppression, daily run, costs, compliance. Lead data in `data/leads/` (gitignored). Smartlead drafts only. |
 | `docs/PROGRESS.md` | Running history log. **Append an entry at the end of every session.** |
 | `docs/DECISIONS.md` | Decisions with dates and reasons. Add one whenever a choice is made. |

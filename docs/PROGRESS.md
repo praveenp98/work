@@ -4,6 +4,14 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 17, 2026 (night): LinkedIn content engine, first 10 posts
+- New `docs/LINKEDIN-CONTENT.md`: positioning (claims checked against lib/pricing, tier, makeover, home-personas), 5 pillars, post types (comment-to-get, teardown, build-in-public, myth vs fact, carousel), lead-magnet map (17 magnets: link + UTM `utm_source=linkedin&utm_medium=social&utm_campaign=<post_slug>`, keyword, reply text, DM text), 4-week calendar (Dec 21 to Jan 15, weekdays, none on Dec 24/25/31/Jan 1, 8:30 AM ET = 7 PM IST), daily + weekly routine, Zernio rules.
+- First 10 posts in `content/linkedin/` (Dec 21 to Jan 7), status `draft`, each with its source checks. No customer results or invented numbers; the roast teardown uses the labelled sample account; the break-even example is the answer page's own.
+- Zernio: `accounts_list` (linkedin) returns **no LinkedIn account**, so nothing is scheduled. Nothing published, no replies, no DMs, no connection requests.
+- Commenters on our posts go into `data/leads/linkedin-<date>.txt` (the same input as LEAD-ENGINE §5c) as `engaged` signals.
+- Costs: $0.
+- **Waiting on Praveen:** (1) the Grok `.md` file (to merge and fact-check), (2) Veen's LinkedIn and the Rocco page connected in Zernio, (3) OK on week 1 (Dec 21 to 23) posts and their reply/DM texts.
+
 ## Dec 17, 2026: lead engine uses the Smartlead credits; Traxy checked; LinkedIn content session
 - **Emails now come from Smartlead Smart Prospect** (Praveen's $159 plan: 30,000 credits, 26,165 left, expiring soon). Free search by company domain found real decision makers for 6 of yesterday's companies; `sp_find_emails` gave 6 emails for **1 credit** (3 valid: Rhino Mats, Mommy's Bliss, Rugs USA; 3 catch-all: Bare Home, Commerce Ink, Zulay Kitchen). "signatureperformance.com" turned out to be a healthcare company: dropped.
 - **Drafts now hold 9 leads:** HIRE 4859104 = 6 (Pro Coffee Gear, HydroJug, Global Merchandising Services, Rhino Mats, Mommy's Bliss, Zulay Kitchen), APLUS 4859105 = 2 (Rugs USA, Bare Home), AGENCY 4859106 = 1 (Commerce Ink). Still no mailboxes, no schedule, nothing sent.
