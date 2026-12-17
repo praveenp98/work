@@ -175,14 +175,54 @@ function CopyEdit({ token, account, sku, l, plan, onEdit }: { token: string; acc
   };
   const changedT = title.trim() !== l.title.trim();
   const changedB = bullets.filter((b) => b.trim()).join("|") !== l.bullets.join("|");
+  const [copy, setCopy] = useState<{ titles: { style: string; text: string }[]; bullets: string[]; searchTerms: string; searches: string[]; missing: string[] } | null>(null);
+  const [writing, setWriting] = useState(false);
+  const [terms, setTerms] = useState("");
+  const rewrite = async () => {
+    setWriting(true); setMsg(""); officeAct("desk", `Rewriting ${sku} from the searches that sell it…`);
+    const d = await post({ t: token, account: account.id, op: "write_copy", sku });
+    setWriting(false);
+    if (!d.ok) { setMsg(d.error ?? "Couldn't write it right now."); return; }
+    setCopy(d.copy); setTitle(d.copy.titles[0]?.text ?? title); setTerms(d.copy.searchTerms ?? "");
+    setBullets([...d.copy.bullets, ...Array(5).fill("")].slice(0, 5));
+    track("listing_copy_rewrite", { titles: d.copy.titles.length });
+  };
+  const saveTerms = async () => {
+    setBusy("title"); setMsg("");
+    const d = await post({ t: token, account: account.id, op: "keywords", sku, value: terms });
+    setBusy(""); setMsg(d.ok ? "Backend search terms updated in Amazon ✓ Undo is below." : d.error);
+    if (d.ok) onEdit(d.edit);
+  };
   return (
     <section className="lp-sec">
       <h4>Title and bullets</h4>
+      <div className="lp-rewrite">
+        <button className="btn small" disabled={writing || !!busy} onClick={rewrite}>{writing ? "Writing… about 20 seconds" : copy ? "Write again" : "✨ Rewrite it with Rocco"}</button>
+        <small>Rocco writes a new title, 5 bullets and backend search terms from the searches that already sell this product. Nothing changes in Amazon until you save each part.</small>
+      </div>
+      {copy && (
+        <div className="lp-copy">
+          <b>Pick a title</b>
+          {copy.titles.map((t) => (
+            <button key={t.style} className={`lp-topt${title === t.text ? " on" : ""}`} onClick={() => setTitle(t.text)}>
+              <small>{t.style === "search" ? "Most searches" : t.style === "clear" ? "Clearest" : "Bold"} · {t.text.length} chars</small>{t.text}
+            </button>
+          ))}
+          {copy.searches.length > 0 && <p className="fine">Written for: {copy.searches.join(" · ")}</p>}
+          {copy.missing.length > 0 && <p className="fine">Make it stronger: {copy.missing.join(" ")}</p>}
+        </div>
+      )}
       {(plan.forTitle.length > 0 || plan.forBullets.length > 0) && <p className="fine">Words shoppers use that aren&apos;t here yet: {plan.forTitle.length > 0 && <>title: <b>{plan.forTitle.join(", ")}</b></>}{plan.forTitle.length > 0 && plan.forBullets.length > 0 && " · "}{plan.forBullets.length > 0 && <>bullets: <b>{plan.forBullets.join(", ")}</b></>}</p>}
       <label className="lp-f">Title <small>{title.length}/200</small><textarea rows={2} value={title} onChange={(e) => setTitle(e.target.value)} /></label>
       <button className="btn small ghost" disabled={!changedT || !!busy} onClick={() => save("title")}>{busy === "title" ? "Checking with Amazon…" : "Save title in Amazon"}</button>
       <div className="lp-bul">{bullets.map((b, i) => <textarea key={i} rows={2} value={b} placeholder={`Bullet ${i + 1}`} onChange={(e) => setBullets(bullets.map((x, j) => (j === i ? e.target.value : x)))} />)}</div>
       <button className="btn small ghost" disabled={!changedB || !!busy} onClick={() => save("bullets")}>{busy === "bullets" ? "Checking with Amazon…" : "Save bullets in Amazon"}</button>
+      {copy && terms && (
+        <>
+          <label className="lp-f">Backend search terms <small>{new TextEncoder().encode(terms).length}/249 bytes · replaces: {l.keywords ? l.keywords.slice(0, 60) + (l.keywords.length > 60 ? "…" : "") : "(empty)"}</small><textarea rows={2} value={terms} onChange={(e) => setTerms(e.target.value)} /></label>
+          <button className="btn small ghost" disabled={!!busy || !terms.trim() || terms.trim() === l.keywords.trim()} onClick={saveTerms}>Save search terms in Amazon</button>
+        </>
+      )}
       <Note>The title is what shoppers see first, so treat it like a price change: one thing at a time on your best seller, keep your main keyword at the front, and give it two weeks before judging. Amazon checks every edit before it goes live, and I keep the old version so Undo is one tap.</Note>
       {msg && <p className="fine" role="status">{msg}</p>}
     </section>

@@ -2722,3 +2722,23 @@ h1, h2, .display { font-family: var(--display); }
 .rv-new .btn { justify-self: start; }
 .rv-thread .linkbtn { justify-self: start; }
 .rv-foot { color: var(--muted); font-size: 14px; text-align: center; }
+
+/* Products → listing rewrite (Dec 17) */
+.lp-rewrite { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.lp-rewrite small { color: var(--muted); font-size: 14px; flex: 1 1 260px; }
+.lp-copy { display: grid; gap: 8px; padding: 12px; border-radius: 14px; background: #f6f8ff; border: 1px solid var(--line); }
+.lp-copy .fine { margin: 0; font-size: 15px; }
+.lp-topt { display: grid; gap: 2px; text-align: left; font: inherit; font-weight: 600; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: #fff; cursor: pointer; line-height: 1.35; }
+.lp-topt small { font-weight: 500; color: var(--muted); font-size: 12px; }
+.lp-topt.on { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent); }
+
+/* Keyword watch (Pro checks card, Dec 17) */
+.kw-watch { display: grid; gap: 8px; margin-top: 8px; }
+.kw-watch h4 { margin: 0; font-size: 16px; } .kw-watch h4 small { display: block; font-weight: 400; color: var(--muted); font-size: 13px; margin-top: 2px; }
+.kw-watch ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.kw-watch li { display: grid; grid-template-columns: 18px 1fr; gap: 2px 8px; padding: 8px 10px; border-radius: 12px; background: #f7f8fb; font-size: 14px; }
+.kw-watch li > b, .kw-watch li > small, .kw-watch li > .kw-next { grid-column: 2; }
+.kw-watch li small { color: var(--muted); }
+.kw-t { grid-row: span 3; font-size: 12px; line-height: 20px; color: var(--muted); }
+.kw-up .kw-t { color: #138a4a; } .kw-down .kw-t { color: #c0392b; }
+.kw-next { font-size: 13px; }

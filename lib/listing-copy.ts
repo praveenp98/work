@@ -68,10 +68,26 @@ export function cleanCopy(raw: z.infer<typeof Out>): ListingCopy {
 
 let client: Anthropic | null = null;
 
-export async function writeListingCopy(o: { what: string; photos: string[]; link?: string; brand?: string; title?: string; bullets?: string }): Promise<ListingCopy | null> {
+const COUNTRY_LANG: Record<string, string> = { FR: "French", DE: "German", IT: "Italian", ES: "Spanish", NL: "Dutch", SE: "Swedish", PL: "Polish", MX: "Spanish", BR: "Portuguese", JP: "Japanese", TR: "Turkish", BE: "French" };
+export const languageForCountry = (c?: string) => COUNTRY_LANG[String(c ?? "").toUpperCase()] ?? "English";
+
+/** Input for a connected product: its live listing + the searches that already sell it (orders first). */
+export function copyInput(l: { title: string; bullets: string[]; keywords?: string; brand?: string; images?: string[] }, terms: { t: string; o: number; sa: number; c: number }[], country: string, note = ""): Parameters<typeof writeListingCopy>[0] {
+  const sell = [...terms].filter((t) => t.o > 0).sort((a, b) => b.o - a.o || b.sa - a.sa).slice(0, 15);
+  const clicks = [...terms].filter((t) => t.o === 0 && t.c >= 5).sort((a, b) => b.c - a.c).slice(0, 5);
+  return {
+    what: note.slice(0, 600), photos: (l.images ?? []).slice(0, 2), language: languageForCountry(country), brand: l.brand,
+    title: l.title, bullets: l.bullets.join("\n"), keywords: l.keywords,
+    searches: [...sell.map((t) => `${t.t} (${t.o} orders)`), ...clicks.map((t) => `${t.t} (${t.c} clicks, no orders yet)`)],
+  };
+}
+
+export async function writeListingCopy(o: { what: string; photos: string[]; link?: string; language?: string; brand?: string; title?: string; bullets?: string; keywords?: string; searches?: string[] }): Promise<ListingCopy | null> {
   if (!brainOn()) return null;
   const input = [
-    `Marketplace language: ${languageFor(o.link)}`,
+    `Marketplace language: ${o.language ?? languageFor(o.link)}`,
+    o.searches?.length ? `Searches that already bring this product orders on Amazon (real ad data, best first). Lead the title with the top ones and cover the rest across the title, bullets and backend terms:\n${o.searches.join("\n")}` : "",
+    o.keywords ? `Current backend search terms: ${o.keywords}` : "",
     o.brand ? `Brand: ${o.brand}` : "",
     `What the seller says the product is: ${o.what || "(nothing typed: work from the photos)"}`,
     o.title ? `Their current title (improve it): ${o.title}` : "",

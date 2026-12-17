@@ -4,6 +4,15 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 17, 2026 (later): built what official data allows from the DataDive list
+- Praveen: "build at least what we can with available data". Organic rank (Rank Radar) needs search pages = scraping, so not built (Rule 6).
+- **Listing copy for connected products (build #1):** Products page → "✨ Rewrite it with Rocco" writes 3 titles, 5 bullets and backend terms from the searches that already sell that product (top 15 by orders + clicked-but-unsold), in the marketplace language; seller picks/edits → saves in Amazon with Undo. Backend search terms now have their own save box. One write path for dashboard and connector: `lib/listing-write.ts`.
+- **Keyword watch (builds #2 + #6, the honest Rank Radar):** `lib/rules/keyword-watch.ts` (pure, 5 tests). SQP: your share of impressions/clicks/buys per top search, latest week vs before, ▲/▼, one next step. Without SQP: your ads' impressions per keyword, last 14 vs prior 14 days. Shown on the Pro checks card; built in the weekly pro run (`ws.amazon.pro[account].keywords`).
+- **Connector tools (`lib/mcp/listingTools.ts`, 4 tests):** `keyword_watch`, `listing_copy_draft` → `listing_copy_publish` (one-time 30-min confirm id, parts the seller said yes to), `listing_undo`, `rocco_usage` (build #9). Listed on /connector and in the server instructions.
+- Already covered before: indexing check (#5) = `keywordPlan` in lib/listings.ts; blind spend (#3) mostly = negatives + harvest jobs.
+- Not built: listing watch (#4), competitor keyword dive (#7), FC stock (#8). Tests 760 pass, tsc clean.
+- Praveen: switch on Search Query Performance in DataDoe so Keyword watch shows organic share, not ads only.
+
 ## Dec 17, 2026: DataDive MCP researched
 - Praveen asked what people love about DataDive's MCP and what Rocco can take. Write-up: `docs/COMPETITOR-DATADIVE-MCP.md` (57 tools, read-only apart from research, copy drafts only; loved: Rank Radar every morning, blind spend, listing change alerts, indexing alerts, copy from keyword research).
 - Ranked build list there; top 3: put-live listing copy for connected products, SQP keyword funnel, Blind Spend job. Waiting on Praveen's pick.

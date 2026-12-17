@@ -12,8 +12,10 @@ import { competitive } from "@/lib/reseller-amazon";
 import { randomUUID } from "node:crypto";
 import { allow } from "@/lib/human";
 import { adGroupMap, termsForProduct } from "@/lib/term-products";
-import { attributeBody, checkCopy, fetchListings, isSuppressed, keywordPlan, newEdit, updateBody, verifiedWrite, type Listing } from "@/lib/listings";
+import { attributeBody, fetchListings, isSuppressed, keywordPlan, newEdit, verifiedWrite, type Listing } from "@/lib/listings";
 import { cogsRows } from "@/lib/profit";
+import { undoListingEdit, writeListingField } from "@/lib/listing-write";
+import { copyInput, writeListingCopy } from "@/lib/listing-copy";
 import { LIMIT_MSG, spend } from "@/lib/security";
 import { getStore } from "@/lib/store";
 import { approvedBy } from "@/lib/team";
@@ -28,6 +30,7 @@ import type { TermLite } from "@/lib/rules/terms";
  *  { t, account, op: "listing", sku }                                    live listing + keyword plan + issues + A+ status
  *  { t, account, op: "keywords"|"title"|"bullets", sku, value }          verified write, old value saved for undo
  *  { t, account, op: "attribute", sku, productType, attribute, value }   fix one Amazon listing issue
+ *  { t, account, op: "write_copy", sku, value? }                         Rocco drafts title + bullets + backend terms from selling searches
  *  { t, account, op: "undo", edit }                                      put the old value back
  *  { t, account, op: "aplus_draft", sku } · { op: "aplus_submit", sku, asin, draft }
  *  { t, account, op: "launch_plan", sku } · { op: "launch", sku, budget, keywords } · { op: "launch_pause", launch }
@@ -45,7 +48,7 @@ export async function POST(req: Request) {
   const ws = store && b.t ? await loadWorkspace(store, b.t) : null;
   if (!store || !ws) return NextResponse.json({ ok: false }, { status: 400 });
   // The free first look reads (listing plan, missing costs, a launch plan); every write opens the hire sheet (402).
-  if (!hasAccess(ws) && !(isAudit(ws) && ["listing", "missing", "launch_plan"].includes(String(b.op)))) return NextResponse.json(isAudit(ws) ? { ok: false, audit: true, error: AUDIT_READ_ONLY } : { ok: false, error: "Hire Rocco to work on your listings." }, { status: 402 });
+  if (!hasAccess(ws) && !(isAudit(ws) && ["listing", "missing", "launch_plan", "write_copy"].includes(String(b.op)))) return NextResponse.json(isAudit(ws) ? { ok: false, audit: true, error: AUDIT_READ_ONLY } : { ok: false, error: "Hire Rocco to work on your listings." }, { status: 402 });
   // Rocco Reseller: profit per product and product costs stay; listing edits and A+ are Hire Rocco (lib/plan-gate.ts).
   { const no = b.op === "cogs" || b.op === "missing" ? null : refusal(ws, String(b.op).startsWith("launch") || String(b.op).startsWith("comp_") ? "ads" : String(b.op).startsWith("aplus") ? "aplus" : "listings_copy"); if (no) return NextResponse.json(no.body, { status: no.status }); }
   if (!datadoeOn()) return NextResponse.json({ ok: false, error: "Connect Amazon first." }, { status: 400 });
@@ -90,41 +93,46 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true, listing: l, plan: { ...keywordPlan(l, mine.terms, never), shared: mine.shared, linked: mine.linked }, suppressed: isSuppressed(l), aplus: { possible: canAplus(account.country), has: aplus }, edits: (ws.amazon?.listingEdits ?? []).filter((e) => e.sku === sku && e.account === account.id).slice(-10) });
   }
 
-  if (b.op === "keywords" || b.op === "title" || b.op === "bullets" || b.op === "attribute") {
+  if (b.op === "write_copy") {
+    // Rocco rewrites the title, bullets and backend terms from the searches that already sell it (Dec 17). Draft only:
+    // the seller edits and saves each part with the normal verified write below (Undo kept).
+    if (!sku) return NextResponse.json({ ok: false, error: "Which product?" }, { status: 400 });
+    if (!(await spend(store, ws, "imagePlans", 1))) return NextResponse.json({ ok: false, error: LIMIT_MSG.imagePlans }, { status: 429 });
+    const l = (await fetchListings(account.id, [sku])).listings[0];
+    if (!l) return NextResponse.json({ ok: false, error: "Amazon didn't return this listing right now. Try again in a minute." });
+    const mine = termsForProduct(terms, [sku, l.asin ?? ""], await adGroupMap(store, ws, account.id));
+    const copy = await writeListingCopy(copyInput(l, mine.terms, account.country, String(b.value ?? "")));
+    if (!copy) return NextResponse.json({ ok: false, error: "Rocco couldn't write this one right now. Try again in a minute." });
+    trackServer(ws.id, "listing_copy_written", { titles: copy.titles.length, connected: true });
+    return NextResponse.json({ ok: true, copy });
+  }
+
+  if (b.op === "attribute") {
     if (!sku) return NextResponse.json({ ok: false, error: "Which product?" }, { status: 400 });
     if (!(await spend(store, ws, "writes", 1))) return NextResponse.json({ ok: false, error: LIMIT_MSG.writes }, { status: 429 });
     const cur = (await fetchListings(account.id, [sku])).listings[0] as Listing | undefined;
     if (!cur) return NextResponse.json({ ok: false, error: "Couldn't read the listing from Amazon right now, so nothing was changed." });
-    let before: string | string[], after: string | string[], write;
-    if (b.op === "attribute") {
-      const attr = String(b.attribute ?? "").slice(0, 64), value = String(b.value ?? "").trim().slice(0, 1000);
-      if (!attr || !value || !(b.productType || cur.productType)) return NextResponse.json({ ok: false, error: "Fill in the value Amazon asked for." }, { status: 400 });
-      before = ""; after = value;
-      write = attributeBody(sku, String(b.productType || cur.productType), account.country, attr, value);
-    } else {
-      const field = b.op;
-      after = field === "bullets" ? (Array.isArray(b.value) ? (b.value as unknown[]).map(String) : []) : String(b.value ?? "").trim();
-      const problem = field === "keywords" ? (new TextEncoder().encode(String(after)).length > 249 ? "Backend search terms must stay under 250 bytes." : null) : checkCopy(field, after);
-      if (problem) return NextResponse.json({ ok: false, error: problem }, { status: 400 });
-      before = field === "keywords" ? cur.keywords : field === "title" ? cur.title : cur.bullets;
-      write = updateBody(sku, account.country, field, after);
-    }
-    const key = `rocco:${ws.id}:list:${sku}:${b.op}:${JSON.stringify(after).length}:${Date.now().toString(36)}`;
+    const attr = String(b.attribute ?? "").slice(0, 64), value = String(b.value ?? "").trim().slice(0, 1000);
+    if (!attr || !value || !(b.productType || cur.productType)) return NextResponse.json({ ok: false, error: "Fill in the value Amazon asked for." }, { status: 400 });
+    const write = attributeBody(sku, String(b.productType || cur.productType), account.country, attr, value);
+    const key = `rocco:${ws.id}:list:${sku}:attribute:${value.length}:${Date.now().toString(36)}`;
     const res = await asPerson(store, ws, () => verifiedWrite(account.id, write, key));
-    const edit = newEdit({ account: account.id, sku, asin: cur.asin, by, field: b.op, attribute: b.op === "attribute" ? String(b.attribute) : undefined, productType: cur.productType, before, after, status: res.ok ? (res.pending ? "pending" : "applied") : "failed", actionId: res.actionId, error: res.error });
+    const edit = newEdit({ account: account.id, sku, asin: cur.asin, by, field: "attribute", attribute: attr, productType: cur.productType, before: "", after: value, status: res.ok ? (res.pending ? "pending" : "applied") : "failed", actionId: res.actionId, error: res.error });
     if (res.ok) { ws.amazon = { ...(ws.amazon ?? { accounts: [] }), listingEdits: [...(ws.amazon?.listingEdits ?? []), edit].slice(-300) }; await save(); }
-    trackServer(ws.id, "listing_edit", { field: b.op, ok: res.ok });
+    trackServer(ws.id, "listing_edit", { field: "attribute", ok: res.ok });
     return NextResponse.json({ ok: res.ok, edit, warnings: res.warnings, error: res.error });
   }
 
+  if (b.op === "keywords" || b.op === "title" || b.op === "bullets") {
+    if (!sku) return NextResponse.json({ ok: false, error: "Which product?" }, { status: 400 });
+    const r = await writeListingField(store, ws, account, sku, b.op, b.value, by);
+    trackServer(ws.id, "listing_edit", { field: b.op, ok: r.ok });
+    return NextResponse.json({ ok: r.ok, edit: r.edit, warnings: r.warnings, error: r.error }, { status: r.status ?? 200 });
+  }
+
   if (b.op === "undo") {
-    const e = ws.amazon?.listingEdits?.find((x) => x.id === b.edit && x.account === account.id);
-    if (!e || e.status === "undone") return NextResponse.json({ ok: false, error: "Nothing to undo." }, { status: 400 });
-    if (e.field === "attribute") return NextResponse.json({ ok: false, error: "Attribute fixes can't be reverted automatically. Change it back in Seller Central if you need to." }, { status: 400 });
-    if (!(await spend(store, ws, "writes", 1))) return NextResponse.json({ ok: false, error: LIMIT_MSG.writes }, { status: 429 });
-    const res = await asPerson(store, ws, () => verifiedWrite(account.id, updateBody(e.sku, account.country, e.field as "keywords" | "title" | "bullets", e.before), `rocco:${ws.id}:undo:${e.id}`));
-    if (res.ok) { e.status = "undone"; await save(); }
-    return NextResponse.json({ ok: res.ok, error: res.error });
+    const r = await undoListingEdit(store, ws, account, String(b.edit ?? ""));
+    return NextResponse.json({ ok: r.ok, error: r.error }, { status: r.status ?? 200 });
   }
 
   // ---- launch ads for a product with no ads (lib/launch.ts) ----

@@ -6,6 +6,8 @@ Read this first in every session. Then read `docs/PROGRESS.md` (latest entries a
 Praveen's workspace for the **Ship or Die $100K Hackathon** (Nov 16 – Dec 16, 2026, profit-scored, solo entry).
 Chosen product: **Amazon Brain** — a hosted MCP server + mascot that runs an Amazon account alongside Claude/ChatGPT connectors (see STATUS below).
 
+> **STATUS (Dec 17, 2026): DataDive-inspired builds on official data only: Products page "Rewrite it with Rocco" (copy from the searches that sell the product → live with Undo, `lib/listing-write.ts`), Keyword watch on Pro checks (SQP share ▲/▼, ads fallback, `lib/rules/keyword-watch.ts`), connector tools `keyword_watch`, `listing_copy_draft` → `listing_copy_publish`, `listing_undo`, `rocco_usage` (`lib/mcp/listingTools.ts`). No organic rank number (would need scraping).**
+>
 > **STATUS (Dec 16, 2026): outbound lead engine (`lib/outbound/engine.ts`, `scripts/leads/`, docs/LEAD-ENGINE.md): intent signals (hiring an Amazon role from Supabase `hiring_leads`, Shopify brands with an Amazon app from StoreRadar, LinkedIn engagement via Gojiberry once its key works) → free Monid people + email → scored → 3 Smartlead DRAFT campaigns (hire / A+ / agency). Nothing sends until Praveen approves; postal address and Rocco-owned mailboxes still needed.**
 >
 > **STATUS (Dec 16, 2026, night): share for review: studio → "Get a review link" → `/review/<ws>/<key>` (copy + images + Download all .zip + comments per part, `lib/review.ts`, `/api/review`); downloads go straight to storage (`?download=`).**
@@ -73,6 +75,7 @@ Chosen product: **Amazon Brain** — a hosted MCP server + mascot that runs an A
 | `docs/DATADOE-WHITELABEL-REPLY.md` | DataDoe white-label quote + draft reply (milestone deal). |
 | `lib/compare.ts` | Data for /compare/<slug> pages (competitor prices, sources, checked dates; incl. Ads Agent, DataDoe + Claude, $49 autopilots, PPC VA, Pacvue). Re-check before quoting. Answers link one via `versus:`. |
 | `docs/COMPETITOR-DATADIVE-MCP.md` | DataDive MCP (Dec 17): its 57 tools, what sellers love, where Rocco wins (makes the change), ranked list of what to build. |
+| `lib/mcp/listingTools.ts` / `lib/listing-write.ts` / `lib/rules/keyword-watch.ts` | Listing copy + keyword watch (Dec 17): `writeListingField` / `undoListingEdit` = the one listing write path (products route + connector); `copyInput` in lib/listing-copy.ts feeds selling searches; `keywordWatch` (pure) → `ws.amazon.pro[acct].keywords`; connector draft → publish (`ws.mcpCopy`, 30 min, one use). |
 | `docs/COMPETITORS.md` | Competitor map, pricing, gaps and positioning. |
 | `docs/GTM-PLAYBOOK.md` | All marketing channels, buyer targets per channel, offers, daily rhythm, cold email rules. |
 | `docs/E2E-TEST.md` | Ordered end-to-end launch test checklist. |

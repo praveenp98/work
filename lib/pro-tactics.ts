@@ -3,6 +3,7 @@ import type { Pull } from "./datadoe-sync";
 import type { ProductProfit } from "./profit";
 import { brandPhrases } from "./rules/brand-split";
 import { autoGroupOf, autoGroups, bestChild, brandDefense, organicCannibal, sponsoredBrands, sqpChoice, type ChildAd, type ProOut, type SqpRow, type TargetAgg } from "./rules/pro";
+import { keywordWatch, type KeywordWatch } from "./rules/keyword-watch";
 import { baRows, medianCpc, rankSearches, untestedKeywords, type RankProduct, type Suggested } from "./rules/rank";
 import { sortFindings, type Finding, type Proposal } from "./rules/types";
 import type { Run, Store, Workspace } from "./store/types";
@@ -112,6 +113,8 @@ export interface ProView {
   /** What each tactic ran on, so the dashboard can say what's missing ("switch on SQP in DataDoe"). */
   has: { targeting: boolean; bids: boolean; sqp: boolean; childAds: boolean; catalog: boolean; ba?: boolean; suggested?: boolean };
   counts: Record<"auto" | "organic" | "sqp" | "defense" | "sb" | "child", number> & { rank?: number };
+  /** Keyword watch (Dec 17): your share of each top search, week on week (lib/rules/keyword-watch.ts). */
+  keywords?: KeywordWatch;
 }
 
 /** All six tactics for one account from the exported rows (pure apart from the settings read). */
@@ -143,6 +146,7 @@ export function proTactics(ws: Workspace, brand: string, rows: ProRows, products
       findings: sortFindings([...Object.values(parts).flatMap((p) => p.findings), ...rank.findings]).slice(0, 20),
       has: { targeting: targets.length > 0, bids: targets.some((t) => t.bid), sqp: sqp.length > 0, childAds: (rows.childAds ?? []).length > 0, catalog: (rows.catalog ?? []).length > 0, ba: (rows.ba ?? []).length > 0, suggested: suggested.size > 0 },
       counts: { ...(Object.fromEntries(Object.entries(parts).map(([k, v]) => [k, v.proposals.length])) as ProView["counts"]), rank: rank.proposals.length },
+      keywords: keywordWatch(rows.sqp ?? [], rows.targeting ?? []),
     },
   };
 }
