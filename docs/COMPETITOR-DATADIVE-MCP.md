@@ -49,3 +49,15 @@ There are no independent user reviews of the MCP itself yet. The "what people lo
 How Rank Radar gets organic rank (checked Dec 17): DataDive doesn't say. Their FAQ only admits gaps ("gathering vast amounts of data daily… sometimes our technology may falter"). Amazon has no official API that returns an organic rank position: SP-API, Ads API, Brand Analytics and SQP give shares and clicks, not "#7 for this search". So rank numbers come from collecting Amazon's search pages, either their own crawler or a data vendor. That is the industry norm (Helium 10, Jungle Scout, DataDive). We can't confirm which.
 
 Not taking: a Rank Radar copy that shows organic rank numbers. That needs search-result scraping (Hard rule 6).
+
+## Can DataDoe give us rank data? (Dec 17)
+- DataDoe connects through the seller's own SP-API and Ads API. Nothing in its action list (`lib/doe-actions-data.ts`) returns organic rank, search results or other brands' catalog data. The nearest it gets is Brand Analytics search terms (top 3 clicked ASINs per search) and SQP once switched on.
+- Worth one email asking: (1) do they offer keyword rank or search-result data, from their own crawler or a partner? (2) is SQP per ASIN available today? (3) a catalog-items read for any ASIN? Draft below; **not sent** (Praveen sends).
+- If they say no, the options are (a) SQP share of impressions, clicks and buys plus the ads' top-of-search share: official data, no rule change; or (b) buy rank data from a third-party vendor that collects search pages. Option (b) breaks Hard rule 6 as written ("official Amazon APIs"), so only Praveen can change that rule.
+
+Draft:
+> Hi DataDoe team, quick product question from Rocco. Sellers keep asking us for daily keyword rank (organic and sponsored position per search term, like Rank Radar).
+> 1. Do you offer keyword rank / search result data, yourselves or through a partner?
+> 2. Is Search Query Performance (ASIN view, weekly) available through your actions/tables today, and what does it need switched on?
+> 3. Is there a catalog lookup for ASINs outside the connected account (title, bullets, images)?
+> If any of these are on your roadmap, we'd happily be a first user. Thanks, Praveen
