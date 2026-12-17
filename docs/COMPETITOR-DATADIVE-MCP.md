@@ -61,3 +61,11 @@ Draft:
 > 2. Is Search Query Performance (ASIN view, weekly) available through your actions/tables today, and what does it need switched on?
 > 3. Is there a catalog lookup for ASINs outside the connected account (title, bullets, images)?
 > If any of these are on your roadmap, we'd happily be a first user. Thanks, Praveen
+
+## Does Amazon itself offer rank data? (Dec 17)
+- Amazon runs a crawler, Amazonbot, but it crawls the web for Amazon's own products (Alexa, AI). Sellers get no data from it.
+- Nothing official returns an organic rank position. The closest official signals:
+  - Ads: top-of-search impression share per campaign.
+  - Ads: the Sponsored Products "search term impression share / impression rank" report. It ranks your ads against other advertisers per search; it is not your organic position. Whether DataDoe exposes it is still to be checked.
+  - SQP: your share of impressions, clicks and buys per search.
+  - Brand Analytics: top 3 clicked ASINs per search.
