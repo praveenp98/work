@@ -4,6 +4,13 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 17, 2026: lead engine uses the Smartlead credits; Traxy checked; LinkedIn content session
+- **Emails now come from Smartlead Smart Prospect** (Praveen's $159 plan: 30,000 credits, 26,165 left, expiring soon). Free search by company domain found real decision makers for 6 of yesterday's companies; `sp_find_emails` gave 6 emails for **1 credit** (3 valid: Rhino Mats, Mommy's Bliss, Rugs USA; 3 catch-all: Bare Home, Commerce Ink, Zulay Kitchen). "signatureperformance.com" turned out to be a healthcare company: dropped.
+- **Drafts now hold 9 leads:** HIRE 4859104 = 6 (Pro Coffee Gear, HydroJug, Global Merchandising Services, Rhino Mats, Mommy's Bliss, Zulay Kitchen), APLUS 4859105 = 2 (Rugs USA, Bare Home), AGENCY 4859106 = 1 (Commerce Ink). Still no mailboxes, no schedule, nothing sent.
+- **Traxy.ai** ($79–149/mo): LinkedIn engagement + posting signals. **Sales Navigator** covers job changes and "posted in the last 30 days" but cannot search post text. Plan instead (docs/LEAD-ENGINE.md 5c): Praveen's saved LinkedIn post searches (free), he comments first, pastes the posters into `data/leads/linkedin-<date>.txt`, Claude scores them as `engaged` and finds emails with Smart Prospect. No Traxy, no Sales Navigator for now; Gojiberry still 401.
+- **New session** "Rocco LinkedIn content: posts, comment-to-get lead magnets, scheduling" (session_01VUuWKRuxmKtTBK9F5ixysZ): docs/LINKEDIN-CONTENT.md, first 10 posts, Zernio scheduled drafts only after Praveen connects the Rocco LinkedIn account; waits for the Grok .md file.
+- **Costs:** $0 new money (1 prepaid Smartlead credit).
+
 ## Dec 17, 2026 (evening): Keyword watch visible for every connected account
 - Praveen couldn't see Keyword watch: it was only built in the weekly pro run, so existing accounts would wait up to 7 days.
 - New dashboard card "Keyword watch" (side column, every paid account with ads) with **"Check my keywords now"**: two read-only DataDoe exports for that one account (keyword targeting by day + SQP), saved in `ws.amazon.keywordWatch[acct]`, reused 30 min, counts against the daily `sync` limit (6/day). Route `/api/w/keywords`, `keywordWatchNow` in lib/datadoe-sync.ts, `keywordWatchOf` (newest of weekly and on-demand).

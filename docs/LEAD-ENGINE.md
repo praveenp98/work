@@ -13,7 +13,9 @@ Code: `lib/outbound/engine.ts` (pure: dedupe, suppression, scoring, offer, first
 | 3 | **Shopify DTC brand that also sells on Amazon**: Buy with Prime / Amazon MCF apps on the store | 20 | StoreRadar MCP: apps WebBee Amazon MCF, Amazon MCF and Buy with Prime, ByteStand, M2E, Shipr, SnapSync, CedCommerce… → 30 live stores (about 10 US), with real domains. `apps_added` shows when the app was first seen (5 added in the last 6 weeks). | $0 on the current account |
 | 4 | **Recent job change** into Head of E-commerce / Amazon at a brand | 25 | Gojiberry `hasRecentlyChangedJob` (blocked, see #2). Monid's free LinkedIn enrich returns job start dates, so it can confirm a change on a person already found. | $0 (confirm only) |
 
-**People + emails:** Monid (`api.monid.ai`, key saved on this environment). Free endpoints only: `sft /free/linkedin/search` (people by company + title, 30 a day) and `sft /free/people/enrich` (work email from a LinkedIn link, 30 a day; 300 a day across all free tools). That caps the engine at about **25–30 new people a day** for free, which is the right size anyway (about 1 hour of Praveen's review).
+**People + emails (changed Dec 17):** Smartlead Smart Prospect first: Praveen's $159 plan has 30,000 credits (26,165 left on Dec 17, expiring soon), so it is the main email source. `sp_search_contacts` (free: decision makers by company domain, with a deliverability score) → `sp_find_emails` (1 credit per new email; dry-run first; 10 people looked up on Dec 17 gave 6 emails for 1 credit). Keep only `Valid` emails at full score; `Catch_All` domains count as found-unverified. Monid's free tools are the fallback for people Smart Prospect doesn't know.
+
+**Monid fallback:** Monid (`api.monid.ai`, key saved on this environment). Free endpoints only: `sft /free/linkedin/search` (people by company + title, 30 a day) and `sft /free/people/enrich` (work email from a LinkedIn link, 30 a day; 300 a day across all free tools). That caps the engine at about **25–30 new people a day** for free, which is the right size anyway (about 1 hour of Praveen's review).
 
 Not used, on purpose: scraped Amazon seller lists (hard rule 6, e.g. Monid's "Find Amazon Sellers (EU)" Apify actor), bought generic lists, any EU/UK person (no written GDPR basis yet).
 
@@ -67,13 +69,34 @@ Already in the account from an earlier session (left untouched): "Rocco Agency -
 
 To launch one (Praveen only): replace "[POSTAL ADDRESS NEEDED BEFORE LAUNCH]" in both steps, attach Rocco-owned mailboxes, set the schedule (US business hours, Mon–Fri), keep tracking off (plain text), then START.
 
+## 5c. LinkedIn "posting about a problem" (Traxy-style), done ourselves for $0
+
+**What Traxy does** (traxy.ai, $79–149/mo Pro per G2 / Toolradar, Scale $299–1,099): watches LinkedIn for people who engage with or post about a topic (comments weigh more than likes, repeat engagers flagged), plus hiring / funding / expansion signals, and tells you when to reach out.
+
+**Does Sales Navigator do it?** Partly. Sales Navigator (Core, about $99/mo) has lead filters for *Changed jobs in the last 90 days* (our signal 4) and *Posted on LinkedIn in the last 30 days* (a person who is active, not what they posted about), keyword search on profiles, saved searches with alerts, and, on Advanced plans, buyer intent for *your* company. It **cannot search the text of posts** for "ACoS", "fired our agency" or "A+ content". So it covers signal 4 and makes signal 2 easier, but not "posting about the problem".
+
+**What covers the post text for free:** LinkedIn's own search. Search → Posts → sort by *Latest* → *Past 24 hours*, with saved queries such as:
+- `"ACoS" Amazon` · `"Amazon PPC" agency` · `"Amazon agency" fired OR switching` · `"A+ content" Amazon` · `"Dr. PPC"` · `"Helium 10" Adtomic` · `"hiring" "Amazon PPC"`
+- and the comments under Dr. PPC, Helium 10, Pacvue, Perpetua and Teikametrics posts.
+
+**Daily routine (15 minutes, no tool, no LinkedIn automation):**
+1. Praveen runs the saved searches in his own LinkedIn (no scraping: LinkedIn bans automated collection and restricts accounts that do it).
+2. For each real seller post: comment first with something useful (that *is* the outreach; Traxy's "know when to reach out" is just "within a day of the post"). Then paste the poster's name, company and post link into `data/leads/linkedin-<date>.txt`.
+3. Claude turns that file into `engaged` evidence (signal 2, 30 points, `facts.topic` = what they posted about), finds the email with Smart Prospect (free search by name + company, then 1 credit), scores it, and the post becomes the first line ("Saw your post about ACoS creeping up after Q4 (Dec 16)").
+4. Sends stay drafts until Praveen approves, as always.
+
+**If we ever pay:** Gojiberry (already connected, key needs fixing) does competitor-post engagers and job changes inside the same MCP; Monid's LinkedIn post search costs about $0.0012–0.002 a search (10 searches a day ≈ $0.60 a month). Neither is needed to start.
+
+**Explee note:** the Amazon France lead came from Explee running a campaign from its own mailboxes. This engine plus Smartlead does the same job on our own mailboxes and our own data, with nothing extra to pay.
+
 ## 6. Costs
 
 | Source | What we use | Cost today | If we scale |
 |---|---|---|---|
 | Supabase `hiring_leads` job | hiring posts, reviewed | $0 extra (job already runs) | n/a |
 | StoreRadar MCP | Shopify stores with Amazon apps, real domains | $0 | annual plan for search traffic / reviews (not needed) |
-| Monid free tier | people search + work email, 30 + 30 a day | **$0** | paid email finders $0.012–0.02 each; LinkedIn job search $0.00013–0.00015 a call; LinkedIn post comments ~$0.0006–0.003 a call |
+| Smartlead Smart Prospect | people search (free) + email finder (1 credit each) | **$0 extra**: prepaid credits (26,165 left, expiring) |
+| Monid free tier | fallback people search + work email, 30 + 30 a day | **$0** | paid email finders $0.012–0.02 each; LinkedIn job search $0.00013–0.00015 a call; LinkedIn post comments ~$0.0006–0.003 a call |
 | Gojiberry | LinkedIn intent (signals 2 and 4) | $0 (key broken, nothing run) | Pro $99/mo; reveal 0.5 credit, email 1 credit |
 | Explee | not used | $0 | pay as you go, about $0.04 per email; no public detail on intent signals |
 | Smartlead | drafts in the existing account | $0 extra | existing plan + mailboxes |
