@@ -181,6 +181,17 @@ export function suggestAsins(rows: ProRows, products: ProductProfit[], max = 3):
 
 /** Due once a week per account (or never run). */
 export const proDue = (ws: Workspace | null | undefined, accountId: string, now = new Date()) => {
-  const at = ws?.amazon?.pro?.[accountId]?.at;
-  return !at || now.getTime() - Date.parse(at) >= (PRO_EVERY_DAYS - 0.5) * 86_400_000;
+  const v = ws?.amazon?.pro?.[accountId];
+  const at = v?.at;
+  return !at || !v?.keywords || now.getTime() - Date.parse(at) >= (PRO_EVERY_DAYS - 0.5) * 86_400_000;
 };
+
+/** The newest Keyword watch for an account: the weekly pro run's or an on-demand check's. */
+export function keywordWatchOf(ws: Workspace, accountId: string): { at: string; view: KeywordWatch } | undefined {
+  const a = ws.amazon?.pro?.[accountId];
+  const b = ws.amazon?.keywordWatch?.[accountId];
+  const weekly = a?.keywords ? { at: a.at, view: a.keywords } : undefined;
+  if (!weekly) return b;
+  if (!b) return weekly;
+  return b.at > weekly.at ? b : weekly;
+}

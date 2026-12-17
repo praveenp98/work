@@ -4,6 +4,12 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 17, 2026 (evening): Keyword watch visible for every connected account
+- Praveen couldn't see Keyword watch: it was only built in the weekly pro run, so existing accounts would wait up to 7 days.
+- New dashboard card "Keyword watch" (side column, every paid account with ads) with **"Check my keywords now"**: two read-only DataDoe exports for that one account (keyword targeting by day + SQP), saved in `ws.amazon.keywordWatch[acct]`, reused 30 min, counts against the daily `sync` limit (6/day). Route `/api/w/keywords`, `keywordWatchNow` in lib/datadoe-sync.ts, `keywordWatchOf` (newest of weekly and on-demand).
+- `proDue` now also re-runs the weekly pro check when an account's last run has no keyword watch, so tonight's pull fills it for everyone (one extra pro run per account, once).
+- Connector `keyword_watch` runs the same check on the spot when there's nothing saved yet.
+
 ## Dec 17, 2026 (later): built what official data allows from the DataDive list
 - Praveen: "build at least what we can with available data". Organic rank (Rank Radar) needs search pages = scraping, so not built (Rule 6).
 - **Listing copy for connected products (build #1):** Products page → "✨ Rewrite it with Rocco" writes 3 titles, 5 bullets and backend terms from the searches that already sell that product (top 15 by orders + clicked-but-unsold), in the marketplace language; seller picks/edits → saves in Amazon with Undo. Backend search terms now have their own save box. One write path for dashboard and connector: `lib/listing-write.ts`.

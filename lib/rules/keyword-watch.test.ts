@@ -55,3 +55,16 @@ describe("keywordWatch from ads only", () => {
   });
   it("says none when there's no data", () => { expect(keywordWatch([], []).source).toBe("none"); });
 });
+
+describe("keywordWatchOf + proDue", () => {
+  it("shows the newer of the weekly and on-demand checks, and re-runs pro when keywords are missing", async () => {
+    const { keywordWatchOf, proDue } = await import("../pro-tactics");
+    const view = { source: "ads" as const, rows: [] };
+    const ws = { amazon: { pro: { A: { at: "2026-12-10T00:00:00Z", keywords: view } }, keywordWatch: { A: { at: "2026-12-17T00:00:00Z", view: { ...view, source: "sqp" as const } } } } } as never;
+    expect(keywordWatchOf(ws, "A")?.view.source).toBe("sqp");
+    const old = { amazon: { pro: { A: { at: new Date().toISOString() } } } } as never;
+    expect(proDue(old, "A")).toBe(true);
+    const fresh = { amazon: { pro: { A: { at: new Date().toISOString(), keywords: view } } } } as never;
+    expect(proDue(fresh, "A")).toBe(false);
+  });
+});

@@ -27,7 +27,6 @@ export function ProChecks({ view }: { view: ProView }) {
           {top.map((f, i) => <li key={i} className={`s-${f.severity}`}><b>{f.title}</b>{f.line && <span>{f.line}</span>}</li>)}
         </ul>
       ) : <p className="fine">Nothing unusual this week.</p>}
-      {view.keywords && view.keywords.rows.length > 0 && <KeywordWatchList w={view.keywords} />}
       {missing.length > 0 && <p className="rd-pro-miss">Not checked yet: {missing.join("; ")}. {turnOn && `It needs ${turnOn} switched on in DataDoe.`}</p>}
     </section>
   );
@@ -37,12 +36,12 @@ const pct = (x?: number) => (x === undefined ? "–" : `${(x * 100).toFixed(x < 
 const ARROW = { up: "▲", down: "▼", steady: "■", new: "•" } as const;
 
 /** Keyword watch: your share of each top search, week on week (lib/rules/keyword-watch.ts). Amazon gives no rank number. */
-function KeywordWatchList({ w }: { w: NonNullable<ProView["keywords"]> }) {
+export function KeywordWatchList({ w }: { w: NonNullable<ProView["keywords"]> }) {
   const [all, setAll] = useState(false);
   const rows = all ? w.rows : w.rows.slice(0, 6);
   return (
     <div className="kw-watch">
-      <h4>Keyword watch <small>{w.source === "sqp" ? `your share of each search, latest week vs the ${w.weeks && w.weeks > 1 ? `${w.weeks - 1} before` : "weeks before"}` : "your ads' impressions, last 14 days vs the 14 before (switch on Search Query Performance in DataDoe for organic share)"}</small></h4>
+      <h4><small>{w.source === "sqp" ? `your share of each search, latest week vs the ${w.weeks && w.weeks > 1 ? `${w.weeks - 1} before` : "weeks before"}` : "your ads' impressions, last 14 days vs the 14 before (switch on Search Query Performance in DataDoe for organic share)"}</small></h4>
       <ul>
         {rows.map((r) => (
           <li key={r.search} className={`kw-${r.trend}`}>

@@ -13,6 +13,7 @@ import { PRO_PULLS, proDue, rankProducts, runPro, suggestAsins, type ProRows, ty
 import { baForRank, suggestionsFor } from "./rank-data";
 import { parseAdjustments } from "./rules/placement";
 import Papa from "papaparse";
+import { keywordWatch, type KeywordWatch } from "./rules/keyword-watch";
 import { accountIdsOf, doeHeaders } from "./datadoe";
 import { currentGuard } from "./amazon/guard";
 import { assertAmazonOpen } from "./amazon/stops";
@@ -453,4 +454,26 @@ export async function tellTeam(store: Store, ws: Workspace, r: SyncResult, now =
   if (auto) L.splice(1, 0, auto);
   if (rl) L.splice(1, 0, `📦 ${rl}`);
   await notifyTeam(store, fresh, [localize(L.join("\n"), cur), ...(offer ? [offer.text, offer.url] : [])]).catch(() => 0);
+}
+
+/**
+ * "Check my keywords now" (Dec 17): Keyword watch for one account without waiting for the weekly pro run. Two read-only
+ * exports (keyword targeting by day, SQP by week); a table that's off just comes back empty. Saved in
+ * ws.amazon.keywordWatch[account]. Changes nothing in Amazon.
+ */
+export async function keywordWatchNow(store: Store, wsId: string, accountId: string, now = new Date()): Promise<{ at: string; view: KeywordWatch; errors: string[] }> {
+  const rows: { targeting?: Record<string, unknown>[]; sqp?: Record<string, unknown>[] } = {};
+  const errors: string[] = [];
+  await Promise.all((["targeting", "sqp"] as const).map(async (k) => {
+    try {
+      const src = await findSource(accountId, PRO_PULLS[k]);
+      if (!src) return;
+      const csv = await exportCsv([accountId], src, PRO_PULLS[k], now);
+      rows[k] = splitBySeller(Papa.parse<Record<string, unknown>>(csv, { header: true, skipEmptyLines: true }).data, [accountId]).get(accountId) ?? [];
+    } catch (e) { errors.push(`${k}: ${e instanceof Error ? e.message.slice(0, 160) : "failed"}`); }
+  }));
+  const out = { at: now.toISOString(), view: keywordWatch(rows.sqp ?? [], rows.targeting ?? []), errors };
+  const fresh = await store.getWorkspaceById(wsId);
+  if (fresh?.amazon) { fresh.amazon.keywordWatch = { ...(fresh.amazon.keywordWatch ?? {}), [accountId]: { at: out.at, view: out.view } }; await store.saveWorkspace(fresh); }
+  return out;
 }

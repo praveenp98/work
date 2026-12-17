@@ -18,6 +18,8 @@ import type { ConnectedAccount, Workspace } from "../store/types";
 import { adGroupMap, termsForProduct } from "../term-products";
 import { trackServer } from "../track-server";
 import { findProduct } from "./aplusTools";
+import { keywordWatchOf } from "../pro-tactics";
+import { keywordWatchNow } from "../datadoe-sync";
 import { MCP_WHO } from "./amazonTools";
 import type { McpContext } from "./server";
 
@@ -56,10 +58,12 @@ export function registerListingTools(server: McpServer, { store, ws, token }: Mc
   }, async ({ brand }) => {
     const account = pickAccount(ws, brand);
     if (!account) return fail(`Connect Amazon first (free, read-only until you approve something): ${dash}`);
-    const v = ws.amazon?.pro?.[account.id];
-    const w = v?.keywords;
-    if (!w || w.source === "none" || !w.rows.length) return text(`No keyword data yet for ${account.name}. Rocco builds it in the weekly deep check${v ? "" : " (the first one runs after the next data pull)"}. For organic share, switch on Search Query Performance for your ASINs in DataDoe. Dashboard: ${dash}`);
-    const L = [`## Keyword watch · ${account.name}`, w.source === "sqp" ? `_Your share of each search (Amazon Search Query Performance), latest week vs the ${w.weeks && w.weeks > 1 ? `${w.weeks - 1} weeks` : "weeks"} before. Checked ${v!.at.slice(0, 10)}._` : `_Your ads' impressions per keyword, last 14 days vs the 14 before (ads only; switch on Search Query Performance in DataDoe for organic share). Checked ${v!.at.slice(0, 10)}._`, ""];
+    let kw = keywordWatchOf(ws, account.id);
+    if (!kw?.view.rows.length && datadoeOn() && hasAccess(ws) && (await spend(store, ws, "sync"))) kw = await keywordWatchNow(store, ws.id, account.id).catch(() => kw);
+    const w = kw?.view;
+    if (!kw || !w || w.source === "none" || !w.rows.length) return text(`No keyword data yet for ${account.name}. It needs ad keywords with impressions in the last 28 days, or Search Query Performance switched on for your ASINs in DataDoe (organic share). Dashboard: ${dash}`);
+    const v = { at: kw.at };
+    const L = [`## Keyword watch · ${account.name}`, w.source === "sqp" ? `_Your share of each search (Amazon Search Query Performance), latest week vs the ${w.weeks && w.weeks > 1 ? `${w.weeks - 1} weeks` : "weeks"} before. Checked ${v.at.slice(0, 10)}._` : `_Your ads' impressions per keyword, last 14 days vs the 14 before (ads only; switch on Search Query Performance in DataDoe for organic share). Checked ${v.at.slice(0, 10)}._`, ""];
     for (const r of w.rows) {
       const nums = r.source === "sqp"
         ? `seen ${pct(r.imprShare)}${r.imprSharePrev !== undefined ? ` (was ${pct(r.imprSharePrev)})` : ""}, clicks ${pct(r.clickShare)}, buys ${pct(r.buyShare)}${r.volume ? `, ${r.volume.toLocaleString()} searches` : ""}${r.ad ? `; ads ${r.ad.clicks} clicks, ${r.ad.orders} orders` : ""}`

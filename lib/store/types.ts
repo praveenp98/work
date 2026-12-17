@@ -123,6 +123,8 @@ export interface Workspace {
     depth?: Record<string, { at: string; view: import("../rules/daypart").DaypartView }>;
     /** Pro tactics (lib/pro-tactics.ts), weekly per account: findings + which data is switched on. */
     pro?: Record<string, import("../pro-tactics").ProView>;
+    /** Keyword watch run on demand ("Check my keywords now"); the newer of this and pro[acct].keywords is shown. */
+    keywordWatch?: Record<string, { at: string; view: import("../rules/keyword-watch").KeywordWatch }>;
   };
   /** Midday budget alert sent today, per account id (YYYY-MM-DD; one message a day). */
   pacedOn?: Record<string, string>;
