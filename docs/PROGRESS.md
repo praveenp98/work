@@ -4,6 +4,10 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 17, 2026: DataDive MCP researched
+- Praveen asked what people love about DataDive's MCP and what Rocco can take. Write-up: `docs/COMPETITOR-DATADIVE-MCP.md` (57 tools, read-only apart from research, copy drafts only; loved: Rank Radar every morning, blind spend, listing change alerts, indexing alerts, copy from keyword research).
+- Ranked build list there; top 3: put-live listing copy for connected products, SQP keyword funnel, Blind Spend job. Waiting on Praveen's pick.
+
 ## Dec 16, 2026 (night): download all + share for review
 - Praveen: some downloads came back as "File wasn't available on site" (.txt), there's no way to get all the images at once, the search-terms text is too small, and teams need one link to review copy and images and send back changes.
 - Download now links straight to the stored image with Supabase's `?download=` name, with no server hop that can time out. "Download all images" zips every image in the browser (`components/DownloadAll.tsx`, fflate).

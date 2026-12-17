@@ -1,0 +1,49 @@
+# DataDive MCP: what it does, what sellers like, what Rocco can take (Dec 17, 2026)
+
+Sources:
+- [GitHub README](https://github.com/Data-Dive-Tools/datadive-mcp): read in full.
+- DataDive's own posts: [connector live in Claude's directory](https://datadive.tools/data-dive-mcp-connector/) and [how agencies use Rank Radar + MCP](https://datadive.tools/amazon-agencies-use-rank-radar-and-mcp/). These are seen only through search summaries; the site doesn't resolve from our sandbox.
+- Reviews: [Chrome store reviews](https://chromewebstore.google.com/detail/data-dive/mnjclpmbklnceaoeochkhckaphjhnpib/reviews) (4.8), [SellerSprite vs DataDive](https://www.sellersprite.com/en/blog/sellersprite-vs-datadive-2026), [RevenueGeeks MCP list](https://revenuegeeks.com/amazon/mcp-servers).
+
+There are no independent user reviews of the MCP itself yet. The "what people love" list below comes from DataDive's own case studies and from reviews of DataDive the product.
+
+## What it is
+- About 57 tools, published as npm `@datadive-tools/mcp`. It is also listed in Claude's connector directory at `mcp.datadive.tools/mcp`.
+- It needs an API key on the Standard plan or higher (about $124–149/mo). The connector is free on top of that plan.
+- Tool groups:
+  - Niches: dives, keywords, roots, outliers, competitors, "ranking juice".
+  - Fast Keywords.
+  - Rank Radar: organic rank, SQP and PPC per keyword, up to 90 days.
+  - `generate_listing_copy`: writes copy but publishes nothing.
+  - Seller data: catalog, listing changes, PPC campaigns, inventory spread across warehouses, indexing alerts, blind-spend alerts.
+  - Quota and usage.
+- Safety: six write tools (creating a dive or radar, writing copy, deleting) need `confirm: true`. The README warns that create calls are not safe to retry.
+
+## What sellers and agencies like
+1. **Rank Radar every morning in Claude.** Agencies ask "which keywords aren't moving?" and get the stuck ones back.
+2. **Organic rank, PPC and SQP for each keyword in one view.** Sellers see, per keyword, whether ads are lifting organic rank. Reviewers say they dropped Helium 10's tracker for it.
+3. **Blind Spend alerts.** Ad money going to searches nobody is tracking or optimising. Reviewers call it the standout feature.
+4. **Listing change alerts.** "What price or content changes happened on my listings last week?", including changes someone else made.
+5. **Indexing alerts.** Your listing isn't indexed for a keyword you rank or bid on.
+6. **Niche Dive from a list of competitor ASINs.** Builds the master keyword list and "ranking juice" (which words matter most and where to put them).
+7. **Copy drafted from that keyword research.** The seller still has to paste it into Seller Central.
+8. **A free connector in Claude's directory.** No setup beyond the key.
+
+## Where Rocco already wins
+- Rocco **makes the change in Amazon** after a yes, with Undo: bids, negatives, campaigns, listing images, A+ pages and search terms. DataDive reads data and drafts copy; the seller does the work.
+- One plan covers ads, listings, images, A+, stock and the Buy Box. DataDive is keyword and rank research.
+
+## What Rocco can build (ranked by value ÷ effort)
+| # | Build | Data source | Effort | Notes |
+|---|---|---|---|---|
+| 1 | **Write + put live listing copy for connected products.** Same writer as link mode, but fed by the account's real search terms, Brand Analytics and "ranking juice" placement. Approve → title, bullets and backend terms change in Amazon, with Undo. In Claude too (`listing_copy` → `prepare` → `make`). | Search-term report + BA (have) | S–M | DataDive can only draft; Rocco ships it. Uses `lib/listings.ts` writes plus compliance. |
+| 2 | **Keyword funnel per keyword: market vs you** (impressions → clicks → cart adds → buys, your share), plus "searches you get shown for but nobody buys". | SQP (switch on in DataDoe) | M | Same data as their SQP tab. |
+| 3 | **Blind Spend job:** searches with spend that aren't in the listing text, aren't in an exact campaign, or haven't been looked at in 30 days. Each one can be added to the listing, moved to exact, or made a negative. | Search-term report (have) | S | A new job in Today's work. |
+| 4 | **Listing watch:** a daily diff of title, bullets, price, images and Buy Box per product. "What changed on my listings last week?", including changes by someone else. | DataDoe listing reads, snapshot daily | S–M | Also a connector tool. |
+| 5 | **Indexing check:** keywords you get ad clicks or sales on that aren't in the title, bullets or backend terms. | Search terms + listing text (have) | S | A true "is it indexed" check needs a search page. We don't scrape; SQP impressions = 0 is the proxy. |
+| 6 | **Morning keyword watch in Claude:** `keyword_watch` shows, for your top searches, what moved up, what's stuck and what's falling, with the fix job attached. | SQP impression share + ads top-of-search share | M | **Organic rank position needs search results we can't scrape.** We say "share of impressions", not "rank #". |
+| 7 | **Keyword dive from competitor ASINs** (pasted) → master list → rank job + listing copy. | Ads suggested keywords + BA (have); public pages only as the Dec 6 fallback | M | Builds on `lib/competitor-targets.ts`. |
+| 8 | **Inventory spread across warehouses** (stock by fulfilment centre). | DataDoe inventory, if it returns FC-level data | S if available | Check DataDoe first. |
+| 9 | **Usage tool in the connector:** makeovers left, image plans today, jobs approved. | Have | XS | Matches their `get_quota`. |
+
+Not taking: a Rank Radar copy that shows organic rank numbers. That needs search-result scraping (Hard rule 6).

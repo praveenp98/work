@@ -72,6 +72,7 @@ Chosen product: **Amazon Brain** — a hosted MCP server + mascot that runs an A
 | `docs/X-DRPPC.md` | Launch-day posts riding Dr. PPC's launch. |
 | `docs/DATADOE-WHITELABEL-REPLY.md` | DataDoe white-label quote + draft reply (milestone deal). |
 | `lib/compare.ts` | Data for /compare/<slug> pages (competitor prices, sources, checked dates; incl. Ads Agent, DataDoe + Claude, $49 autopilots, PPC VA, Pacvue). Re-check before quoting. Answers link one via `versus:`. |
+| `docs/COMPETITOR-DATADIVE-MCP.md` | DataDive MCP (Dec 17): its 57 tools, what sellers love, where Rocco wins (makes the change), ranked list of what to build. |
 | `docs/COMPETITORS.md` | Competitor map, pricing, gaps and positioning. |
 | `docs/GTM-PLAYBOOK.md` | All marketing channels, buyer targets per channel, offers, daily rhythm, cold email rules. |
 | `docs/E2E-TEST.md` | Ordered end-to-end launch test checklist. |
