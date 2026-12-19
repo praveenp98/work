@@ -113,6 +113,15 @@ Praveen will pull the list himself in Smartlead's Smart Prospect (StoreRadar dro
 - Remove: Fba Prep, Amazon Fba Prep, Us Fba Shipments, Amazon Fba Shipping, Amazon PPC, Amazon Seller Central (agencies), plus anything with prep, 3PL, logistics, freight, warehousing, fulfillment services, agency, consulting, marketing services, account management, software, SaaS.
 - Also exclude these words (company keywords / industry): agency, consulting, marketing services, advertising services, logistics, freight, 3PL, warehousing, software. Keep the industry and title filters on, so a "kitchen" keyword still means a kitchen brand's founder.
 
+**If the list is too big (Dec 19: 29 keywords, no exclude box in the UI).** Keywords are OR: every broad word (Shopify, Target, coffee, kitchen, beauty) adds every company that uses it. Narrow in this order:
+1. Search A (fits the credits best): only the Amazon words (Amazon, Amazon seller, Amazon FBA, FBA, Amazon brand, Amazon store, Amazon marketplace, Amazon best seller, private label). Product and channel words out.
+2. Exclusion without an exclude box: pick industries instead of leaving it open (Consumer Goods, Retail, Health & Beauty, Food & Beverage, Sporting Goods, Home & Furniture, Pet, Toys, Apparel). Don't pick Marketing & Advertising, Logistics & Supply Chain, Transportation, Software, IT Services, Business Services: that's where agencies, prep centers and 3PLs sit.
+3. Titles: Founder, Co-Founder, Owner, CEO, President only (add Head / Director of E-commerce in a second pass). Seniority Owner / C-level.
+4. Revenue $1–10M and $10–50M; headcount 2–200.
+5. One contact per company.
+Fetch Search A until it's used up, then add back product words one niche at a time (Search B, C…) until the credits run out. Agencies or prep centers that slip through are removed after export (Claude filters by company name, industry and domain against the suppression list).
+The Smartlead API has exclude filters (excludeTitle, excludeCompany, excludeCompanyDomain) even though the UI doesn't show them: with the connector reconnected, Claude can run the same search with exclusions.
+
 5. Check the count, then **Fetch / reveal** in batches (e.g. 2,000 at a time) until the credits are gone. Keep only Valid (and, if needed, Catch-all) emails.
 6. **Export CSV** (name, title, company, website, email, email status, LinkedIn, location, revenue, headcount). Keep it out of git; Claude can dedupe it against the suppression list and the existing campaigns, and split it into the v2 drafts.
 
