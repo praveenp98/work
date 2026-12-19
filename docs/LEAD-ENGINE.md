@@ -100,6 +100,20 @@ To launch one (Praveen only): attach Rocco-owned mailboxes, set the schedule (US
 
 **Explee note:** the Amazon France lead came from Explee running a campaign from its own mailboxes. This engine plus Smartlead does the same job on our own mailboxes and our own data, with nothing extra to pay.
 
+## 5d. Use up the Smartlead credits: Amazon sellers doing $1M+ (Dec 19)
+
+Praveen: "exhaust the Smartlead prospecting credits for all Amazon sellers doing $1M+ a year; I need the list of emails and LinkedIns." About 26,165 credits left (expiring), 1 credit per revealed contact.
+
+**Blocked until Smartlead is reconnected** (Dec 19: the connector's sign-in was refused; Praveen reconnects it in claude.ai connector settings).
+
+**What "$1M+ Amazon seller" can and can't mean:** Smart Prospect's revenue filter is total company revenue, not Amazon sales, and it has no "sells on Amazon" flag. So the list is built in two tiers:
+1. **Proven Amazon sellers (pull first):** domains where selling on Amazon is visible: StoreRadar stores running an Amazon fulfillment / Buy with Prime / Amazon reviews app or the Amazon Advertising tag (about 224 + 288 US stores, Dec 19; pulled to `data/leads/storeradar-amazon-sellers.json`), the `hiring_leads` brands (hiring an Amazon role), and companies whose Smart Prospect keywords mention Amazon. Search them by `companyDomain` (free), keep revenue $1M+ where known.
+2. **Likely Amazon sellers (fill the rest of the credits):** US + Canada consumer-goods companies (retail, consumer products, e-commerce, health & beauty, home, food & beverage, sporting goods, pet, toys, apparel), company revenue $1M–$500M, 2–1,000 staff, titles founder / owner / CEO / president / head of e-commerce / director of e-commerce / Amazon or marketplace manager, one or two people per company.
+
+**Run (Claude, with the Smartlead tools):** `sp_search_contacts` per segment (free) → `sp_fetch_contacts_estimate` (free, credits needed) → `sp_fetch_contacts` in batches until `available` hits ~0 (tier 1 first, then tier 2 segments by fit) → `sp_get_fetched_leads` / `sp_export_contacts` → saved to `data/leads/smartprospect-<date>.csv` (gitignored) with: name, title, company, domain, email, email status, LinkedIn URL, country, revenue band, headcount, tier, Amazon evidence. Dedupe by email; drop suppressed domains (`BUILT_IN_SUPPRESSION`, `data/leads/suppression.json`) and anyone already in a Smartlead campaign. Credits spent are prepaid (no new money); log the count in docs/PROGRESS.md.
+
+**Using the list:** the contacts are kept even after the credits expire. Tier 1 goes into the v2 drafts (A+ / hire offer by signal); tier 2 into a separate draft campaign with the same v2 copy and a generic first line. About 25,000 contacts at ~800 sends a day is about a month of sending for one touch, so pace it; nothing sends until Praveen starts a campaign.
+
 ## 6. Costs
 
 | Source | What we use | Cost today | If we scale |
