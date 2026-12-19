@@ -16,7 +16,7 @@ Facts checked Dec 19 from the repo and Supabase (read only). Items marked [Prave
 - **Problem solved:** Sellers pay $4–6K a month for a PPC manager or agency, or lose money to wasted ad spend and weak listings because nobody has time for the daily work.
 - **Audience:** Amazon brands, Amazon PPC agencies, resellers (B2B). Approx users: leave blank (no users yet).
 - **Pricing:** Hire Rocco $2,790/yr or $279/mo · Rocco Reseller $990/yr or $99/mo · Rocco Agency $99–179 per Amazon account/mo (10+ accounts) · $19 per listing for images + A+
-- **Additional info:** Live at rocco.works with checkout. Every Amazon data source is on: ads, sales, inventory, Search Query Performance and Brand Analytics, so Rocco sees organic share per search, not just ad clicks. Claude connector (MCP) with 36 tools that make approved changes in Amazon. Data and changes through DataDoe on Amazon's official APIs. 760 automated tests. 2-minute demo film and free tools on the site.
+- **Additional info:** Live at rocco.works with checkout. Free read-only first look before paying, 14-day money-back guarantee. Every change needs the seller's yes, is logged and has Undo, under Amazon's Agent Policy, with a kill switch. Every Amazon data source is on, incl. Search Query Performance and Brand Analytics. Claude connector with 36 tools. Amazon's official APIs via DataDoe. 760 automated tests. Demo film and 10 free tools.
 
 ## Message to buyers (≤500)
 Built in 30 days for the Ship or Die hackathon. I run other products and can't give Rocco the sales push it needs. No revenue yet: tested on accounts I manage. You get approved changes made in Amazon with undo, an A+ and image studio, a Claude connector, 3 priced plans with live checkout, and 3,400+ leads (1,011 agencies, 814 brands, X, Reddit, LinkedIn) with drafted messages, plus 2,265 hiring signals. One yearly client pays $2,790.
@@ -34,6 +34,7 @@ Built in 30 days for the Ship or Die hackathon. I run other products and can't g
   - 88 LinkedIn, 50 X, 357 Reddit leads; 262 more lower-score leads
   - 130 brands already emailed, 25 creators for launch reposts
   - Reply board: 490 seller posts on X and Reddit, 236 with a suggested reply, 16 high intent (asking for a tool or agency)
+- Sales and trust kit: every buyer objection by type (brands, agencies, resellers, competitors) with the answer page for each; answer pages go live only when their facts check out; 14 comparison pages; demo film script and marketing video scripts; launch kit and Claude/ChatGPT directory listing text; cold email copy (4-step sequences) and partner pages; go-to-market playbook and daily routine
 - Hiring signals: 2,265 Amazon job posts (brands and agencies hiring PPC or account managers), collected daily
 - Every email found with Smartlead credits before the sale goes to the buyer (credits are being used now)
 
