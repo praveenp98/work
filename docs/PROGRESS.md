@@ -26,6 +26,11 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 - **New session** "Rocco LinkedIn content: posts, comment-to-get lead magnets, scheduling" (session_01VUuWKRuxmKtTBK9F5ixysZ): docs/LINKEDIN-CONTENT.md, first 10 posts, Zernio scheduled drafts only after Praveen connects the Rocco LinkedIn account; waits for the Grok .md file.
 - **Costs:** $0 new money (1 prepaid Smartlead credit).
 
+## Dec 19, 2026: Rocco listed for sale on TrustMRR
+- Praveen is listing Rocco on TrustMRR's marketplace at **$30,000** (his call). Verified revenue $0; tested on accounts he manages. Every field and deal-sheet answer: `docs/TRUSTMRR-LISTING.md`.
+- Facts used (read-only Supabase, Dec 19): 14 workspaces, 2 with Amazon connected, 2,265 hiring-signal leads, 61 logged actions; 36 connector tools; 760 tests; demo film in public/demo.
+- Open: Praveen's reason for selling, Rocco's LinkedIn/Threads links, Vercel/Supabase plan costs; clean the repo before handover; check the hackathon rules.
+
 ## Dec 17, 2026 (evening): Keyword watch visible for every connected account
 - Praveen couldn't see Keyword watch: it was only built in the weekly pro run, so existing accounts would wait up to 7 days.
 - New dashboard card "Keyword watch" (side column, every paid account with ads) with **"Check my keywords now"**: two read-only DataDoe exports for that one account (keyword targeting by day + SQP), saved in `ws.amazon.keywordWatch[acct]`, reused 30 min, counts against the daily `sync` limit (6/day). Route `/api/w/keywords`, `keywordWatchNow` in lib/datadoe-sync.ts, `keywordWatchOf` (newest of weekly and on-demand).
