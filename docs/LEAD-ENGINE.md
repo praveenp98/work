@@ -100,19 +100,16 @@ To launch one (Praveen only): attach Rocco-owned mailboxes, set the schedule (US
 
 **Explee note:** the Amazon France lead came from Explee running a campaign from its own mailboxes. This engine plus Smartlead does the same job on our own mailboxes and our own data, with nothing extra to pay.
 
-## 5d. Use up the Smartlead credits: Amazon sellers doing $1M+ (Dec 19)
+## 5d. Use up the Smartlead credits yourself (Dec 19)
 
-Praveen: "exhaust the Smartlead prospecting credits for all Amazon sellers doing $1M+ a year; I need the list of emails and LinkedIns." About 26,165 credits left (expiring), 1 credit per revealed contact.
+Praveen will pull the list himself in Smartlead's Smart Prospect (StoreRadar dropped: only a few hundred proven Amazon sellers). About 26,165 credits left, 1 credit per revealed contact. Smart Prospect has no "sells on Amazon" filter and its revenue filter is total company revenue, so "$1M+ Amazon seller" is approximated:
 
-**Blocked until Smartlead is reconnected** (Dec 19: the connector's sign-in was refused; Praveen reconnects it in claude.ai connector settings).
-
-**What "$1M+ Amazon seller" can and can't mean:** Smart Prospect's revenue filter is total company revenue, not Amazon sales, and it has no "sells on Amazon" flag. So the list is built in two tiers:
-1. **Proven Amazon sellers (pull first):** domains where selling on Amazon is visible: StoreRadar stores running an Amazon fulfillment / Buy with Prime / Amazon reviews app or the Amazon Advertising tag (about 224 + 288 US stores, Dec 19; pulled to `data/leads/storeradar-amazon-sellers.json`), the `hiring_leads` brands (hiring an Amazon role), and companies whose Smart Prospect keywords mention Amazon. Search them by `companyDomain` (free), keep revenue $1M+ where known.
-2. **Likely Amazon sellers (fill the rest of the credits):** US + Canada consumer-goods companies (retail, consumer products, e-commerce, health & beauty, home, food & beverage, sporting goods, pet, toys, apparel), company revenue $1M–$500M, 2–1,000 staff, titles founder / owner / CEO / president / head of e-commerce / director of e-commerce / Amazon or marketplace manager, one or two people per company.
-
-**Run (Claude, with the Smartlead tools):** `sp_search_contacts` per segment (free) → `sp_fetch_contacts_estimate` (free, credits needed) → `sp_fetch_contacts` in batches until `available` hits ~0 (tier 1 first, then tier 2 segments by fit) → `sp_get_fetched_leads` / `sp_export_contacts` → saved to `data/leads/smartprospect-<date>.csv` (gitignored) with: name, title, company, domain, email, email status, LinkedIn URL, country, revenue band, headcount, tier, Amazon evidence. Dedupe by email; drop suppressed domains (`BUILT_IN_SUPPRESSION`, `data/leads/suppression.json`) and anyone already in a Smartlead campaign. Credits spent are prepaid (no new money); log the count in docs/PROGRESS.md.
-
-**Using the list:** the contacts are kept even after the credits expire. Tier 1 goes into the v2 drafts (A+ / hire offer by signal); tier 2 into a separate draft campaign with the same v2 copy and a generic first line. About 25,000 contacts at ~800 sends a day is about a month of sending for one touch, so pace it; nothing sends until Praveen starts a campaign.
+1. **Smart Prospect → Find leads.** Location: United States, Canada.
+2. **Company:** industries Retail, Consumer Goods / Consumer Products, E-commerce, Health & Beauty / Cosmetics, Food & Beverage, Sporting Goods, Home & Furniture, Pet, Toys, Apparel. Revenue $1–10M, $10–50M, $50–100M. Headcount 2 to 1,000.
+3. **Keywords (company):** "Amazon", "Amazon seller", "FBA", "Seller Central", "marketplace". Run one saved search with keywords (best fit) and one without (volume).
+4. **People:** job titles Founder, Co-Founder, Owner, CEO, President, Head of E-commerce, Director of E-commerce, VP E-commerce, Amazon Manager, Marketplace Manager; levels Owner / C-level / VP / Director. Tick "one per company" if offered; exclude agencies and software companies (exclude titles/keywords "agency", "SaaS", "software").
+5. Check the count, then **Fetch / reveal** in batches (e.g. 2,000 at a time) until the credits are gone. Keep only Valid (and, if needed, Catch-all) emails.
+6. **Export CSV** (name, title, company, website, email, email status, LinkedIn, location, revenue, headcount). Keep it out of git; Claude can dedupe it against the suppression list and the existing campaigns, and split it into the v2 drafts.
 
 ## 6. Costs
 
