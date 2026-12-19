@@ -45,7 +45,7 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 - **Connector tools (`lib/mcp/listingTools.ts`, 4 tests):** `keyword_watch`, `listing_copy_draft` → `listing_copy_publish` (one-time 30-min confirm id, parts the seller said yes to), `listing_undo`, `rocco_usage` (build #9). Listed on /connector and in the server instructions.
 - Already covered before: indexing check (#5) = `keywordPlan` in lib/listings.ts; blind spend (#3) mostly = negatives + harvest jobs.
 - Not built: listing watch (#4), competitor keyword dive (#7), FC stock (#8). Tests 760 pass, tsc clean.
-- Praveen: switch on Search Query Performance in DataDoe so Keyword watch shows organic share, not ads only.
+- Search Query Performance and Brand Analytics are on in DataDoe (Praveen, Dec 19): Keyword watch shows organic share.
 
 ## Dec 17, 2026: DataDive MCP researched
 - Praveen asked what people love about DataDive's MCP and what Rocco can take. Write-up: `docs/COMPETITOR-DATADIVE-MCP.md` (57 tools, read-only apart from research, copy drafts only; loved: Rank Radar every morning, blind spend, listing change alerts, indexing alerts, copy from keyword research).

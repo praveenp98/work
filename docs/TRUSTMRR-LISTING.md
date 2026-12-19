@@ -16,7 +16,7 @@ Facts checked Dec 19 from the repo and Supabase (read only). Items marked [Prave
 - **Problem solved:** Sellers pay $4–6K a month for a PPC manager or agency, or lose money to wasted ad spend and weak listings because nobody has time for the daily work.
 - **Audience:** Amazon brands, Amazon PPC agencies, resellers (B2B). Approx users: leave blank (no users yet).
 - **Pricing:** Hire Rocco $2,790/yr or $279/mo · Rocco Reseller $990/yr or $99/mo · Rocco Agency $99–179 per Amazon account/mo (10+ accounts) · $19 per listing for images + A+
-- **Additional info:** Live at rocco.works with checkout. Claude connector (MCP) with 36 tools. Amazon data and changes through DataDoe on Amazon's official APIs. 760 automated tests. 2-minute demo film and free tools on the site.
+- **Additional info:** Live at rocco.works with checkout. Every Amazon data source is on: ads, sales, inventory, Search Query Performance and Brand Analytics, so Rocco sees organic share per search, not just ad clicks. Claude connector (MCP) with 36 tools that make approved changes in Amazon. Data and changes through DataDoe on Amazon's official APIs. 760 automated tests. 2-minute demo film and free tools on the site.
 
 ## Message to buyers (≤500)
 Built in 30 days for the Ship or Die hackathon. I run other products and can't give Rocco the sales push it needs. No revenue yet: tested on accounts I manage. You get approved changes made in Amazon with undo, an A+ and image studio, a Claude connector, 3 priced plans with live checkout, and 3,400+ leads (1,011 agencies, 814 brands, X, Reddit, LinkedIn) with drafted messages, plus 2,265 hiring signals. One yearly client pays $2,790.
@@ -47,7 +47,7 @@ Built in 30 days for the Ship or Die hackathon. I run other products and can't g
 
 **Handover and support:** GitHub repo, rocco.works domain, Vercel and Supabase projects, Dodo products and social accounts within 7 days. DataDoe: buyer opens their own account or takes over the organisation. Then 30 days of email help.
 
-**Growth opportunities:** Work the 3,400+ leads: drafted emails for 744 agencies and 114 brands, 236 drafted social replies, three Smartlead drafts. Agencies as partners (20% recurring offer already built). List the connector in the Claude and ChatGPT directories (text written). Sell the agency plan. Charge for listing copy. Switch on Search Query Performance and Brand Analytics for organic keyword data.
+**Growth opportunities:** Work the 3,400+ leads: drafted emails for 744 agencies and 114 brands, 236 drafted social replies, three Smartlead drafts. Agencies as partners (20% recurring offer already built). List the connector in the Claude and ChatGPT directories (text written). Sell the agency plan. Charge for listing copy. Add keyword-rank alerts by text and Slack on top of the Search Query Performance data already flowing.
 
 **Risks and dependencies:** No revenue yet. Amazon access runs through DataDoe and Amazon's API rules; losing it means rework. Uses Claude and Gemini APIs. Making changes in live Amazon accounts needs careful support. Not affiliated with Amazon.
 

@@ -20,7 +20,7 @@ Chosen product: **Amazon Brain** — a hosted MCP server + mascot that runs an A
 >
 > **STATUS (Dec 14, 2026): A+ studio plans a full page: 10 images in 5 Standard modules (banner, 3 features, 4 steps, side images left/right), and reads a brand page link pasted in the note (`lib/brand-site.ts`) to match its look and story; facts stay from the Amazon listing.**
 >
-> **STATUS (Dec 13, 2026): "Searches to rank for" job (New campaigns): R = Brand Analytics popular searches that fit a product title and you don't bid on, K = Amazon's suggested keywords not yet bid on; approve = one "Rocco - Rank" exact campaign, Undo pauses (`lib/rules/rank.ts`, `lib/rank-data.ts`). Weekly with pro checks; R needs Brand Analytics on in DataDoe.**
+> **STATUS (Dec 13, 2026): "Searches to rank for" job (New campaigns): R = Brand Analytics popular searches that fit a product title and you don't bid on, K = Amazon's suggested keywords not yet bid on; approve = one "Rocco - Rank" exact campaign, Undo pauses (`lib/rules/rank.ts`, `lib/rank-data.ts`). Weekly with pro checks; Brand Analytics and SQP are on in DataDoe (Dec 19).**
 >
 > **STATUS (Dec 9, 2026, evening): the Rocco connector (MCP) reads today's jobs and makes approved ones in Amazon: `todays_jobs` → seller picks codes → `prepare_changes` (exact list + one-time 15-min id) → seller says yes → `make_changes`; `undo_change` puts one back. Same gateway as the dashboard (`lib/make-approved.ts`, `lib/today.ts`).**
 >
