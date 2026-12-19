@@ -125,13 +125,24 @@ The Smartlead API has exclude filters (excludeTitle, excludeCompany, excludeComp
 5. Check the count, then **Fetch / reveal** in batches (e.g. 2,000 at a time) until the credits are gone. Keep only Valid (and, if needed, Catch-all) emails.
 6. **Export CSV** (name, title, company, website, email, email status, LinkedIn, location, revenue, headcount). Keep it out of git; Claude can dedupe it against the suppression list and the existing campaigns, and split it into the v2 drafts.
 
+## 5e. What Claude pulled with the credits (Dec 19, done)
+
+Claude ran the searches through the Smartlead API with exclude filters (agency, marketing, consulting, prep, logistics, fulfillment, 3PL, freight, software…), US + Canada, company revenue $1M–$500M, decision-maker titles, then revealed them and copied only **valid** emails into one lead list.
+
+- **Lead list 130847** "Rocco - Amazon sellers $1M+ US/CA - Smart Prospect Dec 19 (verified)": **24,404 contacts**, each with name, title, company, website, email, LinkedIn, location, revenue, headcount. List 130848 (catch-all) left empty on purpose (catch-all emails bounce more).
+- Searches (filter ids, contacts revealed): A 17831266 Amazon keywords (5,345) · B 17831267 brand keywords, exact titles, one per company (10,000) · C 17831268 (1,837) · D 17831270 product niches (10,000) · D2 17831273 (10,000) · E 17831293 second person per company + marketing/ops titles (8,853) · E2 17831299 (6,793) · E3 17831309 (2,480) · health/wellness 17831310 (724) · F 17831312 loose founder/e-com titles (3,070) · F2 17831339 (2,702). Contacts revealed with no email were refunded.
+- Credits: 30,000 total, 28,277 used, **1,723 left**. Not spent: the remaining matches (not yet revealed) are poor fits (RV makers, packaging, pest control, restaurants). Spend them only on a narrow, named search.
+- Money: **$0 new** (prepaid plan).
+- Caveats: revenue is total company revenue, not Amazon sales; keywords don't prove an Amazon store. Some agencies and partial-title matches from Search A slipped through. Before any campaign: export, run it through `rank()` / suppression (agencies, competitors, own domains), and send to a small slice first.
+- Export: Smartlead → Prospect → Lead lists → 130847 → Export CSV. Keep it out of git (`data/leads/`).
+
 ## 6. Costs
 
 | Source | What we use | Cost today | If we scale |
 |---|---|---|---|
 | Supabase `hiring_leads` job | hiring posts, reviewed | $0 extra (job already runs) | n/a |
 | StoreRadar MCP | Shopify stores with Amazon apps, real domains | $0 | annual plan for search traffic / reviews (not needed) |
-| Smartlead Smart Prospect | people search (free) + email finder (1 credit each) | **$0 extra**: prepaid credits (26,165 left, expiring) |
+| Smartlead Smart Prospect | people search (free) + email finder (1 credit each) | **$0 extra**: prepaid credits (1,723 left after the Dec 19 pull) |
 | Monid free tier | fallback people search + work email, 30 + 30 a day | **$0** | paid email finders $0.012–0.02 each; LinkedIn job search $0.00013–0.00015 a call; LinkedIn post comments ~$0.0006–0.003 a call |
 | Gojiberry | LinkedIn intent (signals 2 and 4) | $0 (key broken, nothing run) | Pro $99/mo; reveal 0.5 credit, email 1 credit |
 | Explee | not used | $0 | pay as you go, about $0.04 per email; no public detail on intent signals |
