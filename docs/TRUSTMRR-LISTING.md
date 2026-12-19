@@ -46,7 +46,7 @@ Built in 30 days for the Ship or Die hackathon. I run other products and can't g
 
 **Time it takes to run:** A few hours a week today: check the daily Amazon data pull and fix errors. Jobs, Amazon changes and reports run on their own; support grows with customers.
 
-**Handover and support:** GitHub repo, rocco.works domain, Vercel and Supabase projects, Dodo products and social accounts within 7 days. DataDoe: buyer opens their own account or takes over the organisation. Then 30 days of email help.
+**Handover and support:** GitHub repo, rocco.works domain, Vercel and Supabase projects, Dodo products and social accounts within 7 days. Full lead lists, reply board data and every email found before the sale, as files. DataDoe: buyer opens their own account or takes over the organisation. Then 30 days of email help.
 
 **Growth opportunities:** Work the 3,400+ leads: drafted emails for 744 agencies and 114 brands, 236 drafted social replies, three Smartlead drafts. Agencies as partners (20% recurring offer already built). List the connector in the Claude and ChatGPT directories (text written). Sell the agency plan. Charge for listing copy. Add keyword-rank alerts by text and Slack on top of the Search Query Performance data already flowing.
 
