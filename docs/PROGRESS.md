@@ -28,6 +28,7 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ## Dec 19, 2026: Rocco listed for sale on TrustMRR
 - Praveen is listing Rocco on TrustMRR's marketplace at **$30,000** (his call). Verified revenue $0; tested on accounts he manages. Every field and deal-sheet answer: `docs/TRUSTMRR-LISTING.md`.
+- Lead file checked (Dec 19): 3,400+ leads after overlaps (1,011 agencies, 814 brands, X/Reddit/LinkedIn), reply board 490 posts / 236 drafted replies; all go to the buyer, plus every email found with Smartlead credits before the sale.
 - Facts used (read-only Supabase, Dec 19): 14 workspaces, 2 with Amazon connected, 2,265 hiring-signal leads, 61 logged actions; 36 connector tools; 760 tests; demo film in public/demo.
 - Open: Praveen's reason for selling, Rocco's LinkedIn/Threads links, Vercel/Supabase plan costs; clean the repo before handover; check the hackathon rules.
 

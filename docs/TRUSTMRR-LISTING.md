@@ -19,7 +19,7 @@ Facts checked Dec 19 from the repo and Supabase (read only). Items marked [Prave
 - **Additional info:** Live at rocco.works with checkout. Claude connector (MCP) with 36 tools. Amazon data and changes through DataDoe on Amazon's official APIs. 760 automated tests. 2-minute demo film and free tools on the site.
 
 ## Message to buyers (≤500)
-Built in 30 days for the Ship or Die hackathon. Selling because [Praveen: your reason]. No revenue yet: Rocco is tested on Amazon accounts I manage, not sold. What you get is the hard part done: approved changes made in Amazon with undo, an A+ and listing image studio, a Claude connector, three priced plans with live checkout, and a lead engine with 2,265 Amazon hiring signals collected. One yearly client pays $2,790. Price reflects the build; open to sensible offers.
+Built in 30 days for the Ship or Die hackathon. I run other products and can't give Rocco the sales push it needs. No revenue yet: tested on accounts I manage. You get approved changes made in Amazon with undo, an A+ and image studio, a Claude connector, 3 priced plans with live checkout, and 3,400+ leads (1,011 agencies, 814 brands, X, Reddit, LinkedIn) with drafted messages, plus 2,265 hiring signals. One yearly client pays $2,790.
 
 ## Deal sheet
 **What's included** (delete "Customers and subscriptions": there are none)
@@ -29,9 +29,15 @@ Built in 30 days for the Ship or Die hackathon. Selling because [Praveen: your r
 - Domain: rocco.works
 - Social media accounts: https://x.com/roccoworks [Praveen: add LinkedIn/Threads links if they're Rocco's own]
 - Hosting and infrastructure: Vercel project, Supabase project, Dodo Payments products
-- Lead lists: hiring-signal leads + Smartlead draft campaigns and copy
+- Lead lists (Google Sheet "rocco leads" + reply board, Dec 19): 3,400+ leads after removing overlaps, with emails where found and a drafted message for most:
+  - 1,011 agencies (744 with a drafted partner email), 814 US Amazon brands (114 with a drafted email), 210 test brands
+  - 88 LinkedIn, 50 X, 357 Reddit leads; 262 more lower-score leads
+  - 130 brands already emailed, 25 creators for launch reposts
+  - Reply board: 490 seller posts on X and Reddit, 236 with a suggested reply, 16 high intent (asking for a tool or agency)
+- Hiring signals: 2,265 Amazon job posts (brands and agencies hiring PPC or account managers), collected daily
+- Every email found with Smartlead credits before the sale goes to the buyer (credits are being used now)
 
-**How customers find it:** No customers yet. Built for cold email to Amazon brands hiring a PPC manager (first campaign: 188 sent, 7 replies), X, LinkedIn, Reddit, 10 free tools at rocco.works/free, and comparison and answer pages for Google and AI search. No paid ads.
+**How customers find it:** No customers yet. A reply board tracks seller posts on X and Reddit (490 so far, 236 with a drafted reply, 16 asking for a tool or agency). Built for cold email to Amazon brands hiring a PPC manager (first campaign: 188 sent, 7 replies), X, LinkedIn, Reddit, 10 free tools at rocco.works/free, and comparison and answer pages for Google and AI search. No paid ads.
 
 **Who the customers are:** No paying customers yet. Tested end to end on Amazon accounts the founder manages. Plans are ready for brands (Hire Rocco), resellers (Rocco Reseller) and agencies (per account).
 
@@ -41,11 +47,12 @@ Built in 30 days for the Ship or Die hackathon. Selling because [Praveen: your r
 
 **Handover and support:** GitHub repo, rocco.works domain, Vercel and Supabase projects, Dodo products and social accounts within 7 days. DataDoe: buyer opens their own account or takes over the organisation. Then 30 days of email help.
 
-**Growth opportunities:** Send the drafted outbound (hiring-signal leads, three Smartlead drafts written). List the connector in the Claude and ChatGPT directories (text written). Sell the agency plan. Charge for listing copy. Switch on Search Query Performance and Brand Analytics for organic keyword data.
+**Growth opportunities:** Work the 3,400+ leads: drafted emails for 744 agencies and 114 brands, 236 drafted social replies, three Smartlead drafts. Agencies as partners (20% recurring offer already built). List the connector in the Claude and ChatGPT directories (text written). Sell the agency plan. Charge for listing copy. Switch on Search Query Performance and Brand Analytics for organic keyword data.
 
 **Risks and dependencies:** No revenue yet. Amazon access runs through DataDoe and Amazon's API rules; losing it means rework. Uses Claude and Gemini APIs. Making changes in live Amazon accounts needs careful support. Not affiliated with Amazon.
 
 ## Before handover
 - Strip from the repo: earlier agency names, Habit Nest mentions, personal notes; `app/api/dev-seed/route.ts` is local only.
-- Smartlead credits and the hiring-leads job belong to Praveen's own accounts: transfer or exclude.
+- Smartlead: Praveen is using the credits now to find emails; every email found goes to the buyer with the lead lists. The Smartlead account and the daily hiring-leads job stay Praveen's (export the data).
+- Lead data is private: hand it over as a file after the sale, not on the listing.
 - Check the hackathon rules on selling before prizes are announced.
