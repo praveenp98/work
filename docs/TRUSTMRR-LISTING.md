@@ -37,9 +37,9 @@ Built in 30 days for the Ship or Die hackathon. I run other products and can't g
 - Hiring signals: 2,265 Amazon job posts (brands and agencies hiring PPC or account managers), collected daily
 - Every email found with Smartlead credits before the sale goes to the buyer (credits are being used now)
 
-**How customers find it:** No customers yet. A reply board tracks seller posts on X and Reddit (490 so far, 236 with a drafted reply, 16 asking for a tool or agency). Built for cold email to Amazon brands hiring a PPC manager (first campaign: 188 sent, 7 replies), X, LinkedIn, Reddit, 10 free tools at rocco.works/free, and comparison and answer pages for Google and AI search. No paid ads.
+**How customers find it:** SEO and AI search: 14 comparison pages (Helium 10, Teikametrics, Perpetua, Pacvue, agencies, VAs and more), 70+ answer pages for sellers' real questions, a seller calendar, beginner guides per marketplace, llms.txt for AI assistants. 10 free tools at rocco.works/free that collect leads. Cold email to brands hiring a PPC manager (first campaign: 188 sent, 7 replies). A reply board finds seller posts on X and Reddit asking for help (490 tracked, 236 drafted replies). Partner program for agencies at 20% recurring. No paid ads yet.
 
-**Who the customers are:** No paying customers yet. Tested end to end on Amazon accounts the founder manages. Plans are ready for brands (Hire Rocco), resellers (Rocco Reseller) and agencies (per account).
+**Who the customers are:** Amazon brands doing $1M to $15M a year that pay $4-6K a month for a PPC manager or agency, or do it themselves. Amazon PPC agencies managing 10+ accounts (per-account plan). Resellers and wholesalers (Buy Box, aged stock, sourcing checks). New brands launching a product (listing copy, images and A+ from photos). Sellers in the US, UK, EU, Canada, Australia and Japan.
 
 **Monthly costs:** DataDoe $97 (Amazon connection), Vercel ~$20, Supabase ~$25, Claude and Gemini APIs usage-based (low today), domain ~$1. About $145/mo before customers. [Praveen: confirm Vercel and Supabase plans]
 
