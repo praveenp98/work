@@ -232,3 +232,4 @@ Praveen: "Skip trial direct pay $99 and mention… prices go up $10 every hire" 
 - Theme v2 "control room": cool mist paper, navy ink, cobalt actions, green only for approved/worked, a navy console as the one signature element.
 - Listing calendar runs on its own daily cron (the morning sync would hit its time limit).
 - Listing calendar (Dec 21, Praveen): searches from tools connected in Claude feed the plan (`outside_searches`); SQP + Brand Analytics lead otherwise; US holidays added for the listing calendar only (ad budgets stay on lib/season.ts); sellers add their own yearly events, for one product or all. Rocco never invents searches or tracks rank itself.
+- Rocco Logs stays $39 per account/mo, $390/yr (Dec 21, Praveen: "keep 39"); the $29 option needed one-month DataDoe retention.

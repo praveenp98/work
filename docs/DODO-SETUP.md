@@ -106,7 +106,9 @@ Six subscription products, one per price band and billing period. Price = the pe
 `DODO_PRODUCT_ID_MAKEOVER` = `pdt_0NtedGM9jgR1BFdJGqoOq` · "Rocco · Listing makeover" · **$19 USD one-time**, tax category SaaS, localized pricing on, no license keys, description with the 14-day guarantee + "not affiliated with Amazon". Set in Vercel (Production + Preview). Each paid makeover adds one credit to the buyer's workspace (`lib/billing.ts`, once per payment id; a refund or dispute removes it). Hire Rocco and Agency include 10 makeovers (`lib/makeover.ts`).
 
 
-## Rocco Listings, Rocco Logs, Launch kit (Dec 21, 2026): Praveen creates these (no Dodo key in Claude's session)
+## Rocco Listings, Rocco Logs, Launch kit (Dec 21, 2026): created by Claude through the Dodo API (network secret), ids set in Vercel (production + preview)
+
+Live ids: Listings yearly `pdt_0NuYAo7xiogDZOsliaUfC`, Listings monthly `pdt_0NuYAoD2i1hRqtzv3WAJM`, Logs yearly `pdt_0NuYAoIRP3Y95iRAutWlO`, Logs monthly `pdt_0NuYAoNlXJaChnDHB9vts`, Launch kit `pdt_0NuYAoSiFcwsXIQI88KWg`. Same settings as the earlier products (SaaS tax, purchasing power parity on, no trial, 14-day guarantee line).
 Create in Dodo (USD, tax category SaaS, localized pricing on, no license keys, description with the 14-day guarantee + "not affiliated with Amazon"), then set the ids in Vercel (Production + Preview):
 
 | Env var | Name | Price | Type |
