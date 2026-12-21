@@ -58,3 +58,41 @@ export async function uploadReference(bytes: ArrayBuffer, contentType: string): 
   const put = await fetch(u.upload_url, { method: "PUT", headers: u.upload_headers ?? { "Content-Type": contentType }, body: bytes }).catch(() => null);
   return put?.ok ? u.public_url : null;
 }
+
+/**
+ * Video (Dec 21, night 5): image-to-video for Sponsored Brands video ads. Default Kling 4.5 Preview
+ * (docs.higgsfield.ai/docs/models/kling-4-5-preview/image-to-video): image_url = the first frame (framing follows it,
+ * so a 16:9 frame gives a 16:9 video), duration 3–45 s, resolution "1080p", $0.197 per second at 1080p (published).
+ * Completed status JSON: { status: "completed", video: { url } }; files live 7 days. Failed and nsfw are not charged.
+ */
+export const HF_VIDEO_MODEL = process.env.HIGGSFIELD_VIDEO_MODEL || "kling-video/v4.5-preview/image-to-video";
+export const HF_VIDEO_USD_PER_SECOND = 0.197;
+export interface HfVideo { requestId: string; status: HfStatus; video?: string; error?: string }
+
+export function videoBody(o: { imageUrl: string; prompt: string; seconds: number }) {
+  return { image_url: o.imageUrl, prompt: o.prompt.slice(0, 4000), duration: Math.max(3, Math.min(45, Math.round(o.seconds))), resolution: "1080p" };
+}
+
+export async function submitVideo(o: { imageUrl: string; prompt: string; seconds: number; key: string }): Promise<HfVideo> {
+  if (!/^https:\/\//.test(o.imageUrl)) return { requestId: "", status: "failed", error: "No first frame to animate." };
+  const res = await fetch(`${BASE}/${HF_VIDEO_MODEL}`, { method: "POST", headers: { ...auth(), "Idempotency-Key": o.key.slice(0, 120) }, cache: "no-store", body: JSON.stringify(videoBody(o)) }).catch(() => null);
+  if (!res) return { requestId: "", status: "failed", error: "Higgsfield didn't answer." };
+  const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+  if (!res.ok) return { requestId: "", status: "failed", error: `Higgsfield ${res.status}: ${JSON.stringify(body.detail ?? body.message ?? body).slice(0, 200)}` };
+  return parseVideoStatus(body);
+}
+
+export async function videoStatus(requestId: string): Promise<HfVideo> {
+  if (!/^[0-9a-f-]{20,60}$/i.test(requestId)) return { requestId, status: "failed", error: "Bad request id." };
+  const res = await fetch(`${BASE}/requests/${requestId}/status`, { headers: auth(), cache: "no-store" }).catch(() => null);
+  if (!res) return { requestId, status: "in_progress" };
+  return parseVideoStatus((await res.json().catch(() => ({}))) as Record<string, unknown>, requestId);
+}
+
+export function parseVideoStatus(b: Record<string, unknown>, fallbackId = ""): HfVideo {
+  const status = String(b.status ?? "queued") as HfStatus;
+  const v = b.video as { url?: unknown } | undefined;
+  const url = typeof v?.url === "string" && /^https:\/\//.test(v.url) ? v.url : undefined;
+  const err = status === "nsfw" ? "Higgsfield's safety filter stopped this video. Pick another idea." : status === "failed" || status === "canceled" ? String((b.error as string) ?? "The video didn't render.").slice(0, 200) : undefined;
+  return { requestId: String(b.request_id ?? fallbackId), status, ...(url ? { video: url } : {}), ...(err ? { error: err } : {}) };
+}

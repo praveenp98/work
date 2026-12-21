@@ -1,0 +1,31 @@
+# Brand ads: Sponsored Brands video + product image ads (Dec 21, night 5)
+
+Praveen: "killer sponsored brand campaigns end to end with higgsfield videos and ads with product image".
+
+## Flow (code: `lib/sb-ads.ts`, `lib/higgsfield.ts` video part)
+1. Pick a product (needs Brand Registry; Amazon only allows Sponsored Brands for registered brands).
+2. **Video ad:** Rocco offers 3 ideas (hero reveal, in use, close-up details) from the listing. The seller can edit the idea (checked against Amazon's ad rules: no badges, claims, prices or other brands).
+   - First frame: the seller's real product photo → 16:9 2K scene (image studio engine, the product kept from the reference).
+   - Video: Higgsfield Kling 4.5 image-to-video, 15 s, 1080p, starting on that frame. No words on screen (plays muted; burned-in text is where claims creep in).
+   - The seller watches it. Nothing goes to Amazon before their yes.
+   - Yes → DataDoe file (group AD_ASSETS) → `AMAZON_ADS_ASSETS_ADD` (Amazon spec-checks it, up to 6 hours) → SB campaign → ad group → video ad → keyword targets.
+3. **Product image ad:** SB product collection: 3–10 of the brand's ASINs, headline ≤ 32 characters (no #1 / best seller / sale), lands on a page listing those products. Amazon shows the product images from the listings.
+4. Pause = Undo (campaign PAUSED).
+
+## Bids (worked backwards, `sbCeiling`)
+price × conversion × target ACoS. Conversion = the product's own once it has 30+ clicks, else 6% (SB clicks convert a little below SP). Target ACoS 30% or 80% of break-even. $38 with no history → $0.68 a click.
+Keywords (`sbKeywords`): searches that already sold the product in your ads (exact, today's CPC × 1.1, capped), then Amazon's suggestions (top 5 broad, rest exact, capped). ASINs and competitor brand names are skipped. 15 max, $20/day.
+
+## Request formats (DataDoe dry runs, Dec 21, all VALIDATED)
+- Campaign: `adProduct SPONSORED_BRANDS`, `brandId` = ENTITY… id from `AMAZON_ADS_BRANDS_FIND`, `kpi CLICKS`, `bidStrategy MANUAL`, `smartDefault MANUAL`, one DAILY budget.
+- Video ad: `componentCreative.productVideoSettings { products: [one ASIN], videos: [{ assetId, assetVersion }] }`.
+- Collection ad: `componentCreative.productCollectionSettings { brand, headlines: [≤32], products: 3–10 ASINs, landingPage { landingPageType: ASIN_LIST } }`.
+- Targets only after the ad group has an ad.
+
+## Cost
+One video ≈ $3.23 to make (first frame ~$0.27 + 15 s × $0.197). Failed / nsfw renders are not charged by Higgsfield. Proposed: 2 videos per account per month inside Hire Rocco / Agency (~$6.50). **Price for extra videos and whether Listings gets it: Praveen to decide.**
+
+## Not built yet / limits
+- Route + page (`/w/<token>/brand-ads`) next.
+- SB video specs page (advertising.amazon.com) couldn't be fetched from this session; Amazon's spec check on upload is the final word, and Rocco shows its issues.
+- Not run live on a real account.
