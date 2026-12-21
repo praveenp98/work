@@ -61,3 +61,24 @@ Format for all: vertical 9:16 for Reels, Shorts, TikTok and X; 16:9 cut for the 
 
 ## Recording
 Same setup as docs/DEMO-SCRIPT.md (Do Not Disturb, 1440×900 Chrome, Voice Memos 15 cm from your mouth, 3 takes each). Send files named `v2-s1-face.mov` etc. and I'll cut, caption and export 9:16 + 16:9.
+
+## 7. "90 seconds, no call" (Dec 21): the cold email video
+The video version C of the Dec 22 cold email promises ("Want the link?"), and email 2 links to it. Same story as the emails: the bullet nobody searches, Praveen's track record, the free listing, then the monthly calendar and the morning jobs. No prices (the page after the click does that). About 230 words = 90 seconds at a calm pace.
+
+| Time | On screen | Praveen says |
+|---|---|---|
+| 0:00–0:08 | Praveen to camera | "Most best sellers on Amazon have a bullet like 'Premium quality materials.' Nobody has ever searched that." |
+| 0:08–0:18 | Praveen to camera | "I've managed over five million dollars in Amazon ad spend. The listings that sold were written for the search, not the brand. So I built Rocco to write them that way." |
+| 0:18–0:35 | Screen: paste a product link in the studio, then "Write it for me" | "Here's a real listing. I paste the link. Rocco reads what shoppers actually type and writes three titles, five bullets and the backend search terms." |
+| 0:35–0:47 | Screen: listing images and the A+ page filling in, then "Get a review link" | "Then it makes the listing images and a full A+ page from the product's own photos. One link to share with your team." |
+| 0:47–0:58 | Screen: the listing calendar (one bullet before and after, the "Mother's Day in 5 weeks" line) | "And it doesn't stop there. Every month it rewrites your best sellers from what people searched, timed to Prime Day, the holidays and your own sales." |
+| 0:58–1:12 | Screen: Claude chat, "what are today's jobs?", the list, "yes", done | "Every morning, in Claude, it finds the searches that spent all night and sold nothing, the budget about to run out, the stock about to run low. You say yes, it's done in Amazon." |
+| 1:12–1:20 | Screen: change log, Undo button, Export CSV | "Every change is logged. Every change is one tap to undo." |
+| 1:20–1:30 | Praveen to camera | "Want to see it on your product? Reply to the email with one product link. You'll have your new listing tomorrow, free." |
+
+**Recording notes**
+- Use one real listing for the whole video (Habit Nest, or any public product), so each screen is real, not a mock-up.
+- Record the screen parts first, then the three talking parts in one take each. Phone at eye level, window light, no music under the voice.
+- Captions on (most people watch muted). First caption, big: "Nobody searches 'premium quality'."
+- Host it on rocco.works (e.g. /demo or /video), not YouTube, so the link matches the domain and the tracker counts it. Then the link goes into email 2 and the reply to version C.
+- Don't add numbers you can't show: no ACoS gains, no "X brands use it".
