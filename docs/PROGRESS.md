@@ -4,6 +4,17 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 21, 2026 (night): four products built + theme v2
+- Praveen: "Build all. Very correctly." Built in parallel and merged:
+  - **Rocco Logs** (docs/LOGS.md): one log for every change from every tool. Amazon's ads change history daily (first pull a year), daily listing snapshot diff, `log_change` / `account_log` / `account_log_summary` connector tools, Claude Code hook (`public/logs/`, `/api/log/ingest`), new `/w/<token>/log` timeline (filters, sorts, groups, search, agency rollup, alerts, CSV/JSON/MD), Put it back (= a normal approval), client report, `/logs/setup`. Migration `011_log_entries` **applied** to Supabase.
+  - **Listing calendar** (docs/LISTING-CALENDAR.md): `/w/<token>/listings`, monthly plan per best seller from SQP + Brand Analytics + season, locked title core, bullets + search terms rewritten, approve / some / skip, Undo, before/after result with Undo suggestion, own cron `/api/cron/listing-calendar` (15:10 UTC), tools `listing_calendar` → `listing_month_prepare` → `listing_month_publish`. Autopilot not built (waits for Praveen).
+  - **AI shopping check** (docs/AI-SHOPPING-CHECK.md): free `/tools/ai-shopping-check` (3/day per IP, 150/day site), Products page card, tool `ai_shopping_check`. Score only counts answers whose quote is literally in the listing. No rank claims.
+  - **Launch kit** (docs/LAUNCH-KIT-PRODUCT.md): `/launch` (free 90-day plan + checklist), `/w/<token>/launch-kit`, put-it-live hand-off on Products, tool `launch_plan`. Uses today's makeover allowance; $49 price waits.
+- **Theme v2 "control room"** (app/theme.css, globals tokens, fonts Familjen Grotesk / Figtree / JetBrains Mono): cool mist, navy ink, cobalt actions, green only for approved/worked, navy console for logs. Fixed a broken self-referencing token block. marketing/brand/tokens.ts follows.
+- Home: new "New in Rocco" section (components/home/NewTools.tsx), claims true today.
+- Fixed a date time-bomb in lib/workspace.test.ts. 875 tests pass, tsc clean, `next build` OK. Screenshots checked (home, pricing, demo, launch, AI check, log, listings, mobile).
+- Not changed: prices, Dodo products. Pending Praveen: prices ($49 kit, $29/mo Listings), autopilot, Logs-only price.
+
 ## Dec 21, 2026 (later): plan for three listing products
 - Praveen: plan (1) listing changes from the calendar + SQP, (2) launch kit for products not on Amazon yet, (3) ready for AI shopping, so they sell to every Amazon account.
 - New `docs/PLAN-3-PRODUCTS.md`: one offer "Rocco Listings", the free first look for each (own SQP vs. own listing + 12-month calendar; photos in → full kit in 2 minutes; "your listing answers 7 of 20 shopper questions"), built vs. to build, safety (locked title core + main image, seasonal layer rotates, approval + Undo), landing test at /listings, build order.

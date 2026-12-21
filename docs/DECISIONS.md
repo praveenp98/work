@@ -221,3 +221,9 @@ Praveen: "Skip trial direct pay $99 and mention… prices go up $10 every hire" 
 | 2026-12-17 | Cold email v2 leads with a free listing redone by Rocco (reply with a product link; no link in email 1), then the daily work + demo, then price | v1 ("your ads waste money", upload a report) got 7 replies from 188; inbox placement is fine, so the offer changes | Keep the ad-waste angle; link to a free tool in email 1 |
 
 | 2026-12-19 | List Rocco for sale on TrustMRR at $30,000 | Praveen: big build, demos, lead lists, high yearly price per client | Lower ask at $0 revenue (advised $9–12K range), keep building |
+
+## 2026-12-21: build the four listing/log products; theme v2
+- Praveen: "Build all. Very correctly." and "fine changing the whole theme to make it more AI world design".
+- Built Logs, Listing calendar, AI shopping check, Launch kit inside existing plans (free parts free, writes need a paid plan + approval + Undo). No new prices or Dodo products until Praveen says yes.
+- Theme v2 "control room": cool mist paper, navy ink, cobalt actions, green only for approved/worked, a navy console as the one signature element.
+- Listing calendar runs on its own daily cron (the morning sync would hit its time limit).

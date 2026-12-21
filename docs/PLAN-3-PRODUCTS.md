@@ -2,7 +2,7 @@
 
 Praveen's brief: plan (1) listing changes that follow the calendar and SQP data, (2) a launch kit for products not on Amazon yet, (3) ready for AI shopping. It has to sell to every Amazon account, and the first look has to make them say "how does it know that?" and buy.
 
-Status: **plan only.** Nothing built, prices not changed (each price below needs Praveen's yes).
+Status (Dec 21, night): **all four built** (see docs/LOGS.md, LISTING-CALENDAR.md, AI-SHOPPING-CHECK.md, LAUNCH-KIT-PRODUCT.md). Prices not changed (each price below needs Praveen's yes); autopilot not built.
 
 ---
 

@@ -4,6 +4,7 @@ import { LiveHero } from "@/components/home/LiveHero";
 import { ChatPlay, Reveal } from "@/components/home/Reveal";
 import { DemoVideo } from "@/components/demo/DemoVideo";
 import { LogDemo } from "@/components/home/LogDemo";
+import { NewTools } from "@/components/home/NewTools";
 import { StickyHire } from "@/components/home/StickyHire";
 import { JsonLd } from "@/components/JsonLd";
 import { ForYou } from "@/components/home/ForYou";
@@ -90,6 +91,8 @@ export default async function Home() {
         <li><b>Every change</b> logged and undoable</li>
         <li><b>{GUARANTEE_DAYS} days</b> to get every cent back</li>
       </ul>
+
+      <NewTools />
 
       <section className="hband fy-band" id="for-you">
         <span id="brand" className="fy-anchor" /><span id="agency" className="fy-anchor" /><span id="reseller" className="fy-anchor" /><span id="vendor" className="fy-anchor" />
