@@ -144,7 +144,7 @@ describe("the view: filters, sorts, alerts, summary, downloads", () => {
   });
   it("CSV escapes quotes and formula starts; Markdown is one line per change", () => {
     const c = toCsv(rows, ACCOUNTS);
-    expect(c.split("\n")[0]).toBe("at,account,marketplace,area,entity,entity_id,campaign,from,to,source,tool,who,why,result,seen_in_amazon_data");
+    expect(c.split("\n")[0]).toBe("at,account,marketplace,area,entity,entity_id,campaign,from,to,source,tool,who,why,result,seen_in_amazon_data,seen_from");
     expect(c).toContain('"say ""hi"", ok"');
     expect(c).not.toMatch(/,=cmd/);
     const md = toMarkdown(rows, ACCOUNTS, { now: new Date("2026-12-19T00:00:00Z") });

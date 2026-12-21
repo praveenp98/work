@@ -212,7 +212,7 @@ export function summarize(rows: LogRow[], accounts: AccountLite[], o: { now?: Da
 // ---------- downloads ----------
 const RESULT_LABEL: Record<LogResult, string> = { worked: "worked", no_effect: "no effect", worse: "worse", not_enough_data: "more data needed", measuring: "being checked", reverted: "undone" };
 export const resultLabel = (r?: LogResult) => (r ? RESULT_LABEL[r] : "");
-export const LOG_FIELDS = ["at", "account", "marketplace", "area", "entity", "entity_id", "campaign", "from", "to", "source", "tool", "who", "why", "result", "seen_in_amazon_data"] as const;
+export const LOG_FIELDS = ["at", "account", "marketplace", "area", "entity", "entity_id", "campaign", "from", "to", "source", "tool", "who", "why", "result", "seen_in_amazon_data", "seen_from"] as const;
 
 /** One flat record per change: the same simple fields in the CSV, the JSON and the connector. */
 export function flat(r: LogRow, accounts: AccountLite[]): Record<(typeof LOG_FIELDS)[number], string> {
@@ -221,6 +221,8 @@ export function flat(r: LogRow, accounts: AccountLite[]): Record<(typeof LOG_FIE
     at: r.at, account: a?.name ?? r.accountId, marketplace: a?.country ?? "", area: areaLabel(r.area), entity: r.entity, entity_id: r.entityId ?? "",
     campaign: r.campaign ?? "", from: r.from ?? "", to: r.to ?? "", source: r.outside ? "outside" : r.source, tool: toolLabel(r), who: r.who ?? "", why: r.why ?? "",
     result: resultLabel(r.result), seen_in_amazon_data: r.confirmed ? "yes" : "no",
+    // Ads settings and A+ are checked, not streamed: the change happened between seen_from and at.
+    seen_from: typeof r.raw?.seenFrom === "string" ? r.raw.seenFrom : "",
   };
 }
 const csvCell = (v: string) => { const x = /^[=+\-@\t\r]/.test(v) ? `'${v}` : v; return /[",\n\r]/.test(x) ? `"${x.replace(/"/g, '""')}"` : x; };

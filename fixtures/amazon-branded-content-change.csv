@@ -1,0 +1,5 @@
+asin,event_time,attributes_changed,sp_api_notification_id
+B0HABIT001,2026-12-18T02:10:00Z,"[""item_name"",""bullet_point""]",n-1
+B0HABIT001,2026-12-18T02:10:00Z,"[""item_name"",""bullet_point""]",n-1
+B0HABIT002,2026-12-17T20:00:00Z,"main_product_image_locator,other_product_image_locator_1",n-2
+B0HABIT003,not a date,item_name,n-3

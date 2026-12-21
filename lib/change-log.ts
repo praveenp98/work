@@ -4,14 +4,18 @@ import { HISTORY } from "./history";
 import type { Pull } from "./datadoe-sync";
 import { diffListings, LISTING_COLS, snapRows, type ListingSnap } from "./rules/log-diff";
 import { historyEntries, logId } from "./rules/log-history";
-import { matchEntries, mergeLog, reportId, roccoEntries, type LogRow } from "./rules/log-merge";
+import { aplusKeys, brandedEntries, diffAplus, promoEntries, type AplusState } from "./rules/log-feeds";
+import { dedupeObserved, matchEntries, mergeLog, reportId, roccoEntries, type LogRow } from "./rules/log-merge";
+import { settingsEntries } from "./rules/log-settings";
 import { isArea, type LogArea, type LogEntry } from "./rules/log-types";
 import type { Store, Workspace } from "./store/types";
 
 /**
  * Rocco Logs, the I/O side (docs/LOGS.md). Pure rules live in lib/rules/log-*.ts.
  *  - daily pull (lib/datadoe-sync.ts calls logExports + ingestLog): Amazon's ads change history (the first time a full
- *    year, then the last 3 days, overlapping) and the listing snapshot, two read-only exports per group of accounts
+ *    year, then the last 3 days, overlapping) and the listing snapshot, two read-only exports per group of accounts;
+ *    every ~2 days the ads settings history (SP, SB and SD), promotion versions and branded content notices; weekly
+ *    one A+ read Action per account
  *  - self-reports (connector tool log_change, Claude Code hook → /api/log/ingest): reportChange
  *  - the merged log for the page, the downloads and the connector: loadLog
  */
@@ -20,28 +24,106 @@ export const HISTORY_FIRST_DAYS = 365;
 export const HISTORY_DAILY_DAYS = 3;
 const DAY = 86_400_000;
 const dayStr = (t: number) => new Date(t).toISOString().slice(0, 10);
+const colsOf = (c: string[]) => Object.fromEntries(c.map((x) => [x, `_${x}`]));
+
+/**
+ * The extra Amazon feeds (Dec 21, docs/LOGS.md "Sources"), read every ~2 days with a 10-day window (overlapping, so no
+ * pair of observations is missed; ids are deterministic, so overlap never doubles a row). All optional: a table that
+ * isn't there or is switched off in DataDoe is skipped quietly (lib/datadoe-sync.ts optionalExport).
+ */
+const SNAP = ["checked_at", "source_requested_at"];
+export const SETTINGS_PULLS = {
+  campaigns: { kind: "sp_campaign", table: "amazon_ads_campaigns_history", query: "amazon_ads_campaigns_history", days: 10, shape: "daily", optional: true, cols: colsOf(["ad_campaign_id", "ad_campaign_name", "ad_campaign_type", "ad_campaign_state", "ad_campaign_budget_caps", "ad_campaign_optimization_placement_bid_adjustments", "ad_campaign_optimization_bid_strategy", ...SNAP]) },
+  adGroups: { kind: "sp_campaign", table: "amazon_ads_ad_groups_history", query: "amazon_ads_ad_groups_history", days: 10, shape: "daily", optional: true, cols: colsOf(["ad_group_id", "ad_group_name", "ad_campaign_id", "ad_group_type", "ad_group_state", "ad_group_default_bid", ...SNAP]) },
+  targets: { kind: "sp_campaign", table: "amazon_ads_targets_history", query: "amazon_ads_targets_history", days: 10, shape: "daily", optional: true, cols: colsOf(["ad_target_id", "ad_group_id", "ad_campaign_id", "ad_target_type", "ad_campaign_type", "ad_target_negative", "ad_target_state", "ad_target_bid", "ad_target_match_type", "ad_target_keyword", "ad_target_asin", ...SNAP]) },
+} satisfies Record<string, Pull>;
+export const PROMO_PULL: Pull = { kind: "business_report", table: "amazon_promotion_versions", query: "amazon_promotion_versions", days: 10, shape: "daily", optional: true, cols: colsOf(["promotion_id", "promotion_title", "promotion_type", "coupon_type", "status", "start_date", "end_date", "budget_value", "budget_currency", "benefit_discount_type", "benefit_percent_off", "benefit_amount_off", "benefit_currency", "selection_revision_id", "version_number", "version_source", "first_seen_at", "valid_from", "valid_from_is_observed_time"]) };
+/** Off in DataDoe by default (Settings → Data): used once it's switched on. Brand Registry ASINs only. */
+export const BRANDED_PULL: Pull = { kind: "inventory", table: "amazon_notifications_branded_item_content_change", query: "amazon_notifications_branded_item_content_change", days: 10, shape: "daily", optional: true, cols: colsOf(["asin", "event_time", "attributes_changed", "sp_api_notification_id"]) };
+export const EXTRAS_EVERY_MS = 44 * 3_600_000;
+export const EXTRAS_DAYS = 10;
 
 type Rows = Record<string, unknown>[];
 type ExportFn = (pull: Pull, group: string[], range?: { from: string; to: string }) => Promise<Map<string, Rows>>;
+export interface ExtraRows { campaigns?: Rows; adGroups?: Rows; targets?: Rows; promos?: Rows; branded?: Rows }
 
-/** The two exports for a group: history for accounts with Ads, the listing snapshot for every account. */
-export async function logExports(exp: ExportFn, o: { adIds: string[]; ids: string[]; firstTime: (id: string) => boolean; now: Date }): Promise<{ history: Map<string, Rows>; listings: Map<string, Rows>; historyFrom: string }> {
+/**
+ * The exports for a group: history for accounts with Ads, the listing snapshot for every account (daily), and the
+ * extra feeds for accounts that are due (every ~2 days). Any one failing leaves the others.
+ */
+export async function logExports(exp: ExportFn, o: { adIds: string[]; ids: string[]; firstTime: (id: string) => boolean; extrasDue?: (id: string) => boolean; now: Date }): Promise<{ history: Map<string, Rows>; listings: Map<string, Rows>; historyFrom: string; extras: Map<string, ExtraRows> }> {
   const back = o.adIds.some(o.firstTime) ? HISTORY_FIRST_DAYS : HISTORY_DAILY_DAYS;
   const range = { from: dayStr(o.now.getTime() - back * DAY), to: dayStr(o.now.getTime()) };
-  const [history, listings] = await Promise.all([
-    o.adIds.length ? exp({ ...HISTORY, optional: true }, o.adIds, range) : Promise.resolve(new Map<string, Rows>()),
-    o.ids.length ? exp(LISTINGS_PULL, o.ids) : Promise.resolve(new Map<string, Rows>()),
+  const empty = () => Promise.resolve(new Map<string, Rows>());
+  const safe = (p: Promise<Map<string, Rows>>) => p.catch(() => new Map<string, Rows>());
+  const due = o.extrasDue ?? (() => false);
+  const dueIds = o.ids.filter(due), dueAds = o.adIds.filter(due);
+  const xr = { from: dayStr(o.now.getTime() - EXTRAS_DAYS * DAY), to: dayStr(o.now.getTime()) };
+  const [history, listings, campaigns, adGroups, targets, promos, branded] = await Promise.all([
+    o.adIds.length ? exp({ ...HISTORY, optional: true }, o.adIds, range) : empty(),
+    o.ids.length ? exp(LISTINGS_PULL, o.ids) : empty(),
+    dueAds.length ? safe(exp(SETTINGS_PULLS.campaigns, dueAds, xr)) : empty(),
+    dueAds.length ? safe(exp(SETTINGS_PULLS.adGroups, dueAds, xr)) : empty(),
+    dueAds.length ? safe(exp(SETTINGS_PULLS.targets, dueAds, xr)) : empty(),
+    dueIds.length ? safe(exp(PROMO_PULL, dueIds, xr)) : empty(),
+    dueIds.length ? safe(exp(BRANDED_PULL, dueIds, xr)) : empty(),
   ]);
-  return { history, listings, historyFrom: range.from };
+  const extras = new Map<string, ExtraRows>();
+  for (const id of dueIds) extras.set(id, { campaigns: campaigns.get(id), adGroups: adGroups.get(id), targets: targets.get(id), promos: promos.get(id), branded: branded.get(id) });
+  return { history, listings, historyFrom: range.from, extras };
+}
+
+/** Feeds due for this account: never read, or last read more than ~44 h ago. */
+export const extrasDue = (last: string | undefined, now: Date) => !last || now.getTime() - Date.parse(last) >= EXTRAS_EVERY_MS;
+
+// ---------- weekly A+ read ----------
+export const APLUS_EVERY_MS = 7 * DAY - 6 * 3_600_000;
+export const APLUS_MAX_ASINS = 50;
+type ReadAction = (accountId: string, type: string, details: Record<string, unknown>, o: { idempotencyKey: string }) => Promise<{ ok: boolean; id?: string; error?: string }>;
+type WaitAction = (id: string, tries?: number) => Promise<{ status: string; result?: unknown } | null>;
+
+/** The ASINs to read: from the listing snapshot (active ones first), at most 50 (one read Action). */
+export function aplusAsins(rows: Rows | undefined, max = APLUS_MAX_ASINS): string[] {
+  const seen = new Map<string, boolean>();
+  for (const r of rows ?? []) {
+    const a = String(r.child_asin ?? r.asin ?? "").trim().toUpperCase();
+    if (!/^[A-Z0-9]{10}$/.test(a)) continue;
+    const active = /^\s*active/i.test(String(r.listing_status ?? ""));
+    seen.set(a, (seen.get(a) ?? false) || active);
+  }
+  return [...seen].sort((x, y) => Number(y[1]) - Number(x[1]) || x[0].localeCompare(y[0])).slice(0, max).map(([a]) => a);
+}
+
+/**
+ * One read Action per account per week (AMAZON_APLUS_CONTENT_PUBLISH_RECORDS_FIND, 0.5 DataDoe AI tokens): which A+
+ * document is live on each ASIN. Compared with last week's read = "A+ changed". Read-only; null when nothing was read.
+ */
+export async function readAplus(accountId: string, asins: string[], now: Date, deps: { run: ReadAction; wait: WaitAction }): Promise<AplusState | null> {
+  if (!asins.length) return null;
+  const r = await deps.run(accountId, "AMAZON_APLUS_CONTENT_PUBLISH_RECORDS_FIND", { asins }, { idempotencyKey: `rocco:${accountId}:logaplus:${dayStr(now.getTime())}` });
+  if (!r.ok || !r.id) return null;
+  const d = await deps.wait(r.id, 12);
+  if (!d || /FAIL|ERROR|REJECT/i.test(d.status)) return null;
+  const keys = aplusKeys(d.result);
+  return keys ? { at: now.toISOString(), keys } : null;
 }
 
 const snapBrand = (accountId: string) => `log:${accountId}`;
 
 /** Save one account's pull: history entries, listing changes since the last snapshot, and matches with reports. */
-export async function ingestLog(store: Store, wsId: string, accountId: string, d: { history?: Rows; listings?: Rows; names?: Map<string, string> }, now = new Date()): Promise<{ history: number; listings: number }> {
+export async function ingestLog(store: Store, wsId: string, accountId: string, d: { history?: Rows; listings?: Rows; names?: Map<string, string>; extras?: ExtraRows; aplus?: { prev?: AplusState; next: AplusState; asins: string[] } }, now = new Date()): Promise<{ history: number; listings: number; settings: number; promos: number; branded: number; aplus: number }> {
   const out: LogEntry[] = [];
-  const hist = d.history?.length ? historyEntries(d.history, { workspaceId: wsId, accountId, names: d.names }) : [];
+  const ctx = { workspaceId: wsId, accountId };
+  const hist = d.history?.length ? historyEntries(d.history, { ...ctx, names: d.names }) : [];
   out.push(...hist);
+  // Each extra feed on its own: one bad file never stops the others.
+  const x = d.extras ?? {};
+  const tryRule = (f: () => LogEntry[]) => { try { return f(); } catch (e) { console.warn(`[log] ${accountId}: ${e instanceof Error ? e.message : e}`); return []; } };
+  const settings = x.campaigns?.length || x.adGroups?.length || x.targets?.length ? tryRule(() => settingsEntries({ campaigns: x.campaigns, adGroups: x.adGroups, targets: x.targets }, { ...ctx, names: d.names })) : [];
+  const promos = x.promos?.length ? tryRule(() => promoEntries(x.promos!, ctx)) : [];
+  const branded = x.branded?.length ? tryRule(() => brandedEntries(x.branded!, ctx)) : [];
+  const aplus = d.aplus ? tryRule(() => diffAplus(d.aplus!.prev, d.aplus!.next, d.aplus!.asins, ctx)) : [];
+  out.push(...settings, ...promos, ...branded, ...aplus);
   let diffs: LogEntry[] = [];
   if (d.listings?.length) {
     const next: ListingSnap = { at: now.toISOString(), rows: snapRows(d.listings) };
@@ -54,8 +136,9 @@ export async function ingestLog(store: Store, wsId: string, accountId: string, d
   if (out.length) await store.saveLogEntries(out, "ignore");
   // Match reports from the last two days with what Amazon just recorded, and keep the pair on both rows.
   if (out.length) {
-    const since = new Date(now.getTime() - 2 * DAY).toISOString();
-    const recent = await store.listLogEntries(wsId, { accountId, since, limit: 2000 });
+    // Four days back: a settings diff can be seen ~48 h after the change it shows.
+    const since = new Date(now.getTime() - 4 * DAY).toISOString();
+    const recent = dedupeObserved(await store.listLogEntries(wsId, { accountId, since, limit: 3000 }));
     const reported = recent.filter((e) => e.source === "reported" && !e.matchId);
     const observed = recent.filter((e) => (e.source === "amazon_history" || e.source === "snapshot_diff") && !e.matchId);
     const pairs = matchEntries(observed, reported);
@@ -66,7 +149,7 @@ export async function ingestLog(store: Store, wsId: string, accountId: string, d
     }
     if (upd.length) await store.saveLogEntries(upd, "merge");
   }
-  return { history: hist.length, listings: diffs.length };
+  return { history: hist.length, listings: diffs.length, settings: settings.length, promos: promos.length, branded: branded.length, aplus: aplus.length };
 }
 
 /** "Before Rocco" read once at connect (lib/history.ts) → log entries, for accounts whose daily history isn't in yet. */

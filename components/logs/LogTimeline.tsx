@@ -18,7 +18,7 @@ import { tierOf } from "@/lib/tier";
 const MAX_ROWS = 300;
 const SOURCES = [
   { k: "", label: "Every source" }, { k: "rocco", label: "Rocco" }, { k: "reported", label: "Reported by a tool" },
-  { k: "outside", label: "Outside Rocco (no tool claimed it)" }, { k: "amazon_history", label: "Amazon's ads history" }, { k: "snapshot_diff", label: "Listing snapshot" },
+  { k: "outside", label: "Outside Rocco (no tool claimed it)" }, { k: "amazon_history", label: "Amazon's ads history" }, { k: "snapshot_diff", label: "Amazon snapshots (listings, ads settings, promotions, A+)" },
 ];
 const RESULTS = [{ k: "", label: "Any result" }, { k: "measuring", label: "Being checked" }, { k: "worked", label: "Worked" }, { k: "no_effect", label: "No effect" }, { k: "worse", label: "Worse" }, { k: "not_enough_data", label: "More data needed" }, { k: "reverted", label: "Undone" }];
 
@@ -26,6 +26,24 @@ function stamp(iso: string, country?: string, withDate = true) {
   return new Intl.DateTimeFormat("en-US", { ...(withDate ? { month: "short", day: "numeric" } : {}), hour: "numeric", minute: "2-digit", timeZone: tzOf(country) }).format(new Date(iso));
 }
 const who = (r: LogRow) => (r.source === "rocco" ? "rocco" : r.outside ? "outside" : "reported");
+
+/** Where an observed change came from, in plain words. */
+function sourceText(r: LogRow): string {
+  const feed = r.raw?.feed;
+  if (feed === "ads_settings") return "from Amazon's ads settings, checked about every 2 days";
+  if (feed === "promotions") return "from Amazon's promotion history";
+  if (feed === "branded_content") return "from Amazon's listing change notice";
+  if (feed === "aplus") return "from the weekly A+ check";
+  return r.source === "snapshot_diff" ? "from the listing snapshot" : "from Amazon's ads history";
+}
+
+/** When: exact for history and notices; for snapshots "seen between" the two checks (or "seen" for the daily one). */
+function timeText(r: LogRow, country?: string): { text: string; title?: string } {
+  if (r.source !== "snapshot_diff") return { text: stamp(r.at, country) };
+  if (typeof r.raw?.changedAt === "string") return { text: stamp(r.raw.changedAt, country), title: "Exact time from Amazon's listing change notice" };
+  if (typeof r.raw?.seenFrom === "string") return { text: `seen between ${stamp(r.raw.seenFrom, country)} and ${stamp(r.at, country)}`, title: "Amazon's data is checked, not streamed: the change happened between these two checks" };
+  return { text: `seen ${stamp(r.at, country)}`, title: "Seen in the daily listing snapshot (the change happened before this)" };
+}
 
 function Row({ r, acc, many, token, paid, daily }: { r: LogRow; acc?: AccountLite; many: boolean; token: string; paid: boolean; daily?: Parameters<typeof impactOf>[1] }) {
   const night = atNight(r, acc?.country);
@@ -35,7 +53,7 @@ function Row({ r, acc, many, token, paid, daily }: { r: LogRow; acc?: AccountLit
   return (
     <li className={`lg-row lg-${who(r)}`}>
       <div className="lg-meta">
-        <time dateTime={r.at} title={r.source === "snapshot_diff" ? "Seen in the daily listing snapshot (the change happened before this)" : undefined}>{r.source === "snapshot_diff" ? `seen ${stamp(r.at, acc?.country)}` : stamp(r.at, acc?.country)}</time>
+        <time dateTime={r.at} title={timeText(r, acc?.country).title}>{timeText(r, acc?.country).text}</time>
         {many && acc && <span className="lg-acc">{acc.name}</span>}
         <span className="lg-area">{areaLabel(r.area)}</span>
         <span className={`lg-by lg-by-${who(r)}`}>{toolLabel(r)}</span>
@@ -47,7 +65,7 @@ function Row({ r, acc, many, token, paid, daily }: { r: LogRow; acc?: AccountLit
         {r.who && <>by {r.who} · </>}
         {r.why && <>why: {r.why} · </>}
         {r.result && <>result: {resultLabel(r.result)} · </>}
-        {r.confirmed ? (r.source === "rocco" || r.source === "reported" ? "seen in Amazon's data" : r.source === "snapshot_diff" ? "from the listing snapshot" : "from Amazon's ads history") : "not yet seen in Amazon's data"}
+        {r.confirmed ? (r.source === "rocco" || r.source === "reported" ? "seen in Amazon's data" : sourceText(r)) : "not yet seen in Amazon's data"}
         {impact && <> · <span className={hurt(impact) ? "lg-hurt" : ""}>{impactText(impact)} (the whole account, not only this change)</span></>}
       </p>
       {canPut && <PutBackButton token={token} id={r.id} />}
@@ -146,8 +164,12 @@ export async function LogTimeline({ store, ws, token, sp }: { store: Store; ws: 
           <ul>
             <li><b>Rocco</b>: every change Rocco made, who approved it and the result.</li>
             <li><b>Reported</b>: changes other tools told Rocco about, from Claude or ChatGPT (with the project instructions) or Claude Code (with the hook). Best effort: a tool that wasn&apos;t asked to report won&apos;t. <Link href="/logs/setup">Set it up</Link>.</li>
-            <li><b>Amazon&apos;s ads change history</b>, pulled every day: bids, budgets, on/off and new campaigns, ad groups, keywords and targets in Sponsored Products and Sponsored Brands, whoever made them. Sponsored Display isn&apos;t in it.</li>
-            <li><b>Daily listing snapshot</b>: title, bullets, backend search terms, description, price and status, compared once a day. Two changes on the same day show as one; A+ and images aren&apos;t in it (they&apos;re logged when Rocco makes them or a tool reports them).</li>
+            <li><b>Amazon&apos;s ads change history</b>, pulled every day: bids, budgets, on/off and new campaigns, ad groups, keywords and targets in Sponsored Products and Sponsored Brands, whoever made them, with the exact time.</li>
+            <li><b>Amazon&apos;s ads settings</b>, checked about every 2 days (large target lists weekly): budgets, on/off, bids, placements and names for Sponsored Products, Brands <i>and Display</i>. Amazon&apos;s history leaves Sponsored Display out, so this is where those changes come from. The exact time isn&apos;t known, only &ldquo;seen between&rdquo; two checks, and two changes between checks show as one. When the history has the same change, the history row is shown.</li>
+            <li><b>Daily listing snapshot</b>: title, bullets, backend search terms, description, price and status, compared once a day. Two changes on the same day show as one.</li>
+            <li><b>Amazon&apos;s listing change notices</b> (title, bullets, description and images, within about 2 hours, Brand Registry ASINs only), once the table is switched on in DataDoe. They give the exact time and catch image changes.</li>
+            <li><b>Coupons and promotions</b>: each new version Amazon stores (discount, dates, budget, products). A change to status alone doesn&apos;t make a new version, and promotions from before the account was connected aren&apos;t there.</li>
+            <li><b>A+</b>, checked once a week: which A+ page is live on each product (up to 50 per account). It shows that the A+ changed and in which week, not what changed on the page.</li>
             <li>A change Amazon recorded that no tool claimed shows as <b>outside Rocco</b>: Seller Central, an app, a teammate or a VA.</li>
           </ul>
         </details>

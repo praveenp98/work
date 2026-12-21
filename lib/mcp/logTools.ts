@@ -21,7 +21,7 @@ const own = { readOnlyHint: false, destructiveHint: false, idempotentHint: true,
 const text = (t: string) => ({ content: [{ type: "text" as const, text: t }] });
 const fail = (t: string) => ({ isError: true, content: [{ type: "text" as const, text: t }] });
 
-export const LOG_LIMITS_NOTE = "Sources: Rocco's own changes; changes other tools reported (best effort); Amazon's ads change history, pulled daily (Sponsored Products and Brands only, not Sponsored Display); a daily listing snapshot (title, bullets, search terms, description, price, status; not A+ or images, and two changes on the same day show as one).";
+export const LOG_LIMITS_NOTE = "Sources: Rocco's own changes; changes other tools reported (best effort); Amazon's ads change history, pulled daily (Sponsored Products and Brands, exact time); Amazon's ads settings, checked about every 2 days (Sponsored Products, Brands and Display: budgets, on/off, bids, placements, names; only \"seen between\" two checks, not the exact time); a daily listing snapshot (title, bullets, search terms, description, price, status; two changes on the same day show as one); Amazon's listing change notices (title, bullets, description, images; Brand Registry ASINs, only once switched on in DataDoe); coupon and promotion versions; a weekly A+ check (that it changed, not what).";
 
 const accountsOf = (ws: Workspace): AccountLite[] => (ws.amazon?.accounts ?? []).map((a) => ({ id: a.id, name: a.name, country: a.country }));
 const AREA_IDS = AREAS.map((a) => a.id) as [string, ...string[]];

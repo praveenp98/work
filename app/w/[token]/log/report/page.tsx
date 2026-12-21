@@ -108,7 +108,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           ); })}</tbody>
         </table>
       )}
-      <p className="fine">Sources: Rocco&apos;s own changes; changes other tools reported; Amazon&apos;s ads change history (Sponsored Products and Brands, not Sponsored Display); a daily listing snapshot (title, bullets, search terms, description, price, status). Account results are for the whole account, not one change.</p>
+      <p className="fine">Sources: Rocco&apos;s own changes; changes other tools reported; Amazon&apos;s ads change history (Sponsored Products and Brands); Amazon&apos;s ads settings checked about every 2 days (also Sponsored Display, shown as &ldquo;seen between&rdquo; two checks); a daily listing snapshot (title, bullets, search terms, description, price, status); listing change notices where switched on; coupon and promotion versions; a weekly A+ check. Account results are for the whole account, not one change.</p>
     </section>
   );
 }
