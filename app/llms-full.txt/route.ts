@@ -1,4 +1,5 @@
 import { HELP, HELP_SECTIONS, helpMarkdown } from "@/lib/help";
+import { BRAND_ADS_LIMITS, brandAdsShort } from "@/lib/brand-ads-copy";
 import { PRICE } from "@/lib/pricing";
 import { SITE } from "@/lib/site";
 
@@ -20,8 +21,9 @@ export function GET() {
     "",
     "# What Rocco can and can't do",
     "- Makes in Amazon after the team approves: negative keywords, bid changes, daily budget changes, new exact-match Sponsored Products campaigns from proven searches, campaign tidy-ups (names, portfolios, pausing idle campaigns), and undoing those.",
+    `- Hire Rocco and Rocco Agency: ${brandAdsShort()}. Pause undoes it. Needs Brand Registry. ${BRAND_ADS_LIMITS}`,
     "- Flags with exact manual steps: restock, listing problems (suppressed, low sessions or conversion), lost Buy Box.",
-    "- Does not do: listing, image, A+ or price edits; coupons, deals, promotions; Sponsored Brands or Display changes; inventory shipments.",
+    "- Does not do: listing, image, A+ or price edits; coupons, deals, promotions; Sponsored Display; changes to Sponsored Brands campaigns the seller built; inventory shipments.",
     "- Ask Rocco (dashboard, text, Slack) only answers questions about the seller's Amazon business.",
     "",
     ...HELP_SECTIONS.flatMap((sec) => [`# ${sec}`, "", ...HELP.filter((h) => h.section === sec).map((h) => helpMarkdown(h, SITE.url) + "\n")]),

@@ -40,3 +40,8 @@ One video ≈ $3.23 to make (first frame ~$0.27 + 15 s × $0.197). Failed / nsfw
 ## Switch on (Praveen)
 - `HIGGSFIELD_KEY` is **not set in Vercel** (checked Dec 21, names only). Until it is, "Make the video" answers "Video making isn't switched on yet" and product image ads still work. Add it in Vercel → Settings → Environment Variables (Production + Preview), then redeploy.
 - `GEMINI_API_KEY` is set (Production + Preview), so first frames and product image ads work.
+
+## On the site (Dec 21, night 6c)
+- One source for the wording: `lib/brand-ads-copy.ts` (`brandAdsShort`, `brandAdsLong`, `BRAND_ADS_LIMITS`). Video lines show only while `videoAdsOn()` (HIGGSFIELD_KEY + GEMINI_API_KEY); until then the site promises product image ads only. Pages re-render on the next deploy after the key is added.
+- Where it shows: /pricing (Hire Rocco card "Sponsored Brands ads built for you" + comparison row, gated by `can(…, "ads")`), /agency (feature card, "not for" now Sponsored Display + changing SB campaigns you built, FAQ), /help/what-rocco-does-not-do, llms.txt, llms-full.txt, Ask Rocco's scope prompt (`scope-v2`).
+- Old "Sponsored Products only / no Sponsored Brands" claims are gone. Still true and still said: no Sponsored Display, Rocco doesn't change SB campaigns the seller built.

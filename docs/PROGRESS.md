@@ -4,6 +4,9 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 21, 2026 (night, 6c): site says what Brand ads do
+- Removed the old "no Sponsored Brands" claims (agency, help, llms, Ask Rocco scope); added Brand ads to /pricing card + table, /agency card + FAQ, help, llms-full from one copy module (`lib/brand-ads-copy.ts`); video wording appears only once HIGGSFIELD_KEY is set. Build ok, 939 tests.
+
 ## Dec 21, 2026 (night, 6b): extra brand videos $10
 - **Praveen:** Brand ads only in Hire Rocco + Agency; $10 per extra video (add-ons keep about 60%).
 - Built: Dodo product "Rocco · Extra brand video" (`pdt_0NuagcL9p6Dq4ESAaq9a1`, $10, PPP off), env `DODO_PRODUCT_ID_EXTRA_VIDEO` in Vercel; webhook adds 1 video per payment (`ws.brandVideos.paid`); studio shows "Buy one more video · $10" when the month's 2 are used; failed renders no longer use a video. 939 tests pass, tsc clean.

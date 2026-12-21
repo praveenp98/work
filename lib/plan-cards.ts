@@ -63,6 +63,7 @@ export function planCards(period: Period, o: { seats?: number; hireLocal?: HireL
       features: [
         "Ad jobs: bids, negatives, budgets, new exact campaigns",
         "Listing copy, A+ and images, with your approval",
+        "Sponsored Brands ads built for you",
         "Autopilot for ad jobs, only if you switch it on",
         `${INCLUDED_ACCOUNTS} Amazon accounts and your whole team`,
         "Includes everything in Rocco Reseller",

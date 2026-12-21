@@ -1,4 +1,5 @@
 import { PLAN, PRICE, RESELLER_PRICE } from "./pricing";
+import { BRAND_ADS_LIMITS, brandAdsLong } from "./brand-ads-copy";
 import { SITE } from "./site";
 
 /**
@@ -83,12 +84,13 @@ export const HELP: HelpArticle[] = [
   {
     slug: "what-rocco-does-not-do", section: "Daily work", updated: U,
     q: "What doesn't Rocco do?",
-    short: "Rocco doesn't change your main image, add A+ image modules, change prices, run coupons or deals, or change Sponsored Brands or Sponsored Display campaigns. For those it tells you exactly what to do in Seller Central. With your approval, Hire Rocco does update backend search terms, title and bullets, sends text A+ modules for Amazon's review, and puts images it made into listing image slots 2 to 8. Ask Rocco only answers questions about your Amazon business.",
+    short: "Rocco doesn't change your main image, add A+ image modules, change prices, run coupons or deals, change Sponsored Brands campaigns you built yourself, or do Sponsored Display. For those it tells you exactly what to do in Seller Central. With your approval, Hire Rocco does update backend search terms, title and bullets, sends text A+ modules for Amazon's review, and puts images it made into listing image slots 2 to 8. Ask Rocco only answers questions about your Amazon business.",
     more: [
       "Main image: never changed. Images Rocco makes go into slots 2 to 8 only, after you approve each one (needs the image studio, which is opening soon).",
       "A+ image modules: Rocco can make the images, you add them in Seller Central. Rocco sends text modules only, and Amazon reviews them before they go live.",
       "Prices: Hire Rocco doesn't change prices. Rocco Reseller can match a lost Buy Box or drop an aged-stock price, inside the min and max you set and only after you approve.",
       "Restock: Rocco creates the FBA shipment plan in Amazon; you box and ship.",
+      `Sponsored Brands (Hire Rocco and Rocco Agency, Brand ads in the menu): ${brandAdsLong()} ${BRAND_ADS_LIMITS} Honest status: the Sponsored Brands requests passed Amazon's dry-run checks but have not yet run on a live customer account.`,
       "Honest status: listing, A+, price and removal changes have passed Amazon's dry-run checks but have not yet been run on a live customer account. Ad changes (pausing out-of-stock ads) have been made live in a US account.",
     ],
   },
@@ -214,7 +216,7 @@ export const HELP: HelpArticle[] = [
     q: "What is Rocco Agency, and how are accounts counted?",
     short: "Rocco Agency is for Amazon ads freelancers and agencies running 10 or more client accounts. It's priced per Amazon account per month: 10+ accounts $149 billed yearly ($179 monthly), 25+ $119 ($143), 50+ $99 ($119). Minimum 10. Each Seller Central account in each marketplace counts as one. Everything in Hire Rocco is included on every account, plus one agency login, named approvals and a client report per account.",
     steps: ["Open rocco.works/agency, pick how many accounts and yearly or monthly.", "Sign in with Google and pay on the secure Dodo checkout.", "Connect each client's Amazon with Amazon's own sign-in and add your teammates by email.", "Account in your dashboard shows N of M accounts used. Need more? Add 5, 10 or 25 accounts there."],
-    more: ["Adding accounts is a second Rocco Agency subscription on the same billing period, priced at the tier of your new total. Your first subscription keeps its price.", "Set your agency's name on the Account page and it shows as \"Prepared by\" on each client's report (Report tab, Print → Save as PDF).", "Rocco is self-serve software: no onboarding or strategy calls. Ad changes are Sponsored Products only; live changes are verified in the US so far. Same 14-day money-back guarantee."],
+    more: ["Adding accounts is a second Rocco Agency subscription on the same billing period, priced at the tier of your new total. Your first subscription keeps its price.", "Set your agency's name on the Account page and it shows as \"Prepared by\" on each client's report (Report tab, Print → Save as PDF).", "Rocco is self-serve software: no onboarding or strategy calls. Ad changes are Sponsored Products, plus new Sponsored Brands ads Rocco builds (no Sponsored Display); live changes are verified in the US so far. Same 14-day money-back guarantee."],
   },
   // Trust & safety
   {

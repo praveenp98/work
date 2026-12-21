@@ -2,6 +2,8 @@ import { EXTRA_ACCOUNT_CENTS, INCLUDED_ACCOUNTS } from "./accounts";
 import { GUARANTEE_DAYS } from "./guarantee";
 import type { PlanKey } from "./plan-cards";
 import { dollars, PRICE, RESELLER_PRICE } from "./pricing";
+import { videoAdsOn } from "./brand-ads-copy";
+import { SB } from "./sb-ads";
 import { MAX_MEMBERS } from "./team";
 import { AGENCY, can, type Feature, type Tier } from "./tier";
 
@@ -29,6 +31,7 @@ export const COMPARE_ROWS: CompareRow[] = [
   { label: "New exact campaigns from searches that sell", cells: tick("ads") },
   { label: "Placements (top of search vs product pages), budget pacing, day-of-week budget schedules", cells: tick("ads") },
   { label: "Branded vs non-branded ACoS", cells: tick("ads") },
+  { label: videoAdsOn() ? `Sponsored Brands ads: product image ads and 15-second video ads from your product photo (${SB.videosPerMonth} videos a month per account, extras $${SB.extraVideoCents / 100})` : "Sponsored Brands product image ads, built for you", cells: tick("ads") },
   { label: "Listing copy, A+ and listing images", cells: tick("listings_copy") },
   { label: "Tidy campaigns and the Actions studio", cells: tick("tidy") },
   { label: "Buy Box lost: price match inside your min and max", cells: tick("buybox") },

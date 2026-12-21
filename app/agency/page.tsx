@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AgencyPlans } from "@/components/agency/AgencyPlans";
 import { Faq } from "@/components/Faq";
 import { JsonLd } from "@/components/JsonLd";
+import { brandAdsLong } from "@/lib/brand-ads-copy";
 import { googleOn } from "@/lib/google";
 import { GUARANTEE_DAYS } from "@/lib/guarantee";
 import { agencyOn } from "@/lib/payments";
@@ -27,6 +28,7 @@ const WHAT: { ic: string; t: string; d: string }[] = [
   { ic: "👥", t: "One agency login, named approvals", d: "Your team signs in with Google. Switch between client accounts in one dashboard. Every change log line says who approved it." },
   { ic: "📄", t: "A client report per account", d: "Changes made, what was measured to work, what's next. Your agency's name on it. Open it each week and save it as a PDF for the client." },
   { ic: "🧾", t: "Change log and one-tap undo", d: "Every change is logged per account, with who approved it. Most changes can be undone in one tap; Rocco says which can't (a removal order, once Amazon starts it)." },
+  { ic: "🎬", t: "Sponsored Brands ads for brand clients", d: brandAdsLong() },
   { ic: "🏷️", t: "Listings, A+ and Reseller jobs included", d: "Search terms, titles, bullets and text A+ with approval, plus Buy Box price match inside min/max and aged stock for wholesale clients." },
 ];
 
@@ -38,7 +40,7 @@ const FOR = [
 ];
 const NOT_FOR = [
   "Anyone who wants a white-glove service. Rocco is software: no account manager, no onboarding calls, no strategy calls.",
-  "Sponsored Brands or Sponsored Display changes. Ad changes are Sponsored Products only today.",
+  `Sponsored Display, or changing Sponsored Brands campaigns you built yourself. Rocco works on Sponsored Products and builds new Sponsored Brands ads.`,
   "Fully hands-off automation. Every change waits for someone on your team to approve it.",
   "Marketplaces outside the US if you need live changes there today. Live changes are verified in the US so far; other marketplaces are in early access.",
   "Fewer than 10 accounts: Hire Rocco covers 3 accounts for one team.",
@@ -47,7 +49,7 @@ const NOT_FOR = [
 const FAQ = [
   { q: "How is Rocco Agency priced?", a: `Per Amazon account per month. ${AGENCY.minSeats}+ accounts: ${usd(B10.perMonthYearlyCents)} per account per month billed yearly (${usd(B10.monthlyCents)} monthly). 25+: ${usd(B25.perMonthYearlyCents)} (${usd(B25.monthlyCents)} monthly). 50+: ${usd(B50.perMonthYearlyCents)} (${usd(B50.monthlyCents)} monthly). The tier is set by how many accounts you pay for. Minimum ${AGENCY.minSeats} accounts.` },
   { q: "What counts as an Amazon account?", a: "Each Seller Central account in each marketplace you connect. A client selling in the US and Canada is two accounts." },
-  { q: "What's included per account?", a: `Everything in Hire Rocco (${PRICE.short} for one team): ad jobs, listing and A+ text with approval, restock, out-of-stock pauses, Buy Box and aged stock jobs, the change log and measured results. Plus one agency login across all clients and a client report per account.` },
+  { q: "What's included per account?", a: `Everything in Hire Rocco (${PRICE.short} for one team): ad jobs, Sponsored Brands ads Rocco builds, listing and A+ text with approval, restock, out-of-stock pauses, Buy Box and aged stock jobs, the change log and measured results. Plus one agency login across all clients and a client report per account.` },
   { q: "Can I add accounts later?", a: "Yes. From Account in your dashboard, add 5, 10 or 25 accounts. That's a second Rocco Agency subscription on the same billing period, priced at the tier of your new total. Removed accounts keep their seat for 30 days, so seats can't rotate through unlimited clients." },
   { q: "Is there an onboarding call?", a: "No. Rocco is self-serve: sign in with Google, pay, connect each client's Amazon with Amazon's own sign-in (about 2 minutes each). Help is by email at human@rocco.works, usually the same day." },
   { q: "Do my clients see Rocco?", a: "Only if you show them. The client report carries your agency's name. Each Amazon account is connected with Amazon's own sign-in; Rocco never sees a password." },
