@@ -1,4 +1,5 @@
 "use client";
+import { asinFromLink } from "@/lib/amazon-page";
 import { useEffect, useRef, useState } from "react";
 import { LoadingText } from "@/components/LoadingText";
 import { DownloadAll, fileLink } from "@/components/DownloadAll";
@@ -9,7 +10,7 @@ type Product = { sku: string; asin: string; title: string };
 /**
  * Listing and A+ images on demand: Rocco (Opus) plans the images from the listing, Nano Banana Pro (Google Gemini)
  * renders each from the product's real photo, the seller picks one and Rocco puts it into a listing image slot (Amazon
- * checks it first). Each product counts as one listing makeover: 10 included with Hire Rocco, then $19 each.
+ * checks it first). Each product counts as one listing makeover: 10 included with Hire Rocco, one a month with Rocco Listings, then $19 each.
  */
 export function ImageStudio({ token, account, products, startWithLink = false }: { token: string; account: string; products: Product[]; startWithLink?: boolean }) {
   const LINK = "__link";
@@ -53,6 +54,19 @@ export function ImageStudio({ token, account, products, startWithLink = false }:
     return () => clearInterval(t);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Your own product by link (Dec 21): paste its Amazon link or ASIN and the studio picks that product, so it can go live.
+  const [ownLink, setOwnLink] = useState("");
+  const [ownLinkMsg, setOwnLinkMsg] = useState("");
+  function pasteOwn(v: string) {
+    setOwnLink(v);
+    const t = v.trim();
+    if (!t) { setOwnLinkMsg(""); return; }
+    const asin = asinFromLink(t)?.asin ?? (/^[A-Z0-9]{10}$/i.test(t) ? t.toUpperCase() : "");
+    if (!asin) { setOwnLinkMsg(""); return; }
+    const hit = products.find((p) => p.asin?.toUpperCase() === asin);
+    if (hit) { setPick(hit.sku); setOwnLinkMsg(`Found it: ${hit.title.slice(0, 60)}. Plan its images below.`); }
+    else setOwnLinkMsg(`${asin} isn't in this account. Use "Any Amazon link" for a preview, or connect the account that sells it.`);
+  }
   const [site, setSite] = useState("");
   const [what, setWhat] = useState("");
   const [writing, setWriting] = useState(false);
@@ -153,9 +167,15 @@ export function ImageStudio({ token, account, products, startWithLink = false }:
           <button role="radio" aria-checked={linkMode} className={linkMode ? "on" : ""} onClick={() => setPick(LINK)}>🔗 Any Amazon link <small>paste a product link · preview only</small></button>
         </div>
         {!linkMode && (
-          <label>Product
-            <select value={pick} onChange={(e) => setPick(e.target.value)}>{products.map((p) => <option key={p.sku} value={p.sku}>{p.title.slice(0, 70)} · {p.sku}</option>)}</select>
-          </label>
+          <>
+            <label>Product
+              <select value={pick} onChange={(e) => { setPick(e.target.value); setOwnLink(""); }}>{products.map((p) => <option key={p.sku} value={p.sku}>{p.title.slice(0, 70)} · {p.sku}</option>)}</select>
+            </label>
+            <label className="is-own-link"><span>or paste its Amazon link</span>
+              <input value={ownLink} onChange={(e) => pasteOwn(e.target.value)} placeholder="https://www.amazon.com/dp/… or the ASIN" inputMode="url" />
+            </label>
+            {ownLinkMsg && <p className="fine" role="status">{ownLinkMsg}</p>}
+          </>
         )}
         {linkMode && (
           <div className="is-link">

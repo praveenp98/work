@@ -17,7 +17,8 @@ export const RESELLER = { monthlyCents: 9900, annualCents: 99000, name: "Rocco R
 /**
  * Dec 21, 2026 (Praveen: "go ahead if we have 80%+ margin"; maths in docs/PRICING-MODEL.md "Listings, Logs, Launch kit"):
  *  - "listings": Rocco Listings, $49/mo or $490/yr. Listing calendar, AI shopping check, listing copy rewrite + Undo,
- *    keyword watch, launch kit, change log. Image makeovers $19 each (none included: that is what keeps 80%).
+ *    keyword watch, change log, and one full-listing makeover (images 2-7 + A+) per month on the plan, extras $19
+ *    (~$2.70 AI each keeps 80%+; lib/makeover.ts).
  *    No ad jobs, no stock jobs.
  *  - "logs": Rocco Logs, per Amazon account, $39/mo or $390/yr each, minimum 5 accounts. The change log only.
  *  - Launch kit: $49 one time (LAUNCH_KIT), no tier: one product's copy + listing images + A+ for a product not on
