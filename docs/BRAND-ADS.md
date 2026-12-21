@@ -34,3 +34,7 @@ One video ≈ $3.23 to make (first frame ~$0.27 + 15 s × $0.197). Failed / nsfw
 - Amazon's video check is polled only while the page is open; a cron that finishes it in the background is next.
 - SB video specs page (advertising.amazon.com) couldn't be fetched from this session; Amazon's spec check on upload is the final word, and Rocco shows its issues.
 - Not run live on a real account.
+
+## Switch on (Praveen)
+- `HIGGSFIELD_KEY` is **not set in Vercel** (checked Dec 21, names only). Until it is, "Make the video" answers "Video making isn't switched on yet" and product image ads still work. Add it in Vercel → Settings → Environment Variables (Production + Preview), then redeploy.
+- `GEMINI_API_KEY` is set (Production + Preview), so first frames and product image ads work.
