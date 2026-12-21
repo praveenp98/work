@@ -10,7 +10,7 @@ type Product = { sku: string; asin: string; title: string };
 /**
  * Listing and A+ images on demand: Rocco (Opus) plans the images from the listing, Nano Banana Pro (Google Gemini)
  * renders each from the product's real photo, the seller picks one and Rocco puts it into a listing image slot (Amazon
- * checks it first). Each product counts as one listing makeover: 10 included with Hire Rocco, one a month with Rocco Listings, then $19 each.
+ * checks it first). Each product counts as one listing makeover: 10 included with Hire Rocco, then $19 each.
  */
 export function ImageStudio({ token, account, products, startWithLink = false }: { token: string; account: string; products: Product[]; startWithLink?: boolean }) {
   const LINK = "__link";

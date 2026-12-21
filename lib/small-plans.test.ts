@@ -72,12 +72,8 @@ describe("what each plan gets", () => {
     expect(tierOf({ audit: { tier: "listings" } })).toBe("listings");
     expect(tierOf({ tier: "full", audit: { tier: "logs" } })).toBe("full");
   });
-  it("Listings includes one makeover per month on the plan; Logs none ($19 each)", () => {
-    const now = new Date("2026-12-21T00:00:00Z");
-    expect(includedMakeovers({ tier: "listings" }, true, now)).toBe(1);
-    expect(includedMakeovers({ tier: "listings", hiredAt: "2026-12-20T00:00:00Z" }, true, now)).toBe(1);
-    expect(includedMakeovers({ tier: "listings", hiredAt: "2026-10-21T00:00:00Z" }, true, now)).toBe(3);
-    expect(includedMakeovers({ tier: "listings", hiredAt: "2026-10-21T00:00:00Z" }, false, now)).toBe(0);
+  it("no makeovers are included on Listings or Logs ($19 each)", () => {
+    expect(includedMakeovers({ tier: "listings" })).toBe(0);
     expect(includedMakeovers({ tier: "logs" })).toBe(0);
     expect(includedMakeovers({ tier: "full" })).toBe(10);
   });

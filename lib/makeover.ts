@@ -7,23 +7,14 @@ import type { Workspace } from "./store/types";
  * so a seller can re-roll and pick without spending another. Bought ones come from the $19 Dodo product
  * (DODO_PRODUCT_ID_MAKEOVER, one per payment, lib/billing.ts). Reseller teams don't get the image studio.
  */
-export const MAKEOVER = { priceUsd: 19, included: 10, listingsPerMonth: 1 } as const;
+export const MAKEOVER = { priceUsd: 19, included: 10 } as const;
 
 export const makeoverKey = (account: string, sku: string) => `${account}:${sku}`;
 /** `plan` false = no paid Rocco plan (a seller who only uses the A+ skill in Claude): every listing is $19, none included. */
-// Rocco Listings (Praveen, Dec 21): one full-listing makeover for every month on the plan, counted from the start
-// (month 1 = 1, month 2 = 2, ...; unused ones carry over). ~$2.70 of AI each keeps $49/mo above 80% margin.
-// Rocco Logs and Rocco Reseller include none; $19 each.
-export function includedMakeovers(ws: Pick<Workspace, "tier"> & { hiredAt?: string }, plan = true, now = new Date()): number {
-  const tier = tierOf(ws);
-  if (!plan || tier === "reseller" || tier === "logs") return 0;
-  if (tier !== "listings") return MAKEOVER.included;
-  const start = ws.hiredAt ? Date.parse(ws.hiredAt) : NaN;
-  const months = Number.isFinite(start) ? Math.floor(Math.max(0, now.getTime() - start) / (30 * 86_400_000)) + 1 : 1;
-  return months * MAKEOVER.listingsPerMonth;
-}
+// Rocco Listings / Rocco Logs include none (lib/tier.ts: that is what keeps those plans at 80%+ margin); $19 each.
+export const includedMakeovers = (ws: Pick<Workspace, "tier">, plan = true) => (!plan || ["reseller", "listings", "logs"].includes(tierOf(ws)) ? 0 : MAKEOVER.included);
 
-export function makeoverState(ws: Pick<Workspace, "tier" | "makeovers"> & { hiredAt?: string }, plan = true) {
+export function makeoverState(ws: Pick<Workspace, "tier" | "makeovers">, plan = true) {
   const used = ws.makeovers?.used ?? [];
   const bought = ws.makeovers?.paid?.length ?? 0;
   const total = includedMakeovers(ws, plan) + bought;
@@ -31,7 +22,7 @@ export function makeoverState(ws: Pick<Workspace, "tier" | "makeovers"> & { hire
 }
 
 /** May this product get a render? Already counted → yes (free). Else only if one is left. */
-export function canMakeover(ws: Pick<Workspace, "tier" | "makeovers"> & { hiredAt?: string }, account: string, sku: string, plan = true): boolean {
+export function canMakeover(ws: Pick<Workspace, "tier" | "makeovers">, account: string, sku: string, plan = true): boolean {
   if ((ws.makeovers?.used ?? []).includes(makeoverKey(account, sku))) return true;
   return makeoverState(ws, plan).left > 0;
 }
@@ -41,7 +32,7 @@ export function canMakeover(ws: Pick<Workspace, "tier" | "makeovers"> & { hiredA
  * the page before paying; it costs $19 only when they approve putting it on Amazon. More listings need a bought one first.
  */
 export const FREE_PREVIEWS = 1;
-export function canPreview(ws: Pick<Workspace, "tier" | "makeovers"> & { hiredAt?: string }, account: string, sku: string, plan = true): boolean {
+export function canPreview(ws: Pick<Workspace, "tier" | "makeovers">, account: string, sku: string, plan = true): boolean {
   if (canMakeover(ws, account, sku, plan)) return true;
   const seen = ws.makeovers?.previews ?? [];
   return seen.includes(makeoverKey(account, sku)) || seen.length < FREE_PREVIEWS;
