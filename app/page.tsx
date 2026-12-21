@@ -8,6 +8,7 @@ import { NewTools } from "@/components/home/NewTools";
 import { StickyHire } from "@/components/home/StickyHire";
 import { JsonLd } from "@/components/JsonLd";
 import { ForYou } from "@/components/home/ForYou";
+import { brandAdsObjection } from "@/lib/brand-ads-copy";
 import { VeenByline, VeenSection } from "@/components/home/Veen";
 import { EVERYONE, PERSONAS } from "@/lib/home-personas";
 import { googleOn } from "@/lib/google";
@@ -101,7 +102,7 @@ export default async function Home() {
           <h2 className="big-h">Tell me who you are.<br /><span className="blue">I&apos;ll answer what you&apos;re thinking.</span></h2>
           <p className="hs-lede center-lede">A brand owner, an agency, a reseller and a vendor worry about different things. Pick yours.</p>
         </div>
-        <ForYou google={google} />
+        <ForYou google={google} more={{ brand: [brandAdsObjection()] }} />
       </section>
 
       <VeenSection />

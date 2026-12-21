@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { PERSONAS, type PersonaId } from "@/lib/home-personas";
+import { PERSONAS, type Objection, type PersonaId } from "@/lib/home-personas";
 import { HireButton } from "@/components/home/HireButton";
 import { track } from "@/lib/analytics";
 
@@ -11,7 +11,8 @@ const IDS = PERSONAS.map((p) => p.id);
  * "Who's reading?" One tab per buyer type; each answers that buyer's first objections in plain words, then shows the
  * plan that fits and who should pick something else. #brand / #agency / #reseller / #vendor open a tab directly.
  */
-export function ForYou({ google }: { google?: boolean }) {
+/** `more`: extra answers per tab, worked out on the server (e.g. Brand ads, which follow the video switch). */
+export function ForYou({ google, more }: { google?: boolean; more?: Partial<Record<PersonaId, Objection[]>> }) {
   const [id, setId] = useState<PersonaId>("brand");
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -33,7 +34,8 @@ export function ForYou({ google }: { google?: boolean }) {
     if (e.key === "ArrowLeft") { e.preventDefault(); pick(IDS[(i - 1 + IDS.length) % IDS.length], true); }
   };
 
-  const p = PERSONAS.find((x) => x.id === id)!;
+  const base = PERSONAS.find((x) => x.id === id)!;
+  const p = { ...base, objections: [...base.objections, ...(more?.[id] ?? [])] };
   return (
     <div className="fy">
       <div className="fy-tabs" role="tablist" aria-label="Who are you?" onKeyDown={onKey}>

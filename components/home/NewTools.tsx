@@ -1,7 +1,8 @@
 import Link from "next/link";
+import { brandAdsCard } from "@/lib/brand-ads-copy";
 
 /**
- * Home (Dec 21): the four listing + log products, each linked to where it works today.
+ * Home (Dec 21): Brand ads + the four listing + log products, each linked to where it works today.
  * Claims must stay true: the AI shopping check and the 90-day plan are free without an account; the listing calendar
  * needs Amazon connected (it reads Search Query Performance and Brand Analytics); the log fills from Amazon's own ads
  * change history once connected, and other tools report into it through Claude (docs/LOGS.md).
@@ -14,14 +15,21 @@ const LINES: { at: string; tool: string; what: string; st: string; ok?: boolean 
 ];
 
 export function NewTools() {
+  const sb = brandAdsCard();
   return (
     <section className="hband nt" id="listings-logs">
       <div className="nt-head">
         <span className="kicker">New in Rocco</span>
-        <h2 className="big-h">Your listings kept right, and every change written down.</h2>
-        <p className="hs-lede">Four things every Amazon account needs and nobody does for them. Two are free without signing up.</p>
+        <h2 className="big-h">Brand ads made for you, listings kept right, every change written down.</h2>
+        <p className="hs-lede">Five things every Amazon account needs and nobody does for them. Two are free without signing up.</p>
       </div>
-      <div className="nt-grid">
+      <div className="nt-grid four">
+        <Link href="/start" className="nt-card">
+          <span className="chip ai">{sb.chip}</span>
+          <h3>Brand ads</h3>
+          <p>{sb.text}</p>
+          <b>Make my brand ad</b>
+        </Link>
         <Link href="/tools/ai-shopping-check" className="nt-card">
           <span className="chip ai">Free, no login</span>
           <h3>AI shopping check</h3>

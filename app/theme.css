@@ -84,6 +84,8 @@ body { font-feature-settings: "ss01" on; }
 /* Home: new listing + log products (components/home/NewTools.tsx) */
 .nt-head { max-width: 760px; }
 .nt-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 28px; }
+.nt-grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1180px) { .nt-grid.four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .nt-card { display: flex; flex-direction: column; gap: 8px; padding: 20px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); text-decoration: none; color: var(--ink); transition: border-color .15s; }
 .nt-card:hover { border-color: var(--accent); }
 .nt-card h3 { font-size: 21px; margin: 6px 0 0; }
@@ -94,7 +96,7 @@ body { font-feature-settings: "ss01" on; }
 .nt-log > :not(.nt-console) { grid-column: 1; }
 .nt-console { grid-column: 2; grid-row: 1 / 6; padding: 10px 16px; align-self: center; }
 @media (max-width: 900px) {
-  .nt-grid { grid-template-columns: 1fr; }
+  .nt-grid, .nt-grid.four { grid-template-columns: 1fr; }
   .nt-log { display: flex; }
   .nt-console { margin-top: 6px; }
   .logline { grid-template-columns: 46px minmax(0, 1fr); }
