@@ -43,6 +43,7 @@ export const LIMITS = {
   competitorChecks: { max: 20, hours: 24 }, // competitor price checks (one Amazon competitive summary read each, ≤ 21 ASINs)
   invoiceReads: { max: 60, hours: 24 }, // Claude reads one uploaded invoice each (lib/invoices.ts)
   aiChecks: { max: 10, hours: 24 }, // AI shopping checks (lib/ai-ready.ts): one Claude call each, + competitor / outside
+  listingCal: { max: 4, hours: 24 }, // listing calendar plans on demand (3 SQP/BA exports + a short Claude call per product)
   auditReads: { max: 3, hours: 24 * 14 }, // free audit from /reseller: FBA stock + one Buy Box check (+ one retry) for the whole audit
 } as const;
 export type LimitKey = keyof typeof LIMITS;
@@ -88,6 +89,7 @@ export const LIMIT_MSG: Record<LimitKey, string> = {
   resellerReads: "I've checked a few times today already. The morning check brings it up to date.",
   sourcing: "That's today's sourcing checks. Paste the rest tomorrow.",
   aiChecks: "That's 10 AI shopping checks today. Check more products tomorrow.",
+  listingCal: "I've planned this account's listings a few times today. Try again tomorrow.",
   auditReads: "The free audit includes one Buy Box check, and it's done. Start Rocco Reseller for a fresh check every morning.",
 };
 

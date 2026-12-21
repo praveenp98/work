@@ -3,6 +3,7 @@ export const ITEMS = [
   { path: "", label: "Today", icon: "☀️", main: true },
   { path: "/actions", label: "Actions", icon: "⚡", main: true },
   { path: "/products", label: "Products", icon: "💰", main: true },
+  { path: "/listings", label: "Listing calendar", icon: "🗓️" },
   { path: "/images", label: "Images", icon: "🎨", main: true },
   { path: "/launch-kit", label: "Launch kit", icon: "🚀" },
   { path: "/analytics", label: "Analytics", icon: "📈" },
@@ -13,7 +14,7 @@ export const ITEMS = [
 ] as const;
 export type Item = { path: string; label: string; icon: string; main?: boolean };
 /**
- * Rocco Reseller (lib/tier.ts): no Images or Tidy campaigns; Sourcing (the sourcing check) instead, in the main bar.
+ * Rocco Reseller (lib/tier.ts): no Images, Listing calendar or Tidy campaigns; Sourcing (the sourcing check) instead, in the main bar.
  * Hire Rocco includes the Reseller jobs (can() is true for every feature), so Sourcing is there too, under More.
  */
 const SOURCING: Item = { path: "/sourcing", label: "Sourcing", icon: "🔎", main: true };
@@ -33,7 +34,7 @@ export function itemsFor(tier: "full" | "reseller" | "agency", agencyMode = fals
     out.splice(out.findIndex((i) => i.path === "/analytics") + 1, 0, { ...SOURCING, main: false }, { ...INVOICES, main: false });
     if (tier === "agency" || agencyMode) out.splice(1, 0, QUEUE);
   } else {
-    out = ITEMS.filter((i) => i.path !== "/images" && i.path !== "/tidy" && i.path !== "/launch-kit");
+    out = ITEMS.filter((i) => i.path !== "/images" && i.path !== "/tidy" && i.path !== "/launch-kit" && i.path !== "/listings");
     out.splice(out.findIndex((i) => i.path === "/products") + 1, 0, SOURCING, INVOICES);
   }
   out.splice(out.findIndex((i) => i.path === "/log"), 0, HEALTH);

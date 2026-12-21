@@ -24,4 +24,9 @@ describe("dashboard menu per plan", () => {
     expect(itemsFor("full").some((i) => i.path === "/vendor")).toBe(false);
     expect(itemsFor("full", false, true).some((i) => i.path === "/vendor")).toBe(true);
   });
+  it("Listing calendar is under More for brands and agencies, not for resellers", () => {
+    expect(itemsFor("full").find((i) => i.path === "/listings")?.main).toBeFalsy();
+    expect(itemsFor("agency").some((i) => i.path === "/listings")).toBe(true);
+    expect(itemsFor("reseller").some((i) => i.path === "/listings")).toBe(false);
+  });
 });

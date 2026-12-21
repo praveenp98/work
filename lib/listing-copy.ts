@@ -4,6 +4,8 @@ import { z } from "zod";
 import { brainOn } from "./brain";
 import { complianceIssues } from "./listing-compliance";
 import { LISTING_COPY_SYSTEM, LISTING_COPY_VERSION } from "./prompts/listing-copy";
+import { LISTING_MONTH_SYSTEM, LISTING_MONTH_VERSION } from "./prompts/listing-calendar";
+import type { ListingPlan } from "./rules/listing-calendar";
 
 /**
  * Listing copy for a seller who doesn't know what to write (Dec 16, Praveen: "when a fresh listing person is coming
@@ -109,6 +111,52 @@ export async function writeListingCopy(o: { what: string; photos: string[]; link
     return c.titles.length && c.bullets.length ? c : null;
   } catch (e) {
     console.warn(`[${LISTING_COPY_VERSION}] failed`, e instanceof Error ? e.message : e);
+    return null;
+  }
+}
+
+// ---------------------------------------------------------------- listing calendar (Dec 21)
+const MonthOut = z.object({ bullet: z.string(), searchTerms: z.string() });
+
+/** Clean the monthly bullet: compliant, sane length; extra terms lowercase, no brand. Pure (tested). */
+export function cleanMonth(raw: z.infer<typeof MonthOut>, brand?: string): { bullet?: string; searchTerms: string } {
+  const b = raw.bullet.replace(/\s+/g, " ").replace(/!/g, "").trim().slice(0, 500);
+  const okB = b.length >= 40 && !complianceIssues(b).length && !HEALTH.test(b);
+  const br = (brand ?? "").toLowerCase().split(/\s+/).filter(Boolean);
+  const terms = raw.searchTerms.toLowerCase().replace(/[,;]+/g, " ").split(/\s+/).filter((w) => w && !br.includes(w) && !/^b0[a-z0-9]{8}$/.test(w)).slice(0, 12).join(" ");
+  return { ...(okB ? { bullet: b } : {}), searchTerms: !complianceIssues(terms).length && !HEALTH.test(terms) ? terms : "" };
+}
+
+/** The plan's input for the writer, as plain lines. Pure (tested). */
+export function monthInput(l: { title: string; bullets: string[]; brand?: string }, plan: ListingPlan, language: string): string {
+  const s = plan.searches.slice(0, 10).map((x) => `${x.search}${x.volume ? ` (${x.volume.toLocaleString("en-US")} searches this month${x.rising ? ", rising" : ""})` : x.rising ? " (rising in Brand Analytics)" : ""}`);
+  const m = plan.newBulletFocus === "season" && plan.moment ? `Season moment: ${plan.moment.name} in ${plan.moment.daysToStart} days. Season words: ${plan.moment.words.join(", ") || "(none)"}.${plan.moment.evidence.length ? ` Shoppers already search: ${plan.moment.evidence.join(", ")}.` : ""}` : "No season moment: cover this month's rising searches.";
+  return [
+    `Marketplace language: ${language}`,
+    l.brand ? `Brand: ${l.brand}` : "",
+    `Live title (stays): ${l.title}`,
+    `Live bullets:\n${l.bullets.map((b) => `- ${b}`).join("\n")}`,
+    `Searches this month:\n${s.join("\n")}`,
+    plan.missingWords.length ? `Words shoppers used that the listing never says: ${plan.missingWords.join(", ")}` : "",
+    m,
+  ].filter(Boolean).join("\n");
+}
+
+/** This month's new bullet + extra backend words. Null when Claude is off or refused (the plan still works without it). */
+export async function writeMonthBullet(l: { title: string; bullets: string[]; brand?: string }, plan: ListingPlan, country?: string): Promise<{ bullet?: string; searchTerms: string } | null> {
+  if (!brainOn() || plan.replaceAt === undefined) return null;
+  try {
+    const res = await (client ??= new Anthropic()).beta.messages.parse({
+      model: "claude-opus-5-5", max_tokens: 1500, betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
+      output_config: { effort: "low", format: betaZodOutputFormat(MonthOut) },
+      system: [{ type: "text", text: LISTING_MONTH_SYSTEM, cache_control: { type: "ephemeral" } }],
+      messages: [{ role: "user", content: monthInput(l, plan, languageForCountry(country)) }],
+    });
+    console.info(`[ai] ${LISTING_MONTH_VERSION} in=${res.usage?.input_tokens ?? 0} out=${res.usage?.output_tokens ?? 0}`);
+    if (res.stop_reason === "refusal" || !res.parsed_output) return null;
+    return cleanMonth(res.parsed_output, l.brand);
+  } catch (e) {
+    console.warn(`[${LISTING_MONTH_VERSION}] failed`, e instanceof Error ? e.message : e);
     return null;
   }
 }
