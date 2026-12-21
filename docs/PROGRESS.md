@@ -4,6 +4,11 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 21, 2026 (later): plan for three listing products
+- Praveen: plan (1) listing changes from the calendar + SQP, (2) launch kit for products not on Amazon yet, (3) ready for AI shopping, so they sell to every Amazon account.
+- New `docs/PLAN-3-PRODUCTS.md`: one offer "Rocco Listings", the free first look for each (own SQP vs. own listing + 12-month calendar; photos in → full kit in 2 minutes; "your listing answers 7 of 20 shopper questions"), built vs. to build, safety (locked title core + main image, seasonal layer rotates, approval + Undo), landing test at /listings, build order.
+- Nothing built, no prices changed. Waiting on Praveen: prices ($49 kit, $29/mo Listings proposed), autopilot yes/no, landing test, build order.
+
 ## Dec 19, 2026: Smartlead credits used up, 24,404 verified seller emails
 - Praveen: use up the Smart Prospect credits ($159 plan, 30k, expiring) on Amazon sellers at $1M+ with LinkedIn. StoreRadar dropped (too few proven Amazon sellers).
 - Claude ran 11 searches through the API (US/CA, revenue $1M–$500M, decision makers, agencies / prep / 3PL / software excluded) and revealed 28,277 credits' worth; only valid emails were copied into **Smartlead lead list 130847: 24,404 contacts** with LinkedIn. Catch-all list 130848 left empty. Details and filter ids in docs/LEAD-ENGINE.md 5e.
