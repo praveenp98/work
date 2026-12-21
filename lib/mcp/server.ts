@@ -15,6 +15,7 @@ import { registerMemoryTools, registerStatelessTools } from "./memoryTools";
 import { registerAmazonTools } from "./amazonTools";
 import { registerAplusTools } from "./aplusTools";
 import { registerListingTools } from "./listingTools";
+import { registerAiReadyTools } from "./aiReadyTools";
 
 export const MAX_REPORT_CHARS = 3_000_000;
 
@@ -27,7 +28,7 @@ const INSTRUCTIONS_MEMORY = `${INSTRUCTIONS_BASE}
 This connector has memory (a personal Rocco workspace). rocco_brief returns the seller's daily brief; rocco_plan("morning_check") lists what a full account check needs. set_brand_settings saves target ACoS, breakeven and protected brand terms.
 Amazon connected to Rocco: todays_jobs lists today's jobs and the account's 30-day numbers (the same jobs and codes as the dashboard). To make jobs in Amazon: the seller picks the codes → prepare_changes → show its list to the seller and ask → only after a clear yes, make_changes with the confirm_id it returned. Never call make_changes on your own initiative, with an old confirm_id, or after the seller changed the list (prepare again). Every change is logged; undo_change puts one back (ids from list_changes).
 A+ pages (the A+ skill): aplus_plan (product + the seller's note, e.g. their brand page link) → show the plan → aplus_make_images shows the page in the chat → the seller asks for changes or is happy → aplus_prepare_publish (gives the $19 link for the listing first when it isn't paid for) → only after a clear yes, aplus_publish with its confirm_id. aplus_undo puts the old page back.
-Listing copy: listing_copy_draft (product + the seller's note) → show the draft next to the current text → the seller picks a title and edits → only after a clear yes, listing_copy_publish with its confirm_id and the parts they approved. listing_undo puts the old text back. keyword_watch answers "how are my keywords doing" (share of each search, not an organic rank number; Amazon gives none). rocco_usage answers "what's left on my plan".
+Listing copy: listing_copy_draft (product + the seller's note) → show the draft next to the current text → the seller picks a title and edits → only after a clear yes, listing_copy_publish with its confirm_id and the parts they approved. listing_undo puts the old text back. keyword_watch answers "how are my keywords doing" (share of each search, not an organic rank number; Amazon gives none). rocco_usage answers "what's left on my plan". ai_shopping_check answers "is my listing ready for AI shopping": the 20 questions shoppers ask, which ones the listing answers word for word, and fixes (read only; never call it a rank).
 Amazon not connected to Rocco: export_changes returns the change list for Amazon's own Ads connector (or a bulk file); after the seller applies it, apply_changes records it so Rocco can measure results.`;
 
 const INSTRUCTIONS_STATELESS = `${INSTRUCTIONS_BASE}
@@ -77,7 +78,7 @@ export interface McpContext {
 export function buildServer(ctx?: McpContext) {
   const server = new McpServer({ name: "rocco", version: "2.0.0", title: "Rocco: your AI Amazon teammate" }, { instructions: ctx ? INSTRUCTIONS_MEMORY : INSTRUCTIONS_STATELESS });
   registerCoreTools(server, ctx);
-  if (ctx) { registerMemoryTools(server, ctx); registerAmazonTools(server, ctx); registerAplusTools(server, ctx); registerListingTools(server, ctx); }
+  if (ctx) { registerMemoryTools(server, ctx); registerAmazonTools(server, ctx); registerAplusTools(server, ctx); registerListingTools(server, ctx); registerAiReadyTools(server, ctx); }
   else registerStatelessTools(server);
   return server;
 }

@@ -58,6 +58,16 @@ export const TOOLS: ToolMeta[] = [
     free: "Breakeven ACoS, target ACoS, max CPC",
     live: true,
   },
+  {
+    slug: "ai-shopping-check",
+    name: "AI Shopping Check",
+    short: "Does your listing answer what shoppers ask AI? Get your score out of 20.",
+    description:
+      "Free AI shopping check for Amazon listings: paste your product link and Rocco writes the 20 questions shoppers ask AI shopping assistants about your kind of product, shows which ones your listing answers (with the exact words), compares a competitor, and writes the missing answers.",
+    free: "Score out of 20, every question with the words that answer it, competitor side by side, new bullets + A+ module + image lines",
+    paid: "Every product checked with your real shopper searches, new bullets put live with your yes and Undo",
+    live: true,
+  },
 ];
 
 export const liveTools = () => TOOLS.filter((t) => t.live);
