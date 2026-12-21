@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { ProductsStudio } from "@/components/dash/ProductsStudio";
 import { KitLive } from "@/components/launch/KitLive";
 import "../../../launch-kit.css";
+import { AiShoppingCard } from "@/components/ai-ready/AiShoppingCard";
+import { aiChecksOf } from "@/lib/ai-ready-account";
 import { hasAccess, isAudit } from "@/lib/access";
 import { currencyOf } from "@/lib/currency";
 import { acctLabel } from "@/lib/health";
@@ -45,7 +47,10 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       ) : !data?.items.length ? (
         <div className="rd-empty"><b>Profit per product fills in after the next data pull.</b><span>It needs the profit table switched on in DataDoe (Settings → Data → &ldquo;Profit by SKU &amp; Date&rdquo;). Then tap Check connection now on your Rocco page, or wait for tomorrow morning&apos;s pull.</span></div>
       ) : (
-        <ProductsStudio token={token} account={{ id: account.id, name: account.name, country: account.country }} items={data.items} at={data.at} sym={currencyOf(account.country).symbol.trim()} listings={can(ws, "listings_copy")} ads={can(ws, "ads")} launches={(ws.amazon?.launches ?? []).filter((l) => l.account === account.id)} comps={(ws.amazon?.competitorCampaigns ?? []).filter((l) => l.account === account.id)} upgrade={upgradeUrl(ws)} hire={isAudit(ws) ? hireUrl(ws) : undefined} />
+        <>
+          <ProductsStudio token={token} account={{ id: account.id, name: account.name, country: account.country }} items={data.items} at={data.at} sym={currencyOf(account.country).symbol.trim()} listings={can(ws, "listings_copy")} ads={can(ws, "ads")} launches={(ws.amazon?.launches ?? []).filter((l) => l.account === account.id)} comps={(ws.amazon?.competitorCampaigns ?? []).filter((l) => l.account === account.id)} upgrade={upgradeUrl(ws)} hire={isAudit(ws) ? hireUrl(ws) : undefined} />
+          <AiShoppingCard token={token} account={account.id} products={data.items.slice(0, 50).map((p) => ({ sku: p.sku, asin: p.asin, title: p.title }))} initial={aiChecksOf(ws, account.id)} canWrite={hasAccess(ws) && !isAudit(ws) && can(ws, "listings_copy")} upgrade={isAudit(ws) ? hireUrl(ws) : upgradeUrl(ws)} />
+        </>
       )}
     </section>
   );

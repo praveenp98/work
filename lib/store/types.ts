@@ -125,6 +125,8 @@ export interface Workspace {
     pro?: Record<string, import("../pro-tactics").ProView>;
     /** Keyword watch run on demand ("Check my keywords now"); the newer of this and pro[acct].keywords is shown. */
     keywordWatch?: Record<string, { at: string; view: import("../rules/keyword-watch").KeywordWatch }>;
+    /** AI shopping check per account per ASIN (lib/ai-ready.ts), re-checked after 30 days. */
+    aiReady?: Record<string, Record<string, import("../ai-ready").AiReady>>;
   };
   /** Midday budget alert sent today, per account id (YYYY-MM-DD; one message a day). */
   pacedOn?: Record<string, string>;

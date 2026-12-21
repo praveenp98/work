@@ -42,6 +42,7 @@ export const LIMITS = {
   sourcing: { max: 10, hours: 24 }, // sourcing checks, ≤ 50 ASINs each (2 DataDoe read actions)
   competitorChecks: { max: 20, hours: 24 }, // competitor price checks (one Amazon competitive summary read each, ≤ 21 ASINs)
   invoiceReads: { max: 60, hours: 24 }, // Claude reads one uploaded invoice each (lib/invoices.ts)
+  aiChecks: { max: 10, hours: 24 }, // AI shopping checks (lib/ai-ready.ts): one Claude call each, + competitor / outside
   auditReads: { max: 3, hours: 24 * 14 }, // free audit from /reseller: FBA stock + one Buy Box check (+ one retry) for the whole audit
 } as const;
 export type LimitKey = keyof typeof LIMITS;
@@ -86,6 +87,7 @@ export const LIMIT_MSG: Record<LimitKey, string> = {
   actionPlans: "That's a lot of requests for one day. Try again tomorrow.",
   resellerReads: "I've checked a few times today already. The morning check brings it up to date.",
   sourcing: "That's today's sourcing checks. Paste the rest tomorrow.",
+  aiChecks: "That's 10 AI shopping checks today. Check more products tomorrow.",
   auditReads: "The free audit includes one Buy Box check, and it's done. Start Rocco Reseller for a fresh check every morning.",
 };
 

@@ -21,6 +21,7 @@ const TOOLS: [string, string, "Read" | "Adds a record" | "Changes saved data" | 
   ["aplus_publish", "Puts the A+ page you approved on the product in Amazon. Amazon reviews it before shoppers see it.", "Changes Amazon (after your yes)"],
   ["aplus_undo", "Puts the A+ page the product had before back.", "Changes Amazon (after your yes)"],
   ["keyword_watch", "Your top searches: winning more of each one or slipping, from Amazon's Search Query Performance (or your ads' impressions), with one next step each.", "Read"],
+  ["ai_shopping_check", "Does a listing answer the 20 questions shoppers ask AI shopping assistants? Score out of 20, the exact words that answer each, and fixes. Any product link works too.", "Read"],
   ["listing_copy_draft", "Writes 3 titles, 5 bullets and backend search terms from the searches that already sell the product. Changes nothing.", "Adds a record"],
   ["listing_copy_publish", "Puts the title, bullets or search terms you approved on the listing; Amazon checks each first.", "Changes Amazon (after your yes)"],
   ["listing_undo", "Puts the old title, bullets or search terms back.", "Changes Amazon (after your yes)"],
