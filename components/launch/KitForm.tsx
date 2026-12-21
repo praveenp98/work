@@ -10,7 +10,7 @@ export interface StudioOption { sku: string; name: string; copy?: { title: strin
 export function KitForm({ token, kit, studio }: { token: string; kit?: LaunchKit; studio: StudioOption[] }) {
   const router = useRouter();
   const [f, setF] = useState({
-    name: kit?.name ?? "", what: kit?.what ?? "", market: kit?.market ?? "US", launchDate: kit?.launchDate ?? "", price: kit?.price ? String(kit.price) : "",
+    name: kit?.name ?? "", what: kit?.what ?? "", market: kit?.market ?? "US", launchDate: kit?.launchDate ?? "", price: kit?.price ? String(kit.price) : "", margin: kit?.margin ? String(Math.round(kit.margin * 100)) : "",
     category: kit?.category ?? "", hasGtin: kit?.hasGtin ?? false, hasBrandRegistry: kit?.hasBrandRegistry ?? false,
     title: kit?.copy?.title ?? "", bullets: (kit?.copy?.bullets ?? []).join("\n"), searchTerms: kit?.copy?.searchTerms ?? "", studioSku: kit?.studioSku ?? "",
   });
@@ -26,7 +26,7 @@ export function KitForm({ token, kit, studio }: { token: string; kit?: LaunchKit
   async function save(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true); setErr("");
-    const r = await fetch("/api/w/launch-kit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ t: token, op: "save", id: kit?.id, kit: { ...f, price: Number(f.price) || undefined } }) }).then((x) => x.json()).catch(() => ({ ok: false, error: "Couldn't save. Check your connection and try again." }));
+    const r = await fetch("/api/w/launch-kit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ t: token, op: "save", id: kit?.id, kit: { ...f, price: Number(f.price) || undefined, margin: Number(f.margin) ? Number(f.margin) / 100 : undefined } }) }).then((x) => x.json()).catch(() => ({ ok: false, error: "Couldn't save. Check your connection and try again." }));
     setBusy(false);
     if (!r.ok) { setErr(r.error ?? "Couldn't save."); return; }
     router.push(`/w/${token}/launch-kit?kit=${r.kit.id}`);
@@ -43,6 +43,7 @@ export function KitForm({ token, kit, studio }: { token: string; kit?: LaunchKit
           <label>Marketplace<select value={f.market} onChange={set("market")}>{MARKETS.map((m) => <option key={m.code} value={m.code}>{m.flag} {m.name}</option>)}</select></label>
           <label>Launch date<input type="date" value={f.launchDate} onChange={set("launchDate")} /></label>
           <label>Price<input inputMode="decimal" value={f.price} onChange={set("price")} placeholder="39.00" /></label>
+          <label>Profit before ads <small>(optional, %)</small><input inputMode="decimal" value={f.margin} onChange={set("margin")} placeholder="40" /></label>
         </div>
         <label>Category<input value={f.category} onChange={set("category")} placeholder="Kitchen, toys, supplements…" maxLength={80} /></label>
         <div className="lk-ticks">

@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { LoadingText } from "@/components/LoadingText";
+import { Waiting } from "@/components/Waiting";
 import { track } from "@/lib/analytics";
 import { USD, type Currency } from "@/lib/currency";
 import { parseSourcing, PUBLIC_SOURCING, SOURCING_CAP, sourcingCsv, VERDICT, type SourcingResult } from "@/lib/reseller";
@@ -51,13 +51,18 @@ export function ResellerSourcing({ token, account, cur = USD, free }: { token?: 
         <label htmlFor="rs-text"><b>One product per line:</b> ASIN, buy cost, prep per unit (optional), inbound shipping per unit (optional)</label>
         <textarea id="rs-text" rows={8} value={text} placeholder={EXAMPLE} onChange={(e) => setText(e.target.value)} spellCheck={false} />
         <div className="rs-in-act">
-          <button className="btn" disabled={busy || !text.trim()} onClick={check}>{busy ? "Checking with Amazon…" : n ? `Check ${n} ASIN${n === 1 ? "" : "s"}` : "Check ASINs"}</button>
+          <button className="btn" disabled={busy || !text.trim()} onClick={check}>{busy ? "Checking…" : n ? `Check ${n} ASIN${n === 1 ? "" : "s"}` : "Check ASINs"}</button>
           <label className="btn ghost small rs-file">Upload CSV<input type="file" accept=".csv,.txt,text/csv,text/plain" onChange={(e) => file(e.target.files?.[0])} hidden /></label>
           <span className="fine">Up to {cap} per check{free ? ", US marketplace, 5 free checks a day" : ""}.</span>
         </div>
         {err && <p className="err" role="alert">{err}</p>}
       </div>
-      {busy && <LoadingText steps={["Asking Amazon for the current Buy Box price of each ASIN…", "Getting Amazon's fee estimate at that price…", "Working out profit and ROI per unit…"]} every={5000} />}
+      {/* lib/reseller-amazon.ts sourcingCheck: one competitive-summary read, then one fees read, each polled every 3 s. */}
+      <Waiting active={busy} title={`Checking ${n || ""} ASIN${n === 1 ? "" : "s"}`.replace("  ", " ")} total={22} steps={[
+        { at: 0, text: "Asking Amazon for the current Buy Box price of each ASIN" },
+        { at: 9, text: "Getting Amazon's fee estimate (referral + FBA) at that price" },
+        { at: 18, text: "Working out profit and ROI per unit" },
+      ]} />
 
       {res && (
         <>

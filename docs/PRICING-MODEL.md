@@ -154,3 +154,7 @@ Cost lines (docs/COSTS.md prices: DataDoe token ~$0.04, Gemini image $0.134, Dod
 - Worst case is the top DataDoe storage estimate; it falls as tables go off and retention shortens (docs/COSTS.md fixes). Hackathon profit doesn't deduct any of these (AI/API/software), only Dodo fees.
 - Not covered by the rule: the free AI shopping check on the public page (≤150 a day site-wide, ~$0.15 each, up to ~$22/day if fully used). Watch it in docs/ROUTINE.md.
 - Test: `lib/small-plans.test.ts` re-does the sums and fails if a price change drops a plan under 80% (middle estimate).
+
+## Dec 21, 2026 (night 5): Rocco Listings covers 3 listings + extras
+- $49/mo ($490/yr) = 3 listings planned every month + **1 makeover a month** (listing images + A+). Makeover costs ~$5.06 (17 images × $0.134 × 2 tries + $0.50), so margin ≈ 73% monthly, ≈ 70% yearly. Praveen accepted 73% (below the 80% rule, for this plan only).
+- **More listings: $2 per listing per month** (any number). Cost per extra listing ≈ $0.63 (SQP/BA read + Claude bullet + DataDoe write), so ~65% after Dodo's fee: a small markup on cost, the margin lives in the base price. Separate Dodo subscription, quantity = listings.

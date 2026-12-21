@@ -4,12 +4,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import "../../../launch-kit.css";
 import { DownloadAll } from "@/components/DownloadAll";
-import { BeforeYouShip, NinetyDays } from "@/components/launch/KitPlan";
+import { BeforeYouShip, NinetyDays, PlanGlance, WhereYouAre } from "@/components/launch/KitPlan";
 import { KitForm, type StudioOption } from "@/components/launch/KitForm";
 import { DeleteKit, LinkKit } from "@/components/launch/KitActions";
 import { PrintButton } from "@/components/launch/PrintButton";
 import { isLinkSku } from "@/lib/amazon-page";
-import { beforeYouShip, kitText, matchKit, ninetyDayPlan, type LaunchKit } from "@/lib/launch-kit";
+import { beforeYouShip, kitProgress, kitText, launchBids, matchKit, ninetyDayPlan, type LaunchKit } from "@/lib/launch-kit";
 import { reviewItems, reviewPath } from "@/lib/review";
 import { fmtDate, MARKETS } from "@/lib/season";
 import { getStore } from "@/lib/store";
@@ -79,6 +79,7 @@ function KitView({ token, kit, ws, studio }: { token: string; kit: LaunchKit; ws
   const review = kit.studioSku ? (ws.reviews ?? []).find((r) => r.sku === kit.studioSku) : undefined;
   const market = MARKETS.find((m) => m.code === kit.market);
   const plan = ninetyDayPlan(kit);
+  const progress = kitProgress(plan, kit.launchDate ?? kit.at.slice(0, 10));
   const checks = beforeYouShip({ category: kit.category, market: kit.market, hasGtin: kit.hasGtin, hasBrandRegistry: kit.hasBrandRegistry, claims: kitText({ copy }) });
   const accounts = ws.amazon?.accounts ?? [];
   const live = kit.live ? accounts.find((a) => a.id === kit.live!.account) : undefined;
@@ -145,7 +146,9 @@ function KitView({ token, kit, ws, studio }: { token: string; kit: LaunchKit; ws
 
       <section className="lk-sec">
         <h3>Your first 90 days</h3>
-        <NinetyDays steps={plan} />
+        <WhereYouAre progress={progress} />
+        <PlanGlance bids={launchBids(kit)} steps={plan} />
+        <NinetyDays steps={plan} today={progress.before ? undefined : progress.day} done={kit.done} tick={{ token, kit: kit.id }} />
       </section>
 
       <section className="lk-sec">

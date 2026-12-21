@@ -3,6 +3,7 @@ import "@/app/ai-ready.css";
 import { useMemo, useState } from "react";
 import { AI_READY_DAYS, fixAllBullets, hasGap, type AiReady } from "@/lib/ai-ready";
 import { AiResult } from "./AiResult";
+import { Waiting } from "@/components/Waiting";
 
 /**
  * Products page: the AI shopping check per product (lib/ai-ready-account.ts → /api/w/ai-check). Fix all puts the new
@@ -77,14 +78,22 @@ export function AiShoppingCard({ token, account, products, initial, canWrite, up
         </select>
         <button className="btn small" disabled={busy || !p} onClick={check}>{busy ? "Checking…" : r ? "Check again" : "Check this product"}</button>
       </div>
-      {busy && <p className="ar-wait" role="status">Reading the live listing and this product&apos;s shopper searches, then writing the 20 questions. About a minute.</p>}
+      {/* lib/ai-ready-account.ts: listings read (polled every 3 s), the SQP export (polled every 5 s), one Claude call. */}
+      <Waiting active={busy} title="Checking this product" total={90} steps={[
+        { at: 0, text: "Reading the live listing from Amazon" },
+        { at: 8, text: "Asking Amazon for the searches your shoppers typed (Search Query Performance)" },
+        { at: 40, text: "Rocco writes the 20 questions shoppers ask about this product" },
+        { at: 58, text: "Looking for each answer in your listing, word for word" },
+        { at: 74, text: "Writing a fix for every question your listing misses" },
+      ]} />
       {err && <p className="err" role="status">{err}</p>}
       {r && !busy && (
         <>
           {due && <p className="fine">This check is over {AI_READY_DAYS} days old. Shoppers&apos; searches change with the season, so check it again.</p>}
           <AiResult r={r} onOutside={outside} outsideBusy={oBusy} outsideErr={oErr} cta={r.fixes.bullets.length ? (
             !canWrite ? <p><b>Fix all {open}:</b> copy the fixes below, or {upgrade ? <a href={upgrade}>hire Rocco</a> : "hire Rocco"} to put the new bullets live with Undo.</p>
-              : pub.done ? <p><b>The new bullets are live on Amazon.</b> {pub.edit && <button className="linkbtn" disabled={pub.busy} onClick={undo}>{pub.busy ? "Undoing…" : "Undo"}</button>} {pub.err && <span className="err">{pub.err}</span>}</p>
+              : pub.done ? <><p><b>The new bullets are live on Amazon.</b> {pub.edit && <button className="linkbtn" disabled={pub.busy} onClick={undo}>{pub.busy ? "Undoing…" : "Undo"}</button>} {pub.err && <span className="err">{pub.err}</span>}</p>
+              <Waiting active={!!pub.busy} title="Putting your old bullets back" total={28} steps={[{ at: 0, text: "Checking the old bullets with Amazon (nothing changes yet)" }, { at: 4, text: "Amazon previews the change for errors" }, { at: 13, text: "Putting the old bullets back in Amazon" }, { at: 16, text: "Waiting for Amazon to confirm" }]} /></>
               : pub.undone ? <p><b>Undone.</b> Your old bullets are back on Amazon.</p>
               : !draft ? <><p><b>Fix all {open}:</b> Rocco puts the new bullets in your listing. You read and edit them first.</p><button className="btn small" onClick={() => setDraft(fixAllBullets(r.fixes, r.bullets))}>Review the new bullets</button></>
               : (
@@ -97,6 +106,15 @@ export function AiShoppingCard({ token, account, products, initial, canWrite, up
                     <button className="btn small" disabled={pub.busy || hasGap(draft) || !draft.some((b) => b.trim())} onClick={publish}>{pub.busy ? "Putting it live…" : "Put these bullets live"}</button>
                     <button className="linkbtn" onClick={() => setDraft(null)}>Cancel</button>
                   </div>
+                  {/* /api/w/products op bullets: read listing, dry run, Amazon's preview, live write, its answer (lib/listings.ts verifiedWrite). */}
+                  <Waiting active={!!pub.busy} title="Putting the new bullets live" total={36} steps={[
+                    { at: 0, text: "Reading the live listing from Amazon" },
+                    { at: 8, text: "Checking the new bullets against Amazon's rules (nothing changes yet)" },
+                    { at: 12, text: "Amazon previews the change for errors" },
+                    { at: 21, text: "Saving the new bullets in Amazon" },
+                    { at: 24, text: "Waiting for Amazon to confirm they went live" },
+                    { at: 32, text: "Keeping your old bullets so Undo is one tap" },
+                  ]} />
                   <details className="fine"><summary>Your bullets now</summary><ul>{r.bullets.map((b) => <li key={b}>{b}</li>)}</ul></details>
                 </div>
               )

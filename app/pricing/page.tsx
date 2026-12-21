@@ -60,7 +60,7 @@ export default async function Page() {
           <Link href="/listings" className="nt-card">
             <span className="chip ai">{LISTINGS_PRICE.monthly}/mo or {LISTINGS_PRICE.annual}/yr</span>
             <h3>{LISTINGS.name}</h3>
-            <p>Bullets and search terms planned every month from Amazon&apos;s search data and the season, live after your yes. AI shopping check, change log. No ad jobs.</p>
+            <p>{LISTINGS.listings} listings planned every month from Amazon&apos;s search data and the season (more at ${LISTINGS.extraListingCents / 100} each), plus one full makeover a month: images 2 to 7 and an A+ page. Live after your yes. AI shopping check, change log. No ad jobs.</p>
             <b>See Rocco Listings</b>
           </Link>
           <Link href="/logs" className="nt-card">

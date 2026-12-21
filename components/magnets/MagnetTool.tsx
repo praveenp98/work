@@ -8,6 +8,7 @@ import { track } from "@/lib/track";
 import { LeadCapture } from "../LeadCapture";
 import { Rocco } from "../Rocco";
 import { WrappedStory } from "./WrappedStory";
+import { Waiting } from "@/components/Waiting";
 
 const SAMPLE: Partial<Record<ReportKind, string>> = { sp_search_term: "sp-search-term-report.csv", sp_campaign: "sp-campaign-report.csv", sp_placement: "sp-placement-report.csv", business_report: "business-report.csv", inventory: "restock-inventory.csv" };
 const SAMPLE_BEFORE: Partial<Record<ReportKind, string>> = { sp_search_term: "sp-search-term-report-before.csv", sp_campaign: "sp-campaign-report-before.csv" };
@@ -31,6 +32,7 @@ export function MagnetTool({ slug }: { slug: string }) {
   const [result, setResult] = useState<Result | null>(null);
   const [usedSample, setUsedSample] = useState(false); // results from the sample files get a "made-up numbers" label
   const [roast, setRoast] = useState<{ lines: string[]; fix?: string } | null>(null);
+  const [roasting, setRoasting] = useState(false);
 
   const kinds = [...m.needs, ...m.optional];
   const textOnly = !kinds.length;
@@ -86,8 +88,9 @@ export function MagnetTool({ slug }: { slug: string }) {
     setResult(res); setBusy(false);
     track("tool_result", { tool: slug });
     if (res.roastFacts) {
-      setRoast({ lines: [] });
+      setRoast({ lines: [] }); setRoasting(true);
       const r = await fetch("/api/magnets", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ op: "roast", facts: res.roastFacts }) }).then((x) => x.json()).catch(() => ({ lines: [] }));
+      setRoasting(false);
       setRoast(r.lines?.length ? r : { lines: res.roastLines ?? [], fix: res.items[0] ? `${res.items[0].title}.` : undefined });
     }
     setTimeout(() => document.getElementById("mg-result")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
@@ -126,6 +129,11 @@ export function MagnetTool({ slug }: { slug: string }) {
         {busy ? "Reading on your device…" : ready ? `Run ${m.name}` : missing.length ? `Add: ${m.needsOneOf && missing.length === 1 && missing[0] === m.needsOneOf[0] ? m.needsOneOf.map((k) => REPORT_HELP[k].name.replace(/ \(.*\)$/, "").replace(/^Sponsored Products /, "")).join(" or ") : missing.map((k) => REPORT_HELP[k].name.replace(/ \(.*\)$/, "")).join(" + ")}${m.periods ? " for both periods" : ""}` : needsAdvice ? "Paste the advice first" : "Tick what your agency does"}
       </button>
 
+      {/* Only the advice check leaves the device: /api/magnets op advice = one short Claude call that lists the advice as rules. */}
+      <Waiting active={busy && !!m.fields?.some((f) => f.key === "advice")} title="Checking the advice" total={15} steps={[
+        { at: 0, text: "Rocco turns the advice into rules it can test" },
+        { at: 10, text: "Testing each rule against your reports, on your device" },
+      ]} />
       {result?.wrapped && <div id="mg-result" className="mg-res">{usedSample && <p className="fine sample-note">Sample account · made-up numbers, not a customer</p>}<WrappedStory key={result.wrapped.code + (form.hide ?? "")} w={result.wrapped} /><HireNote slug={slug} /></div>}
       {result && !result.wrapped && (
         <div id="mg-result" className="mg-res">
@@ -144,7 +152,7 @@ export function MagnetTool({ slug }: { slug: string }) {
           {roast && (
             <div className="mg-roast">
               <h3>🔥 The roast</h3>
-              {!roast.lines.length ? <p className="muted">Rocco is sharpening his claws…</p> : <ol>{roast.lines.map((l) => <li key={l}>{l}</li>)}</ol>}
+              {!roast.lines.length ? <Waiting active={roasting} title="Writing the roast" total={12} steps={[{ at: 0, text: "Rocco reads your worst numbers (only the numbers leave your device)" }, { at: 3, text: "Writing the roast" }]} /> : <ol>{roast.lines.map((l) => <li key={l}>{l}</li>)}</ol>}
               {roast.fix && <p><b>The fix:</b> {roast.fix}</p>}
             </div>
           )}

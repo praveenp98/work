@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ActionPlan } from "@/lib/action-agent";
 import { AREAS, DOE_ACTIONS, USED_BY_JOBS, type DoeAction } from "@/lib/doe-actions";
+import { Waiting } from "@/components/Waiting";
 
 const EXAMPLES = [
   "Pause the campaign with the highest ACoS this month",
@@ -51,9 +52,16 @@ export function ActionsStudio({ token, account, accountLabel }: { token: string;
         <label htmlFor="ac-text"><b>Tell Rocco what to change in {accountLabel}</b></label>
         <textarea id="ac-text" rows={3} value={text} placeholder="e.g. Pause the campaign with the highest ACoS this month" onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) plan(); }} />
         <div className="ac-row">
-          <button className="btn" disabled={!!busy || text.trim().length < 4} onClick={() => plan()}>{busy === "plan" ? "Rocco is checking with Amazon…" : "Show me the change"}</button>
+          <button className="btn" disabled={!!busy || text.trim().length < 4} onClick={() => plan()}>{busy === "plan" ? "Working it out…" : "Show me the change"}</button>
           <span className="fine">Nothing changes until you approve. Rocco checks it with Amazon first (a free dry run).</span>
         </div>
+        {/* lib/action-agent.ts planAction: up to 10 Claude turns, up to 4 Amazon lookups (each polled every 3 s), dry runs, then a final dry run on the server. */}
+        <Waiting active={busy === "plan"} title="Working out the change" total={60} lateText="This one needs a few lookups in Amazon. Keep this page open: the plan shows here when it's ready." steps={[
+          { at: 0, text: "Rocco reads your request and picks the Amazon change that does it" },
+          { at: 8, text: "Looking up the campaigns, ad groups or listings it touches in Amazon" },
+          { at: 30, text: "Checking the change with Amazon (a free dry run, nothing changes)" },
+          { at: 45, text: "Writing out exactly what will change, for your yes" },
+        ]} />
         <div className="ac-ex">{EXAMPLES.map((x) => <button key={x} className="ac-chip" onClick={() => { setText(x); plan(x); }}>{x}</button>)}</div>
       </section>
 
@@ -70,9 +78,18 @@ export function ActionsStudio({ token, account, accountLabel }: { token: string;
               {reply.plan.status === "planned" && (
                 <div className="ac-row">
                   {meta?.risk === "high" && <label className="ac-sure"><input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} /> I understand this can&apos;t simply be undone</label>}
-                  <button className="btn" disabled={!!busy || (meta?.risk === "high" && !sure)} onClick={run}>{busy === "run" ? "Making it in Amazon…" : "Approve · make it in Amazon"}</button>
+                  <button className="btn" disabled={!!busy || (meta?.risk === "high" && !sure)} onClick={run}>{busy === "run" ? "Making it…" : "Approve · make it in Amazon"}</button>
                   <button className="linkbtn" onClick={cancel}>Cancel</button>
                 </div>
+              )}
+              {/* app/api/w/actions op run: dry run again, live write, then up to 25 polls of 3 s for Amazon's answer. */}
+              {reply.plan.status === "planned" && (
+                <Waiting active={busy === "run"} title="Making the change in Amazon" total={30} steps={[
+                  { at: 0, text: "Checking it with Amazon one more time (nothing changes yet)" },
+                  { at: 3, text: "Sending the change to Amazon" },
+                  { at: 6, text: "Waiting for Amazon to confirm it" },
+                  { at: 25, text: "Logging it under your name" },
+                ]} />
               )}
               {reply.plan.status === "done" && <p className="ac-done">✓ {reply.plan.result} Logged under your name.</p>}
             </>

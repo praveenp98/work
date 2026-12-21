@@ -6,6 +6,8 @@ Read this first in every session. Then read `docs/PROGRESS.md` (latest entries a
 Praveen's workspace for the **Ship or Die $100K Hackathon** (Nov 16 – Dec 16, 2026, profit-scored, solo entry).
 Chosen product: **Amazon Brain** — a hosted MCP server + mascot that runs an Amazon account alongside Claude/ChatGPT connectors (see STATUS below).
 
+> **STATUS (Dec 21, 2026, night 5): Listings = 3 listings + 1 makeover/mo ($49, ~73%), extra listings $2/listing/mo (`DODO_PRODUCT_ID_EXTRA_LISTING`, `ws.extraListings`, `calProducts`). Launch kit plan = Day N in 4 phases with bid ceiling `launchBids` (price × 7% CVR × 35% ACoS; $38 → $0.93), progress + ticks. Calendar: junk filter, 5-day lead, resolutions. Shared `components/Waiting.tsx` on slow buttons.**
+>
 > **STATUS (Dec 21, 2026, night 4): Today = headline → jobs → Results → Ask Rocco; everything else in a closed "More from Rocco" drawer. Phone fixes: `<select>` max-width (was widening pages to 834px), review page root class `rvb` (`.rv` is the scroll-reveal class), More sheet = scrollable tile grid.**
 >
 > **STATUS (Dec 21, 2026, night): listing calendar uses searches from tools connected in Claude (`listing_month_prepare` `outside_searches`), US holidays (`usHolidays`, listing only) and the seller's own yearly events (`ws.amazon.listingEvents`, `OwnEvents.tsx`, `listing_event_add`); SQP + Brand Analytics lead otherwise.**

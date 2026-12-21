@@ -5,6 +5,7 @@ import { AuditButton } from "@/components/home/AuditButton";
 import type { AiReady } from "@/lib/ai-ready";
 import { track } from "@/lib/analytics";
 import { AiResult } from "./AiResult";
+import { Waiting } from "@/components/Waiting";
 
 /** The free AI shopping check (/tools/ai-shopping-check → /api/free/ai-check). Nothing is saved. */
 export function AiCheckFree({ google }: { google?: boolean }) {
@@ -67,7 +68,15 @@ export function AiCheckFree({ google }: { google?: boolean }) {
             <textarea id="ar-bullets" rows={6} value={bullets} onChange={(e) => setBullets(e.target.value)} />
           </div>
         )}
-        {busy && <p className="ar-wait" role="status">Rocco is writing the 20 questions shoppers ask about this product, then reading your listing for the answers. About a minute.</p>}
+        {/* app/api/free/ai-check: one public page read (lib/amazon-page.ts), one Claude call (lib/ai-ready.ts), and with a
+            competitor a second page read + a Claude coverage call. */}
+        <Waiting active={busy} title="Checking your listing" total={showComp && comp.trim() ? 80 : 60} steps={[
+          { at: 0, text: manual ? "Reading the title and bullets you pasted" : "Reading your public product page on Amazon" },
+          { at: 4, text: "Rocco writes the 20 questions shoppers ask about this product" },
+          { at: 22, text: "Looking for each answer in your listing, word for word" },
+          { at: 42, text: "Writing a fix for every question your listing misses" },
+          ...(showComp && comp.trim() ? [{ at: 58, text: "Reading the competitor's page and checking the same 20 questions" }] : []),
+        ]} />
         {err && <p className="err" role="status">{err}</p>}
         <p className="fine">Free, no login, 3 checks a day. Rocco reads the one public product page and keeps nothing.</p>
       </form>

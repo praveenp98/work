@@ -53,3 +53,6 @@
   .pl-console .logline { grid-template-columns: 58px minmax(0, 1fr); }
   .pl-console .logline > :last-child { grid-column: 2; }
 }
+.pl-incl { margin: 0; padding: 0 0 0 18px; display: grid; gap: 6px; font-size: 14.5px; color: var(--ink); }
+.pl-incl li::marker { color: var(--accent); }
+.pl-how { margin: -4px 0 0; }

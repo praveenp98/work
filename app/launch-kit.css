@@ -65,7 +65,7 @@
 .lk-parts > li { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
 .lk-parts p, .lk-parts ul { margin: 4px 0 0; font-size: 15px; }
 .lk-parts ul { padding-left: 18px; }
-.lk-done { font-weight: 700; color: var(--accent-deep); white-space: nowrap; }
+span.lk-done { font-weight: 700; color: var(--accent-deep); white-space: nowrap; }
 .lk-msg { font-weight: 600; }
 @media (max-width: 640px) { .lk-parts > li { flex-direction: column; } }
 
@@ -97,3 +97,30 @@
   .lk-step, .lk-check, .lk-copy { break-inside: avoid; box-shadow: none; }
 }
 .ps-page.lk-page > .hello-lede { margin: 8px 0 24px; }
+
+/* Phases, today, done ticks (components/launch/KitPlan.tsx) */
+.lk-phases { display: grid; gap: 22px; }
+.lk-phase > header { margin: 0 0 12px; }
+.lk-phase > header b { font-size: 17px; display: block; }
+.lk-phase > header span { color: var(--muted); font-size: 13px; }
+.lk-phase > header p { margin: 4px 0 0; color: var(--muted); font-size: 14.5px; max-width: 62ch; }
+.lk-phase.now > header span { color: var(--accent); font-weight: 600; }
+.lk-day.past::before { background: var(--line); }
+.lk-day.today::before { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent); }
+.lk-day.today .lk-when b { color: var(--accent); }
+.lk-step.is-done { opacity: .62; }
+.lk-step.is-done b { text-decoration: line-through; text-decoration-color: var(--muted); }
+.lk-tickdone { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 13px; color: var(--muted); cursor: pointer; }
+.lk-tickdone input { width: 16px; height: 16px; accent-color: var(--accent); }
+.lk-glance { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0 0 18px; }
+.lk-glance > div { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.lk-glance b { display: block; font-size: 20px; }
+.lk-glance span { color: var(--muted); font-size: 13px; }
+.lk-now { background: color-mix(in srgb, var(--accent) 6%, var(--card)); border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line)); border-radius: 14px; padding: 14px 16px; margin: 0 0 18px; }
+.lk-now h3 { margin: 0 0 6px; font-size: 17px; }
+.lk-now ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: 15px; }
+.lk-next ol { margin: 0 0 16px; padding-left: 20px; display: grid; gap: 10px; max-width: 68ch; }
+.lk-next li::marker { color: var(--accent); font-weight: 700; }
+.lk-try label small { font-weight: 400; color: var(--muted); }
+.lk-check > div, .lk-step > div { min-width: 0; overflow-wrap: anywhere; }
+.lk-checks, .lk-days { min-width: 0; }

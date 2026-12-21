@@ -1,4 +1,5 @@
 import { asPerson, asUndo } from "@/lib/amazon/approve";
+import { launchBids } from "@/lib/launch-kit";
 import { NextResponse } from "next/server";
 import { refusal } from "@/lib/plan-gate";
 import { hasAccess, isAudit } from "@/lib/access";
@@ -145,10 +146,14 @@ export async function POST(req: Request) {
     if (live) return NextResponse.json({ ok: false, error: `This product already has ads running (${live} ad group${live === 1 ? "" : "s"}). Rocco's daily jobs tune those instead.` });
     const sug = await suggestKeywords(account.id, p.asin, `rocco:${ws.id}:launchrec:${p.asin}:${new Date().toISOString().slice(0, 10)}`);
     if (!sug.ok && b.op === "launch_plan") return NextResponse.json({ ok: false, error: `Amazon didn't give keyword suggestions right now (${sug.error}). Try again in a minute.` });
-    if (b.op === "launch_plan") return NextResponse.json({ ok: true, plan: planLaunch({ sku, asin: p.asin, title: p.title }, sug.keywords), breakevenAcos: p.breakevenAcos });
+    // The bid ceiling from the product's own price (sales ÷ units) and break-even ACoS (lib/launch-kit.ts launchBids).
+    const unitPrice = p.units > 0 ? p.sales / p.units : undefined;
+    const lb = unitPrice ? launchBids({ price: unitPrice, margin: p.breakevenAcos ?? undefined }) : undefined;
+    const cap = lb ? { exact: lb.ceiling, broad: lb.broad, auto: lb.auto } : undefined;
+    if (b.op === "launch_plan") return NextResponse.json({ ok: true, plan: planLaunch({ sku, asin: p.asin, title: p.title }, sug.keywords, LAUNCH.budget, cap), breakevenAcos: p.breakevenAcos, ceiling: lb?.ceiling });
     // Keep only keywords Amazon suggested (the seller can untick, never add made-up ones or change bids blind).
     const picked = new Set((Array.isArray(b.keywords) ? b.keywords : []).map((k) => String(k).toLowerCase()));
-    const plan = planLaunch({ sku, asin: p.asin, title: p.title }, sug.keywords.filter((k) => picked.has(k.keyword)), Number(b.budget) || LAUNCH.budget);
+    const plan = planLaunch({ sku, asin: p.asin, title: p.title }, sug.keywords.filter((k) => picked.has(k.keyword)), Number(b.budget) || LAUNCH.budget, cap);
     if (!(await spend(store, ws, "campaigns", 2))) return NextResponse.json({ ok: false, error: LIMIT_MSG.campaigns }, { status: 429 });
     const id = randomUUID();
     trackServer(ws.id, "job_approved", { kind: "launch", mode: "create", changes: plan.keywords.length });

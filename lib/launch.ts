@@ -36,10 +36,15 @@ export function parseSuggestions(result: unknown): LaunchKeyword[] {
   return out;
 }
 
-export function planLaunch(p: { sku: string; asin: string; title: string }, suggestions: LaunchKeyword[], budget: number = LAUNCH.budget): LaunchPlan {
-  const keywords = suggestions.slice(0, LAUNCH.exact);
+/**
+ * `cap`: the launch bid ceiling worked back from the product's price (lib/launch-kit.ts launchBids: price × 7% × 35%
+ * launch ACoS or break-even). Amazon's suggested bids are used only up to it: a $38 product never bids over $0.93.
+ */
+export function planLaunch(p: { sku: string; asin: string; title: string }, suggestions: LaunchKeyword[], budget: number = LAUNCH.budget, cap?: { exact: number; broad: number; auto: number }): LaunchPlan {
+  const keywords = suggestions.slice(0, LAUNCH.exact).map((k) => (cap ? { ...k, exact: clampBid(Math.min(k.exact, cap.exact)), broad: clampBid(Math.min(k.broad, cap.broad)) } : k));
   const top = keywords.slice(0, 5).map((k) => k.exact).sort((a, b) => a - b);
-  const autoBid = top.length ? clampBid(top[Math.floor(top.length / 2)]) : 0.75;
+  const median = top.length ? clampBid(top[Math.floor(top.length / 2)]) : 0.75;
+  const autoBid = cap ? clampBid(Math.min(median, cap.auto)) : median;
   return { sku: p.sku, asin: p.asin, name: p.title, budget: Math.min(LAUNCH.maxBudget, Math.max(LAUNCH.minBudget, Math.round(budget))), autoBid, keywords, broadTop: Math.min(LAUNCH.broad, keywords.length) };
 }
 

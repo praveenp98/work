@@ -55,3 +55,14 @@ describe("product targets (ASIN winners)", () => {
     expect(job.items.find((i) => i.code === "H2")!.detail).toContain("product target");
   });
 });
+
+describe("planLaunch bid ceiling from the price (Dec 21)", () => {
+  it("never goes above the ceiling, whatever Amazon suggests", () => {
+    const sug = [{ keyword: "a", rank: 1, exact: 2.4, broad: 2.1 }, { keyword: "b", rank: 2, exact: 0.6, broad: 0.5 }];
+    const p = planLaunch({ sku: "S", asin: "B0TEST0001", title: "T" }, sug, 20, { exact: 0.93, broad: 0.65, auto: 0.74 });
+    expect(p.keywords[0].exact).toBe(0.93);
+    expect(p.keywords[0].broad).toBe(0.65);
+    expect(p.keywords[1].exact).toBe(0.6);
+    expect(p.autoBid).toBeLessThanOrEqual(0.74);
+  });
+});

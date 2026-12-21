@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { beforeYouShip, kitText, matchKit, newKit, ninetyDayPlan, titleMatch } from "./launch-kit";
+import { beforeYouShip, kitProgress, kitText, launchBids, matchKit, newKit, ninetyDayPlan, phaseOf, titleMatch } from "./launch-kit";
 
 const NOW = new Date("2026-12-21T10:00:00Z");
 
@@ -17,7 +17,7 @@ describe("ninetyDayPlan", () => {
   it("day 0 has the two launch campaigns lib/launch.ts builds and a coupon with the price", () => {
     const p = ninetyDayPlan({ market: "US", launchDate: "2027-03-01", price: 40 }, NOW);
     const day0 = p.filter((s) => s.day === 0);
-    expect(day0.filter((s) => s.area === "ads")).toHaveLength(2);
+    expect(day0.filter((s) => s.area === "ads" && /campaign/.test(s.title))).toHaveLength(2);
     expect(day0.find((s) => s.area === "ads" && /suggested keywords/.test(s.title))!.detail).toMatch(/exact/);
     expect(day0.find((s) => s.job === "coupon")!.detail).toMatch(/\$4\.00–\$6\.00 off \$40\.00/);
   });
@@ -29,13 +29,54 @@ describe("ninetyDayPlan", () => {
     expect(no.some((s) => /Apply for Brand Registry/.test(s.title))).toBe(true);
   });
 
-  it("maps checks to Rocco's jobs at weeks 1, 2, 4 and 8", () => {
-    const p = ninetyDayPlan({ launchDate: "2027-03-01" }, NOW);
+  it("maps steps to Rocco's jobs across all 90 days, labelled by day", () => {
+    const p = ninetyDayPlan({ launchDate: "2027-03-01", hasBrandRegistry: true }, NOW);
     const jobs = (d: number) => p.filter((s) => s.day === d).map((s) => s.job);
+    expect(jobs(3)).toContain("bids_up");
     expect(jobs(7)).toContain("negatives");
-    expect(jobs(14)).toEqual(expect.arrayContaining(["new_campaign", "negatives"]));
-    expect(jobs(28)).toEqual(expect.arrayContaining(["bids_down", "budget_up"]));
+    expect(jobs(14)).toEqual(expect.arrayContaining(["new_campaign", "bids_down"]));
+    expect(jobs(28)).toContain("negatives");
+    expect(jobs(30)).toEqual(expect.arrayContaining(["bids_down", "restock", "listings"]));
+    expect(jobs(35)).toContain("defense");
+    expect(jobs(45)).toContain("placement");
     expect(jobs(56)).toContain("bids_up");
+    expect(jobs(60)).toContain("rank");
+    expect(jobs(75)).toContain("daypart");
+    // Never "Week N": every step after launch day says "Day N".
+    expect(p.filter((s) => s.day > 0).every((s) => s.title.startsWith(`Day ${s.day}:`))).toBe(true);
+    expect(p.some((s) => /Week \d/.test(s.title))).toBe(false);
+    expect(new Set(p.map((s) => s.id)).size).toBe(p.length);
+  });
+
+  it("works the bid ceiling backwards from price × conversion × ACoS: a $35–40 product stays under $1", () => {
+    for (const price of [35, 38, 40]) expect(launchBids({ price }).ceiling).toBeLessThanOrEqual(1);
+    const b = launchBids({ price: 38 });
+    expect(b.ceiling).toBe(0.93); // 38 × 7% × 35%
+    expect(b.auto).toBe(0.74);
+    expect(b.broad).toBe(0.65);
+    expect(launchBids({ price: 38, margin: 0.3 }).ceiling).toBe(0.8); // break-even 30% < 35%
+    expect(launchBids({ price: 38, margin: 0.3 }).steadyAcos).toBe(0.21);
+    expect(launchBids({ price: 500 }).ceiling).toBe(3); // the hard cap from lib/launch.ts
+    expect(launchBids({ price: 5 }).ceiling).toBe(0.2); // floor
+    const p = ninetyDayPlan({ launchDate: "2027-03-01", price: 38 }, NOW);
+    expect(p.find((s) => s.id === "ceiling")!.title).toBe("Your bid ceiling: $0.93 a click");
+    expect(p.find((s) => s.id === "exact")!.detail).toMatch(/\$0\.93, whichever is lower/);
+  });
+
+  it("phases and progress: day N of 90, what's next, launching in N days", () => {
+    expect(phaseOf(0).id).toBe("launch");
+    expect(phaseOf(20).id).toBe("learn");
+    expect(phaseOf(45).id).toBe("grow");
+    expect(phaseOf(80).id).toBe("profit");
+    const p = ninetyDayPlan({ launchDate: "2027-01-01" }, NOW);
+    const before = kitProgress(p, "2027-01-01", NOW);
+    expect(before.before).toBe(11);
+    expect(before.next[0].day).toBe(0);
+    const mid = kitProgress(p, "2027-01-01", new Date("2027-01-10T09:00:00Z"));
+    expect(mid.day).toBe(9);
+    expect(mid.phase.id).toBe("launch");
+    expect(mid.next[0].day).toBe(10);
+    expect(mid.overdue.every((s) => s.day < 9)).toBe(true);
   });
 
   it("adds the first season moment inside 90 days for the marketplace (Mother's Day US in May)", () => {

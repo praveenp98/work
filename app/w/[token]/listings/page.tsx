@@ -5,12 +5,15 @@ import { notFound } from "next/navigation";
 import { ListingCalendar } from "@/components/dash/ListingCalendar";
 import { hasAccess, isAudit } from "@/lib/access";
 import { acctLabel } from "@/lib/health";
-import { monthsOf } from "@/lib/listing-calendar";
+import { calProducts, monthsOf } from "@/lib/listing-calendar";
+import { AddListings } from "@/components/dash/AddListings";
+import { activeExtraListings } from "@/lib/accounts";
+import { extraListingsUrl } from "@/lib/payments";
 import { hireUrl, upgradeUrl } from "@/lib/paywall";
 import { nextMoment, ownMoment, yearStrip } from "@/lib/rules/listing-calendar";
 import { marketOf } from "@/lib/season";
 import { getStore } from "@/lib/store";
-import { can } from "@/lib/tier";
+import { can, LISTINGS } from "@/lib/tier";
 import "../../../listings-cal.css";
 
 export const dynamic = "force-dynamic";
@@ -61,8 +64,10 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           canApprove={paid}
           hire={audit ? hireUrl(ws) : undefined}
           hasProducts={!!ws.amazon?.products?.[account.id]?.items?.length}
+          count={calProducts(ws, now)}
         />
       )}
+      {account && listings && paid && <AddListings base={extraListingsUrl(ws.id, 1, ws.ownerEmail ?? ws.checkoutEmail)} planned={calProducts(ws, now)} extra={activeExtraListings(ws, now)} centsEach={LISTINGS.extraListingCents} />}
     </section>
   );
 }

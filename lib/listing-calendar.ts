@@ -8,6 +8,8 @@ import { baForRank } from "./rank-data";
 import { baRows } from "./rules/rank";
 import { applyPlan, cleanOwnEvent, listingResult, OWN, parseSqp, planDue, planListing, type CalListing, type ListingPlan, type ListingResult, type OwnEvent, type SqpWeek, type ToolSearch } from "./rules/listing-calendar";
 import { marketOf } from "./season";
+import { activeExtraListings } from "./accounts";
+import { LISTINGS } from "./tier";
 import type { ConnectedAccount, Store, Workspace } from "./store/types";
 
 /**
@@ -36,8 +38,9 @@ export interface ListingMonth {
 }
 export interface ListingMonthPast { month: string; status: MonthStatus; liveAt?: string; result?: ListingMonth["result"] }
 
-/** Products planned per account each month (the best sellers). */
-export const CAL_PRODUCTS = 3;
+/** Products planned per account each month (the best sellers): 3 in the plan, plus any extra listings bought. */
+export const CAL_PRODUCTS = LISTINGS.listings;
+export const calProducts = (ws: Pick<Workspace, "extraListings">, now = new Date()) => CAL_PRODUCTS + activeExtraListings(ws, now);
 /** SQP for this month + last month: 9 weekly rows per search. */
 const SQP_9W: Pull = { ...PRO_PULLS.sqp, days: 63 };
 const DAY = 86_400_000;
@@ -54,7 +57,7 @@ export const monthsOf = (ws: Workspace, accountId: string): Record<string, Listi
 
 /** Does this account need a run today: a plan due, or a live change waiting for its 14- or 28-day check? */
 export function accountDue(ws: Workspace, account: ConnectedAccount, now = new Date()): boolean {
-  const items = rankProducts(ws.amazon?.products?.[account.id]?.items ?? []).slice(0, CAL_PRODUCTS);
+  const items = rankProducts(ws.amazon?.products?.[account.id]?.items ?? []).slice(0, calProducts(ws, now));
   if (!items.length) return false;
   const months = monthsOf(ws, account.id);
   if (items.some((p) => planDue(months[p.sku], marketOf(account.country), now, { events: ws.amazon?.listingEvents?.[account.id], sku: p.sku }))) return true;
@@ -82,7 +85,7 @@ export async function planAccount(store: Store, wsId: string, account: Connected
   if (!ws) return { ...out, errors: ["team not found"] };
   const market = marketOf(account.country);
   const all = rankProducts(ws.amazon?.products?.[account.id]?.items ?? []);
-  const items = opts.sku ? all.filter((p) => p.sku === opts.sku) : all.slice(0, CAL_PRODUCTS);
+  const items = opts.sku ? all.filter((p) => p.sku === opts.sku) : all.slice(0, calProducts(ws, now));
   if (!items.length) return { ...out, errors: ["no products yet: profit per product fills in after the next data pull"] };
   const ownEvents: OwnEvent[] = ws.amazon?.listingEvents?.[account.id] ?? [];
   const prior = monthsOf(ws, account.id);
@@ -107,14 +110,20 @@ export async function planAccount(store: Store, wsId: string, account: Connected
   }
   if (want.length) {
     const live = (await fetchListings(account.id, want.map((p) => p.sku)).catch(() => ({ listings: [] as Listing[] }))).listings;
+    const ready: { p: (typeof want)[number]; l: Listing; cal: CalListing; plan: ListingPlan }[] = [];
     for (const p of want) {
       const l = live.find((x) => x.sku === p.sku);
       if (!l || !l.asin) { out.errors.push(`${p.sku}: Amazon didn't return the listing`); continue; }
       const cal = toCal(l);
       const plan = planListing({ listing: cal, sqp: sqp.filter((r) => r.asin === cal.asin), sqpLastYear: ly.filter((r) => r.asin === cal.asin), ba, market, now, own: ownEvents, tools: opts.tools });
       if (!plan) { out.errors.push(`${p.sku}: no search data yet (needs Search Query Performance or Brand Analytics in DataDoe, searches from a connected tool, or one of your own events)`); continue; }
-      const written = await writeMonthBullet(cal, plan, account.country).catch(() => null);
-      const draft = applyPlan(cal, plan, written ?? undefined);
+      ready.push({ p, l, cal, plan });
+    }
+    // The new bullets, four at a time (extra listings would otherwise run past the route's 5 minutes).
+    const written: (Awaited<ReturnType<typeof writeMonthBullet>> | null)[] = [];
+    for (let i = 0; i < ready.length; i += 4) written.push(...(await Promise.all(ready.slice(i, i + 4).map((r) => writeMonthBullet(r.cal, r.plan, account.country).catch(() => null)))));
+    for (const [i, { p, l, cal, plan }] of ready.entries()) {
+      const draft = applyPlan(cal, plan, written[i] ?? undefined);
       const prev = saved[p.sku] ?? prior[p.sku];
       if (prev && prev.month !== plan.month && prev.status !== "draft") (past[p.sku] ??= []).push({ month: prev.month, status: prev.status, liveAt: prev.liveAt, result: prev.result });
       saved[p.sku] = { month: plan.month, at: now.toISOString(), plan, draft, before: { title: l.title, bullets: l.bullets, keywords: l.keywords ?? "", brand: l.brand }, status: "draft", editIds: [] };

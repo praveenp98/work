@@ -2,6 +2,7 @@
 
 | Date | Decision | Why | Alternatives considered |
 |---|---|---|---|
+| 2026-12-21 | Rocco Listings = 3 listings + 1 makeover a month at $49 (~73%); extra listings $2/listing/month; launch bids capped at price × 7% CVR × 35% ACoS | Praveen: 73% is fine; margin stays in the base price, extras near cost; never above ~$1 a click on a $35–40 product | Makeover at $19 only; tiers of 10/25 listings; Amazon's suggested bids capped at $3 |
 | 2026-12-21 | Today shows only the jobs, Results and Ask Rocco; every other card (numbers, strategy, searches, keyword watch, checks, calendar, office) lives in one closed "More from Rocco" drawer | Praveen: dashboards with many options make sellers run away; the reason to come back is the jobs and what they did | Tabs on Today; keep the sidebar of cards |
 | 2026-12-21 | Rocco Listings $49/mo or $490/yr (no makeovers included), Rocco Logs $39/account/mo or $390/yr (min 5), Launch kit $49 once (one product, no plan needed; putting it on Amazon needs a plan) | Praveen: "go ahead if we have 80%+ margin". $29 Listings and $9–19 Logs fell to ~55–76%; these clear 80% at the middle cost estimate (docs/PRICING-MODEL.md) | $29 Listings with 10 makeovers; $19 Logs; kit as a month of Listings |
 | 2026-12-21 | Listing calendar autopilot is built only once the first paying customer exists | Praveen: "Built it as soon as we get one customer." | Build now |

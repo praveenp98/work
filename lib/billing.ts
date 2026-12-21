@@ -1,5 +1,5 @@
 import { applyMakeoverPayment } from "./makeover";
-import { extraProduct, launchKitProduct, makeoverProduct, fetchPayment, fetchSubscription, latestPaymentOf, ourProducts, planOfProduct, type DodoSubscription } from "./payments";
+import { extraListingProduct, extraProduct, launchKitProduct, makeoverProduct, fetchPayment, fetchSubscription, latestPaymentOf, ourProducts, planOfProduct, type DodoSubscription } from "./payments";
 import { AGENCY, agencyBand, LISTINGS, LOGS, RESELLER } from "./tier";
 import { activeAgencySeats } from "./accounts";
 import type { Store, Workspace } from "./store/types";
@@ -39,6 +39,7 @@ export async function syncBilling(store: Store, body: { type?: string; data?: { 
   // Only our own products unlock Rocco (another product on the same Dodo account must never grant access).
   const product = sub?.product_id ?? pay?.product_cart?.[0]?.product_id;
   if (product && product === extraProduct()) return { ws: await syncExtra(store, ws, sub, pay, now), change: null };
+  if (product && product === extraListingProduct()) return { ws: await syncExtraListings(store, ws, sub, pay, now), change: null };
   // $19 listing makeover (lib/makeover.ts): +1 per succeeded payment, taken back on refund or dispute. Never access.
   // Launch kit ($49 one time, lib/tier.ts LAUNCH_KIT): one product's copy + listing images + A+ = one makeover credit,
   // usable without a plan (app/api/w/creative). Same rule: +1 per succeeded payment, back on refund or dispute.
@@ -172,6 +173,32 @@ async function syncExtra(store: Store, ws: Workspace, sub: DodoSubscription | nu
   if (bad) until = now.toISOString();
   if (until) slots.push({ subscriptionId: id, until, status: sub?.status });
   ws.extraAccounts = slots;
+  await store.saveWorkspace(ws);
+  return ws;
+}
+
+/**
+ * Rocco Listings extra listings: each subscription adds its quantity of listings to the calendar while it's paid
+ * (monthly; the period from Dodo's payment date, like extra accounts). Refund, dispute or a failed renewal ends it now.
+ */
+export async function syncExtraListings(store: Store, ws: Workspace, sub: DodoSubscription | null, pay: Awaited<ReturnType<typeof fetchPayment>>, now: Date): Promise<Workspace> {
+  const id = sub?.subscription_id ?? pay?.subscription_id ?? pay?.payment_id;
+  if (!id) return ws;
+  const prev = (ws.extraListings ?? []).find((x) => x.subscriptionId === id);
+  const slots = (ws.extraListings ?? []).filter((x) => x.subscriptionId !== id);
+  const bad = (pay?.refunds ?? []).some((r) => /succeed/i.test(r.status ?? "")) || (pay?.disputes ?? []).some((d) => !/won|cancel|expired/i.test(d.dispute_status ?? d.status ?? "")) || ["failed", "expired", "on_hold"].includes(sub?.status ?? "");
+  let until = prev?.until;
+  if (!bad && pay?.status === "succeeded") {
+    const paidAt = pay.created_at ? new Date(pay.created_at) : now;
+    const cover = new Date(paidAt.getTime() + 32 * 86_400_000);
+    const next = sub?.next_billing_date ? new Date(sub.next_billing_date) : null;
+    const u = next && next > now && next <= cover ? next : cover;
+    if (!until || new Date(until) < u) until = u.toISOString();
+  }
+  if (bad) until = now.toISOString();
+  const qty = paidQuantity(sub, pay, extraListingProduct() ?? undefined);
+  if (until) slots.push({ subscriptionId: id, qty, until, status: sub?.status });
+  ws.extraListings = slots;
   await store.saveWorkspace(ws);
   return ws;
 }

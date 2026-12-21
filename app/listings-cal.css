@@ -107,3 +107,9 @@
   .lc-t td.lc-miss { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; }
   .lc-t td.lc-miss::before { display: inline; margin: 0 4px 0 0; }
 }
+
+/* Extra listings (components/dash/AddListings.tsx) */
+.lc-add { margin-top: 28px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--card, #fff); max-width: 640px; }
+.lc-add p { margin: 0 0 10px; }
+.lc-add-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 8px; }
+.lc-add-row input { width: 72px; margin: 0 6px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }

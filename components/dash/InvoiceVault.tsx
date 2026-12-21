@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
 import type { Coverage, Invoice } from "@/lib/invoices";
+import { Waiting } from "@/components/Waiting";
 
 type Row = Invoice & { problems: string[] };
 type Product = { asin: string; title: string };
@@ -15,6 +16,7 @@ export function InvoiceVault({ token, account, products, steps, rules }: { token
   const [list, setList] = useState<Row[] | null>(null);
   const [cov, setCov] = useState<Coverage[]>([]);
   const [busy, setBusy] = useState("");
+  const [cur, setCur] = useState<{ n: number; of: number; name: string } | null>(null);
   const [err, setErr] = useState<string[]>([]);
   const [open, setOpen] = useState<string | null>(null);
   const [drag, setDrag] = useState(false);
@@ -34,13 +36,14 @@ export function InvoiceVault({ token, account, products, steps, rules }: { token
     const errors: string[] = [];
     for (let n = 0; n < fs.length; n++) {
       setBusy(fs.length > 1 ? `Reading ${n + 1} of ${fs.length}: ${fs[n].name}` : `Reading ${fs[n].name}`);
+      setCur({ n, of: fs.length, name: fs[n].name });
       const form = new FormData();
       form.set("t", token); form.set("account", account); form.set("file", fs[n]);
       const d = await fetch("/api/w/invoices", { method: "POST", body: form }).then((r) => r.json()).catch(() => ({ ok: false, error: `${fs[n].name}: no connection.` }));
       if (!apply(d).ok) errors.push(d.error ?? `${fs[n].name}: try again.`);
       if (d.error && /today|minute/.test(d.error)) break;
     }
-    setBusy(""); setErr(errors);
+    setBusy(""); setCur(null); setErr(errors);
     track("invoices_uploaded", { files: fs.length, failed: errors.length });
     if (input.current) input.current.value = "";
   }
@@ -67,8 +70,14 @@ export function InvoiceVault({ token, account, products, steps, rules }: { token
       >
         <input ref={input} type="file" accept="application/pdf,image/jpeg,image/png" multiple hidden disabled={!!busy} onChange={(e) => upload(e.target.files)} />
         <strong>{busy || "Drop invoices and receipts here"}</strong>
-        <span>{busy ? "Rocco is copying the supplier, date and every line. About 10 seconds each." : "PDF, JPG or PNG, up to 10 MB each. Or tap to choose files."}</span>
+        <span>{busy ? "Keep this page open until every file is read." : "PDF, JPG or PNG, up to 10 MB each. Or tap to choose files."}</span>
       </label>
+      {/* app/api/w/invoices upload: save to the private bucket, one Claude read of the file (lib/invoices.ts), match lines to ASINs. One file at a time. */}
+      {cur && <Waiting key={cur.n} active title={cur.of > 1 ? `Reading invoice ${cur.n + 1} of ${cur.of}` : "Reading your invoice"} total={15} steps={[
+        { at: 0, text: `Saving ${cur.name} to your private invoice folder` },
+        { at: 2, text: "Rocco reads the supplier, date and every line" },
+        { at: 12, text: "Matching each line to your ASINs" },
+      ]} />}
       {err.length > 0 && <ul className="iv-err" role="alert">{err.map((e, i) => <li key={i}>{e}</li>)}</ul>}
 
       {list === null ? <p className="fine">Loading your invoices…</p> : (

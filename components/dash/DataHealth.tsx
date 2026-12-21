@@ -1,10 +1,11 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useTransition } from "react";
 import { track } from "@/lib/analytics";
 import { acctLabel, type AccountHealth } from "@/lib/health";
 import { ConnectButton } from "@/components/start/ConnectAmazon";
 import { officeAct } from "@/lib/client/office";
+import { Waiting } from "@/components/Waiting";
 
 const ICON: Record<string, string> = { ok: "✓", loading: "…", missing: "!", off: "○", error: "!" };
 const ago = (iso?: string) => {
@@ -21,6 +22,7 @@ export function DataHealth({ token, brand }: { token: string; brand?: string }) 
   const router = useRouter();
   const [acc, setAcc] = useState<AccountHealth[] | null>(null);
   const [busy, setBusy] = useState(false);
+  const [pending, startTransition] = useTransition();
   const [msg, setMsg] = useState("");
   const [open, setOpen] = useState(false);
 
@@ -39,11 +41,10 @@ export function DataHealth({ token, brand }: { token: string; brand?: string }) 
   useEffect(() => { if (act) setOpen(true); }, [act]);
 
   async function check() {
-    setBusy(true); setMsg("Asking Amazon for the latest status…");
+    setBusy(true); setMsg("");
     track("connection_checked");
     officeAct("dock", "Asking Amazon for fresh data…");
     await load();
-    setMsg("Pulling fresh data from Amazon (up to a minute)…");
     const s = await fetch("/api/w/amazon/sync", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ t: token }) }).then((r) => r.json()).catch(() => null);
     const d = await load();
     setBusy(false);
@@ -52,7 +53,7 @@ export function DataHealth({ token, brand }: { token: string; brand?: string }) 
     else if (s?.ok && n) {
       officeAct("desk", `Pulled ${n} report${n === 1 ? "" : "s"}. Running the numbers…`);
       setMsg(`✓ Pulled ${n} report${n === 1 ? "" : "s"} just now${errs.length ? `; ${errs.length} still failed (details above)` : ""}. Give me a minute to work out today's jobs, then reload this page.`);
-      router.refresh();
+      startTransition(() => router.refresh());
     } else if (s?.ok) setMsg(errs.length ? `The pull ran but nothing came in. ${errs[0]}` : "The pull ran but Amazon sent nothing new.");
     else setMsg(s?.error ?? (d?.ok ? "Status refreshed. Details above." : "Couldn't reach Amazon right now. Try again in a few minutes."));
   }
@@ -92,10 +93,18 @@ export function DataHealth({ token, brand }: { token: string; brand?: string }) 
             </div>
           ))}
           <div className="dh-act">
-            <button className="btn small" disabled={busy} onClick={check}>{busy ? "Checking…" : "Check connection now"}</button>
+            <button className="btn small" disabled={busy} onClick={check}>{busy || pending ? "Checking…" : "Check connection now"}</button>
             <span className="fine">After you tap it, wait about a minute, then reload the page. The first full load takes up to 48 hours after connecting (DataDoe emails when it&apos;s done). After that I pull every morning by myself.</span>
           </div>
-          {msg && <p className="fine" role="status">{msg}</p>}
+          {/* /api/w/amazon/health (DataDoe status per report), then /api/w/amazon/sync: every report export in parallel, polled every 5 s. */}
+          <Waiting active={busy || pending} title={pending && !busy ? "Loading the fresh data on this page" : "Checking your Amazon connection"} total={90} steps={[
+            { at: 0, text: "Asking DataDoe for the status of each Amazon report" },
+            { at: 3, text: "Asking Amazon for fresh ads, search terms, stock and sales reports" },
+            { at: 8, text: "Waiting for Amazon to build each report" },
+            { at: 75, text: "Checking the status again with the new data" },
+            ...(pending && !busy ? [{ at: 0, text: "Loading the fresh data on this page" }] : []),
+          ]} />
+          {msg && !busy && <p className="fine" role="status">{msg}</p>}
         </div>
       )}
     </section>

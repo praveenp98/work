@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyPlan, backendFor, cleanOwnEvent, keepsLocked, listingResult, lockedWords, nextMoment, ownMoment, parseSqp, planDue, planListing, usHolidays, wordDiff, yearStrip, type CalListing, type SqpWeek } from "./listing-calendar";
+import { applyPlan, backendFor, cleanOwnEvent, keepsLocked, listingResult, lockedWords, nextMoment, ownMoment, parseSqp, planDue, planListing, relevantMissing, usHolidays, wordDiff, yearStrip, type CalListing, type SqpWeek } from "./listing-calendar";
 import type { BaRow } from "./rank";
 
 const L: CalListing = {
@@ -267,5 +267,24 @@ describe("bullet order note", () => {
     const note = p.changes.find((c) => c.kind === "bullet_order")!;
     expect(note.why).toMatch(/^Puts "THREE SIZES" first/);
     expect(note.why).toMatch(/large cutting boards/);
+  });
+});
+
+describe("Habit Nest December plan fixes (Dec 21, night)", () => {
+  it("skips a gifting moment under 5 days away and plans New Year resolutions when shoppers search it", () => {
+    const m = nextMoment("US", new Date("2026-12-21T12:00:00Z"), ["new year resolution gifts", "workout journal"]);
+    expect(m?.id).toBe("resolutions");
+    expect(m?.daysToStart).toBe(11);
+    expect(m?.evidence[0]).toBe("new year resolution gifts");
+  });
+  it("without resolution searches, the moment after Christmas is not New Year resolutions", () => {
+    expect(nextMoment("US", new Date("2026-12-21T12:00:00Z"), ["workout journal"])?.id).not.toBe("resolutions");
+  });
+  it("never proposes shopping words or words from searches the product isn't part of", () => {
+    const have = new Set(["workout", "journal", "fitness", "dumbbell"]);
+    expect(relevantMissing("best sellers in fitness", have, 0, 0)).toEqual([]);
+    expect(relevantMissing("xbx booklet", have, 0, 0)).toEqual([]);
+    expect(relevantMissing("habitnest workout journal", have, 0.28, 0.35)).toEqual(["habitnest"]);
+    expect(relevantMissing("dumbbell workout tracker", have, 0, 0)).toEqual(["tracker"]);
   });
 });

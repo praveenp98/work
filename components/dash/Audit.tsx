@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { track } from "@/lib/analytics";
 import { RoccoHead } from "@/components/Rocco";
+import { Waiting } from "@/components/Waiting";
 
 /**
  * Free first look (lib/free-audit.ts): connect Amazon through DataDoe, see everything, pay at the first approval.
@@ -27,6 +28,8 @@ export function AuditStart({ token }: { token: string }) {
         if (d?.ok) { window.location.reload(); return; }
         setBusy(false); setErr(d?.error ?? "Couldn't start your free look. Try again.");
       }}>{busy ? "One moment…" : "Connect your Amazon · free →"}</button>
+      {/* app/api/w/audit marks the free look (one save), then the page reloads into the connect step. */}
+      <Waiting active={busy} title="Starting your free look" total={5} steps={[{ at: 0, text: "Setting up your free, read-only look" }, { at: 2, text: "Opening the Amazon connect step" }]} />
       {err && <p className="err" role="status">{err}</p>}
       <p className="fine">🔒 Secure connection through DataDoe, an Amazon-approved data partner. Read-only until you approve: nothing changes in Amazon.</p>
     </div>

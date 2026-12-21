@@ -90,6 +90,18 @@ export const ourProducts = () => [process.env.DODO_PRODUCT_ID_ANNUAL, process.en
 /** Old products: still counted as past hires (the paying-customer count), never as new access. */
 export const pastProducts = () => [PRODUCT_ID, LEGACY_PRODUCT_ID].filter(Boolean) as string[];
 
+/** Rocco Listings "extra listing" subscription ($2/listing/month, quantity = listings). Never grants access. */
+export const extraListingProduct = () => validId(process.env.DODO_PRODUCT_ID_EXTRA_LISTING);
+/** Checkout for `n` more listings on the calendar (Checkout Session for the exact quantity, like Agency seats). */
+export function extraListingsUrl(ref: string, n: number, email?: string): string | null {
+  const product = extraListingProduct();
+  if (!product) return null;
+  const qty = Math.max(1, Math.min(500, Math.floor(Number(n) || 1)));
+  const q = new URLSearchParams({ quantity: String(qty), redirect_url: `${SITE.url}/welcome`, metadata_ref: ref, metadata_kind: "extra_listings", metadata_qty: String(qty) });
+  if (email) q.set("email", email);
+  return `${SITE.url}/api/checkout/agency?product=${encodeURIComponent(product)}&${q.toString()}`;
+}
+
 /** "Extra Amazon account" subscription (+$49/mo each). Unset = extra accounts are by email. */
 export const extraProduct = () => validId(process.env.DODO_PRODUCT_ID_EXTRA_ACCOUNT);
 
@@ -149,7 +161,7 @@ export function checkoutUrl(opts: { email?: string; ref?: string; partner?: stri
 /** Server-only: a Dodo Checkout Session for an exact quantity (agency seats). Returns the hosted checkout URL. */
 export async function createCheckoutSession(o: { product: string; quantity: number; email?: string; returnUrl: string; metadata: Record<string, string> }): Promise<string | null> {
   const key = process.env.DODO_API_KEY;
-  if (!key || !ourProducts().includes(o.product)) return null;
+  if (!key || ![...ourProducts(), extraListingProduct()].includes(o.product)) return null;
   const res = await fetch(`${API_BASE}/checkouts`, {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "content-type": "application/json" },

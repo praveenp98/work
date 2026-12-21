@@ -3,6 +3,7 @@ import { useState } from "react";
 import { USD, type Currency } from "@/lib/currency";
 import type { ResellerView } from "@/lib/reseller-amazon";
 import { IMPORT_TEMPLATE, matchImport, parseImport, type ImportMatch, type ImportRow, type MaxMode, type RuleRow } from "@/lib/reseller-bulk";
+import { Waiting } from "@/components/Waiting";
 
 type Row = ResellerView["table"][number];
 const post = (url: string, body: object) => fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.json()).catch(() => ({ ok: false, error: "No connection. Try again." }));
@@ -62,8 +63,13 @@ function ByRule({ token, account, cur, onSaved }: { token: string; account: stri
           </select>
         </label>
         {mode !== "none" && <label>Y <span className="ps-cost"><input inputMode="decimal" value={y} onChange={(e) => setY(e.target.value.replace(/[^\d.]/g, ""))} aria-label="Max multiplier" />×</span></label>}
-        <button className="btn small" disabled={!!busy || roi === ""} onClick={preview}>{busy === "preview" ? "Asking Amazon for fees…" : "Preview"}</button>
+        <button className="btn small" disabled={!!busy || roi === ""} onClick={preview}>{busy === "preview" ? "Previewing…" : "Preview"}</button>
       </div>
+      {/* app/api/w/reseller/rules/preview: one Amazon fees read for every SKU with a cost (polled every 3 s). */}
+      <Waiting active={busy === "preview"} title="Working out your minimum prices" total={12} steps={[
+        { at: 0, text: "Asking Amazon for the referral and FBA fee on each SKU with a cost" },
+        { at: 9, text: "Adding your buy cost and ROI to get each min and max" },
+      ]} />
       {res && (
         <>
           <div className="ps-tw">

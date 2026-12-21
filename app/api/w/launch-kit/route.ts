@@ -13,7 +13,7 @@ import { loadWorkspace } from "@/lib/workspace";
  *  { t, op: "unlink", id }
  * The 90-day plan and the checklist are computed from the kit on the page (pure), so they never go stale.
  */
-type Body = { t?: string; op?: string; id?: string; kit?: Record<string, unknown>; account?: string; sku?: string; asin?: string };
+type Body = { t?: string; op?: string; id?: string; kit?: Record<string, unknown>; account?: string; sku?: string; asin?: string; step?: string; done?: boolean };
 
 export async function POST(req: Request) {
   const b = (await req.json().catch(() => ({}))) as Body;
@@ -29,7 +29,7 @@ export async function POST(req: Request) {
     if (typeof made === "string") return NextResponse.json({ ok: false, error: made }, { status: 400 });
     const old = find();
     let kit: LaunchKit;
-    if (old) { kit = { ...made, id: old.id, at: old.at, live: old.live }; kits[kits.indexOf(old)] = kit; }
+    if (old) { kit = { ...made, id: old.id, at: old.at, live: old.live, done: old.done }; kits[kits.indexOf(old)] = kit; }
     else {
       if (kits.length >= MAX_KITS) return NextResponse.json({ ok: false, error: `You have ${MAX_KITS} kits. Delete one you no longer need first.` }, { status: 400 });
       kit = made; kits.unshift(kit);
@@ -56,6 +56,16 @@ export async function POST(req: Request) {
     await store.saveWorkspace(ws);
     trackServer(ws.id, "launch_kit_linked", {});
     return NextResponse.json({ ok: true, kit });
+  }
+  // Tick a 90-day plan step done (or undo the tick). Ids come from ninetyDayPlan; only the seller's own record.
+  if (b.op === "done") {
+    const step = String(b.step ?? "").slice(0, 40);
+    if (!/^[a-z0-9-]{2,40}$/.test(step)) return NextResponse.json({ ok: false, error: "Unknown step." }, { status: 400 });
+    const set = new Set(kit.done ?? []);
+    if (b.done === false) set.delete(step); else set.add(step);
+    kit.done = [...set].slice(0, 60);
+    await store.saveWorkspace(ws);
+    return NextResponse.json({ ok: true, done: kit.done });
   }
   if (b.op === "unlink") {
     delete kit.live;

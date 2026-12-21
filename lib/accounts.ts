@@ -15,6 +15,10 @@ export const SWAP_COOLDOWN_DAYS = 30;
 const DAY = 86_400_000;
 
 export interface ExtraSlot { subscriptionId: string; until: string; status?: string }
+/** Extra listings on the listing calendar: one Dodo subscription = `qty` listings, valid while paid. */
+export interface ListingSlot { subscriptionId: string; qty: number; until: string; status?: string }
+/** Extra listings paid for right now (sum over the running subscriptions). */
+export const activeExtraListings = (ws: Pick<Workspace, "extraListings">, now = new Date()) => (ws.extraListings ?? []).filter((x) => new Date(x.until).getTime() > now.getTime()).reduce((n, x) => n + Math.max(0, Math.floor(x.qty) || 0), 0);
 /** Rocco Agency: one agency subscription = a block of seats (the quantity paid for), valid while paid. */
 export interface AgencySlot { subscriptionId: string; seats: number; until: string; status?: string; addon?: boolean }
 

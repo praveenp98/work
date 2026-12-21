@@ -1,7 +1,7 @@
 "use client";
 import { track } from "@/lib/analytics";
 import { useEffect, useState } from "react";
-import { LoadingText } from "@/components/LoadingText";
+import { Waiting } from "@/components/Waiting";
 import { WAIT } from "@/lib/messages";
 import { Urgency } from "@/components/start/ValueCalc";
 import { PlanPicker } from "@/components/start/PlanPicker";
@@ -17,6 +17,7 @@ export function ConnectAmazon({ token, accounts, note, lastSync, pinged = false 
   const [busy, setBusy] = useState<"" | "connect" | "check">("");
   const [msg, setMsg] = useState("");
   const [slow, setSlow] = useState(false);
+  const [reloading, setReloading] = useState(false);
   // While the first pull runs (it starts the moment Amazon is connected), tick the checklist off as each part lands:
   // reports in → change history read → plan written. Open the dashboard once the plan is in (or 2 minutes after the
   // data, so a slow plan never holds the seller on this screen).
@@ -55,8 +56,8 @@ export function ConnectAmazon({ token, accounts, note, lastSync, pinged = false 
   async function check() {
     setBusy("check"); setMsg("");
     const d = (await fetch("/api/w/amazon/sync", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ t: token }) }).then((r) => r.json()).catch(() => null)) as { lastSync?: { kinds: string[] }; skipped?: boolean; error?: string } | null;
+    if (d?.lastSync?.kinds?.length) { setReloading(true); window.location.reload(); return; }
     setBusy("");
-    if (d?.lastSync?.kinds?.length) { window.location.reload(); return; }
     setMsg(!d ? WAIT.network : d.error ? d.error : d.skipped ? `I checked a moment ago. Amazon's first load can take a few hours: this page opens your fixes by itself when they're in${pinged ? ", and I'll message you" : ""}.` : `Not ready yet: Amazon is still sending me your history. This page opens your fixes by itself when they're in${pinged ? ", and I'll message you" : ""}.`);
   }
 
@@ -72,7 +73,12 @@ export function ConnectAmazon({ token, accounts, note, lastSync, pinged = false 
           <li><b>Amazon Ads</b><span>campaigns, search terms, bids</span></li>
         </ol>
         <button className="btn rc-btn" disabled={!!busy} onClick={connect}>{busy ? "Opening Amazon…" : "Connect Amazon →"}</button>
-        {busy === "connect" && <LoadingText steps={["Creating your private Amazon link…", "Opening Amazon's sign-in…", "Next: pick Seller Central, then Amazon Ads"]} every={1400} />}
+        {/* app/api/w/amazon: one DataDoe invitation (reused when a fresh one is open), then the browser goes to Amazon. */}
+        <Waiting active={busy === "connect"} title="Opening Amazon" total={6} steps={[
+          { at: 0, text: "Creating your private Amazon connect link" },
+          { at: 2, text: "Opening Amazon's sign-in" },
+          { at: 4, text: "Next: pick Seller Central, then Amazon Ads" },
+        ]} />
         {msg && <p className="err">{msg}</p>}
         <ul className="rc-trust">
           <li>🔒 Amazon&apos;s own sign-in. I never see your password.</li>
@@ -101,7 +107,14 @@ export function ConnectAmazon({ token, accounts, note, lastSync, pinged = false 
       </ul>
       <FirstLook token={token} />
       {/* One status line at a time: the Check now answer replaces the waiting line instead of adding a second one. */}
-      {busy === "check" ? <LoadingText steps={["Asking Amazon for the latest reports…", "Reading what's in so far…", "Finding what to fix…"]} every={8000} />
+      {/* app/api/w/amazon/sync: every report export in parallel (each polled every 5 s), change history, then today's plan. */}
+      {busy === "check" ? <Waiting active title={reloading ? "Done. Opening your fixes" : "Checking with Amazon"} total={120} lateText="Amazon is slow to send reports right now. Keep this page open: it opens your fixes by itself when they're in." steps={[
+          { at: 0, text: "Asking Amazon for the latest ads, search terms, stock and sales reports" },
+          { at: 5, text: "Waiting for Amazon to build each report" },
+          { at: 70, text: "Reading your account's change history" },
+          { at: 90, text: "Finding what to fix today" },
+          ...(reloading ? [{ at: 0, text: "Opening your fixes on this page" }] : []),
+        ]} />
         : msg ? <p className="fine" role="status">{msg}</p>
         : lastSync?.errors?.length && !lastSync.kinds.length ? <p className="fine">Amazon is still sending me your history (a first load can take a few hours). This page opens your fixes by itself when it&apos;s in{pinged ? ", and I'll message you" : ""}.</p>
         : slow ? <p className="fine">{WAIT.firstLoadSlow}</p>

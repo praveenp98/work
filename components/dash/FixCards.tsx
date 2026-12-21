@@ -1,6 +1,7 @@
 "use client";
 import { applyLink } from "@/lib/apply-link";
 import { useState } from "react";
+import { Waiting } from "@/components/Waiting";
 
 /** One card. `codes` groups related fixes (Rocco's manager pick): approve/skip act on all of them. */
 export interface FixCard { code: string; codes?: string[]; title: string; target: string; reason: string; value: number; how?: string; kind?: string; pick?: boolean }
@@ -84,7 +85,7 @@ export function FixCards({ token, brand, fixes, queued, mode = "direct", heading
               </div>
               {!r && (
                 <div className="rd-actions">
-                  <button className="btn" disabled={!!busy} onClick={() => approve(all(f))}>{busy === all(f).join(",") ? (mode === "direct" ? "Making it…" : "…") : "Approve"}</button>
+                  <button className="btn" disabled={!!busy} onClick={() => approve(all(f))}>{busy === all(f).join(",") ? (mode === "direct" ? "Making it…" : "Saving…") : "Approve"}</button>
                   <button className="linkbtn muted" onClick={() => skip(f)}>Skip</button>
                 </div>
               )}
@@ -92,6 +93,16 @@ export function FixCards({ token, brand, fixes, queued, mode = "direct", heading
           );
         })}
       </ul>
+      {/* Same path as a job card's Approve (app/api/w/approve → lib/apply.ts): dry run, live write, up to 12 polls of Amazon's answer. */}
+      {mode === "direct" && (() => { const n = busy && busy !== "made" ? busy.split(",").length : 0; return (
+        <Waiting active={n > 0} title={`Making ${n} change${n === 1 ? "" : "s"} in Amazon`} total={30} steps={[
+          { at: 0, text: "Checking these fixes still match today's numbers" },
+          { at: 2, text: "Asking Amazon to check each change first (nothing changes yet)" },
+          { at: 5, text: `Sending ${n === 1 ? "the change" : `all ${n} changes`} to Amazon` },
+          { at: 8, text: "Waiting for Amazon's answer on each row" },
+          { at: 24, text: "Saving each change to your change log with its undo" },
+        ]} />
+      ); })()}
       {err && <p className="err" role="status">{err}</p>}
       <p className="fine">{mode === "direct" ? "Approve and I make the change in Amazon right away: checked first, logged, and undoable. Nothing changes without you." : "Nothing changes without your approval. Every change is logged and measured over two weeks."}</p>
     </div>

@@ -17,13 +17,16 @@ export const RESELLER = { monthlyCents: 9900, annualCents: 99000, name: "Rocco R
 /**
  * Dec 21, 2026 (Praveen: "go ahead if we have 80%+ margin"; maths in docs/PRICING-MODEL.md "Listings, Logs, Launch kit"):
  *  - "listings": Rocco Listings, $49/mo or $490/yr. Listing calendar, AI shopping check, listing copy rewrite + Undo,
- *    keyword watch, launch kit, change log. Image makeovers $19 each (none included: that is what keeps 80%).
+ *    keyword watch, change log, and one full-listing makeover (images 2-7 + A+) per month on the plan, extras $19
+ *    (~$5.06 AI each: ~73% margin, accepted by Praveen Dec 21; lib/makeover.ts).
+ *    3 listings on the calendar; each extra listing $2/month (LISTINGS.extraListingCents, its own Dodo subscription,
+ *    ~$0.50 of AI and DataDoe each: kept close to cost on purpose, the margin is in the base price).
  *    No ad jobs, no stock jobs.
  *  - "logs": Rocco Logs, per Amazon account, $39/mo or $390/yr each, minimum 5 accounts. The change log only.
  *  - Launch kit: $49 one time (LAUNCH_KIT), no tier: one product's copy + listing images + A+ for a product not on
  *    Amazon yet, on any team with a connected account (it adds one makeover credit; lib/billing.ts).
  */
-export const LISTINGS = { monthlyCents: 4900, annualCents: 49000, name: "Rocco Listings" } as const;
+export const LISTINGS = { monthlyCents: 4900, annualCents: 49000, name: "Rocco Listings", listings: 3, extraListingCents: 200 } as const;
 export const LOGS = { monthlyCents: 3900, annualCents: 39000, minSeats: 5, name: "Rocco Logs" } as const;
 export const LAUNCH_KIT = { cents: 4900, name: "Launch kit" } as const;
 /** Whole number of Logs accounts, at least the minimum. */

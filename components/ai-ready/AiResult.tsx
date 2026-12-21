@@ -2,6 +2,7 @@
 import "@/app/ai-ready.css";
 import { useState, type ReactNode } from "react";
 import type { AiReady, Coverage, OutsideCheck, QuestionCheck } from "@/lib/ai-ready";
+import { Waiting } from "@/components/Waiting";
 
 /**
  * One AI shopping check, shown the same way on the free tool and the Products page: the question strip (one cell per
@@ -108,6 +109,11 @@ export function AiResult({ r, cta, onOutside, outsideBusy, outsideErr }: { r: Ai
           <h3>Does Claude name {r.brand}?</h3>
           <p className="muted">Rocco asks Claude {r.prompts.length === 1 ? "a shopper question" : `${r.prompts.length} shopper questions`} like &ldquo;{r.prompts[0]}&rdquo; and shows whether your brand comes up. It&apos;s what Claude said today, not a ranking.</p>
           <button className="btn small ghost" disabled={outsideBusy} onClick={onOutside}>{outsideBusy ? "Asking Claude…" : `Ask Claude about ${r.brand}`}</button>
+          {/* lib/ai-ready.ts outsideCheck: one Claude call answering up to 3 shopper questions. */}
+          <Waiting active={!!outsideBusy} title={`Asking Claude about ${r.brand}`} total={20} steps={[
+            { at: 0, text: `Claude answers ${r.prompts.length === 1 ? "the shopper question" : `${Math.min(3, r.prompts.length)} shopper questions`} from what it knows today` },
+            { at: 15, text: `Checking each answer for ${r.brand}` },
+          ]} />
           {outsideErr && <p className="err" role="status">{outsideErr}</p>}
         </section>
       ))}

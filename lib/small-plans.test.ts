@@ -23,14 +23,22 @@ describe("prices", () => {
    * docs/COSTS.md ($3.50/account) must leave ≥ 78% and the middle estimate ≥ 80% (maths in docs/PRICING-MODEL.md).
    */
   const dodo = (c: number) => 0.04 * c + 0.4;
-  it("Listings clears 80% at the middle cost estimate", () => {
+  it("Listings with one makeover a month stays at ~70%+ (Praveen accepted ~73% on Dec 21)", () => {
     const run = 0.4 + 0.3 + 0.6 + 0.6 + 1.45; // calendar exports, Claude, AI checks, writes, shared fixed
+    const makeover = 17 * 0.134 * 2 + 0.5; // one full makeover a month, every image made twice
     for (const rows of [2.25]) {
-      const monthly = 1 - (run + rows + dodo(49)) / 49;
-      const yearly = 1 - (run + rows + dodo(490) / 12) / (490 / 12);
-      expect(monthly).toBeGreaterThanOrEqual(0.8);
-      expect(yearly).toBeGreaterThanOrEqual(0.8);
+      const monthly = 1 - (run + rows + makeover + dodo(49)) / 49;
+      const yearly = 1 - (run + rows + makeover + dodo(490) / 12) / (490 / 12);
+      expect(monthly).toBeGreaterThanOrEqual(0.72);
+      expect(yearly).toBeGreaterThanOrEqual(0.69);
     }
+  });
+  it("an extra listing is priced close to cost: ~$0.63 of AI and DataDoe on $2 (~60% after Dodo's 4%)", () => {
+    const each = 0.13 + 0.1 + 0.2 + 0.2; // its share of exports, the new bullet, AI checks, writes
+    const price = LISTINGS.extraListingCents / 100;
+    expect(1 - (each + 0.04 * price) / price).toBeGreaterThan(0.6);
+    expect(LISTINGS.extraListingCents).toBe(200);
+    expect(LISTINGS.listings).toBe(3);
   });
   it("Logs clears 80% at the middle cost estimate", () => {
     const run = 1 + 0.1 + 0.08 + 1.45; // exports, report, A+ read, shared fixed
@@ -72,8 +80,12 @@ describe("what each plan gets", () => {
     expect(tierOf({ audit: { tier: "listings" } })).toBe("listings");
     expect(tierOf({ tier: "full", audit: { tier: "logs" } })).toBe("full");
   });
-  it("no makeovers are included on Listings or Logs ($19 each)", () => {
-    expect(includedMakeovers({ tier: "listings" })).toBe(0);
+  it("Listings includes one makeover per month on the plan; Logs none ($19 each)", () => {
+    const now = new Date("2026-12-21T00:00:00Z");
+    expect(includedMakeovers({ tier: "listings" }, true, now)).toBe(1);
+    expect(includedMakeovers({ tier: "listings", hiredAt: "2026-12-20T00:00:00Z" }, true, now)).toBe(1);
+    expect(includedMakeovers({ tier: "listings", hiredAt: "2026-10-21T00:00:00Z" }, true, now)).toBe(3);
+    expect(includedMakeovers({ tier: "listings", hiredAt: "2026-10-21T00:00:00Z" }, false, now)).toBe(0);
     expect(includedMakeovers({ tier: "logs" })).toBe(0);
     expect(includedMakeovers({ tier: "full" })).toBe(10);
   });

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { LoadingText } from "@/components/LoadingText";
+import { Waiting } from "@/components/Waiting";
 import type { FirstLook as Look } from "@/lib/first-look";
 import { track } from "@/lib/analytics";
 
@@ -31,7 +31,12 @@ export function FirstLook({ token }: { token: string }) {
   if (!rows) return (
     <section className="fl">
       <h2>First look, live from Amazon</h2>
-      <LoadingText steps={["Reading every listing live…", "Checking stock at Amazon for each SKU…", "Asking Amazon which listings have errors…"]} every={4000} />
+      {/* app/api/w/amazon/first-look → lib/first-look.ts: all-listings export (polled every 5 s), then a live read of the top SKUs. */}
+      <Waiting active title="Reading your listings" total={45} lateText="Amazon is slow to send your listings. Keep this page open: they show here by themselves." steps={[
+        { at: 0, text: "Asking Amazon for every listing on the account" },
+        { at: 5, text: "Waiting for Amazon to build the listings report" },
+        { at: 30, text: "Checking stock and errors live on your top SKUs" },
+      ]} />
     </section>
   );
   return (

@@ -46,3 +46,10 @@ Product 1 of docs/PLAN-3-PRODUCTS.md. Every month, and three weeks before each g
 - A+ module rotation and secondary-image swaps (ideas only in v1; the image studio makes them).
 - Vendor Central accounts (skipped by the page and the daily run in v1).
 - More than 3 products per account per month.
+
+## Dec 21, 2026 (night 5): Habit Nest review fixes
+- Junk words never become search terms (`JUNK` set: best, seller, top, cheap, deal, amazon, prime, stuff, …) and a search only donates words if you already get ≥0.5% of its clicks, have any purchases, or half its words are already in the listing (`relevantMissing`). Stops "seller" from "best sellers in fitness" and other programs' names.
+- No moment with under 5 days to go (indexing + delivery make it too late, and the bullet goes stale on the 26th); falls through to the next moment. New Year resolutions (Jan 1) is a listing-only moment, used only when shoppers' searches show it.
+- Suggestions flag bullets that break Amazon's claim rules first (e.g. "#1 fitness journal").
+- Products planned = 3 + active extra listings (`calProducts`, `ws.extraListings`); bullets are written 4 at a time.
+- Waiting states on Plan (6 steps, ~3 min) and Put live (4 steps, ~2.5 min).

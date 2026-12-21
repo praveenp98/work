@@ -7,6 +7,22 @@ import type { ProductProfit } from "@/lib/profit";
 import { officeAct } from "@/lib/client/office";
 import type { LaunchPlan } from "@/lib/launch";
 import type { Compared, CompRecord } from "@/lib/competitor-targets";
+import { Waiting, type WaitStep } from "@/components/Waiting";
+
+/*
+ * Wait steps, timed from the code: a DataDoe read or write is posted, then polled every 3 s (lib/datadoe.ts waitForAction);
+ * Amazon usually answers in 5 to 10 s. Listing writes = read the live listing + dry run + Amazon's preview check + live
+ * write + its answer (lib/listings.ts verifiedWrite). Campaigns = dry run + live + answer for each part (stepper).
+ */
+const listingWrite = (what: string, read = true): WaitStep[] => [
+  ...(read ? [{ at: 0, text: "Reading the live listing from Amazon" }] : []),
+  { at: read ? 8 : 0, text: `Checking the new ${what} against Amazon's rules (nothing changes yet)` },
+  { at: read ? 12 : 4, text: "Amazon previews the change for errors" },
+  { at: read ? 21 : 13, text: `Saving the new ${what} in Amazon` },
+  { at: read ? 24 : 16, text: "Waiting for Amazon to confirm it went live" },
+  { at: read ? 32 : 24, text: "Keeping the old version so Undo is one tap" },
+];
+const PAUSE_STEPS: WaitStep[] = [{ at: 0, text: "Pausing the campaigns in Amazon" }, { at: 3, text: "Saving it to your change log" }];
 
 type Launch = { id: string; at: string; sku: string; budget: number; keywords: string[]; campaignIds: string[]; status: "applied" | "failed" | "paused"; done: string[]; reason?: string; checkAt: string };
 
@@ -122,7 +138,11 @@ function ListingPanel({ token, account, sku }: { token: string; account: Acc; sk
   };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { void load(); }, []);
-  if (state !== "ready" || !l) return <div className="lp">{state === "error" ? <p className="lp-err">{err} <button className="linkbtn" onClick={load}>Try again</button></p> : <p className="fine">Reading the live listing from Amazon…</p>}</div>;
+  if (state !== "ready" || !l) return <div className="lp">{state === "error" ? <p className="lp-err">{err} <button className="linkbtn" onClick={load}>Try again</button></p> : <Waiting active title="Opening this listing" total={20} steps={[
+    { at: 0, text: "Reading the live listing from Amazon: title, bullets, search terms, issues" },
+    { at: 8, text: "Matching it to the searches that sold this product in your ads" },
+    { at: 10, text: "Asking Amazon whether it already has A+ content" },
+  ]} />}</div>;
   const onEdit = (e: ListingEdit) => setEdits((x) => [...x, e]);
   return (
     <div className="lp">
@@ -157,7 +177,8 @@ function KeywordFix({ token, account, sku, l, plan, onEdit }: { token: string; a
       <div className="lp-diff"><div><small>Now</small><code>{l.keywords || "(empty)"}</code></div><div><small>New</small><code>{plan.keywords}</code></div></div>
       <div className="lp-chips">{plan.added.map((w) => <span key={w}>+ {w}</span>)}</div>
       <Note>Shoppers never see backend search terms; they only help Amazon match your product to searches. I keep everything you have, add words only from searches that already sold, and stay under Amazon&apos;s 250-byte limit. Amazon checks it before it goes live.</Note>
-      <button className="btn small" disabled={busy || msg.startsWith("Done")} onClick={go}>{busy ? "Checking with Amazon…" : "Update search terms in Amazon"}</button>
+      <button className="btn small" disabled={busy || msg.startsWith("Done")} onClick={go}>{busy ? "Updating…" : "Update search terms in Amazon"}</button>
+      <Waiting active={busy} title="Updating backend search terms" total={36} steps={listingWrite("search terms")} />
       {msg && <p className="fine" role="status">{msg}</p>}
     </section>
   );
@@ -187,19 +208,27 @@ function CopyEdit({ token, account, sku, l, plan, onEdit }: { token: string; acc
     setBullets([...d.copy.bullets, ...Array(5).fill("")].slice(0, 5));
     track("listing_copy_rewrite", { titles: d.copy.titles.length });
   };
+  const [savingTerms, setSavingTerms] = useState(false);
   const saveTerms = async () => {
-    setBusy("title"); setMsg("");
+    setBusy("title"); setSavingTerms(true); setMsg("");
     const d = await post({ t: token, account: account.id, op: "keywords", sku, value: terms });
-    setBusy(""); setMsg(d.ok ? "Backend search terms updated in Amazon ✓ Undo is below." : d.error);
+    setBusy(""); setSavingTerms(false); setMsg(d.ok ? "Backend search terms updated in Amazon ✓ Undo is below." : d.error);
     if (d.ok) onEdit(d.edit);
   };
   return (
     <section className="lp-sec">
       <h4>Title and bullets</h4>
       <div className="lp-rewrite">
-        <button className="btn small" disabled={writing || !!busy} onClick={rewrite}>{writing ? "Writing… about 20 seconds" : copy ? "Write again" : "✨ Rewrite it with Rocco"}</button>
+        <button className="btn small" disabled={writing || !!busy} onClick={rewrite}>{writing ? "Writing…" : copy ? "Write again" : "✨ Rewrite it with Rocco"}</button>
         <small>Rocco writes a new title, 5 bullets and backend search terms from the searches that already sell this product. Nothing changes in Amazon until you save each part.</small>
       </div>
+      {/* products route op write_copy: one listings read, then one Claude call (lib/listing-copy.ts). */}
+      <Waiting active={writing} title="Rewriting this listing" total={35} steps={[
+        { at: 0, text: "Reading the live listing from Amazon" },
+        { at: 8, text: "Picking the searches that already sell this product" },
+        { at: 10, text: "Rocco writes 3 titles, 5 bullets and backend search terms" },
+        { at: 30, text: "Checking lengths and removing words Amazon doesn't allow" },
+      ]} />
       {copy && (
         <div className="lp-copy">
           <b>Pick a title</b>
@@ -214,13 +243,16 @@ function CopyEdit({ token, account, sku, l, plan, onEdit }: { token: string; acc
       )}
       {(plan.forTitle.length > 0 || plan.forBullets.length > 0) && <p className="fine">Words shoppers use that aren&apos;t here yet: {plan.forTitle.length > 0 && <>title: <b>{plan.forTitle.join(", ")}</b></>}{plan.forTitle.length > 0 && plan.forBullets.length > 0 && " · "}{plan.forBullets.length > 0 && <>bullets: <b>{plan.forBullets.join(", ")}</b></>}</p>}
       <label className="lp-f">Title <small>{title.length}/200</small><textarea rows={2} value={title} onChange={(e) => setTitle(e.target.value)} /></label>
-      <button className="btn small ghost" disabled={!changedT || !!busy} onClick={() => save("title")}>{busy === "title" ? "Checking with Amazon…" : "Save title in Amazon"}</button>
+      <button className="btn small ghost" disabled={!changedT || !!busy} onClick={() => save("title")}>{busy === "title" && !savingTerms ? "Saving…" : "Save title in Amazon"}</button>
+      <Waiting active={busy === "title" && !savingTerms} title="Saving the title in Amazon" total={36} steps={listingWrite("title")} />
       <div className="lp-bul">{bullets.map((b, i) => <textarea key={i} rows={2} value={b} placeholder={`Bullet ${i + 1}`} onChange={(e) => setBullets(bullets.map((x, j) => (j === i ? e.target.value : x)))} />)}</div>
-      <button className="btn small ghost" disabled={!changedB || !!busy} onClick={() => save("bullets")}>{busy === "bullets" ? "Checking with Amazon…" : "Save bullets in Amazon"}</button>
+      <button className="btn small ghost" disabled={!changedB || !!busy} onClick={() => save("bullets")}>{busy === "bullets" ? "Saving…" : "Save bullets in Amazon"}</button>
+      <Waiting active={busy === "bullets"} title="Saving the bullets in Amazon" total={36} steps={listingWrite("bullets")} />
       {copy && terms && (
         <>
           <label className="lp-f">Backend search terms <small>{new TextEncoder().encode(terms).length}/249 bytes · replaces: {l.keywords ? l.keywords.slice(0, 60) + (l.keywords.length > 60 ? "…" : "") : "(empty)"}</small><textarea rows={2} value={terms} onChange={(e) => setTerms(e.target.value)} /></label>
-          <button className="btn small ghost" disabled={!!busy || !terms.trim() || terms.trim() === l.keywords.trim()} onClick={saveTerms}>Save search terms in Amazon</button>
+          <button className="btn small ghost" disabled={!!busy || !terms.trim() || terms.trim() === l.keywords.trim()} onClick={saveTerms}>{savingTerms ? "Saving…" : "Save search terms in Amazon"}</button>
+          <Waiting active={savingTerms} title="Saving backend search terms" total={36} steps={listingWrite("search terms")} />
         </>
       )}
       <Note>The title is what shoppers see first, so treat it like a price change: one thing at a time on your best seller, keep your main keyword at the front, and give it two weeks before judging. Amazon checks every edit before it goes live, and I keep the old version so Undo is one tap.</Note>
@@ -232,9 +264,11 @@ function CopyEdit({ token, account, sku, l, plan, onEdit }: { token: string; acc
 function IssueFix({ token, account, sku, l, onEdit }: { token: string; account: Acc; sku: string; l: Listing; onEdit: (e: ListingEdit) => void }) {
   const [vals, setVals] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState<Record<string, string>>({});
+  const [fixing, setFixing] = useState("");
   const fix = async (attr: string) => {
-    setMsg((x) => ({ ...x, [attr]: "Checking with Amazon…" }));
+    setFixing(attr); setMsg((x) => ({ ...x, [attr]: "" }));
     const d = await post({ t: token, account: account.id, op: "attribute", sku, productType: l.productType, attribute: attr, value: vals[attr] });
+    setFixing("");
     setMsg((x) => ({ ...x, [attr]: d.ok ? "Fixed in Amazon ✓ It can take Amazon up to a day to show the listing again." : d.error }));
     if (d.ok) { onEdit(d.edit); track("listing_issue_fixed", { attr }); }
   };
@@ -246,7 +280,7 @@ function IssueFix({ token, account, sku, l, onEdit }: { token: string; account: 
           <li key={k} className={`sev-${i.severity}`}>
             <b>{i.severity === "ERROR" ? "Needs fixing" : i.severity === "WARNING" ? "Worth fixing" : "FYI"}</b> {i.message}
             {i.attributes.slice(0, 2).map((a) => (
-              <span key={a} className="lp-attr"><code>{a.replace(/_/g, " ")}</code><input value={vals[a] ?? ""} placeholder="The correct value" onChange={(e) => setVals((v) => ({ ...v, [a]: e.target.value }))} /><button className="btn small" disabled={!vals[a]?.trim()} onClick={() => fix(a)}>Fix in Amazon</button>{msg[a] && <small>{msg[a]}</small>}</span>
+              <span key={a} className="lp-attr"><code>{a.replace(/_/g, " ")}</code><input value={vals[a] ?? ""} placeholder="The correct value" onChange={(e) => setVals((v) => ({ ...v, [a]: e.target.value }))} /><button className="btn small" disabled={!vals[a]?.trim() || !!fixing} onClick={() => fix(a)}>{fixing === a ? "Fixing…" : "Fix in Amazon"}</button>{msg[a] && <small>{msg[a]}</small>}<Waiting active={fixing === a} title={`Fixing ${a.replace(/_/g, " ")} in Amazon`} total={36} steps={listingWrite(a.replace(/_/g, " "))} /></span>
             ))}
           </li>
         ))}
@@ -279,6 +313,12 @@ function AplusDraftBox({ token, account, sku, asin, has }: { token: string; acco
         <>
           <p className="fine">This product has no A+ yet. I can write a text-only A+ from your own listing and the searches that sell. You edit every word before it goes anywhere.</p>
           <button className="btn small" disabled={!!busy} onClick={draft}>{busy ? "Writing…" : "Draft A+ with Rocco"}</button>
+          {/* op aplus_draft: one listings read, then one Claude call (lib/aplus.ts draftAplus). */}
+          <Waiting active={busy === "draft"} title="Writing your A+ draft" total={35} steps={[
+            { at: 0, text: "Reading the live listing from Amazon" },
+            { at: 8, text: "Rocco writes a headline, paragraphs, description and specs from your listing" },
+            { at: 30, text: "Leaving out what Amazon rejects: prices, guarantees, reviews, health claims" },
+          ]} />
         </>
       ) : (
         <div className="lp-aplus">
@@ -286,7 +326,14 @@ function AplusDraftBox({ token, account, sku, asin, has }: { token: string; acco
           {d.intro.map((p, i) => <label key={i} className="lp-f">Paragraph {i + 1}<textarea rows={3} value={p} onChange={(e) => setD({ ...d, intro: d.intro.map((x, j) => (j === i ? e.target.value : x)) })} /></label>)}
           <label className="lp-f">Product description<textarea rows={4} value={d.description} onChange={(e) => setD({ ...d, description: e.target.value })} /></label>
           {d.specs.length > 0 && <div className="lp-specs">{d.specs.map((s, i) => <span key={i}><input value={s.label} onChange={(e) => setD({ ...d, specs: d.specs.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)) })} /><input value={s.value} onChange={(e) => setD({ ...d, specs: d.specs.map((x, j) => (j === i ? { ...x, value: e.target.value } : x)) })} /></span>)}</div>}
-          <button className="btn small" disabled={!!busy} onClick={submit}>{busy === "submit" ? "Checking with Amazon…" : "Send to Amazon for review"}</button>
+          <button className="btn small" disabled={!!busy} onClick={submit}>{busy === "submit" ? "Sending…" : "Send to Amazon for review"}</button>
+          {/* op aplus_submit: A+ check, validate, add (up to 20 polls), publish (lib/aplus.ts submitAplus). */}
+          <Waiting active={busy === "submit"} title="Sending your A+ to Amazon" total={40} steps={[
+            { at: 0, text: "Checking this product still has no A+" },
+            { at: 7, text: "Amazon checks the A+ against its rules" },
+            { at: 16, text: "Creating the A+ content in Amazon" },
+            { at: 30, text: "Sending it to Amazon's review queue" },
+          ]} />
         </div>
       )}
       <Note>Amazon reviews every A+ before shoppers see it, usually within 7 days, and needs Brand Registry. I write only from facts already in your listing, keep it to text (add images later in Seller Central), and leave out what Amazon rejects: prices, guarantees, reviews and health claims.</Note>
@@ -297,10 +344,12 @@ function AplusDraftBox({ token, account, sku, asin, has }: { token: string; acco
 
 function EditLog({ token, account, edits }: { token: string; account: Acc; edits: ListingEdit[] }) {
   const [state, setState] = useState<Record<string, string>>({});
+  const [undoing, setUndoing] = useState<ListingEdit | null>(null);
   const undo = async (e: ListingEdit) => {
     if (!confirm(`Put the old ${e.field} back in Amazon?`)) return;
-    setState((s) => ({ ...s, [e.id]: "Undoing…" }));
+    setState((s) => ({ ...s, [e.id]: "Undoing…" })); setUndoing(e);
     const d = await post({ t: token, account: account.id, op: "undo", edit: e.id });
+    setUndoing(null);
     setState((s) => ({ ...s, [e.id]: d.ok ? "Undone ✓" : d.error }));
   };
   return (
@@ -311,6 +360,8 @@ function EditLog({ token, account, edits }: { token: string; account: Acc; edits
           {e.status === "undone" || state[e.id] === "Undone ✓" ? <em>undone</em> : e.field !== "attribute" ? <button className="linkbtn" onClick={() => undo(e)}>{state[e.id] || "Undo"}</button> : null}
         </li>
       ))}</ul>
+      {/* lib/listing-write.ts undoListingEdit: the same checked write, with the old text. */}
+      <Waiting active={!!undoing} title={`Putting the old ${undoing?.field ?? "text"} back`} total={28} steps={listingWrite(`old ${undoing?.field ?? "text"}`, false)} />
     </section>
   );
 }
@@ -320,6 +371,7 @@ function LaunchPanel({ token, account, p, sym, slot }: { token: string; account:
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const [err, setErr] = useState("");
   const [plan, setPlan] = useState<LaunchPlan | null>(null);
+  const [ceiling, setCeiling] = useState<number | null>(null);
   const [off, setOff] = useState<Set<string>>(new Set());
   const [budget, setBudget] = useState("20");
   const [busy, setBusy] = useState(""); const [msg, setMsg] = useState("");
@@ -327,7 +379,7 @@ function LaunchPanel({ token, account, p, sym, slot }: { token: string; account:
     setState("loading"); setErr(""); officeAct("dock", `Asking Amazon which searches fit ${p.sku}…`);
     const d = await post({ t: token, account: account.id, op: "launch_plan", sku: p.sku });
     if (!d.ok) { setState("error"); setErr(d.error ?? "Couldn't plan it."); return; }
-    setPlan(d.plan); setBudget(String(d.plan.budget)); setState("ready");
+    setPlan(d.plan); setCeiling(typeof d.ceiling === "number" ? d.ceiling : null); setBudget(String(d.plan.budget)); setState("ready");
   };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { if (!slot.made.length) void load(); else setState("ready"); }, []);
@@ -345,11 +397,12 @@ function LaunchPanel({ token, account, p, sym, slot }: { token: string; account:
         <p className="fine">{day(last.at)} · {sym}{last.budget}/day · {last.done.join(", ")}.{last.reason ? ` ${last.reason}` : ""}</p>
         {last.status === "applied" && <p className="fine">I&apos;ll judge it on {day(last.checkAt)} (Amazon needs about 2 weeks of clicks). From then the daily jobs take over: searches that sell move into exact, searches that waste get blocked, bids follow your target ACoS.</p>}
         {last.status !== "paused" && last.campaignIds.length > 0 && msg !== "Paused in Amazon ✓ Nothing more will be spent." && <button className="btn small ghost" disabled={!!busy} onClick={() => pause(last)}>{busy ? "Pausing…" : "Pause these campaigns (undo)"}</button>}
+        {busy === "pause" && <Waiting active title="Pausing in Amazon" total={6} steps={PAUSE_STEPS} />}
         {msg && <p className="fine" role="status">{msg}</p>}
       </section></div>
     );
   }
-  if (state !== "ready" || !plan) return <div className="lp">{state === "error" ? <p className="lp-err">{err} <button className="linkbtn" onClick={load}>Try again</button></p> : <p className="fine">Asking Amazon for the searches and bids that fit this product…</p>}</div>;
+  if (state !== "ready" || !plan) return <div className="lp">{state === "error" ? <p className="lp-err">{err} <button className="linkbtn" onClick={load}>Try again</button></p> : <Waiting active title="Planning the launch" total={12} steps={[{ at: 0, text: "Asking Amazon for the searches and bids that fit this product" }, { at: 9, text: "Capping bids and picking the top searches to run as broad" }]} />}</div>;
   const kws = plan.keywords.filter((k) => !off.has(k.keyword));
   const b = Math.max(10, Math.min(200, Math.round(Number(budget) || 0)));
   const go = async () => {
@@ -364,7 +417,7 @@ function LaunchPanel({ token, account, p, sym, slot }: { token: string; account:
   return (
     <div className="lp"><section className="lp-sec">
       <h4>Launch ads for this product</h4>
-      <p className="fine">It sold {p.units} units in 30 days with no ads. I&apos;ll build the starter set a manager would: an <b>auto campaign</b> (Amazon finds the searches and competitor pages) and a <b>keyword campaign</b> with the searches Amazon suggests for this exact product, at Amazon&apos;s suggested bids.</p>
+      <p className="fine">It sold {p.units} units in 30 days with no ads. I&apos;ll build the starter set a manager would: an <b>auto campaign</b> (Amazon finds the searches and competitor pages) and a <b>keyword campaign</b> with the searches Amazon suggests for this exact product, at Amazon&apos;s suggested bids{ceiling !== null ? <>, never above <b>{sym}{ceiling.toFixed(2)} a click</b> (worked back from this product&apos;s price, a 7% launch conversion rate and your break-even ACoS)</> : ""}.</p>
       <div className="lp-launch">
         <label className="lp-f">Daily budget, both campaigns <span className="ps-cost"><span>{sym}</span><input inputMode="numeric" value={budget} onChange={(e) => setBudget(e.target.value)} aria-label="Daily budget" /></span><small>Split in half. {sym}10 to {sym}200.</small></label>
         <p className="fine">Auto campaign: default bid {sym}{plan.autoBid.toFixed(2)} · Keyword campaign: {kws.length} exact{plan.broadTop ? ` + top ${Math.min(plan.broadTop, kws.length)} as broad to find new searches` : ""}.</p>
@@ -375,7 +428,20 @@ function LaunchPanel({ token, account, p, sym, slot }: { token: string; account:
         ))}</ul>
       ) : <p className="fine">Amazon had no keyword suggestions for this product, so I&apos;ll launch the auto campaign only.</p>}
       <Note>Untick any search that isn&apos;t really your product (another brand&apos;s name, for example). Bids are Amazon&apos;s suggested middle, capped at {sym}3. Everything is checked by Amazon before it goes live, and Pause undoes it in one tap.</Note>
-      <button className="btn small" disabled={!!busy} onClick={go}>{busy ? "Building in Amazon (about a minute)…" : `Launch ads · ${sym}${b}/day`}</button>
+      <button className="btn small" disabled={!!busy} onClick={go}>{busy ? "Building…" : `Launch ads · ${sym}${b}/day`}</button>
+      {/* op launch: Amazon's keyword suggestions again, then 3 auto parts + 4 keyword parts (lib/launch.ts launchProduct). */}
+      <Waiting active={busy === "launch"} title="Building your launch campaigns in Amazon" total={kws.length ? 85 : 45} steps={[
+        { at: 0, text: "Getting Amazon's suggested searches and bids for this product" },
+        { at: 8, text: "Creating the auto campaign, checked with Amazon first" },
+        { at: 19, text: "Adding the auto ad group" },
+        { at: 30, text: "Adding your product ad to the auto campaign" },
+        ...(kws.length ? [
+          { at: 41, text: "Creating the keyword campaign" },
+          { at: 52, text: "Adding the keyword ad group" },
+          { at: 63, text: "Adding your product ad to the keyword campaign" },
+          { at: 74, text: `Adding ${kws.length} exact keyword${kws.length === 1 ? "" : "s"}${plan.broadTop ? " and the top ones as broad" : ""}` },
+        ] : []),
+      ]} />
       {msg && <p className="fine" role="status">{msg}</p>}
     </section></div>
   );
@@ -431,6 +497,7 @@ function CompPanel({ token, account, p, sym, slot }: { token: string; account: A
           <p className="fine">{day(last.at)} · {sym}{last.budget}/day · {last.done.join(", ")}.{last.reason ? ` ${last.reason}` : ""}</p>
           {last.status === "applied" && <p className="fine">I&apos;ll judge it on {day(last.checkAt)}. Pages that sell stay; pages that only cost clicks get blocked by the daily jobs.</p>}
           {last.status !== "paused" && last.campaignIds.length > 0 && !msg.startsWith("Paused") && <button className="btn small ghost" disabled={!!busy} onClick={() => pause(last)}>{busy === "pause" ? "Pausing…" : "Pause this campaign (undo)"}</button>}
+          {busy === "pause" && <Waiting active title="Pausing in Amazon" total={6} steps={PAUSE_STEPS} />}
           {msg && <p className="fine" role="status">{msg}</p>}
         </section>
       )}
@@ -440,7 +507,13 @@ function CompPanel({ token, account, p, sym, slot }: { token: string; account: A
         <label className="lp-f">Add competitors (optional): paste ASINs or Amazon links of your category&apos;s top sellers
           <textarea rows={2} value={paste} onChange={(e) => setPaste(e.target.value)} placeholder="B0XXXXXXXX, B0YYYYYYYY" />
         </label>
-        <button className="btn small ghost" disabled={state === "loading"} onClick={check}>{state === "loading" ? "Asking Amazon for prices…" : state === "idle" ? "Check prices" : "Check again"}</button>
+        <button className="btn small ghost" disabled={state === "loading"} onClick={check}>{state === "loading" ? "Checking…" : state === "idle" ? "Check prices" : "Check again"}</button>
+        {/* op comp_check: one Amazon competitive-summary read for this product and every candidate (lib/reseller-amazon.ts). */}
+        <Waiting active={state === "loading"} title="Checking competitor prices" total={15} steps={[
+          { at: 0, text: "Finding the competitor pages shoppers reached through this product's ads" },
+          { at: 2, text: "Asking Amazon for the price a shopper sees on each page today" },
+          { at: 11, text: "Ticking only the pages where you're at least 5% cheaper" },
+        ]} />
         {state === "error" && <p className="lp-err">{err}</p>}
         {state === "ready" && (
           <>
@@ -458,7 +531,15 @@ function CompPanel({ token, account, p, sym, slot }: { token: string; account: A
                 ))}</ul>
                 <label className="lp-f">Daily budget <span className="ps-cost"><span>{sym}</span><input inputMode="numeric" value={budget} onChange={(e) => setBudget(e.target.value)} aria-label="Daily budget" /></span><small>{sym}5 to {sym}100.</small></label>
                 <Note>Ticking a page where you&apos;re pricier works against you: the shopper sees your ad next to a cheaper product. Bids come from what those clicks cost you so far, capped at {sym}3. Amazon checks everything before it goes live, and Pause undoes it in one tap.</Note>
-                <button className="btn small" disabled={!!busy || !picked.length} onClick={go}>{busy === "go" ? "Building in Amazon (about a minute)…" : picked.length ? `Show my ad on ${picked.length} page${picked.length === 1 ? "" : "s"} · ${sym}${b}/day` : "Tick at least one page"}</button>
+                <button className="btn small" disabled={!!busy || !picked.length} onClick={go}>{busy === "go" ? "Building…" : picked.length ? `Show my ad on ${picked.length} page${picked.length === 1 ? "" : "s"} · ${sym}${b}/day` : "Tick at least one page"}</button>
+                {/* op comp_target: 4 parts, each dry run + live + answer (lib/competitor-targets.ts createCompetitorCampaign). */}
+                <Waiting active={busy === "go"} title="Building the competitor campaign in Amazon" total={48} steps={[
+                  { at: 0, text: "Creating the campaign, checked with Amazon first" },
+                  { at: 11, text: "Adding the ad group" },
+                  { at: 22, text: "Adding your product ad" },
+                  { at: 33, text: `Targeting ${picked.length} competitor page${picked.length === 1 ? "" : "s"} at the bids shown` },
+                  { at: 44, text: "Saving it so Pause can undo it" },
+                ]} />
                 {msg && !last && <p className="fine" role="status">{msg}</p>}
               </>
             )}

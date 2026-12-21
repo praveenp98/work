@@ -3,7 +3,7 @@ import { track } from "@/lib/analytics";
 import { officeAct } from "@/lib/client/office";
 import { money, USD, type Currency } from "@/lib/currency";
 import { useState } from "react";
-import { LoadingText } from "@/components/LoadingText";
+import { Waiting } from "@/components/Waiting";
 import { CATS, type Job, type JobCat } from "@/lib/jobs";
 import { RestockPanel, type RestockCtx } from "./RestockPanel";
 import { TrialSheet } from "./TrialSheet";
@@ -228,10 +228,33 @@ function JobCard({ restock, cur, job, first, res, busy, anyBusy, direct, note, o
       {state === "failed" && job.mode !== "create" && rs.length <= 1 && <p className="rd-fail">⚠️ {reason}</p>}
       {note && <p className="err">{note}</p>}
 
-      {busy && <LoadingText steps={job.mode === "create"
-        ? ["Finding the product these searches sell through…", "Creating the exact campaign in Amazon…", "Adding the ad group…", "Adding your product ad…", "Adding each search as an exact keyword…", "Blocking them in the old campaign so you don't pay twice…"]
-        : direct ? ["Checking every change with Amazon first…", `Making ${chosen.length} change${chosen.length === 1 ? "" : "s"} in Amazon…`, "Logging them so I can check results in a week…"]
-        : ["Saving your approval…", "Writing the exact steps…"]} every={job.mode === "create" ? 7000 : 2200} />}
+      {/* Timings from the routes: approve = dry run + live write + up to 12 polls of Amazon's per-row answer (lib/apply.ts);
+          create = an advertised-products report (lib/datadoe-sync exportCsv) then 5 writes, each dry run + live + poll (lib/create-campaign.ts). */}
+      {job.mode === "create"
+        ? <Waiting active={busy} title="Creating the campaign in Amazon" total={job.kind === "new_campaign" ? 90 : 50} steps={job.kind === "new_campaign" ? [
+            { at: 0, text: "Asking Amazon which product these searches sell through" },
+            { at: 25, text: "Creating the campaign, checked with Amazon first" },
+            { at: 37, text: "Adding the ad group" },
+            { at: 49, text: "Adding your product ad" },
+            { at: 61, text: "Adding each winner as an exact keyword or product target" },
+            { at: 73, text: "Blocking them in the old campaign so you don't pay twice" },
+            { at: 85, text: "Saving it to your change log" },
+          ] : [
+            { at: 0, text: "Creating the campaign, checked with Amazon first" },
+            { at: 12, text: job.kind === "rank" ? "Adding an ad group for each product" : "Adding the ad group" },
+            { at: 24, text: "Adding your product ads" },
+            { at: 36, text: job.kind === "rank" ? "Adding each search as an exact keyword at the bid shown" : "Targeting your own product pages" },
+            { at: 46, text: "Saving it to your change log" },
+          ]} />
+        : direct
+          ? <Waiting active={busy} title={`Making ${chosen.length} change${chosen.length === 1 ? "" : "s"} in Amazon`} total={30} steps={[
+              { at: 0, text: "Checking these jobs still match today's numbers" },
+              { at: 2, text: "Asking Amazon to check each change first (nothing changes yet)" },
+              { at: 5, text: `Sending ${chosen.length === 1 ? "the change" : `all ${chosen.length} changes`} to Amazon` },
+              { at: 8, text: "Waiting for Amazon's answer on each row" },
+              { at: 24, text: "Saving each change to your change log with its undo" },
+            ]} />
+          : busy && <p className="fine" role="status">Saving your approval…</p>}
       {asking && !state && (
         <div className="tw-ask" role="group" aria-label="Why skip?">
           <p><b>Why skip this?</b> One tap, and I&apos;ll work more like you.</p>

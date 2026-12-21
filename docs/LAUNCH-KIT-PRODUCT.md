@@ -31,3 +31,8 @@ No new product or price. Copy, images and A+ use the studio exactly as today: Hi
 - No anonymous image making: the studio needs a workspace with a connected account and a paid plan (spend limits and image costs live there). The public page gives the plan and checklist free and sends people to connect.
 - The kit doesn't create campaigns itself: "Launch ads" on the Products page is the one path (dry run, approval, pause = undo).
 - No automatic match: the seller confirms "Yes, this is it" before any part can go live.
+
+## Dec 21, 2026 (night 5): strategic 90-day plan
+- Every step is titled "Day N" (no more week/day mix), in 4 phases: Launch (0–14), Learn (15–30), Grow (31–60), Profit (61–90). 22 steps: bid ceiling, auto + exact, coupon, Vine, impressions check, negatives at ~2× clicks per sale (days 7 and 28), review requests, harvest + real CVR (14), competitor targets ≥5% cheaper (21), steady ACoS + restock + listing check (30), brand defense (35, Brand Registry), placements (45), push winners (56), rank campaign (60), budget rule by hour (75), 84-day review, season steps.
+- **Bid ceiling worked backwards** (`launchBids`): price × 7% launch conversion × 35% launch ACoS (or break-even if lower). $38 → $0.93 exact, broad 70%, auto/product 80%, floor $0.20, cap $3. From day 31 target ACoS 25% (or 70% of break-even). Optional "profit before ads %" field tightens it. The Products page launch uses the same ceiling (`planLaunch` cap).
+- After the plan starts: "Where you are" (day, phase, next 3 steps, overdue), plan-at-a-glance card, and a tick per step (`op: done`, saved in `kit.done`).

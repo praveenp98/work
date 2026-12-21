@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { Waiting } from "@/components/Waiting";
 import type { ListingMonth, ListingMonthPast } from "@/lib/listing-calendar";
 import { wordDiff, type OwnEvent, type SeasonMoment } from "@/lib/rules/listing-calendar";
 import { OwnEvents } from "./OwnEvents";
@@ -24,7 +25,7 @@ async function post(body: Record<string, unknown>): Promise<Res> {
 }
 
 /** The listing calendar: the year ahead, this month's plan per product, the diff, the approval, Undo and results. */
-export function ListingCalendar({ token, account, strip, moment, months: initial, past, canApprove, hire, hasProducts, events = [], products = [], canEditEvents = false }: { token: string; account: Account; strip: Strip; moment: SeasonMoment | null; months: ListingMonth[]; past: Record<string, ListingMonthPast[]>; canApprove: boolean; hire?: string; hasProducts: boolean; events?: OwnEvent[]; products?: { sku: string; title: string }[]; canEditEvents?: boolean }) {
+export function ListingCalendar({ token, account, strip, moment, months: initial, past, canApprove, hire, hasProducts, events = [], products = [], canEditEvents = false, count = 3 }: { token: string; account: Account; strip: Strip; moment: SeasonMoment | null; months: ListingMonth[]; past: Record<string, ListingMonthPast[]>; canApprove: boolean; hire?: string; hasProducts: boolean; events?: OwnEvent[]; products?: { sku: string; title: string }[]; canEditEvents?: boolean; count?: number }) {
   const [months, setMonths] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -56,12 +57,20 @@ export function ListingCalendar({ token, account, strip, moment, months: initial
 
       <div className="lc-head">
         <h2>{thisMonth ? monthName(thisMonth) : "This month"}</h2>
-        <button className="btn small" onClick={plan} disabled={busy || !hasProducts}>{busy ? "Reading your searches… (up to 3 minutes)" : months.some((m) => m.month === thisMonth) ? "Plan again from the live listing" : "Plan this month now"}</button>
+        <button className="btn small" onClick={plan} disabled={busy || !hasProducts}>{busy ? "Planning…" : months.some((m) => m.month === thisMonth) ? "Plan again from the live listing" : "Plan this month now"}</button>
       </div>
-      {!hasProducts && <p className="fine">Your products appear after the next data pull (profit per product in DataDoe). Then Rocco plans your three best sellers.</p>}
+      <Waiting active={busy} title="Planning this month's listing" total={180} steps={[
+        { at: 0, text: `Reading your ${count} best sellers' live listings from Amazon` },
+        { at: 10, text: "Asking Amazon for this month's and last month's searches (Search Query Performance)" },
+        { at: 50, text: "Reading the same weeks last year and Brand Analytics" },
+        { at: 95, text: "Comparing every search with your title, bullets and hidden search terms" },
+        { at: 110, text: "Writing this month's new bullet for each product" },
+        { at: 160, text: "Loading the plan on this page" },
+      ]} />
+      {!hasProducts && <p className="fine">Your products appear after the next data pull (profit per product in DataDoe). Then Rocco plans your {count} best sellers.</p>}
       {err && <p className="lc-err" role="alert">{err}</p>}
       {!months.length && hasProducts && !err && (
-        <div className="rd-empty"><b>No plan yet for {monthName(thisMonth ?? new Date().toISOString().slice(0, 7))}.</b><span>Rocco reads Search Query Performance and Brand Analytics for your three best sellers, then shows you this month&apos;s listing next to the live one. Reading only: nothing changes in Amazon.</span></div>
+        <div className="rd-empty"><b>No plan yet for {monthName(thisMonth ?? new Date().toISOString().slice(0, 7))}.</b><span>Rocco reads Search Query Performance and Brand Analytics for your {count} best sellers, then shows you this month&apos;s listing next to the live one. Reading only: nothing changes in Amazon.</span></div>
       )}
       {months.map((m) => <MonthCard key={m.plan.sku} m={m} token={token} account={account} canApprove={canApprove} hire={hire} past={past[m.plan.sku] ?? []} onChange={replace} />)}
       <p className="fine">Rocco changes only the seasonal layer: the order of your bullets, one new bullet and the hidden search terms. A+ and secondary images come as ideas you choose to make in the image studio.</p>
@@ -90,15 +99,16 @@ function MonthCard({ m, token, account, canApprove, hire, past, onChange }: { m:
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
 
+  const [going, setGoing] = useState<"approve" | "skip" | "undo" | "">("");
   async function act(op: "approve" | "skip" | "undo") {
-    setBusy(true); setMsg("");
+    setBusy(true); setMsg(""); setGoing(op);
     const bullets = m.draft.newBullet !== undefined ? m.draft.bullets.map((b, i) => (i === m.draft.newBullet ? newText.trim() || b : b)) : m.draft.bullets;
     const chosen = (Object.keys(parts) as ("bullets" | "keywords")[]).filter((k) => parts[k]);
     const r = await post({ t: token, account: account.id, op, sku: p.sku, ...(op === "approve" ? { parts: chosen, bullets, keywords: kw } : {}) });
     if (r.month) onChange(r.month);
     const failed = r.lines?.filter((l) => !l.ok) ?? [];
     setMsg(r.ok ? (op === "approve" ? `Done. ${failed.length ? `${failed.map((l) => l.part).join(", ")} not changed: ${failed[0].error}` : "Amazon can take a few hours to show the new text."}` : op === "undo" ? "Put back. Amazon can take a few hours to show the old text." : "Skipped. Rocco plans again next month.") : r.error ?? "Something went wrong. Nothing was changed.");
-    setBusy(false);
+    setBusy(false); setGoing("");
   }
 
   return (
@@ -115,16 +125,16 @@ function MonthCard({ m, token, account, canApprove, hire, past, onChange }: { m:
       <h4>What shoppers searched vs what your listing says</h4>
       <div className="lc-tw">
         <table className="lc-t">
-          <thead><tr><th>Search</th><th>Searches</th><th>vs before</th><th>Your clicks</th><th>Your buys</th><th>Your listing never says</th></tr></thead>
+          <thead><tr><th>Search</th><th>Searches</th><th>vs the 4 weeks before</th><th>Your clicks</th><th>Your buys</th><th>Your listing never says</th></tr></thead>
           <tbody>
             {p.searches.slice(0, 8).map((s) => (
               <tr key={s.search} className={s.rising ? "up" : ""}>
                 <td className="lc-q">{s.search}{s.source === "ba" && <span className="fine"> (Brand Analytics)</span>}{s.source === "tool" && <span className="fine"> (from {s.tool || "your tool"})</span>}</td>
                 <td data-l="Searches">{s.volume ? s.volume.toLocaleString("en-US") : "–"}</td>
-                <td data-l="vs before">{s.change === undefined ? (s.rising ? "new" : "–") : Math.round(s.change * 100) === 0 ? "same" : `${s.change > 0 ? "▲" : "▼"} ${Math.abs(Math.round(s.change * 100))}%`}</td>
+                <td data-l="vs 4 weeks before">{s.change === undefined ? (s.rising ? "new" : "–") : Math.round(s.change * 100) === 0 ? "same" : s.change >= 3 ? `▲ ${Math.round((s.change + 1) * 10) / 10}×` : `${s.change > 0 ? "▲" : "▼"} ${Math.abs(Math.round(s.change * 100))}%`}</td>
                 <td data-l="Your clicks">{s.source === "sqp" ? pct(s.clickShare) : "–"}</td>
                 <td data-l="Your buys">{s.source === "sqp" ? pct(s.buyShare) : "–"}</td>
-                <td data-l={s.missing.length ? "Never says" : undefined} className="lc-miss">{s.missing.length ? s.missing.map((w) => <span key={w} className="lc-chip">{w}</span>) : <span className="fine">covered</span>}</td>
+                <td data-l={s.missing.length ? "Never says" : undefined} className="lc-miss">{s.missing.length ? s.missing.map((w) => <span key={w} className="lc-chip">{w}</span>) : <span className="fine">all in your listing</span>}</td>
               </tr>
             ))}
           </tbody>
@@ -174,6 +184,12 @@ function MonthCard({ m, token, account, canApprove, hire, past, onChange }: { m:
                   ? <button className="btn" onClick={() => act("approve")} disabled={busy || !(parts.bullets || parts.keywords)}>{busy ? "Putting it live…" : "Put these changes live"}</button>
                   : hire ? <a className="btn" href={hire}>Hire Rocco to put it live</a> : null}
                 {canApprove && <button className="btn ghost small" onClick={() => act("skip")} disabled={busy}>Skip this month</button>}
+                <Waiting active={busy && going === "approve"} title="Putting this month's listing live" total={150} steps={[
+                  { at: 0, text: "Checking the live listing hasn't changed since Rocco planned it" },
+                  { at: 8, text: "Amazon checks the new text first (a preview, nothing changes yet)" },
+                  { at: 55, text: "Sending the change to your listing" },
+                  { at: 120, text: "Amazon confirms it took the change" },
+                ]} />
               </div>
               <p className="fine">Amazon checks every change first. Rocco keeps the old text, and Undo puts it back in one tap. Rocco checks your share of clicks and purchases after 14 and 28 days.</p>
             </>

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { Waiting } from "@/components/Waiting";
 
 /**
  * Setup for teams outside the US (or without Claude): Amazon emails Rocco your reports.
@@ -90,7 +91,14 @@ export function ReportSteps({ token, address, initial }: { token: string; addres
           <ol className="howto">{SELLER_STEPS.map((s, i) => <li key={i}>{s}</li>)}</ol>
           <input ref={fileRef} type="file" accept=".csv,.tsv,.txt,.xlsx" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(f); }} />
           <button className="btn start-main" onClick={() => fileRef.current?.click()}>Drop a report file</button>
-          {up && <p className="fine" role="status">{up}</p>}
+          {/* app/api/w/upload: read the file's tables, run the rules on each report (no AI), save the snapshot; reload on success. */}
+          <Waiting active={up === "Reading…" || up.startsWith("✓")} title={up.startsWith("✓") ? "Got it. Opening your fixes" : "Reading your report"} total={8} steps={[
+            { at: 0, text: "Uploading the report" },
+            { at: 1, text: "Finding which Amazon report it is from the header row" },
+            { at: 3, text: "Checking every search term and campaign against the rules" },
+            ...(up.startsWith("✓") ? [{ at: 0, text: "Opening your fixes on this page" }] : []),
+          ]} />
+          {up && up !== "Reading…" && <p className="fine" role="status">{up}</p>}
           <Nav onBack={() => setStep("ads")} onNext={() => setStep("wait")} label="Next →" skip />
         </div>
       )}

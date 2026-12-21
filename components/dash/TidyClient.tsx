@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { LoadingText } from "@/components/LoadingText";
+import { Waiting, type WaitStep } from "@/components/Waiting";
 import type { TidyItem, TidyPlan } from "@/lib/rules/tidy";
 import type { TidyDone } from "@/lib/tidy-apply";
 
@@ -54,6 +54,15 @@ export function TidyClient({ token, account, plan: initial, done: initialDone, p
   if (!paid) return <div className="td-empty"><h1>Tidy your campaigns</h1><p>Hire Rocco to scan and restructure your campaigns.</p><a className="btn" href={hire}>Hire Rocco</a></div>;
   if (!account) return <div className="td-empty"><h1>Tidy your campaigns</h1><p>Connect your Amazon first, then come back here.</p></div>;
 
+  // Wait steps for "Tidy my campaigns", timed from lib/tidy-apply.ts (about 4 s a batch, about 14 s a portfolio).
+  const applySteps = (() => {
+    const steps: WaitStep[] = []; let t = 0;
+    if (opt.rename && counts.rename) { steps.push({ at: t, text: `Renaming ${counts.rename} campaign${counts.rename === 1 ? "" : "s"} in batches of 100, checked with Amazon first` }); t += Math.ceil(counts.rename / 100) * 4; }
+    if (opt.portfolios && counts.portfolios) { steps.push({ at: t, text: `Creating ${counts.portfolios} product portfolio${counts.portfolios === 1 ? "" : "s"} and moving each campaign in` }); t += counts.portfolios * 14; }
+    if (opt.pauseIdle && counts.idle) { steps.push({ at: t, text: `Pausing ${counts.idle} campaign${counts.idle === 1 ? "" : "s"} with no impressions in 30 days` }); t += 4; }
+    steps.push({ at: t, text: "Saving an undo point" });
+    return { steps, total: t + 3 };
+  })();
   const readablePct = plan && plan.total ? Math.round((plan.readable / plan.total) * 100) : 0;
   return (
     <div className="td-wrap">
@@ -71,7 +80,14 @@ export function TidyClient({ token, account, plan: initial, done: initialDone, p
           </div>
         </>
       )}
-      {busy === "scan" && <LoadingText steps={["Reading every campaign and its state…", "Reading keywords, match types and product targets…", "Matching each campaign to the product it advertises…", "Checking 30 days of impressions, spend and sales…", "Writing new names and grouping by product…"]} every={9000} />}
+      {/* lib/tidy-scan.ts: 5 DataDoe exports in parallel (campaigns, targets, ads, catalog, 30-day performance), each polled every 5 s. */}
+      <Waiting active={busy === "scan"} title={`Scanning ${account.name}'s campaigns`} total={70} steps={[
+        { at: 0, text: "Asking Amazon for every campaign, keyword, product target and ad" },
+        { at: 2, text: "Asking Amazon for 30 days of impressions, spend and sales" },
+        { at: 8, text: "Waiting for Amazon to build all five reports" },
+        { at: 55, text: "Matching each campaign to the product it advertises" },
+        { at: 62, text: "Writing new names and grouping by product" },
+      ]} />
 
       {plan && (
         <>
@@ -121,7 +137,8 @@ export function TidyClient({ token, account, plan: initial, done: initialDone, p
               {counts.idle > 0 && <label className="td-check"><input type="checkbox" checked={opt.pauseIdle} onChange={(e) => setOpt((o) => ({ ...o, pauseIdle: e.target.checked }))} /> Pause {counts.idle} campaigns with no impressions in 30 days</label>}
               <button className="btn" disabled={!!busy || (!opt.rename && !opt.portfolios && !opt.pauseIdle)} onClick={apply}>{busy === "apply" ? "Tidying in Amazon…" : "Tidy my campaigns"}</button>
               <p className="fine">Checked with Amazon first, logged, and one tap to undo (old names back, paused ones back on). Bids, budgets and targeting don&apos;t change.</p>
-              {busy === "apply" && <LoadingText steps={["Checking every change with Amazon first…", opt.portfolios ? "Creating product portfolios…" : "Preparing new names…", opt.rename ? "Renaming campaigns in batches of 100…" : "Moving campaigns…", opt.portfolios ? "Moving each campaign into its product portfolio…" : "Almost done…", opt.pauseIdle ? "Pausing campaigns that did nothing…" : "Saving an undo point…"]} every={6000} />}
+              {/* lib/tidy-apply.ts: renames in batches of 100 (dry run + live), each portfolio dry run + live + Amazon's answer, then a move batch, then pauses. */}
+              <Waiting active={busy === "apply"} title="Tidying your campaigns in Amazon" total={applySteps.total} steps={applySteps.steps} />
             </div>
           )}
 
@@ -130,7 +147,11 @@ export function TidyClient({ token, account, plan: initial, done: initialDone, p
               <p><span className="rd-tick" aria-hidden>✓</span> <b>Tidied.</b> {done.renamed.length} renamed{done.portfolios.length ? ` · ${done.portfolios.length} portfolios` : ""}{done.paused.length ? ` · ${done.paused.length} paused` : ""}. Sort by name in the Ads console and see the difference.</p>
               {done.errors.length > 0 && <p className="rd-fail">⚠️ {done.errors.slice(0, 3).join(" ")}</p>}
               <button className="btn ghost small" disabled={!!busy} onClick={undo}>{busy === "undo" ? "Putting it back…" : "Undo"}</button>
-              {busy === "undo" && <LoadingText steps={["Putting the old names back…", "Turning paused campaigns back on…"]} every={4000} />}
+              <Waiting active={busy === "undo"} title="Putting your campaigns back" total={4 + Math.ceil(done.renamed.length / 100) * 4 + (done.paused.length ? 4 : 0)} steps={[
+                ...(done.renamed.length ? [{ at: 0, text: `Putting the old names back on ${done.renamed.length} campaign${done.renamed.length === 1 ? "" : "s"}, checked with Amazon first` }] : []),
+                ...(done.paused.length ? [{ at: Math.ceil(done.renamed.length / 100) * 4, text: `Turning ${done.paused.length} paused campaign${done.paused.length === 1 ? "" : "s"} back on` }] : []),
+                { at: 2 + Math.ceil(done.renamed.length / 100) * 4 + (done.paused.length ? 4 : 0), text: "Saving it" },
+              ]} />
             </div>
           )}
           {plan.mixed > 0 && <p className="fine">🔀 Mixed campaigns: split them by match type in the Ads console (copy the campaign, keep one match type in each). Rocco will offer this as a one-tap job soon.</p>}

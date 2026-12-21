@@ -1,6 +1,15 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { LoadingText } from "@/components/LoadingText";
+import { Waiting, type WaitStep } from "@/components/Waiting";
+
+/* lib/reseller-amazon.ts write(): dry run, live with a key, then Amazon's answer polled every 3 s (20 tries for one SKU). */
+const priceSteps = (from: string, to: string): WaitStep[] => [
+  { at: 0, text: "Checking the new price against your min/max" },
+  { at: 1, text: "DataDoe checks the change first (nothing changes yet)" },
+  { at: 4, text: `Sending ${from} → ${to} to Amazon` },
+  { at: 6, text: "Waiting for Amazon to confirm the new price" },
+  { at: 16, text: "Logging it with its own Undo, then refreshing this list" },
+];
 import { track } from "@/lib/analytics";
 import { officeAct } from "@/lib/client/office";
 import { USD, type Currency } from "@/lib/currency";
@@ -40,7 +49,12 @@ export function ResellerJobs({ token, account, cur = USD, locked }: { token: str
   }, [token, account]);
   useEffect(() => { load(); }, [load]);
 
-  if (loading === "first" && !v) return <div className="tw rs"><LoadingText steps={["Reading your FBA stock…", "Checking who holds the Buy Box on your top SKUs…", "Working out match prices inside your min/max…"]} every={4000} /></div>;
+  // app/api/w/reseller: FBA inventory export when none is saved (polled every 5 s), then one competitive-summary read (3 s polls).
+  if (loading === "first" && !v) return <div className="tw rs"><Waiting active title="Loading Buy Box and stock" total={45} lateText="Amazon is slow with the inventory report today. Keep this page open: it fills in on its own." steps={[
+    { at: 0, text: "Reading your FBA stock from Amazon's inventory report" },
+    { at: 25, text: "Asking Amazon who holds the Buy Box on your top SKUs" },
+    { at: 38, text: "Working out match prices inside your min/max" },
+  ]} /></div>;
   if (!v) return err ? <p className="err rs">{err}</p> : null;
 
   const lost = v.buybox?.items.filter((i) => i.state === "lost" || i.state === "shared") ?? [];
@@ -61,6 +75,14 @@ export function ResellerJobs({ token, account, cur = USD, locked }: { token: str
           {!locked && <button className="linkbtn" disabled={!!loading} onClick={() => load("buybox")}>{loading === "buybox" ? "Checking…" : "Check now"}</button>}
         </div>
       </div>
+      <Waiting active={loading === "buybox" || loading === "stock"} title={loading === "stock" ? "Refreshing your stock" : "Checking the Buy Box"} total={loading === "stock" ? 45 : 15} steps={loading === "stock" ? [
+        { at: 0, text: "Asking Amazon for a fresh FBA inventory report" },
+        { at: 5, text: "Waiting for Amazon to build it" },
+        { at: 25, text: "Checking who holds the Buy Box on your top SKUs" },
+      ] : [
+        { at: 0, text: "Asking Amazon who holds the Buy Box on your top SKUs" },
+        { at: 11, text: "Working out match prices inside your min/max" },
+      ]} />
       {locked && <TrialSheet url={locked.url} price={locked.price} name={locked.name} found={locked.found} open={sheet} audit onClose={() => setSheet(false)} />}
       {locked && <p className="fine">Free audit: read-only, nothing changes in Amazon. Start {locked.name} and these buttons work: every change checked first, logged, and undoable.</p>}
       {v.repricer && <p className="fine">🔁 You use a repricer, so this card is read-only: it shows why each SKU is losing. Change prices in your repricer. (Turn this off in Min / max prices.)</p>}
@@ -190,6 +212,7 @@ function BuyBoxLine({ token, account, i, $, reload, onLocked }: { token: string;
       </span>
       {i.cause && <span className="ji-d"><b>Why you lost it:</b> {i.cause}</span>}
       <span className="ji-d">{i.match.ok ? i.match.why : i.match.why === "Set your minimum price first" ? "Set your minimum price first (Min / max prices, above)." : i.match.why}</span>
+      <Waiting active={busy} title={`Matching the Buy Box on ${i.sku}`} total={20} steps={priceSteps($(i.price), $(i.match.price))} />
       {msg && <span className={msg.ok ? "ji-d rs-ok" : "ji-d err"} role="status">{msg.text}</span>}
     </li>
   );
@@ -243,6 +266,13 @@ function AgedLine({ token, account, a, $, reload, onLocked }: { token: string; a
           <button className="btn small danger-btn" disabled={!ok || busy === "remove"} onClick={remove}>{busy === "remove" ? "Sending to Amazon…" : `Create removal order (${qty})`}</button>
         </div>
       )}
+      {busy === "drop" && a.drop && <Waiting active title={`Dropping the price on ${a.sku}`} total={20} steps={priceSteps($(a.price), $(a.drop.price))} />}
+      <Waiting active={busy === "remove"} title="Creating the removal order in Amazon" total={20} steps={[
+        { at: 0, text: "DataDoe checks the removal order first (nothing changes yet)" },
+        { at: 3, text: `Sending the order for ${qty} unit${qty === 1 ? "" : "s"} to Amazon` },
+        { at: 5, text: "Waiting for Amazon to accept it" },
+        { at: 16, text: "Logging it, then refreshing this list" },
+      ]} />
       {msg && <span className={msg.ok ? "ji-d rs-ok" : "ji-d err"} role="status">{msg.text}</span>}
     </li>
   );
@@ -267,7 +297,13 @@ function MatchAll({ token, account, skus, $, reload, onLocked }: { token: string
   return (
     <div className="rs-all">
       <button className="btn small" disabled={busy} onClick={go}>{busy ? `Changing ${skus.length} prices…` : `Match all ${skus.length} within your min/max`}</button>
-      {busy && <LoadingText steps={["Checking each price against your min/max…", "DataDoe dry run, then Amazon…", "Logging each change with its own Undo…"]} every={4000} />}
+      {/* app/api/w/reseller/price/bulk: one SKU at a time, each dry run + live + up to 4 polls of 3 s (about 8 s a SKU). */}
+      <Waiting active={busy} title={`Changing ${skus.length} prices in Amazon`} total={4 + skus.length * 8} steps={[
+        { at: 0, text: "Checking each price against your min/max" },
+        ...skus.slice(0, 12).map((sku, n) => ({ at: 2 + n * 8, text: `${sku}: checked by DataDoe, then sent to Amazon` })),
+        ...(skus.length > 12 ? [{ at: 2 + 12 * 8, text: `The other ${skus.length - 12} SKUs, one at a time` }] : []),
+        { at: 2 + skus.length * 8, text: "Logging each change with its own Undo" },
+      ]} />
       {err && <p className="err" role="status">{err}</p>}
       {res && (
         <div className="fine" role="status">
@@ -294,6 +330,12 @@ function RecentLine({ token, r, $, reload }: { token: string; r: View["recent"][
     <li>
       {r.kind === "price" ? <>{r.sku}: {$(r.from)} → {$(r.to)} <small>({r.why})</small></> : <>{r.sku}: removal of {r.to} unit{r.to === 1 ? "" : "s"} <small>(not undoable once Amazon starts it)</small></>}
       {r.kind === "price" && (r.status === "reverted" ? <small> · undone</small> : <> · <button className="linkbtn" disabled={busy} onClick={undo}>{busy ? "Undoing…" : "↩ Undo"}</button></>)}
+      {/* app/api/w/undo → lib/undo.ts undoInAmazon: dry run, then live (no wait for Amazon's answer), then the list reloads. */}
+      <Waiting active={busy} title={`Putting ${r.sku} back to ${$(r.from)}`} total={8} steps={[
+        { at: 0, text: "Checking the old price with Amazon first (nothing changes yet)" },
+        { at: 3, text: `Sending ${$(r.from)} back to Amazon` },
+        { at: 5, text: "Logging the undo, then refreshing this list" },
+      ]} />
       {err && <span className="err"> {err}</span>}
     </li>
   );

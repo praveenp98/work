@@ -12,8 +12,8 @@ import { SITE } from "@/lib/site";
 import { LISTINGS } from "@/lib/tier";
 
 export const metadata: Metadata = {
-  title: "Rocco Listings: your Amazon listings rewritten every month from what shoppers search",
-  description: `Every month Rocco plans the bullets and search terms for your best sellers from Search Query Performance, Brand Analytics, your own keyword tools in Claude, and a calendar of Amazon sales, US holidays and your own dates. You approve, it goes live, Undo on every change. ${LISTINGS_PRICE.monthly}/mo or ${LISTINGS_PRICE.annual}/yr.`,
+  title: "Rocco Listings: your whole Amazon listing redone, then kept fresh every month",
+  description: `Pick a product or paste its link: Rocco rewrites the title, bullets and search terms from what shoppers search, makes every listing image except your main one plus the A+ page, and puts it live after your yes. One full makeover a month is included, and every month Rocco keeps ${CAL_PRODUCTS} listings in step with Prime Day, the holidays and your own dates (more at $${LISTINGS.extraListingCents / 100} a listing). Undo on every change. ${LISTINGS_PRICE.monthly}/mo or ${LISTINGS_PRICE.annual}/yr.`,
   alternates: { canonical: "/listings" },
 };
 export const revalidate = 60;
@@ -26,13 +26,14 @@ const EXAMPLE = [
 ];
 
 const FAQ = [
-  { q: "What exactly changes?", a: `Bullets and backend search terms on your ${CAL_PRODUCTS} best sellers, once a month. The title's core words, your main image and your price are locked: Rocco never touches them in the calendar.` },
+  { q: "How many listings does it cover?", a: `${CAL_PRODUCTS} listings a month on the calendar, your best sellers first, and one full makeover a month for any one product. Need more on the calendar? Each extra listing is $${LISTINGS.extraListingCents / 100} a month, added from your dashboard in any number and cancelled any time. The rewrite, keyword watch, AI shopping check and change log work on every listing in your account.` },
+  { q: "What does the monthly calendar change?", a: `Bullets and backend search terms on your ${CAL_PRODUCTS} best sellers, once a month. The title's core words, your main image and your price are locked: Rocco never touches them in the calendar.` },
   { q: "Does anything go live without me?", a: "No. Each month you see every change next to what's there now and why (which search, which season), and approve all, some or none. Every change is logged and has Undo." },
   { q: "Where does the data come from?", a: "Amazon's own reports through your Seller Central connection: Search Query Performance and Brand Analytics popular searches (both need Brand Registry). If you also use a rank tracker or keyword tool connected in Claude, Claude hands its searches to Rocco when you plan the month there, and the plan labels them by tool. Without one, Amazon's data leads." },
   { q: "Can it use my rank tracker?", a: "Yes, through Claude. Connect your rank tracker or keyword tool and Rocco in the same Claude chat and ask for this month's listing: Claude reads that tool's searches for the product (the ones slipping, the ones it suggests) and passes them to Rocco, which plans with them next to Search Query Performance. Rocco never makes up searches and doesn't track rank itself." },
   { q: "Which dates does the calendar follow?", a: "Amazon's sales (Prime Day, Prime Big Deal Days, Black Friday and Cyber Monday), gifting days for your marketplace (Valentine's, Mother's and Father's Day, back to school, Halloween, Christmas and more), US holidays on amazon.com (St. Patrick's Day, Memorial Day, the 4th of July, Labor Day, Thanksgiving), and any date you add yourself: a launch, your own sale, the month a product sells most, for one product or all, in any month. Rocco re-plans three weeks before each one." },
   { q: "How do I know it worked?", a: "Rocco compares the searches and sales of each changed listing before and after. If they got worse, it suggests putting the old text back, with one tap." },
-  { q: "What about images and A+?", a: `The image studio is in the plan; each listing's images and A+ page are ${"$" + MAKEOVER.priceUsd} (Hire Rocco includes ${MAKEOVER.included}). A product not on Amazon yet: the launch kit, ${KIT_PRICE} once.` },
+  { q: "What about images and A+?", a: `Included: one full makeover for every month you are on the plan. That is listing images 2 to 7 (your main white-background image stays) and a full A+ page for one product, made from your real product photos, which you approve before anything goes on Amazon. Redo the images for that product as often as you like. Unused makeovers carry over; more are ${"$" + MAKEOVER.priceUsd} each. A product not on Amazon yet: the launch kit, ${KIT_PRICE} once.` },
   { q: "How is this different from Hire Rocco?", a: `Rocco Listings is the listing side only: no ad jobs, no stock or Buy Box jobs. Hire Rocco (${PRICE.monthly}/mo) does all of that and includes everything here.` },
 ];
 
@@ -43,8 +44,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
       <header className="pl-hero">
         <div>
           <span className="kicker">{LISTINGS.name}</span>
-          <h1>Your listings, rewritten every month from what shoppers search.</h1>
-          <p className="lede">Shoppers change what they type with the season. Every month Rocco reads what they searched for your best sellers, lines it up with Prime Day, the holidays and your own dates, plans the bullets and search terms that match, and puts them live after your yes. Undo on everything.</p>
+          <h1>Your whole listing, redone. Then kept fresh every month.</h1>
+          <p className="lede">Pick a product or paste its link. Rocco rewrites the title, bullets and search terms from the searches that sell it, makes every image except your main one plus the A+ page, and puts it all live after your yes. Then, every month, it re-plans your best sellers for what shoppers search next: Prime Day, the holidays, your own dates. Undo on everything.</p>
           <PlanCard kind="listings" google={googleOn()} ready={listingsOn()} soon={sp.soon === "1"} />
         </div>
         <div className="console pl-console" aria-label="Example month, made-up product">
@@ -60,7 +61,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
       </header>
 
       <div className="pl-gets">
-        <div><b>Listing calendar</b><p>A plan every month for your {CAL_PRODUCTS} best sellers, timed to the dates that matter for them. Approve, it goes live, and Rocco checks it worked.</p></div>
+        <div><b>A full makeover every month</b><p>Listing images 2 to 7 and a full A+ page for one product, from your real product photos, plus the title, bullets and search terms. Your main image stays. One included each month; extras ${MAKEOVER.priceUsd} each.</p></div>
+        <div><b>Listing calendar</b><p>A plan every month for {CAL_PRODUCTS} listings, your best sellers first, timed to the dates that matter for them. More listings ${LISTINGS.extraListingCents / 100} a month each. Approve, it goes live, and Rocco checks it worked.</p></div>
         <div><b>AI shopping check</b><p>The questions shoppers ask Amazon&apos;s AI about your product, and whether your listing answers them in its own words. Rewrites for the gaps.</p></div>
         <div><b>Rewrite with the searches that sell</b><p>Title, bullets and search terms written from the searches that already buy your product, live in one tap with Undo, plus a keyword watch on the searches you care about.</p></div>
         <div><b>Change log</b><p>Every change on your account in one place, whichever tool made it, with filters and exports.</p></div>

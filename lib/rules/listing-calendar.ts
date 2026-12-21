@@ -1,5 +1,6 @@
 import { nth, upcoming, type Market, type SeasonEvent } from "../season";
 import { productFor, words, type BaRow } from "./rank";
+import { complianceIssues } from "../listing-compliance";
 
 /**
  * Listing calendar (Dec 21, docs/LISTING-CALENDAR.md): once a month, and three weeks before each big season, Rocco
@@ -133,11 +134,31 @@ export interface ListingPlan {
   data: { sqp: boolean; lastYear: boolean; ba: boolean; tools?: boolean; own?: boolean };
 }
 
-export const CAL = { top: 12, missingMax: 15, risePct: 0.2, minVolume: 30, horizonDays: 60, leadDays: 21, backendBytes: 240 } as const;
+export const CAL = { top: 12, missingMax: 15, risePct: 0.2, minVolume: 30, horizonDays: 60, leadDays: 21, backendBytes: 240, minLeadDays: 5, relevantShare: 0.005 } as const;
+
+/**
+ * Words that are never worth adding to a listing even when shoppers type them: shopping words ("best sellers in
+ * fitness" is a browse search, not a product word) and filler. Found on Habit Nest's December plan (Dec 21, 2026):
+ * "seller", "stuff" and "xbx" had been proposed for the hidden search terms.
+ */
+const JUNK = new Set(["best", "seller", "sellers", "selling", "top", "rated", "cheap", "cheapest", "deal", "deals", "sale", "sales", "amazon", "prime", "stuff", "thing", "things", "near", "me", "buy", "shop", "store", "brand", "brands", "new", "item", "items", "product", "products", "discount", "free", "shipping"]);
+
+/**
+ * A search's missing words count only when the search is about this product: the product already gets clicks on it
+ * (shoppers saw it and picked it), or at least half the search's words are already in the listing. Otherwise a word
+ * like "xbx" (another program's name, 0 clicks) would go into the listing.
+ */
+export function relevantMissing(search: string, have: Set<string>, clickShare: number, buyShare: number): string[] {
+  const w = words(search).filter((x) => !JUNK.has(x));
+  if (!w.length) return [];
+  const overlap = w.filter((x) => have.has(x)).length / w.length;
+  if (clickShare < CAL.relevantShare && buyShare <= 0 && overlap < 0.5) return [];
+  return uniq(w.filter((x) => !have.has(x)));
+}
 
 /** Words shoppers use around each season. Only used in copy when your own searches show them, or for gifting events. */
 export const SEASON_WORDS: Record<string, string[]> = {
-  newyear: ["new year", "resolution", "planner"], valentines: ["valentine", "gift for her", "gift for him"],
+  newyear: ["new year", "resolution", "planner"], resolutions: ["new year", "resolution", "goals"], valentines: ["valentine", "gift for her", "gift for him"],
   mothering: ["mothers day", "gift for mum"], "mothers-ae": ["mothers day", "gift for mom"], mothers: ["mothers day", "gift for mom"],
   easter: ["easter", "easter basket"], vatertag: ["vatertag", "geschenk"], fathers: ["fathers day", "gift for dad"], "fathers-au": ["fathers day", "gift for dad"],
   bts: ["back to school", "college", "dorm"], halloween: ["halloween"], christmas: ["christmas", "gift", "stocking stuffer"],
@@ -171,18 +192,28 @@ function calendarEvents(market: Market, now: Date, horizon: number): { id: strin
   const today = ymd(now), y = now.getUTCFullYear();
   const season = upcoming(market, now, horizon).filter((x) => x.kind === "gifting" || x.kind === "peak").map((e) => ({ id: e.id, name: e.name, kind: e.kind, start: e.start }));
   const us = market === "US" ? [...usHolidays(y), ...usHolidays(y + 1)] : [];
-  return [...season, ...us].filter((e) => { const k = days(e.start, today); return k >= 0 && k <= horizon; }).sort((a, b) => a.start.localeCompare(b.start));
+  // New Year resolutions (listing only; lib/season.ts keeps "New Year reset" for ad budgets): fitness, planners,
+  // journals, diet and learning products sell on it in late December and January. Its words go in only with evidence.
+  const ny = [y, y + 1].map((yr) => ({ id: "resolutions", name: "New Year resolutions", kind: "holiday" as const, start: `${yr}-01-01` }));
+  return [...season, ...us, ...ny].filter((e) => { const k = days(e.start, today); return k >= 0 && k <= horizon; }).sort((a, b) => a.start.localeCompare(b.start));
 }
 
 /** The next gifting, peak or (US) holiday moment within the horizon (fees / returns / resets are other jobs). */
 export function nextMoment(market: Market, now: Date, searches: string[] = []): SeasonMoment | undefined {
   const today = ymd(now);
-  const e = calendarEvents(market, now, CAL.horizonDays)[0];
-  if (!e) return undefined;
-  const id = baseId(e.id);
-  const w = SEASON_WORDS[id] ?? [];
-  const evidence = searches.filter((s) => w.some((x) => ` ${s} `.includes(` ${x} `) || s.includes(x))).slice(0, 5);
-  return { id, name: e.name, kind: e.kind, start: e.start, daysToStart: days(e.start, today), words: w, evidence };
+  for (const e of calendarEvents(market, now, CAL.horizonDays)) {
+    const d = days(e.start, today);
+    // Under 5 days out it's too late: Amazon takes up to a day to show the change and gift buyers need delivery
+    // time; after the day the bullet would be stale. Plan for the next moment instead (Dec 21: Christmas in 4 days).
+    if (d < CAL.minLeadDays) continue;
+    const id = baseId(e.id);
+    const w = SEASON_WORDS[id] ?? [];
+    const evidence = searches.filter((s) => w.some((x) => ` ${s} `.includes(` ${x} `) || s.includes(x))).slice(0, 5);
+    // New Year resolutions matter only for products whose shoppers already search for it (fitness, planners).
+    if (id === "resolutions" && !evidence.length) continue;
+    return { id, name: e.name, kind: e.kind, start: e.start, daysToStart: d, words: w, evidence };
+  }
+  return undefined;
 }
 
 /** The next occurrence (this year or next) of the seller's own events for this product, within the horizon. */
@@ -280,7 +311,8 @@ export function planListing(p: PlanInput): ListingPlan | null {
     const vsPrev = pv ? (a.volume - pv) / pv : undefined, vsLy = lv ? (a.volume - lv) / lv : undefined;
     const change = vsPrev ?? vsLy;
     const rising = a.volume >= CAL.minVolume && ((vsPrev ?? 0) >= CAL.risePct || (pv === undefined && aPrev.size > 0) || (vsLy ?? 0) >= CAL.risePct);
-    stats.push({ search, volume: a.volume, volumePrev: pv, volumeLastYear: lv, clickShare: share(a.ac, a.tc), buyShare: share(a.ap, a.tp), change, rising, source: "sqp", missing: uniq(words(search).filter((w) => !have.has(w))) });
+    const cs = share(a.ac, a.tc), bs = share(a.ap, a.tp);
+    stats.push({ search, volume: a.volume, volumePrev: pv, volumeLastYear: lv, clickShare: cs, buyShare: bs, change, rising, source: "sqp", missing: relevantMissing(search, have, cs, bs) });
   }
   // Brand Analytics: searches that describe this product whose frequency rank improved ≥ 20% (lower rank = more searches).
   const baFit = (p.ba ?? []).filter((r) => productFor(r.term, [{ asin: l.asin, sku: l.sku, title: l.title, sales: 1 }]));
@@ -297,7 +329,7 @@ export function planListing(p: PlanInput): ListingPlan | null {
   for (const t of p.tools ?? []) {
     const search = t.search.toLowerCase().replace(/\s+/g, " ").trim();
     if (!search || stats.some((s) => s.search === search)) continue;
-    stats.push({ search, volume: 0, clickShare: 0, buyShare: 0, rising: true, source: "tool", tool: t.tool.slice(0, 40), missing: uniq(words(search).filter((w) => !have.has(w))) });
+    stats.push({ search, volume: 0, clickShare: 0, buyShare: 0, rising: true, source: "tool", tool: t.tool.slice(0, 40), missing: uniq(words(search).filter((w) => !have.has(w) && !JUNK.has(w))) });
   }
   const own = ownMoment(p.own, l.sku, now);
   if (!stats.length && !own) return null;
@@ -335,6 +367,11 @@ export function planListing(p: PlanInput): ListingPlan | null {
   if (backend && backend !== l.keywords.trim().toLowerCase()) changes.push({ kind: "backend_terms", why: missingWords.length ? `Adds ${missingWords.slice(0, 4).join(", ")} to the hidden search terms (shoppers' words your listing doesn't use).` : "Refreshes the hidden search terms for this month." });
 
   const suggestions: string[] = [];
+  // A bullet Rocco keeps that Amazon may remove ("#1 fitness journal", a disease claim): say so first.
+  for (const [i, b] of l.bullets.entries()) {
+    const issue = complianceIssues(b)[0];
+    if (issue) { suggestions.push(`Bullet ${i + 1} says "${issue.match}". ${issue.why}`); break; }
+  }
   if (moment && moment.kind === "gifting") suggestions.push(`Add a ${moment.name} lifestyle image as a secondary image (keep your main image).`);
   if (moment) suggestions.push(`One A+ module for ${moment.name}: who it's a gift for and what's in the box.`);
   if (rising[0]) suggestions.push(`One A+ module that answers "${rising[0].search}" directly.`);

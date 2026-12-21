@@ -499,3 +499,21 @@ h1, h2, .display { color: var(--ink); }
 .roi-none { font-size: 22px !important; }
 .roi-est { display: block; margin-top: 8px; font-size: 13px; color: var(--muted); }
 .roi-why { display: block; margin-top: 6px; font-size: 12.5px; line-height: 1.45; color: var(--muted); max-width: 40ch; }
+
+/* Waiting: what Rocco is doing while a button waits (components/Waiting.tsx) */
+.wt { margin: 12px 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--accent) 4%, var(--bg)); max-width: 560px; }
+.wt-top { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; font-size: 15px; }
+.wt-top span { font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
+.wt-top small { color: var(--muted); }
+.wt-bar { height: 4px; border-radius: 4px; background: var(--line); margin: 10px 0 12px; overflow: hidden; }
+.wt-bar i { display: block; height: 100%; background: var(--accent); border-radius: 4px; transition: width 1s linear; }
+.wt-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px; color: var(--muted); }
+.wt-steps li { position: relative; padding-left: 22px; }
+.wt-steps li::before { content: ""; position: absolute; left: 3px; top: 7px; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--line); }
+.wt-steps li.done { color: var(--ink); }
+.wt-steps li.done::before { content: "✓"; border: 0; top: 0; left: 1px; width: auto; height: auto; color: var(--accent); font-weight: 700; }
+.wt-steps li.now { color: var(--ink); font-weight: 600; }
+.wt-steps li.now::before { border-color: var(--accent); background: var(--accent); animation: wt-pulse 1.2s ease-in-out infinite; }
+.wt-late { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+@keyframes wt-pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .wt-bar i { transition: none; } .wt-steps li.now::before { animation: none; } }
