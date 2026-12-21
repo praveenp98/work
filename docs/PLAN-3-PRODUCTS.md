@@ -159,3 +159,39 @@ Outbound and content hooks (all existing channels):
 | 5 | Calendar v2: A+ module + image rotation, before/after measurement, Undo suggestion, connector tools | Proof and retention | 2–3 days |
 
 Each step: pure rules in `lib/rules/` with fixture tests, claims true on the day they ship, docs updated.
+
+---
+
+## 7. Selling points (Dec 21): what no one else does
+
+Competitor claims are from our own checks (docs/COMPETITOR-DATADIVE-MCP.md, lib/compare.ts); re-check before using them on a page.
+
+### Listing calendar
+- **It uses your own searches, not estimates.** Keyword tools guess search volume. Rocco reads your Search Query Performance: what shoppers typed, and where you got clicks but lost the sale.
+- **It keeps going after the first draft.** Other tools write a listing once. Rocco re-plans every month, and before every big season in your marketplace.
+- **It puts the changes live.** Other tools hand you text to paste into Seller Central. Rocco makes the change after your yes, logs it and can undo it in one tap.
+- **It proves the result or undoes it.** Rocco compares your search share before and after each change. If share drops, it offers Undo.
+- **It protects your ranking.** Your core title words and main image stay locked. Only the seasonal layer rotates.
+- **Hard to copy:** it needs four things together: first-party SQP and Brand Analytics, write access, an approval log, and a seasonal calendar per marketplace. Rocco has all four.
+
+### Launch kit
+- **No listing, no account, no designer.** Phone photos in, a finished listing out: copy, 7 images and a full A+ page.
+- **Clean text on the images.** The AI draws a scene with no text, then Rocco writes the text itself, so it comes out sharp and spelled right. A+ images come at Amazon's exact sizes.
+- **A review link** to send a partner or manufacturer, with comments on each part.
+- **Ready on day 1.** Once the product exists, the kit goes live in one tap and launch campaigns are built.
+- **The checklist people miss:** barcode, Brand Registry, compliance flags.
+- **Hard to copy:** today this takes a freelancer, Canva, a listing tool and an ads tool. Rocco is one step, and the kit becomes a monthly customer.
+
+### AI shopping check
+- **A score with the seller's name on it:** "Your listing answers 7 of 20 shopper questions."
+- **The questions come from real shoppers.** When the account is connected, they include the full-sentence searches shoppers typed, not generic "SEO tips".
+- **Side by side with a competitor** on the same 20 questions.
+- **Every fix maps to a question** and can be published (bullets, an A+ questions module, image callouts).
+- **Plus a check of outside AI answers** (Claude, ChatGPT and others), shown as "what they said today".
+- **Honest:** Rocco makes no rank claims for Amazon's own AI, because we can't read it without scraping.
+- **Hard to copy:** the check feeds the monthly calendar, so the score is checked again every month.
+
+### All three together
+- You approve, every change is logged, Undo takes one tap, a kill switch stops everything, and it follows Amazon's Agent Policy.
+- It works on rocco.works and inside Claude and ChatGPT through the connector.
+- One low price; the seller sees their own fixed listing before paying.
