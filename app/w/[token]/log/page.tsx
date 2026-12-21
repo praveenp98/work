@@ -11,6 +11,8 @@ import { changeLine } from "@/lib/history";
 import { currencyOf, localize, money as fmtMoney } from "@/lib/currency";
 import type { Proposal } from "@/lib/rules/types";
 import { getStore } from "@/lib/store";
+import { LogTimeline } from "@/components/logs/LogTimeline";
+import "@/app/logs.css";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Change log · Rocco", robots: { index: false, follow: false } };
@@ -52,7 +54,7 @@ function source(note?: string, a?: { proposedBy?: string; approvedBy?: string })
  * Everything that changed in the account, newest first: Rocco's changes (who approved, the verdict once there's enough data),
  * campaign tidy-ups, and "Before Rocco" (Amazon's own change history from before Rocco was hired).
  */
-type Sp = { status?: string; kind?: string; sort?: string; q?: string };
+type Sp = { status?: string; kind?: string; sort?: string; q?: string } & Record<string, string | undefined>;
 const STATUS_FILTERS: { k: string; label: string; match: (st: string) => boolean }[] = [
   { k: "all", label: "All", match: () => true },
   { k: "waiting", label: "⏳ Being checked", match: (st) => st === "applied" || st === "not_enough_data" },
@@ -98,8 +100,12 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   return (
     <section className="dash">
       <h1 className="dash-h1">Change log</h1>
-      <p className="muted">Every change in your Amazon: what changed, who approved it, and whether it worked once enough data came in (two weeks for bids and budgets).</p>
-      <p className="fine">Download it all: <a href={`/api/w/log-export?t=${token}&format=csv`}>CSV</a> · <a href={`/api/w/log-export?t=${token}&format=pdf`}>PDF</a>{accounts.length > 1 && <> · one account (CSV): {accounts.map((a, i) => <span key={a.id}>{i ? ", " : ""}<a href={`/api/w/log-export?t=${token}&format=csv&account=${encodeURIComponent(a.id)}`}>{a.name}</a></span>)}</>}</p>
+      <p className="muted">Every change in your Amazon account, whichever tool made it: Rocco, the tools that report to Rocco, and the changes Amazon recorded that no tool claimed. Rocco&apos;s own changes also show whether they worked once enough data came in (two weeks for bids and budgets).</p>
+
+      <LogTimeline store={store} ws={ws} token={token} sp={sp} />
+
+      <h2 className="log-h">Rocco&apos;s changes in detail</h2>
+      <p className="fine">Download Rocco&apos;s changes with their results: <a href={`/api/w/log-export?t=${token}&format=csv`}>CSV</a> · <a href={`/api/w/log-export?t=${token}&format=pdf`}>PDF</a>{accounts.length > 1 && <> · one account (CSV): {accounts.map((a, i) => <span key={a.id}>{i ? ", " : ""}<a href={`/api/w/log-export?t=${token}&format=csv&account=${encodeURIComponent(a.id)}`}>{a.name}</a></span>)}</>}</p>
 
       {actions.length > 0 && (
         <p className="log-tally">
@@ -107,7 +113,6 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         </p>
       )}
 
-      <h2 className="log-h">Rocco&apos;s changes</h2>
       {actions.length > 0 && (
         <div className="log-filters">
           <nav className="log-chips" aria-label="Filter by result">{STATUS_FILTERS.map((f) => { const n = count(f); return (f.k === "all" || n > 0) && <Link key={f.k} href={href({ status: f.k })} className={f.k === status.k ? "on" : ""}>{f.label} <small>{n}</small></Link>; })}</nav>

@@ -342,3 +342,29 @@ create table if not exists amazon_writes (
 create index if not exists amazon_writes_ws on amazon_writes (workspace_id, at desc);
 create index if not exists amazon_writes_acct on amazon_writes (account_id, at desc);
 alter table amazon_writes enable row level security;
+
+-- 011_log_entries.sql
+-- merged on the fly (source 'rocco' is allowed here for completeness). Run in the Supabase SQL editor. Safe to run twice.
+create table if not exists log_entries (
+  id text primary key,
+  ws_id uuid not null references workspaces(id) on delete cascade,
+  account_id text not null,
+  at timestamptz not null,
+  area text not null,
+  entity text not null,
+  entity_id text,
+  campaign text,
+  from_value text,
+  to_value text,
+  source text not null check (source in ('rocco', 'reported', 'amazon_history', 'snapshot_diff')),
+  tool text,
+  who text,
+  why text,
+  result text,
+  match_id text,
+  raw jsonb,
+  created_at timestamptz not null default now()
+);
+create index if not exists log_entries_ws on log_entries (ws_id, at desc);
+create index if not exists log_entries_acct on log_entries (ws_id, account_id, at desc);
+alter table log_entries enable row level security;

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { changedKeys, mergeOnto, numbersOnly, Snapshots, type Data } from "./merge";
-import type { Action, AmazonStop, Phone, Run, Snapshot, Store, WriteLog, Workspace } from "./types";
+import type { Action, AmazonStop, LogEntry, Phone, Run, Snapshot, Store, WriteLog, Workspace } from "./types";
 
 /** In-process store for dev and tests. Not durable across server instances. */
 export class MemoryStore implements Store {
@@ -12,6 +12,7 @@ export class MemoryStore implements Store {
   private phones = new Map<string, Phone>();
   private stops: AmazonStop[] = [];
   private writes: WriteLog[] = [];
+  private logs = new Map<string, LogEntry>();
   private snapsWs = new Snapshots();
   private out = (w: Workspace) => this.snapsWs.remember(structuredClone(w));
 
@@ -106,5 +107,12 @@ export class MemoryStore implements Store {
   async listWrites(id: string, o: { accountId?: string; since?: string; limit?: number } = {}) {
     return this.writes.filter((w) => w.workspaceId === id && (!o.accountId || w.accountId === o.accountId) && (!o.since || w.at >= o.since))
       .sort((a, b) => b.at.localeCompare(a.at)).slice(0, o.limit ?? 500).map((w) => structuredClone(w));
+  }
+  async saveLogEntries(entries: LogEntry[], mode: "ignore" | "merge" = "ignore") {
+    for (const e of entries) { const old = this.logs.get(e.id); if (old && mode === "ignore") continue; this.logs.set(e.id, structuredClone(old ? { ...old, ...e } : e)); }
+  }
+  async listLogEntries(id: string, o: { accountId?: string; since?: string; until?: string; limit?: number } = {}) {
+    return [...this.logs.values()].filter((e) => e.workspaceId === id && (!o.accountId || e.accountId === o.accountId) && (!o.since || e.at >= o.since) && (!o.until || e.at <= o.until))
+      .sort((a, b) => b.at.localeCompare(a.at)).slice(0, o.limit ?? 2000).map((e) => structuredClone(e));
   }
 }
