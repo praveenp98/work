@@ -1,4 +1,4 @@
-# Plan: three listing products that sell to every Amazon account (Dec 21, 2026)
+# Plan: four products that sell to every Amazon account (Dec 21, 2026)
 
 Praveen's brief: plan (1) listing changes that follow the calendar and SQP data, (2) a launch kit for products not on Amazon yet, (3) ready for AI shopping. It has to sell to every Amazon account, and the first look has to make them say "how does it know that?" and buy.
 
@@ -195,3 +195,85 @@ Competitor claims are from our own checks (docs/COMPETITOR-DATADIVE-MCP.md, lib/
 - You approve, every change is logged, Undo takes one tap, a kill switch stops everything, and it follows Amazon's Agent Policy.
 - It works on rocco.works and inside Claude and ChatGPT through the connector.
 - One low price; the seller sees their own fixed listing before paying.
+
+---
+
+## 8. Product 4 (Praveen, Dec 21): Rocco Logs, one change log for every tool and every account
+
+### The problem
+Sellers and agencies now change Amazon accounts from many places: Seller Central, Helium 10, Amazon's own MCPs and Ads Agent, DataDoe, Claude with other connectors, VAs, Rocco. **No single place shows what changed, who or what changed it, and whether it helped.** Agencies feel it most. When a client asks "why did sales drop on Tuesday?", someone spends an hour digging through each tool's own history.
+
+**Line:** "Every change to your Amazon accounts, from every tool, in one log. Readable by you and your AI."
+
+### How Rocco knows about changes it didn't make
+Three sources, merged into one log. This is honest about what each one can and can't see.
+
+| Source | What it catches | Knows who did it? | Status |
+|---|---|---|---|
+| **A. Amazon's own ads change history** (DataDoe `amazon_ads_entity_history`) | Every Sponsored Products and Sponsored Brands change (campaigns, ad groups, ads, targets; state, bid, budget), **whatever tool made it** | Not by itself ("changed outside Rocco") | Already read once for "Before Rocco" (`lib/history.ts`); make it daily |
+| **B. Daily snapshot diff** of listings, prices, A+, stock settings, coupons | Title, bullets, backend terms, price, A+ and image changes from any tool, by any person | No ("changed outside Rocco") | To build: snapshot + pure diff in `lib/rules/` |
+| **C. Self-report from the AI** | Changes made through Claude with any connector (Helium 10, Amazon's MCPs, DataDoe, others), with the reason the user gave | Yes: tool, connector, person, prompt summary | To build: Rocco connector tool `log_change` + one-time setup |
+
+**Matching:** when an A or B change lines up with a C report (same account, entity and value, within a short window), the log shows one entry with full details ("Bid $1.20 → $0.95 on 'bamboo board', made with Helium 10 through Claude, by Sam: 'cut bids on poor ACoS terms'"). If nothing matches, it shows "changed outside Rocco, tool unknown". **Every real change shows up even when no one reports it.**
+
+Limits, said plainly on the page:
+- Sponsored Display changes aren't in Amazon's change history. They're caught only by the snapshot diff (budgets, state) or by a self-report.
+- Snapshot diffs are daily, so a change and its undo on the same day can be missed.
+- Self-report in claude.ai depends on Claude following the project instructions. It's reliable in practice but not guaranteed, and that's why sources A and B exist.
+- Claude Code users get exact capture: a hook logs every Amazon-related tool call automatically.
+
+### One-time setup (5 minutes)
+1. Connect the Rocco connector in Claude (already live).
+2. **"Create your Amazon project":** Rocco gives one block of project instructions to paste into a Claude Project. It tells Claude: "after any change to an Amazon account with any connector, call Rocco `log_change` with what changed, the tool used and why; before a big change, call `account_log` to see recent changes". The same block works for ChatGPT projects.
+3. Claude Code users: copy one hook (a PostToolUse hook on Amazon MCP tools). Rocco provides the file.
+4. Done. Sources A and B run on their own from the first sync.
+
+### What they see (the mind-blown moment)
+Right after connecting, the log is already full: Amazon's ads change history goes back up to a year (source A), so on day 1 they see **every change in the past year, from every tool, with what happened to sales after each one.** No one has shown them that before.
+
+**The log page** (`/w/<token>/log`, rebuilt):
+- **One timeline**, newest first. Each row: when, account, marketplace, area (bids / budgets / targets / negatives / listing / price / A+ / images / stock / promos), what changed (before → after, in plain words), **source** (Rocco / Claude with Helium 10 / Claude with an Amazon MCP / outside Rocco, tool unknown / Seller Central by hand), **who** approved or reported it, the **reason**, and the **result** after 7/14 days (worked, no effect, worse, not enough data).
+- **Filters:** account, marketplace, area, source/tool, person, result, date range, "made at night" (risk), "big change" (e.g. budget +100% or more, bid more than doubled).
+- **Sorts:** newest, biggest change, biggest impact on sales or ACoS, most changes per campaign.
+- **Search:** any keyword, ASIN, campaign or person.
+- **Actions per row:** Undo (Rocco's own changes, as today); **"Put it back"** for changes made by other tools (Rocco proposes the reverse, the user approves, and that's logged too); "Ask Rocco why"; and a note field.
+- **Group by:** account, campaign, day or tool, with collapsible groups.
+
+**Agency view, many accounts at once:**
+- **"This week across all your accounts"**: one table, one row per account: changes, by which tools, changes that hurt results, changes outside the agency's own tools (a client or a VA touched it), and alerts.
+- **Alerts:** "Budget on 'Brand - Exact' raised 300% at 2:14 am, tool unknown." "Client's listing title was changed in Seller Central." Delivered by email, text or the morning brief.
+- **Client report:** a per-client PDF or share link (same as the review link): "What we changed this month and what it did". This is billable proof for agencies.
+
+**Readable by AI:**
+- Connector tools: `account_log` (filters as above; returns short structured rows), `account_log_summary` ("what changed in the last 7 days across all accounts, and what hurt"), `log_change` (self-report).
+- Download as CSV or JSON, plus `/w/<token>/log.md`: a clean Markdown digest that any AI can read in one go.
+- Every row has the same simple fields: at, account, area, entity, from, to, source, tool, who, why, result.
+
+### Why it's a killer (selling points)
+- **The only log that covers every tool.** Each tool shows its own history; Amazon shows only ads changes, with no reason and no result. Rocco merges all of them and says which tool made each change.
+- **A year of history on day 1** from Amazon's change history, with the result of each change.
+- **Made for AI as much as for people.** Claude reads the log before making a change, so it stops undoing yesterday's work or doubling someone else's change.
+- **Agencies:** one screen for 50 accounts, alerts for changes made outside the team, and client reports.
+- **Proof:** every change has a result next to it. "What did Helium 10's automation actually do for us?" gets answered.
+- **Hard to copy:** it needs read access to Amazon's change history and snapshots for every account (DataDoe), a connector already in Claude, results tracking (already built for Rocco's own changes), and neutrality. Tool vendors won't log their competitors' changes. Rocco will.
+
+### Built vs. to build
+| Already built | To build |
+|---|---|
+| Change log page with verdicts and Undo for Rocco's changes (`app/w/[token]/log`) | Daily pull of Amazon's ads change history (today it's read once) |
+| Amazon ads change history reader (`lib/history.ts`) | Snapshot diff for listings, price, A+, coupons (`lib/rules/log-diff.ts`, pure, fixtures) |
+| Results check (worked / no effect / worse) | Merged log store (`log_entries` table: one row per change, source + match) |
+| Rocco connector in Claude, agency multi-account | Connector tools `log_change`, `account_log`, `account_log_summary`; project instructions block; Claude Code hook file |
+| Gateway write log | New log page: filters, sorts, group by, search; agency rollup; alerts; client report; CSV/JSON/MD |
+
+### Price idea (needs Praveen's yes)
+- **Free:** the log of the past year on connect (the hook) and the last 7 days.
+- **Included** in Listings, Hire Rocco and Agency.
+- **Logs only** for agencies and teams that use other tools for changes: about $9–19 per account per month, or included in Agency pricing. This also opens a door to agencies that would never switch away from their own tools.
+
+### Build order (add to section 6)
+Logs can go first or second. It sells to agencies on day 1, its data is mostly already there (source A), and it makes every other product safer:
+1. Daily Amazon change history + merged log + new log page (filters, sorts) — 2–3 days
+2. `log_change` / `account_log` connector tools + project instructions + Claude Code hook — 1–2 days
+3. Snapshot diff for listings and prices — 1–2 days
+4. Agency rollup, alerts, client report — 2 days

@@ -7,6 +7,7 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 ## Dec 21, 2026 (later): plan for three listing products
 - Praveen: plan (1) listing changes from the calendar + SQP, (2) launch kit for products not on Amazon yet, (3) ready for AI shopping, so they sell to every Amazon account.
 - New `docs/PLAN-3-PRODUCTS.md`: one offer "Rocco Listings", the free first look for each (own SQP vs. own listing + 12-month calendar; photos in → full kit in 2 minutes; "your listing answers 7 of 20 shopper questions"), built vs. to build, safety (locked title core + main image, seasonal layer rotates, approval + Undo), landing test at /listings, build order.
+- Added (same day): selling points per product (§7) and **product 4, Rocco Logs** (§8): one log of every change from every tool (Amazon's ads change history + daily snapshot diff + `log_change` self-report from Claude projects / a Claude Code hook), filters, sorts, agency rollup, alerts, client report, AI-readable (connector tools, CSV/JSON/MD).
 - Nothing built, no prices changed. Waiting on Praveen: prices ($49 kit, $29/mo Listings proposed), autopilot yes/no, landing test, build order.
 
 ## Dec 19, 2026: Smartlead credits used up, 24,404 verified seller emails
