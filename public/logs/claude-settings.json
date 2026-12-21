@@ -1,0 +1,12 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "mcp__.*",
+        "hooks": [
+          { "type": "command", "command": "node ~/.claude/hooks/rocco-log-hook.mjs", "timeout": 5 }
+        ]
+      }
+    ]
+  }
+}

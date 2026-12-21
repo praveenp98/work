@@ -15,7 +15,7 @@ import type { Store, Workspace } from "./store/types";
  * Brands: campaigns, ad groups, ads, targets; state, bid and budget changes). Sponsored Display isn't included.
  */
 const cols = (c: string[]) => Object.fromEntries(c.map((x) => [x, `_${x}`]));
-const HISTORY: Pull = { kind: "sp_campaign", table: "amazon_ads_entity_history", query: "history", days: 365, shape: "daily", cols: cols(["ad_entity_id", "ad_entity_type", "ad_change_type", "ad_change_at_utc", "ad_campaign_id", "ad_group_id", "ad_new_value", "ad_previous_value", "ad_change_metadata"]) };
+export const HISTORY: Pull = { kind: "sp_campaign", table: "amazon_ads_entity_history", query: "history", days: 365, shape: "daily", cols: cols(["ad_entity_id", "ad_entity_type", "ad_change_type", "ad_change_at_utc", "ad_campaign_id", "ad_group_id", "ad_new_value", "ad_previous_value", "ad_change_metadata"]) };
 const NAMES: Pull = { kind: "sp_campaign", table: "amazon_ads_campaigns_raw", query: "campaigns raw", days: 30, shape: "daily", cols: cols(["ad_campaign_id", "ad_campaign_name"]) };
 
 export type ChangeKind = "bid" | "budget" | "state" | "created" | "name" | "placement" | "other";

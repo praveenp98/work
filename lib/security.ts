@@ -44,6 +44,7 @@ export const LIMITS = {
   invoiceReads: { max: 60, hours: 24 }, // Claude reads one uploaded invoice each (lib/invoices.ts)
   aiChecks: { max: 10, hours: 24 }, // AI shopping checks (lib/ai-ready.ts): one Claude call each, + competitor / outside
   listingCal: { max: 4, hours: 24 }, // listing calendar plans on demand (3 SQP/BA exports + a short Claude call per product)
+  logReports: { max: 300, hours: 24 }, // changes other tools report to the log (connector log_change + Claude Code hook)
   auditReads: { max: 3, hours: 24 * 14 }, // free audit from /reseller: FBA stock + one Buy Box check (+ one retry) for the whole audit
 } as const;
 export type LimitKey = keyof typeof LIMITS;
@@ -72,6 +73,7 @@ export async function spend(store: Store, ws: Workspace, key: LimitKey, n = 1, n
 }
 
 export const LIMIT_MSG: Record<LimitKey, string> = {
+  logReports: "That's 300 logged changes today. The rest still shows up from Amazon's own records after the daily pull.",
   competitorChecks: "That's 20 competitor checks today. Try again tomorrow.",
   invoiceReads: "I've read 60 invoices today. Upload the rest tomorrow.",
   ask: "That's a lot of questions for one day. Ask me again tomorrow.",

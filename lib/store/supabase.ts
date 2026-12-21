@@ -1,5 +1,5 @@
 import { changedKeys, mergeOnto, numbersOnly, Snapshots, type Data } from "./merge";
-import type { Action, AmazonStop, Phone, Run, Snapshot, Store, WriteLog, Workspace } from "./types";
+import type { Action, AmazonStop, LogEntry, Phone, Run, Snapshot, Store, WriteLog, Workspace } from "./types";
 
 /**
  * Supabase (PostgREST) store. Server-only: uses the service role key.
@@ -180,4 +180,41 @@ export class SupabaseStore implements Store {
     const rows = await this.q<{ data: WriteLog }[]>(`amazon_writes?${f}&select=data&order=at.desc&limit=${o.limit ?? 500}`);
     return rows.map((r) => r.data);
   }
+
+  /** Rocco Logs (supabase/migrations/011_log_entries.sql): one row per change, the full entry also kept in `raw`. */
+  async saveLogEntries(entries: LogEntry[], mode: "ignore" | "merge" = "ignore") {
+    for (let i = 0; i < entries.length; i += 500) {
+      const rows = entries.slice(i, i + 500).map(logRow);
+      if (!rows.length) continue;
+      await this.q("log_entries?on_conflict=id", { method: "POST", body: JSON.stringify(rows), headers: { Prefer: `resolution=${mode === "merge" ? "merge" : "ignore"}-duplicates,return=minimal` } });
+    }
+  }
+  async listLogEntries(id: string, o: { accountId?: string; since?: string; until?: string; limit?: number } = {}) {
+    const f = [`ws_id=eq.${id}`, o.accountId ? `account_id=eq.${encodeURIComponent(o.accountId)}` : "", o.since ? `at=gte.${encodeURIComponent(o.since)}` : "", o.until ? `at=lte.${encodeURIComponent(o.until)}` : ""].filter(Boolean).join("&");
+    const rows = await this.q<LogDbRow[]>(`log_entries?${f}&select=*&order=at.desc&limit=${Math.min(5000, o.limit ?? 2000)}`);
+    return rows.map(fromLogRow);
+  }
 }
+
+interface LogDbRow { id: string; ws_id: string; account_id: string; at: string; area: string; entity: string; entity_id: string | null; campaign: string | null; from_value: string | null; to_value: string | null; source: string; tool: string | null; who: string | null; why: string | null; result: string | null; match_id: string | null; raw: Record<string, unknown> | null }
+const nul = <T,>(v: T | undefined) => (v === undefined ? null : v);
+export const logRow = (e: LogEntry): LogDbRow => ({
+  id: e.id, ws_id: e.workspaceId, account_id: e.accountId, at: e.at, area: e.area, entity: e.entity, entity_id: nul(e.entityId), campaign: nul(e.campaign),
+  from_value: nul(e.from), to_value: nul(e.to), source: e.source, tool: nul(e.tool), who: nul(e.who), why: nul(e.why), result: nul(e.result), match_id: nul(e.matchId),
+  raw: { ...(e.raw ?? {}), ...(e.campaignId ? { campaignId: e.campaignId } : {}) },
+});
+export const fromLogRow = (r: LogDbRow): LogEntry => {
+  const { campaignId, ...raw } = (r.raw ?? {}) as Record<string, unknown> & { campaignId?: string };
+  const out: LogEntry = { id: r.id, workspaceId: r.ws_id, accountId: r.account_id, at: new Date(r.at).toISOString(), area: r.area as LogEntry["area"], entity: r.entity, source: r.source as LogEntry["source"], raw };
+  if (r.entity_id) out.entityId = r.entity_id;
+  if (r.campaign) out.campaign = r.campaign;
+  if (campaignId) out.campaignId = campaignId;
+  if (r.from_value != null) out.from = r.from_value;
+  if (r.to_value != null) out.to = r.to_value;
+  if (r.tool) out.tool = r.tool;
+  if (r.who) out.who = r.who;
+  if (r.why) out.why = r.why;
+  if (r.result) out.result = r.result as LogEntry["result"];
+  if (r.match_id) out.matchId = r.match_id;
+  return out;
+};

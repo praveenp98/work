@@ -1,5 +1,7 @@
 import type { TermLite } from "../rules/terms";
 import type { Finding, Metrics, Proposal } from "../rules/types";
+import type { LogEntry } from "../rules/log-types";
+export type { LogEntry };
 
 export interface BrandSettings {
   targetAcos?: number; // fraction
@@ -131,6 +133,8 @@ export interface Workspace {
     listingPlan?: Record<string, Record<string, import("../listing-calendar").ListingMonth>>;
     /** Earlier months per "account:sku" (last 12): status and result. */
     listingPlanPast?: Record<string, import("../listing-calendar").ListingMonthPast[]>;
+    /** Rocco Logs daily pull per account: when it ran, how far back Amazon's history was read, what failed. */
+    logSync?: Record<string, { at: string; historyFrom?: string; history?: number; listings?: number; errors?: string[] }>;
   };
   /** Midday budget alert sent today, per account id (YYYY-MM-DD; one message a day). */
   pacedOn?: Record<string, string>;
@@ -266,7 +270,7 @@ export interface Snapshot {
   headline: string;
   stats: Record<string, number | string>;
   /** Search-term memory (top spenders + converters) and top findings, for diffs, listing gaps and client reports. */
-  extra?: { terms?: TermLite[]; findings?: Finding[] };
+  extra?: { terms?: TermLite[]; findings?: Finding[]; /** kind "listings": the daily listing snapshot (Rocco Logs, lib/rules/log-diff.ts) */ listings?: import("../rules/log-diff").ListingSnap };
 }
 
 export interface Run {
@@ -389,6 +393,9 @@ export interface Store {
   /** Gateway write log (one row per live Amazon write). */
   addWrite(w: WriteLog): Promise<void>;
   listWrites(workspaceId: string, opts?: { accountId?: string; since?: string; limit?: number }): Promise<WriteLog[]>; // newest first
+  /** Rocco Logs (lib/change-log.ts): observed + reported changes. "ignore" keeps an existing entry; "merge" updates it. */
+  saveLogEntries(entries: LogEntry[], mode?: "ignore" | "merge"): Promise<void>;
+  listLogEntries(workspaceId: string, opts?: { accountId?: string; since?: string; until?: string; limit?: number }): Promise<LogEntry[]>; // newest first
 }
 
 /** A fix the team skipped (newest first, capped at 200). */

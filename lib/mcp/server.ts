@@ -18,6 +18,7 @@ import { registerListingTools } from "./listingTools";
 import { registerLaunchTools } from "./launchTools";
 import { registerAiReadyTools } from "./aiReadyTools";
 import { registerCalendarTools } from "./calendarTools";
+import { registerLogTools } from "./logTools";
 
 export const MAX_REPORT_CHARS = 3_000_000;
 
@@ -32,6 +33,7 @@ Amazon connected to Rocco: todays_jobs lists today's jobs and the account's 30-d
 A+ pages (the A+ skill): aplus_plan (product + the seller's note, e.g. their brand page link) → show the plan → aplus_make_images shows the page in the chat → the seller asks for changes or is happy → aplus_prepare_publish (gives the $19 link for the listing first when it isn't paid for) → only after a clear yes, aplus_publish with its confirm_id. aplus_undo puts the old page back.
 Listing copy: listing_copy_draft (product + the seller's note) → show the draft next to the current text → the seller picks a title and edits → only after a clear yes, listing_copy_publish with its confirm_id and the parts they approved. listing_undo puts the old text back. keyword_watch answers "how are my keywords doing" (share of each search, not an organic rank number; Amazon gives none). rocco_usage answers "what's left on my plan". launch_plan answers "how do I launch a new product" with a dated 90-day plan and the before-you-ship checklist (read only). ai_shopping_check answers "is my listing ready for AI shopping": the 20 questions shoppers ask, which ones the listing answers word for word, and fixes (read only; never call it a rank).
 Listing calendar: listing_calendar shows this month's plan for the best sellers (rising searches from Search Query Performance and Brand Analytics, the season moment, the words the listing misses; title core words, main image and price stay locked). To change it: listing_month_prepare (exact new bullets + search terms, confirm_id) → the seller's yes → listing_month_publish with the parts they approved. listing_undo with the returned edit ids puts the old text back.
+Change log (Rocco Logs): after ANY tool changes the Amazon account (Amazon's own connectors, Helium 10, DataDive, Seller Central), call log_change once per change (area, entity, from, to, tool, why). It only writes Rocco's log. account_log answers "what changed / who changed it"; account_log_summary gives the last days per account with alerts.
 Amazon not connected to Rocco: export_changes returns the change list for Amazon's own Ads connector (or a bulk file); after the seller applies it, apply_changes records it so Rocco can measure results.`;
 
 const INSTRUCTIONS_STATELESS = `${INSTRUCTIONS_BASE}
@@ -81,7 +83,7 @@ export interface McpContext {
 export function buildServer(ctx?: McpContext) {
   const server = new McpServer({ name: "rocco", version: "2.0.0", title: "Rocco: your AI Amazon teammate" }, { instructions: ctx ? INSTRUCTIONS_MEMORY : INSTRUCTIONS_STATELESS });
   registerCoreTools(server, ctx);
-  if (ctx) { registerMemoryTools(server, ctx); registerAmazonTools(server, ctx); registerAplusTools(server, ctx); registerListingTools(server, ctx); registerLaunchTools(server, ctx); registerAiReadyTools(server, ctx); registerCalendarTools(server, ctx); }
+  if (ctx) { registerMemoryTools(server, ctx); registerAmazonTools(server, ctx); registerAplusTools(server, ctx); registerListingTools(server, ctx); registerLaunchTools(server, ctx); registerAiReadyTools(server, ctx); registerCalendarTools(server, ctx); registerLogTools(server, ctx); }
   else registerStatelessTools(server);
   return server;
 }

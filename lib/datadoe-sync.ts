@@ -17,6 +17,7 @@ import { keywordWatch, type KeywordWatch } from "./rules/keyword-watch";
 import { accountIdsOf, doeHeaders } from "./datadoe";
 import { currentGuard } from "./amazon/guard";
 import { assertAmazonOpen } from "./amazon/stops";
+import { ingestLog, logExports } from "./change-log";
 
 /**
  * The daily pull (direct Amazon connection through DataDoe). For each connected account: export the DataDoe tables
@@ -342,6 +343,10 @@ export async function syncGroup(store: Store, jobs: Job[], now = new Date()): Pr
     for (const [k, by] of got) for (const [id, rows] of by) proRows.get(id)![k] = rows;
   }
   const pro = new Map<string, ProView>();
+  // Rocco Logs (lib/change-log.ts): Amazon's ads change history + the listing snapshot, two read-only exports per group.
+  const logData = await logExports(optionalExport, { adIds, ids, firstTime: (id) => !wsOf.get(id)?.amazon?.logSync?.[id]?.historyFrom, now })
+    .catch((e) => { console.warn(`[sync] log: ${msg(e)}`); return null; });
+  const logSync = new Map<string, NonNullable<NonNullable<Workspace["amazon"]>["logSync"]>[string]>();
 
   const products = new Map<string, ProductProfit[]>();
   const stock = new Map<string, ReturnType<typeof parseStock>>();
@@ -379,6 +384,14 @@ export async function syncGroup(store: Store, jobs: Job[], now = new Date()): Pr
       try { pro.set(job.id, await runPro(store, ws, job.name, pr, items, now, suggested)); }
       catch (e) { console.warn(`[sync] pro tactics ${job.id}: ${msg(e)}`); }
     }
+    if (logData) {
+      const before = ws.amazon?.logSync?.[job.id];
+      try {
+        const names = new Map(cr.filter((x) => x.ad_campaign_id).map((x) => [String(x.ad_campaign_id), String(x.ad_campaign_name ?? "")] as const));
+        const got = await ingestLog(store, job.wsId, job.id, { history: logData.history.get(job.id), listings: logData.listings.get(job.id), names }, now);
+        logSync.set(job.id, { at: now.toISOString(), historyFrom: logData.history.has(job.id) ? (before?.historyFrom && before.historyFrom < logData.historyFrom ? before.historyFrom : logData.historyFrom) : before?.historyFrom, history: got.history, listings: got.listings });
+      } catch (e) { logSync.set(job.id, { at: now.toISOString(), historyFrom: before?.historyFrom, errors: [msg(e)] }); }
+    }
     // Save the result; retire this account's old per-account recurring exports.
     const fresh = (await store.getWorkspaceById(job.wsId)) ?? ws;
     const old = Object.values(fresh.amazon?.schedules?.[job.id] ?? {});
@@ -397,7 +410,9 @@ export async function syncGroup(store: Store, jobs: Job[], now = new Date()): Pr
     const depthAll = dv ? { ...(fresh.amazon?.depth ?? {}), [job.id]: dv } : fresh.amazon?.depth;
     const pv = pro.get(job.id);
     const proAll = pv ? { ...(fresh.amazon?.pro ?? {}), [job.id]: pv } : fresh.amazon?.pro;
-    fresh.amazon = { ...(fresh.amazon ?? { accounts: [] }), schedules, syncs, ...(dailyAll ? { daily: dailyAll } : {}), ...(productsAll ? { products: productsAll } : {}), ...(depthAll ? { depth: depthAll } : {}), ...(proAll ? { pro: proAll } : {}), lastSync: { at: now.toISOString(), kinds: [...new Set(all.flatMap((x) => x.kinds))], errors: all.flatMap((x) => x.errors) } };
+    const ls = logSync.get(job.id);
+    const logAll = ls ? { ...(fresh.amazon?.logSync ?? {}), [job.id]: ls } : fresh.amazon?.logSync;
+    fresh.amazon = { ...(fresh.amazon ?? { accounts: [] }), schedules, syncs, ...(dailyAll ? { daily: dailyAll } : {}), ...(productsAll ? { products: productsAll } : {}), ...(depthAll ? { depth: depthAll } : {}), ...(proAll ? { pro: proAll } : {}), ...(logAll ? { logSync: logAll } : {}), lastSync: { at: now.toISOString(), kinds: [...new Set(all.flatMap((x) => x.kinds))], errors: all.flatMap((x) => x.errors) } };
     await store.saveWorkspace(fresh);
   }
   return res;

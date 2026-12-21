@@ -1,0 +1,8 @@
+ad_entity_id,ad_entity_type,ad_change_type,ad_change_at_utc,ad_campaign_id,ad_group_id,ad_new_value,ad_previous_value,ad_change_metadata
+111,CAMPAIGN,BUDGET_AMOUNT,2026-12-18T03:12:00Z,111,,60.0,25.0,
+111,CAMPAIGN,STATUS,2026-12-17T15:00:00Z,111,,PAUSED,ENABLED,
+555,KEYWORD,BID_AMOUNT,2026-12-17T16:30:00Z,111,222,1.85,0.9,"{""keywordText"":""gym journal""}"
+555,KEYWORD,BID_AMOUNT,2026-12-17T16:30:00Z,111,222,1.85,0.9,"{""keywordText"":""gym journal""}"
+777,NEGATIVE_KEYWORD,CREATED,2026-12-16T10:00:00Z,111,222,ENABLED,,"{""keywordText"":""free""}"
+111,CAMPAIGN,BUDGET_RULE_APPLIED,2026-12-15T12:00:00Z,111,,50.0,25.0,
+,CAMPAIGN,BUDGET_AMOUNT,not a date,111,,1,2,
