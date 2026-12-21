@@ -1,0 +1,6 @@
+promotion_id,promotion_title,promotion_type,coupon_type,status,start_date,end_date,budget_value,budget_currency,benefit_discount_type,benefit_percent_off,benefit_amount_off,benefit_currency,selection_revision_id,version_number,version_source,first_seen_at,valid_from,valid_from_is_observed_time
+P1,Holiday 15% off,,COUPON,ACTIVE,2026-12-01,2026-12-31,500,USD,PERCENT,15,,,3,1,seed,2026-12-10T00:00:00Z,2026-12-10T00:00:00Z,true
+P1,Holiday 15% off,,COUPON,ACTIVE,2026-12-01,2026-12-31,500,USD,PERCENT,20,,,3,2,poll,2026-12-17T09:30:00Z,2026-12-17T08:00:00Z,false
+P1,Holiday 15% off,,COUPON,ACTIVE,2026-12-01,2027-01-07,800,USD,PERCENT,20,,,3,3,poll,2026-12-19T09:30:00Z,2026-12-19T09:30:00Z,true
+P2,New year deal,PRIME_EXCLUSIVE_DISCOUNT,,SCHEDULED,2027-01-01,2027-01-05,,,AMOUNT,,5,USD,1,1,poll,2026-12-18T12:00:00Z,2026-12-18T12:00:00Z,true
+P3,Old promo,LIGHTNING_DEAL,,ACTIVE,2026-11-01,2026-12-31,,,PERCENT,10,,,1,4,poll,2026-12-16T12:00:00Z,2026-12-16T12:00:00Z,true

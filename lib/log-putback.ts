@@ -20,6 +20,12 @@ const STATE = (s?: string) => { const x = String(s ?? "").toUpperCase(); return 
 export function putBackPlan(r: LogRow, country: string): PutBack | { error: string } {
   if (r.source === "rocco") return { error: "Rocco's own changes have their own Undo." };
   if (!r.observedId) return { error: "Amazon hasn't recorded this change yet, so Rocco can't see the old value. Try again after the next daily pull." };
+  const feed = String(r.raw?.feed ?? "");
+  const CANT = "Rocco can't put this kind of change back automatically. Change it in Seller Central or ask Rocco on the Actions page.";
+  if (feed === "promotions" || feed === "aplus" || feed === "branded_content") return { error: CANT };
+  const adProduct = String(r.raw?.adProduct ?? "");
+  if (adProduct && adProduct !== "SPONSORED_PRODUCTS") return { error: `Put back works on Sponsored Products changes. This one is ${adProduct === "SPONSORED_DISPLAY" ? "Sponsored Display" : "Sponsored Brands"}: change it back in the Amazon Ads console.` };
+  if (feed === "ads_settings" && !["budget", "state", "bid"].includes(r.area)) return { error: CANT };
   const type = String(r.raw?.entityType ?? "").toUpperCase();
   const back = `Put back: ${r.entity}${r.campaign ? ` in “${r.campaign}”` : ""}`;
   const line = `${r.to ?? "now"} → ${r.from ?? "before"}`;
@@ -43,7 +49,7 @@ export function putBackPlan(r: LogRow, country: string): PutBack | { error: stri
     if (!st) return { error: "The old on/off state isn't known." };
     return { type: "AMAZON_ADS_TARGETS_UPDATE", details: { targets: [{ targetId: r.entityId, adProduct: "SPONSORED_PRODUCTS", state: st }] }, summary: `${back}: ${st === "ENABLED" ? "back on" : "paused again"}`, lines: [`On/off ${line}`] };
   }
-  if (r.source === "snapshot_diff" || r.raw?.field) {
+  if ((r.source === "snapshot_diff" || r.raw?.field) && feed !== "ads_settings") {
     const sku = r.entityId;
     const field = String(r.raw?.field ?? "");
     if (!sku) return { error: "The SKU isn't known." };

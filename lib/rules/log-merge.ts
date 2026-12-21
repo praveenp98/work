@@ -78,8 +78,8 @@ export function roccoEntries(o: { workspaceId: string; accounts: Pick<ConnectedA
 }
 
 // ---------- matching ----------
-type Family = "bid" | "budget" | "state" | "placement" | "listing" | "price" | "structure" | "other";
-const familyOf = (a: LogArea): Family => (a === "target" || a === "negative" || a === "campaign" ? "structure" : a === "aplus" || a === "images" || a === "promo" || a === "stock" ? "other" : a);
+type Family = "bid" | "budget" | "state" | "placement" | "listing" | "price" | "structure" | "aplus" | "images" | "promo" | "other";
+const familyOf = (a: LogArea): Family => (a === "target" || a === "negative" || a === "campaign" ? "structure" : a === "stock" ? "other" : a);
 const normText = (s?: string) => (s ?? "").toLowerCase().replace(/[“”"'’]/g, "").replace(/\s+/g, " ").trim();
 const asNum = (s?: string) => { const n = Number(String(s ?? "").replace(/[$£€¥₹,%\s]/g, "")); return s != null && s !== "" && Number.isFinite(n) ? n : null; };
 
@@ -101,8 +101,12 @@ export function matchScore(o: LogEntry, c: LogEntry, windowMs = MATCH_WINDOW_MS)
   if (fo !== fc || fo === "other") return 0;
   if (fo === "listing" && o.raw?.field && c.raw?.field && o.raw.field !== c.raw.field) return 0;
   const dt = Math.abs(Date.parse(o.at) - Date.parse(c.at));
-  // Snapshot diffs are seen up to a day after the change: the claim must come before the snapshot, within ~26 h.
-  const ok = o.source === "snapshot_diff" ? Date.parse(c.at) <= Date.parse(o.at) + windowMs && Date.parse(o.at) - Date.parse(c.at) <= 26 * 3_600_000 : dt <= windowMs;
+  // Snapshot diffs are seen after the change: the claim must come before the snapshot, and after the observation
+  // before it (raw.seenFrom: settings history ~48 h, the weekly A+ read) or within ~26 h (the daily listing snapshot).
+  const seenFrom = typeof o.raw?.seenFrom === "string" ? Date.parse(o.raw.seenFrom) : NaN;
+  const ok = o.source === "snapshot_diff"
+    ? Date.parse(c.at) <= Date.parse(o.at) + windowMs && (Number.isFinite(seenFrom) ? Date.parse(c.at) >= seenFrom - windowMs : Date.parse(o.at) - Date.parse(c.at) <= 26 * 3_600_000)
+    : dt <= windowMs;
   if (!ok) return 0;
   if (o.entityId && c.entityId && o.entityId !== c.entityId) return 0;
   if (o.campaign && c.campaign && normText(o.campaign) !== normText(c.campaign)) return 0;
@@ -113,6 +117,8 @@ export function matchScore(o: LogEntry, c: LogEntry, windowMs = MATCH_WINDOW_MS)
   const eo = normText(o.entity), ec = normText(c.entity);
   if (eo && ec && (eo.includes(ec) || ec.includes(eo) || (c.entityId && eo.includes(normText(c.entityId))))) score += 1;
   if (sameValue(o.to, c.to)) score += 2;
+  // A+ and promotions are few per week: a claim of the same kind inside the window is the same change.
+  if ((fo === "aplus" || fo === "promo") && score < 2 && (!c.entityId || c.entityId === o.entityId)) score = 2;
   return score >= 2 ? score : 0;
 }
 
@@ -141,8 +147,42 @@ export interface LogRow extends LogEntry {
 
 const isObserved = (e: LogEntry) => e.source === "amazon_history" || e.source === "snapshot_diff";
 
+/**
+ * Two of Amazon's sources can see the same change. Keep one:
+ *  - an ads settings diff (snapshot_diff, raw.feed "ads_settings") that Amazon's change history already has
+ *    (same account, entity id, kind of change and new value, inside the diff's "seen between" window) is dropped:
+ *    the history row has the exact time. Sponsored Display has no history rows, so its diffs always stay.
+ *  - a branded content notice (raw.feed "branded_content") for a listing field the daily snapshot also caught is
+ *    dropped, and its exact time goes onto the snapshot row as raw.changedAt.
+ */
+export function dedupeObserved(entries: LogEntry[]): LogEntry[] {
+  const hist = entries.filter((e) => e.source === "amazon_history" && e.raw?.feed !== "branded_content");
+  const drop = new Set<string>();
+  const out = new Map<string, LogEntry>();
+  for (const e of entries) out.set(e.id, e);
+  for (const d of entries) {
+    if (d.source !== "snapshot_diff" || d.raw?.feed !== "ads_settings" || !d.entityId) continue;
+    const from = Date.parse(String(d.raw.seenFrom ?? d.at)) - 3_600_000, to = Date.parse(d.at) + 3_600_000;
+    const fam = familyOf(d.area);
+    if (hist.some((h) => h.accountId === d.accountId && h.entityId === d.entityId && (familyOf(h.area) === fam || (d.area === "state" && h.area === "negative")) && sameValue(h.to, d.to) && Date.parse(h.at) >= from && Date.parse(h.at) <= to)) drop.add(d.id);
+  }
+  const listingDiffs = entries.filter((e) => e.source === "snapshot_diff" && (e.area === "listing" || e.area === "images") && e.raw?.feed !== "ads_settings");
+  for (const n of entries) {
+    if (n.raw?.feed !== "branded_content") continue;
+    const asin = String(n.raw.asin ?? n.entityId ?? ""), t = Date.parse(n.at);
+    const hit = listingDiffs.find((d) => d.accountId === n.accountId && String(d.raw?.asin ?? "") === asin && d.raw?.field === n.raw?.field
+      && t <= Date.parse(d.at) + 3_600_000 && t >= (typeof d.raw?.prevAt === "string" ? Date.parse(d.raw.prevAt) : Date.parse(d.at) - 26 * 3_600_000));
+    if (!hit) continue;
+    drop.add(n.id);
+    const cur = out.get(hit.id)!;
+    out.set(hit.id, { ...cur, raw: { ...(cur.raw ?? {}), changedAt: n.at } });
+  }
+  return [...out.values()].filter((e) => !drop.has(e.id));
+}
+
 /** Everything, merged and newest first. */
-export function mergeLog(entries: LogEntry[], windowMs = MATCH_WINDOW_MS): LogRow[] {
+export function mergeLog(all: LogEntry[], windowMs = MATCH_WINDOW_MS): LogRow[] {
+  const entries = dedupeObserved(all);
   const observed = entries.filter(isObserved), claimed = entries.filter((e) => !isObserved(e));
   const m = matchEntries(observed, claimed, windowMs);
   const byClaim = new Map([...m].map(([o, c]) => [c, observed.find((x) => x.id === o)!]));

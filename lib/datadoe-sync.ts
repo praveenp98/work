@@ -14,10 +14,11 @@ import { baForRank, suggestionsFor } from "./rank-data";
 import { parseAdjustments } from "./rules/placement";
 import Papa from "papaparse";
 import { keywordWatch, type KeywordWatch } from "./rules/keyword-watch";
-import { accountIdsOf, doeHeaders } from "./datadoe";
+import { accountIdsOf, doeHeaders, runAction, waitForAction } from "./datadoe";
+import type { AplusState } from "./rules/log-feeds";
 import { currentGuard } from "./amazon/guard";
 import { assertAmazonOpen } from "./amazon/stops";
-import { ingestLog, logExports } from "./change-log";
+import { APLUS_EVERY_MS, aplusAsins, extrasDue, ingestLog, logExports, readAplus } from "./change-log";
 
 /**
  * The daily pull (direct Amazon connection through DataDoe). For each connected account: export the DataDoe tables
@@ -77,7 +78,7 @@ const DAILY: { pull: Pull; cols: Record<string, keyof Day> }[] = [
 const ADJUSTMENTS: Pull = { kind: "sp_placement", table: "amazon_ads_campaigns_raw", query: "campaigns raw", days: 1, shape: "daily", optional: true, cols: { ad_campaign_id: "_id", ad_campaign_type: "_type", ad_campaign_optimization_placement_bid_adjustments: "_adj" } };
 const HOURLY: Pull = { kind: "sp_campaign", table: "amazon_ads_performance_by_campaign_by_hour", query: "campaign by hour", days: 28, shape: "daily", optional: true, cols: { ad_campaign_id: "_id", ad_campaign_type: "_type", date: "_d", local_hour: "_h", weekday: "_w", ad_spend: "_s", ad_clicks: "_c", ad_click_attributed_sales: "_sa", ad_click_attributed_conversions: "_o" } };
 
-interface Source { id: string; name: string; tableName?: string; requiresDatePeriod: boolean; initialLoadProgress?: number | null }
+interface Source { id: string; name: string; tableName?: string; requiresDatePeriod: boolean; initialLoadProgress?: number | null; /** false = switched off in DataDoe Settings → Data (exports fail). */ enabled?: boolean }
 
 async function j<T>(path: string, init: RequestInit = {}): Promise<T> {
   const res = await ddFetch(`${BASE}${path}`, init);
@@ -314,7 +315,7 @@ export async function syncGroup(store: Store, jobs: Job[], now = new Date()): Pr
     if (!group.length) return out;
     try {
       const src = await findSource(group[0], pull);
-      if (!src) return out;
+      if (!src || src.enabled === false) return out; // not there, or switched off in DataDoe: skip quietly
       try { return splitBySeller(rowsOf(await exportCsv(group, src, pull, now, range)), group); }
       catch (e) {
         if (!(group.length > 1 && needsAdsEverywhere(msg(e)))) throw e;
@@ -344,7 +345,7 @@ export async function syncGroup(store: Store, jobs: Job[], now = new Date()): Pr
   }
   const pro = new Map<string, ProView>();
   // Rocco Logs (lib/change-log.ts): Amazon's ads change history + the listing snapshot, two read-only exports per group.
-  const logData = await logExports(optionalExport, { adIds, ids, firstTime: (id) => !wsOf.get(id)?.amazon?.logSync?.[id]?.historyFrom, now })
+  const logData = await logExports(optionalExport, { adIds, ids, firstTime: (id) => !wsOf.get(id)?.amazon?.logSync?.[id]?.historyFrom, extrasDue: (id) => extrasDue(wsOf.get(id)?.amazon?.logSync?.[id]?.extraAt, now), now })
     .catch((e) => { console.warn(`[sync] log: ${msg(e)}`); return null; });
   const logSync = new Map<string, NonNullable<NonNullable<Workspace["amazon"]>["logSync"]>[string]>();
 
@@ -388,9 +389,23 @@ export async function syncGroup(store: Store, jobs: Job[], now = new Date()): Pr
       const before = ws.amazon?.logSync?.[job.id];
       try {
         const names = new Map(cr.filter((x) => x.ad_campaign_id).map((x) => [String(x.ad_campaign_id), String(x.ad_campaign_name ?? "")] as const));
-        const got = await ingestLog(store, job.wsId, job.id, { history: logData.history.get(job.id), listings: logData.listings.get(job.id), names }, now);
-        logSync.set(job.id, { at: now.toISOString(), historyFrom: logData.history.has(job.id) ? (before?.historyFrom && before.historyFrom < logData.historyFrom ? before.historyFrom : logData.historyFrom) : before?.historyFrom, history: got.history, listings: got.listings });
-      } catch (e) { logSync.set(job.id, { at: now.toISOString(), historyFrom: before?.historyFrom, errors: [msg(e)] }); }
+        const extras = logData.extras.get(job.id);
+        // Weekly A+ read (one read Action, 0.5 DataDoe AI tokens): never breaks the sync.
+        let aplus: { prev?: AplusState; next: AplusState; asins: string[] } | undefined;
+        if (!before?.aplus || now.getTime() - Date.parse(before.aplus.at) >= APLUS_EVERY_MS) {
+          const asins = aplusAsins(logData.listings.get(job.id));
+          const read = await readAplus(job.id, asins, now, { run: runAction, wait: waitForAction }).catch((e) => { console.warn(`[sync] log A+ ${job.id}: ${msg(e)}`); return null; });
+          // Keep last week's keys for ASINs not read this time; the ones read take this week's answer.
+          const kept = Object.fromEntries(Object.entries(before?.aplus?.keys ?? {}).filter(([a]) => !asins.includes(a)));
+          if (read) aplus = { prev: before?.aplus, next: { at: read.at, keys: { ...kept, ...read.keys } }, asins };
+        }
+        const got = await ingestLog(store, job.wsId, job.id, { history: logData.history.get(job.id), listings: logData.listings.get(job.id), names, extras, aplus }, now);
+        logSync.set(job.id, {
+          ...(before ?? {}), at: now.toISOString(), historyFrom: logData.history.has(job.id) ? (before?.historyFrom && before.historyFrom < logData.historyFrom ? before.historyFrom : logData.historyFrom) : before?.historyFrom, history: got.history, listings: got.listings, errors: undefined,
+          ...(extras ? { extraAt: now.toISOString(), settings: got.settings, promos: got.promos, branded: got.branded } : {}),
+          ...(aplus ? { aplus: aplus.next, aplusChanges: got.aplus } : {}),
+        });
+      } catch (e) { logSync.set(job.id, { ...(before ?? {}), at: now.toISOString(), historyFrom: before?.historyFrom, errors: [msg(e)] }); }
     }
     // Save the result; retire this account's old per-account recurring exports.
     const fresh = (await store.getWorkspaceById(job.wsId)) ?? ws;

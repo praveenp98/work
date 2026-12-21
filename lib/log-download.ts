@@ -20,7 +20,7 @@ export async function logDownload(req: Request, token: string, format: "csv" | "
   const name = `rocco-log-${(acc?.name ?? "all-accounts").replace(/[^A-Za-z0-9]+/g, "-").toLowerCase()}-${new Date().toISOString().slice(0, 10)}`;
   const head = (type: string, ext: string) => ({ "content-type": type, "content-disposition": `attachment; filename="${name}.${ext}"`, "cache-control": "no-store", "x-robots-tag": "noindex" });
   if (format === "json") {
-    const body = { generated: new Date().toISOString(), fields: LOG_FIELDS, notes: "Sources: Rocco, changes other tools reported, Amazon's ads change history (Sponsored Products and Brands; not Sponsored Display), and a daily listing snapshot.", changes: rows.map((r) => ({ id: r.id, ...flat(r, accounts) })) };
+    const body = { generated: new Date().toISOString(), fields: LOG_FIELDS, notes: "Sources: Rocco, changes other tools reported, Amazon's ads change history (Sponsored Products and Brands, exact time), Amazon's ads settings checked about every 2 days (Sponsored Products, Brands and Display; at = when the change was first seen, seen_from = the check before), a daily listing snapshot, listing change notices (where switched on in DataDoe), coupon and promotion versions, and a weekly A+ check.", changes: rows.map((r) => ({ id: r.id, ...flat(r, accounts) })) };
     return new Response(JSON.stringify(body, null, 2), { headers: head("application/json; charset=utf-8", "json") });
   }
   if (format === "md") return new Response(toMarkdown(rows, accounts, { title: `Change log${acc ? `: ${acc.name}` : ""}` }), { headers: head("text/markdown; charset=utf-8", "md") });

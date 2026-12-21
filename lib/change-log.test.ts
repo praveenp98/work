@@ -56,7 +56,7 @@ describe("the daily pull", () => {
     const history = csv("amazon-ads-entity-history.csv");
     const listings = csv("amazon-listings-snapshot.csv");
     const first = await ingestLog(store, ws.id, ACCT, { history, listings, names: new Map([["111", "Journal - Exact"]]) }, new Date("2026-12-17T06:00:00Z"));
-    expect(first).toEqual({ history: 5, listings: 0 });
+    expect(first).toMatchObject({ history: 5, listings: 0 });
     expect(await store.listSnapshots(ws.id, { brand: `log:${ACCT}`, kind: "listings" })).toHaveLength(1);
     // Same pull again: nothing new, no new snapshot.
     await ingestLog(store, ws.id, ACCT, { history, listings }, new Date("2026-12-17T07:00:00Z"));
@@ -96,5 +96,28 @@ describe("memory store log entries", () => {
     await store.saveLogEntries([{ ...e, matchId: "m" }], "merge");
     expect((await store.listLogEntries("ws1"))[0]).toMatchObject({ tool: "a", matchId: "m" });
     expect(await store.listLogEntries("ws1", { since: "2026-12-18" })).toHaveLength(0);
+  });
+});
+
+describe("the extra feeds in the daily pull", () => {
+  it("saves settings diffs, promotions, branded notices and A+ changes; the page shows history over a duplicate diff", async () => {
+    const got = await ingestLog(store, ws.id, ACCT, {
+      history: csv("amazon-ads-entity-history.csv"),
+      extras: { campaigns: csv("amazon-ads-campaigns-history.csv"), adGroups: csv("amazon-ads-ad-groups-history.csv"), targets: csv("amazon-ads-targets-history.csv"), promos: csv("amazon-promotion-versions.csv"), branded: csv("amazon-branded-content-change.csv") },
+      aplus: { prev: { at: "2026-12-11T08:00:00.000Z", keys: { B0TESTTEST: "k1" } }, next: { at: NOW.toISOString(), keys: { B0TESTTEST: "k2" } }, asins: ["B0TESTTEST"] },
+    }, NOW);
+    expect(got).toEqual({ history: 5, listings: 0, settings: 9, promos: 4, branded: 3, aplus: 1 });
+    const rows = await loadLog(store, ws);
+    expect(rows.some((r) => r.raw?.feed === "ads_settings" && r.entityId === "111" && r.area === "budget")).toBe(false);
+    expect(rows.filter((r) => r.raw?.adProduct === "SPONSORED_DISPLAY")).toHaveLength(4);
+    expect(rows.find((r) => r.area === "aplus")).toMatchObject({ entity: "B0TESTTEST A+ changed", outside: true });
+    expect(rows.filter((r) => r.area === "promo")).toHaveLength(4);
+    // Same pull again: nothing doubles.
+    await ingestLog(store, ws.id, ACCT, { extras: { campaigns: csv("amazon-ads-campaigns-history.csv"), promos: csv("amazon-promotion-versions.csv") } }, NOW);
+    expect((await loadLog(store, ws)).length).toBe(rows.length);
+  });
+  it("one bad feed never stops the others", async () => {
+    const got = await ingestLog(store, ws.id, ACCT, { extras: { promos: [{ promotion_id: "X", version_number: "2", first_seen_at: "nope" }], branded: csv("amazon-branded-content-change.csv") } }, NOW);
+    expect(got).toMatchObject({ promos: 0, branded: 3 });
   });
 });

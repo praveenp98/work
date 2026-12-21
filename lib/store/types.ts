@@ -134,7 +134,13 @@ export interface Workspace {
     /** Earlier months per "account:sku" (last 12): status and result. */
     listingPlanPast?: Record<string, import("../listing-calendar").ListingMonthPast[]>;
     /** Rocco Logs daily pull per account: when it ran, how far back Amazon's history was read, what failed. */
-    logSync?: Record<string, { at: string; historyFrom?: string; history?: number; listings?: number; errors?: string[] }>;
+    logSync?: Record<string, {
+      at: string; historyFrom?: string; history?: number; listings?: number; errors?: string[];
+      /** Last read of the ~2-day feeds (ads settings history, promotions, branded content) and what they added. */
+      extraAt?: string; settings?: number; promos?: number; branded?: number;
+      /** Last weekly A+ read: live A+ document key per ASIN (compared week over week). */
+      aplus?: import("../rules/log-feeds").AplusState; aplusChanges?: number;
+    }>;
   };
   /** Midday budget alert sent today, per account id (YYYY-MM-DD; one message a day). */
   pacedOn?: Record<string, string>;

@@ -1,0 +1,8 @@
+ad_campaign_id,ad_campaign_name,ad_campaign_type,ad_campaign_state,ad_campaign_budget_caps,ad_campaign_optimization_placement_bid_adjustments,ad_campaign_optimization_bid_strategy,checked_at,source_requested_at
+111,Journal - Exact,SPONSORED_PRODUCTS,ENABLED,"{""budget"":{""budgetValue"":{""monetaryBudgetValue"":{""monetaryBudget"":{""value"":25}}}},""recurrenceTimePeriod"":""DAILY""}","[{""placement"":""PLACEMENT_TOP"",""percentage"":20}]",LEGACY_FOR_SALES,2026-12-16T05:00:00Z,2026-12-16T04:00:00Z
+111,Journal - Exact,SPONSORED_PRODUCTS,ENABLED,"{""budget"":{""budgetValue"":{""monetaryBudgetValue"":{""monetaryBudget"":{""value"":60}}}},""recurrenceTimePeriod"":""DAILY""}","[{""placement"":""PLACEMENT_TOP"",""percentage"":50}]",LEGACY_FOR_SALES,2026-12-18T05:00:00Z,2026-12-18T04:00:00Z
+777,Retarget - Views,SPONSORED_DISPLAY,ENABLED,"{""budget"":{""budgetValue"":{""monetaryBudgetValue"":{""monetaryBudget"":{""value"":15}}}}}",,,2026-12-16T05:00:00Z,2026-12-16T04:00:00Z
+777,Retarget - Views,SPONSORED_DISPLAY,PAUSED,"{""budget"":{""budgetValue"":{""monetaryBudgetValue"":{""monetaryBudget"":{""value"":30}}}}}",,,2026-12-18T05:00:00Z,2026-12-18T04:00:00Z
+777,Retarget - Views,SPONSORED_DISPLAY,PAUSED,"{""budget"":{""budgetValue"":{""monetaryBudgetValue"":{""monetaryBudget"":{""value"":30}}}}}",,,2026-12-18T05:00:00Z,2026-12-18T04:00:00Z
+888,Brand - Video,SPONSORED_BRANDS,ENABLED,"{""budget"":{""budgetValue"":{""monetaryBudgetValue"":{""monetaryBudget"":{""value"":40}}}}}",,,2026-12-16T05:00:00Z,2026-12-16T04:00:00Z
+888,Brand - Video 2,SPONSORED_BRANDS,ENABLED,"{""budget"":{""budgetValue"":{""monetaryBudgetValue"":{""monetaryBudget"":{""value"":40}}}}}",,,2026-12-18T05:00:00Z,2026-12-18T04:00:00Z

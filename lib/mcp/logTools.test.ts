@@ -72,7 +72,7 @@ describe("Rocco Logs through the connector", () => {
     expect(t).toMatch(/Client UK \(UK\): 1 change \(Outside Rocco 1\); outside Rocco 1/);
     expect(t).toMatch(/Main \(US\): 0 changes/);
     expect(t).toMatch(/budget on “UK Auto” raised 150%/);
-    expect(t).toContain("not Sponsored Display");
+    expect(t).toContain("Brands and Display");
   });
 
   it("refuses when Amazon isn't connected", async () => {

@@ -53,8 +53,10 @@ export default function Page() {
         <ul className="cx-prompts">
           <li><b>Rocco&apos;s changes</b>: who approved each one, and whether it worked.</li>
           <li><b>Changes other tools reported</b> through the project or the hook, matched with Amazon&apos;s own record when it comes in.</li>
-          <li><b>Amazon&apos;s ads change history</b>, every day: bids, budgets, on/off, new campaigns and keywords in Sponsored Products and Sponsored Brands. Sponsored Display isn&apos;t in Amazon&apos;s history.</li>
-          <li><b>A daily listing snapshot</b>: title, bullets, backend search terms, description, price and status. Daily, so two changes on one day show as one. A+ and images are logged when Rocco makes them or a tool reports them.</li>
+          <li><b>Amazon&apos;s ads change history</b>, every day: bids, budgets, on/off, new campaigns and keywords in Sponsored Products and Sponsored Brands, with the exact time.</li>
+          <li><b>Amazon&apos;s ads settings</b>, checked about every 2 days: budgets, on/off, bids and placements in Sponsored Products, Brands and Display. Shown as &ldquo;seen between&rdquo; two checks.</li>
+          <li><b>A daily listing snapshot</b>: title, bullets, backend search terms, description, price and status. Daily, so two changes on one day show as one.</li>
+          <li><b>Listing change notices</b> for title, bullets, description and images (Brand Registry products, once switched on in DataDoe), <b>coupon and promotion changes</b>, and a <b>weekly A+ check</b>.</li>
           <li>Filters, sorts and search; downloads as CSV, JSON or Markdown for any AI; alerts (budget doubled, bid doubled, title changed outside Rocco, changes at night). Paid plans add “Put it back” (with your approval) and a monthly client report per account.</li>
         </ul>
         <p className="fine">Rocco is an independent tool, not affiliated with Amazon, Anthropic or OpenAI. <Link href="/connector">All connector tools</Link>.</p>
