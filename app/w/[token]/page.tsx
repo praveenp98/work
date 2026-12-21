@@ -28,7 +28,7 @@ import { agencyAddUrl, extraAccountUrl } from "@/lib/paywall";
 import { googleOn } from "@/lib/google";
 import { actor, peopleOf, roleOf } from "@/lib/team";
 import { slackConfigured } from "@/lib/slack";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { JobCards } from "@/components/dash/JobCards";
 import { ResellerJobs } from "@/components/dash/ResellerJobs";
 import { canRestock, sendToAmazonUrl } from "@/lib/restock";
@@ -129,6 +129,11 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   // paid = may make changes and run Claude. audit = free read-only audit (lib/free-audit.ts): real jobs, no writes.
   const paid = access === "paid" || access === "trial";
   const audit = auditOf(ws);
+  // Rocco Listings' home is the listing calendar; Rocco Logs' home is the change log (lib/dash-nav.ts).
+  // A free first look started from /listings or /logs lands there too (ws.audit.tier), once an account is connected.
+  const home = paid || (!!audit && !!ws.amazon?.accounts?.length);
+  if (home && tierOf(ws) === "listings") redirect(`/w/${token}/listings`);
+  if (home && tierOf(ws) === "logs") redirect(`/w/${token}/log`);
   // Rocco Reseller (lib/tier.ts): no ad jobs, ad strategy, goals/autopilot or Tidy; a small upgrade note instead.
   const ads = can(ws, "ads");
   const reseller = tierOf(ws) === "reseller";

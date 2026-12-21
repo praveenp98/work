@@ -10,9 +10,9 @@ import { googleOn } from "@/lib/google";
 import { agencyOn, resellerOn } from "@/lib/payments";
 import { PLAN_NAME, PLAN_ORDER } from "@/lib/plan-cards";
 import { COMPARE_ROWS } from "@/lib/plan-compare";
-import { dollars, PLAN, PRICE, RESELLER_PRICE } from "@/lib/pricing";
+import { dollars, KIT_PRICE, LISTINGS_PRICE, LOGS_PRICE, PLAN, PRICE, RESELLER_PRICE } from "@/lib/pricing";
 import { SITE } from "@/lib/site";
-import { AGENCY, RESELLER } from "@/lib/tier";
+import { AGENCY, LISTINGS, LOGS, RESELLER } from "@/lib/tier";
 
 const AGENCY_FROM = dollars(Math.min(...AGENCY.bands.map((b) => b.perMonthYearlyCents)));
 
@@ -54,6 +54,30 @@ export default async function Page() {
         <PlanChooser google={googleOn()} resellerReady={resellerOn()} agencyReady={agencyOn()} where={await visitorPricing()} />
       </section>
 
+      <section className="pr-sec" aria-label="Smaller plans">
+        <h2>Just the listings, just the log, or one new product</h2>
+        <div className="nt-grid">
+          <Link href="/listings" className="nt-card">
+            <span className="chip ai">{LISTINGS_PRICE.monthly}/mo or {LISTINGS_PRICE.annual}/yr</span>
+            <h3>{LISTINGS.name}</h3>
+            <p>Bullets and search terms planned every month from Amazon&apos;s search data and the season, live after your yes. AI shopping check, change log. No ad jobs.</p>
+            <b>See Rocco Listings</b>
+          </Link>
+          <Link href="/logs" className="nt-card">
+            <span className="chip">{LOGS_PRICE.monthly} per account/mo, {LOGS.minSeats}+</span>
+            <h3>{LOGS.name}</h3>
+            <p>One change log for every account and every tool your team uses, with alerts, filters and exports. Read only.</p>
+            <b>See Rocco Logs</b>
+          </Link>
+          <Link href="/launch" className="nt-card">
+            <span className="chip">{KIT_PRICE} once</span>
+            <h3>Launch kit</h3>
+            <p>A product not on Amazon yet: listing copy, listing images and an A+ page from your photos, plus the free 90-day plan and checklist.</p>
+            <b>See the launch kit</b>
+          </Link>
+        </div>
+      </section>
+
       <Urgency />
 
       <section id="compare" className="pr-sec">
@@ -93,6 +117,9 @@ export default async function Page() {
         { "@type": "Offer", name: "Hire Rocco, monthly", price: (PLAN.monthlyCents / 100).toFixed(2), priceCurrency: "USD", url: `${SITE.url}/pricing` },
         { "@type": "Offer", name: "Rocco Reseller, yearly", price: (RESELLER.annualCents / 100).toFixed(2), priceCurrency: "USD", url: `${SITE.url}/reseller` },
         { "@type": "Offer", name: "Rocco Reseller, monthly", price: (RESELLER.monthlyCents / 100).toFixed(2), priceCurrency: "USD", url: `${SITE.url}/reseller` },
+        { "@type": "Offer", name: "Rocco Listings, yearly", price: (LISTINGS.annualCents / 100).toFixed(2), priceCurrency: "USD", url: `${SITE.url}/listings` },
+        { "@type": "Offer", name: "Rocco Listings, monthly", price: (LISTINGS.monthlyCents / 100).toFixed(2), priceCurrency: "USD", url: `${SITE.url}/listings` },
+        { "@type": "Offer", name: "Rocco Logs, per Amazon account per month", price: (LOGS.monthlyCents / 100).toFixed(2), priceCurrency: "USD", url: `${SITE.url}/logs` },
         { "@type": "AggregateOffer", name: "Rocco Agency, per Amazon account per month", lowPrice: (Math.min(...AGENCY.bands.map((b) => b.perMonthYearlyCents)) / 100).toFixed(2), highPrice: (Math.max(...AGENCY.bands.map((b) => b.monthlyCents)) / 100).toFixed(2), priceCurrency: "USD", url: `${SITE.url}/agency` },
       ] }} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }} />

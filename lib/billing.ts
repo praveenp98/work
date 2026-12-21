@@ -1,6 +1,6 @@
 import { applyMakeoverPayment } from "./makeover";
-import { extraProduct, makeoverProduct, fetchPayment, fetchSubscription, latestPaymentOf, ourProducts, planOfProduct, type DodoSubscription } from "./payments";
-import { AGENCY, agencyBand, RESELLER } from "./tier";
+import { extraProduct, launchKitProduct, makeoverProduct, fetchPayment, fetchSubscription, latestPaymentOf, ourProducts, planOfProduct, type DodoSubscription } from "./payments";
+import { AGENCY, agencyBand, LISTINGS, LOGS, RESELLER } from "./tier";
 import { activeAgencySeats } from "./accounts";
 import type { Store, Workspace } from "./store/types";
 import { trackServer } from "./track-server";
@@ -40,7 +40,9 @@ export async function syncBilling(store: Store, body: { type?: string; data?: { 
   const product = sub?.product_id ?? pay?.product_cart?.[0]?.product_id;
   if (product && product === extraProduct()) return { ws: await syncExtra(store, ws, sub, pay, now), change: null };
   // $19 listing makeover (lib/makeover.ts): +1 per succeeded payment, taken back on refund or dispute. Never access.
-  if (product && product === makeoverProduct()) {
+  // Launch kit ($49 one time, lib/tier.ts LAUNCH_KIT): one product's copy + listing images + A+ = one makeover credit,
+  // usable without a plan (app/api/w/creative). Same rule: +1 per succeeded payment, back on refund or dispute.
+  if (product && (product === makeoverProduct() || product === launchKitProduct())) {
     if (!pay?.payment_id) return { ws: null, change: null };
     const bad = (pay.refunds ?? []).some((r) => /succeed/i.test(r.status ?? "")) || (pay.disputes ?? []).some((d) => !/won|cancel|expired/i.test(d.dispute_status ?? d.status ?? ""));
     applyMakeoverPayment(ws, pay.payment_id, pay.status === "succeeded" && !bad);
@@ -83,6 +85,8 @@ export async function syncBilling(store: Store, body: { type?: string; data?: { 
   // Before this payment: does the team have a running Hire Rocco (or Rocco Agency) period?
   const fullActive = ws.licensed && (ws.tier ?? "full") === "full" && !!ws.paidUntil && new Date(ws.paidUntil) > now;
   const agencyActive = ws.licensed && ws.tier === "agency" && !!ws.paidUntil && new Date(ws.paidUntil) > now;
+  // Rocco Listings includes the change log, so a Logs payment never downgrades a running Listings period.
+  const listingsActive = ws.licensed && ws.tier === "listings" && !!ws.paidUntil && new Date(ws.paidUntil) > now;
   if (pay?.status === "succeeded" && (!sub || ["active", "pending", "cancelled"].includes(sub.status ?? ""))) {
     // The paid period is counted from when Dodo says the payment happened, so replaying an old webhook can't stretch
     // it: monthly covers ~a month from that payment, yearly ~a year.
@@ -90,7 +94,7 @@ export async function syncBilling(store: Store, body: { type?: string; data?: { 
     // Rocco Agency → "agency" with seats = the quantity paid for.
     const monthly = bought?.plan === "monthly";
     const tier = bought?.tier ?? "full";
-    const qty = tier === "agency" ? paidQuantity(sub, pay, product) : 1;
+    const qty = tier === "agency" || tier === "logs" ? paidQuantity(sub, pay, product) : 1;
     const paidAt = pay.created_at ? new Date(pay.created_at) : now;
     const cover = new Date(paidAt.getTime() + (monthly ? 32 : 367) * 86_400_000);
     const until = nextBill && nextBill > now && nextBill <= cover ? nextBill : cover;
@@ -99,7 +103,7 @@ export async function syncBilling(store: Store, body: { type?: string; data?: { 
         // The funnel's last step for PostHog, same person as signed_up (distinct id = workspace id).
         // plan = which product (hire | reseller), billing = monthly | annual (Dec 3: plan used to hold billing).
         // Rocco Agency: plan = "agency", seats = accounts paid for.
-        if (!ws.licensed) trackServer(ws.id, "purchase_completed", { plan: tier === "reseller" ? "reseller" : tier === "agency" ? "agency" : "hire", billing: monthly ? "monthly" : "annual", tier, ...(tier === "agency" ? { seats: qty } : {}), amount_usd: pay.total_amount ? usdFromCode(pay.total_amount / 100, pay.currency) : undefined, currency: pay.currency });
+        if (!ws.licensed) trackServer(ws.id, "purchase_completed", { plan: tier === "reseller" ? "reseller" : tier === "agency" ? "agency" : tier === "listings" ? "listings" : tier === "logs" ? "logs" : "hire", billing: monthly ? "monthly" : "annual", tier, ...(tier === "agency" || tier === "logs" ? { seats: qty } : {}), amount_usd: pay.total_amount ? usdFromCode(pay.total_amount / 100, pay.currency) : undefined, currency: pay.currency });
         // The site showed a local price (LOCAL_PRICES): if Dodo charged something else, flag it so the table gets fixed.
         if (tier === "full" && pay.total_amount && priceMatches(pay.currency, pay.total_amount / 100, monthly ? "monthly" : "annual") === false) {
           console.warn(`[pricing] local price drift: charged ${pay.total_amount / 100} ${pay.currency} (${monthly ? "monthly" : "annual"}); update LOCAL_PRICES`);
@@ -116,6 +120,9 @@ export async function syncBilling(store: Store, body: { type?: string; data?: { 
         if (subKey) ws.agencySubs = [...(ws.agencySubs ?? []).filter((x) => x.subscriptionId !== subKey), { subscriptionId: subKey, seats: qty, until: until.toISOString(), status: sub?.status, addon: addon || undefined }];
         ws.seats = activeAgencySeats(ws, now) || qty;
         ws.tier = "agency";
+      } else if (tier === "logs") {
+        // Rocco Logs: per account; seats = accounts paid for (lib/accounts.ts reads them as the account limit).
+        if (!fullActive && !agencyActive && !listingsActive) { ws.tier = "logs"; ws.seats = qty; }
       } else if ((tier === "full" && !agencyActive) || (!fullActive && !agencyActive)) ws.tier = tier;
       ws.trialEndsAt = undefined;
       // Partner code is stored on the team. The offer is 20% of every payment for as long as the seller stays, so
@@ -123,7 +130,7 @@ export async function syncBilling(store: Store, body: { type?: string; data?: { 
       // The first payment is due after the guarantee, renewals right away (lib/partner-db.ts recordReferral).
       if (partner) {
         ws.partner ??= partner;
-        await recordReferral({ partner, workspaceId: ws.id, paymentId: pay.payment_id, plan: monthly ? "monthly" : "annual", amountUsd: pay.total_amount ? usdFromCode(pay.total_amount / 100, pay.currency) : (() => { if (tier === "agency") { const b = agencyBand(Math.max(qty, AGENCY.minSeats)); return ((monthly ? b.monthlyCents : b.annualCents) * qty) / 100; } const P = tier === "reseller" ? RESELLER : PLAN; return (monthly ? P.monthlyCents : P.annualCents) / 100; })(), currency: pay.currency, paidAt: paidAt.toISOString() });
+        await recordReferral({ partner, workspaceId: ws.id, paymentId: pay.payment_id, plan: monthly ? "monthly" : "annual", amountUsd: pay.total_amount ? usdFromCode(pay.total_amount / 100, pay.currency) : (() => { if (tier === "agency") { const b = agencyBand(Math.max(qty, AGENCY.minSeats)); return ((monthly ? b.monthlyCents : b.annualCents) * qty) / 100; } const P = tier === "reseller" ? RESELLER : tier === "listings" ? LISTINGS : tier === "logs" ? LOGS : PLAN; return ((monthly ? P.monthlyCents : P.annualCents) * (tier === "logs" ? qty : 1)) / 100; })(), currency: pay.currency, paidAt: paidAt.toISOString() });
       }
     }
   } else if (sub && ["failed", "expired", "on_hold"].includes(sub.status ?? "") && addon) {

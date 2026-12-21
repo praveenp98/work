@@ -39,9 +39,9 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       {!account ? (
         <p className="fine">Connect Amazon first: <Link href={`/w/${token}`}>your Rocco page</Link>.</p>
       ) : !listings ? (
-        <div className="rd-empty"><b>The listing calendar comes with Hire Rocco.</b><span>Rocco Reseller covers listings you don&apos;t own. <a href={upgradeUrl(ws)}>See Hire Rocco</a>.</span></div>
+        <div className="rd-empty"><b>The listing calendar comes with Rocco Listings and Hire Rocco.</b><span>Rocco Reseller covers listings you don&apos;t own. <a href={upgradeUrl(ws)}>See Hire Rocco</a>.</span></div>
       ) : !paid && !audit ? (
-        <p><a className="btn" href={hireUrl(ws)}>Hire Rocco to plan your listings every month</a></p>
+        <p><a className="btn" href={hireUrl(ws, ws.audit?.plan ?? "listings_annual")}>Start Rocco Listings to plan your listings every month</a></p>
       ) : (
         <ListingCalendar
           token={token}

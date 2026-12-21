@@ -1,3 +1,4 @@
+import { jobsIncluded } from "./plan-gate";
 import { withAmazon, type Approval } from "./amazon/guard";
 import { applyMany, type ApplyOutcome } from "./apply";
 import { howTo } from "./howto";
@@ -25,6 +26,8 @@ export async function makeApproved(store: Store, ws: Workspace, o: {
   byLine: string;
 }): Promise<{ ok: true; results: MadeOutcome[] } | { ok: false; error: string; status: number }> {
   const { brand, account, props } = o;
+  // Rocco Listings / Rocco Logs come without daily jobs (lib/plan-gate.ts): the connector path refuses them too.
+  if (!jobsIncluded(ws)) return { ok: false, error: "Today's jobs are part of Hire Rocco. Upgrade to use them.", status: 402 };
   const done = new Set((await store.listActions(ws.id, { brand })).map((a) => `${a.runId}:${a.code}`));
   const out: MadeOutcome[] = [];
   const todo = o.codes.filter((c) => { const { runId } = props.get(c)!; if (done.has(`${runId}:${c}`)) { out.push({ code: c, status: "applied" }); return false; } return true; });

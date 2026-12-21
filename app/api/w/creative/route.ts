@@ -51,8 +51,13 @@ export async function POST(req: Request) {
   const store = getStore();
   const ws = store && b.t ? await loadWorkspace(store, b.t) : null;
   if (!store || !ws) return NextResponse.json({ ok: false }, { status: 400 });
-  if (!hasAccess(ws)) return NextResponse.json({ ok: false, error: "Hire Rocco to make listing images." }, { status: 402 });
-  { const no = refusal(ws, "images"); if (no) return NextResponse.json(no.body, { status: no.status }); } // Rocco Reseller (lib/plan-gate.ts)
+  // A team with no plan but a bought launch kit / makeover (lib/billing.ts) may make the images for those products:
+  // plan + render + copy + review link + download. Putting anything on Amazon (use, A+ publish/undo) stays plan-only.
+  const plan = hasAccess(ws);
+  const kitOnly = !plan && (ws.makeovers?.paid?.length ?? 0) > 0;
+  if (!plan && !kitOnly) return NextResponse.json({ ok: false, error: "Hire Rocco or buy a launch kit to make listing images." }, { status: 402 });
+  if (kitOnly && (b.op === "use" || b.op === "aplus_publish" || b.op === "aplus_undo")) return NextResponse.json({ ok: false, error: "Putting it on Amazon needs a Rocco plan (Rocco Listings or Hire Rocco). Download the images and copy, or upgrade.", upgrade: true }, { status: 402 });
+  if (plan) { const no = refusal(ws, "images"); if (no) return NextResponse.json(no.body, { status: no.status }); } // Rocco Reseller / Logs (lib/plan-gate.ts)
   const engine = imageEngine();
   if (!engine) return NextResponse.json({ ok: false, error: "Image making isn't switched on yet." }, { status: 503 });
   const account = ws.amazon?.accounts?.find((a) => a.id === b.account) ?? ws.amazon?.accounts?.[0];
@@ -72,7 +77,7 @@ export async function POST(req: Request) {
   }
 
   const buy = () => makeoverUrl(ws.id, `${SITE.url}/w/${b.t}/products`);
-  if (b.op === "credits") return NextResponse.json({ ok: true, ...makeoverState(ws), priceUsd: MAKEOVER.priceUsd, buyUrl: buy() });
+  if (b.op === "credits") return NextResponse.json({ ok: true, ...makeoverState(ws, plan), priceUsd: MAKEOVER.priceUsd, buyUrl: buy() });
 
   if (b.op === "list") return NextResponse.json({ ok: true, items: list.filter((c) => c.account === account.id && (!b.sku || c.sku === b.sku)).slice(-40).reverse() });
 
@@ -145,8 +150,8 @@ export async function POST(req: Request) {
     if (problem) return NextResponse.json({ ok: false, error: problem }, { status: 400 });
     const refs = (b.refs ?? []).filter((u) => /^https:\/\//.test(String(u))).slice(0, 3);
     if (!refs.length) return NextResponse.json({ ok: false, error: "Pick or upload a photo of the product first." }, { status: 400 });
-    if (!canMakeover(ws, account.id, sku)) {
-      const url = buy(), st = makeoverState(ws);
+    if (!canMakeover(ws, account.id, sku, plan)) {
+      const url = buy(), st = makeoverState(ws, plan);
       return NextResponse.json({ ok: false, makeover: true, buyUrl: url, ...st, error: url ? `You've used all ${st.total} listing makeovers. Another listing is $${MAKEOVER.priceUsd}.` : `You've used all ${st.total} listing makeovers. Buying more is coming soon.` }, { status: 402 });
     }
     if (!(await spend(store, ws, "images", 1))) return NextResponse.json({ ok: false, error: LIMIT_MSG.images }, { status: 429 });
@@ -164,7 +169,7 @@ export async function POST(req: Request) {
     if (rec.status !== "failed") useMakeover(ws, account.id, sku);
     list.push(rec); ws.amazon!.creatives = list.slice(-200); await save();
     trackServer(ws.id, "image_render", { kind, ok: rec.status !== "failed", engine });
-    return NextResponse.json({ ok: rec.status !== "failed", item: rec, error: rec.error, credits: makeoverState(ws) });
+    return NextResponse.json({ ok: rec.status !== "failed", item: rec, error: rec.error, credits: makeoverState(ws, plan) });
   }
 
   if (b.op === "aplus_publish") {

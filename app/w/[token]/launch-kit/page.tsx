@@ -13,6 +13,10 @@ import { beforeYouShip, kitText, matchKit, ninetyDayPlan, type LaunchKit } from 
 import { reviewItems, reviewPath } from "@/lib/review";
 import { fmtDate, MARKETS } from "@/lib/season";
 import { getStore } from "@/lib/store";
+import { hasAccess } from "@/lib/access";
+import { launchKitUrl } from "@/lib/payments";
+import { KIT_PRICE } from "@/lib/pricing";
+import { SITE } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Launch kit · Rocco", robots: { index: false, follow: false } };
@@ -38,10 +42,22 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   });
   const kit = sp.new ? undefined : kits.find((k) => k.id === sp.kit) ?? kits[0];
   const editing = !kit || sp.edit === "1";
+  // No plan: the images and copy for one product are the launch kit (one time, lib/billing.ts adds the credit).
+  const paid = hasAccess(ws);
+  const credits = (ws.makeovers?.paid?.length ?? 0) - (ws.makeovers?.used?.length ?? 0);
+  const buyKit = !paid ? launchKitUrl(ws.id, `${SITE.url}/w/${token}/images?link=1`) : null;
   return (
     <section className="ps-page lk-page">
       <h1>Launch kit</h1>
       <p className="hello-lede">For a product that isn&apos;t on Amazon yet: the listing, the images, your first 90 days and the checklist before you ship. When it goes live, Rocco puts the kit on it after your yes.</p>
+      {!paid && (
+        <p className="lk-buy lk-noprint">
+          {credits > 0 ? <Link className="btn" href={`/w/${token}/images?link=1`}>Make the listing and images</Link>
+            : buyKit ? <a className="btn" href={buyKit}>Get the full kit, {KIT_PRICE} once</a>
+            : <span className="fine">The full kit (copy, images, A+) opens soon. The plan and checklist below are free now.</span>}
+          {" "}<span className="fine">The 90-day plan and checklist are free. Putting it on Amazon in one tap needs a plan.</span>
+        </p>
+      )}
       {kits.length > 0 && (
         <nav className="rd-tabs lk-noprint" aria-label="Your kits">
           {kits.map((k) => <Link key={k.id} href={`/w/${token}/launch-kit?kit=${k.id}`} className={k.id === kit?.id && !sp.new ? "on" : ""}>{k.name}</Link>)}

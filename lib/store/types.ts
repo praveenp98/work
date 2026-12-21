@@ -178,7 +178,7 @@ export interface Workspace {
   hiredNotifiedAt?: string;
   plan?: "annual" | "monthly";
   /** Which product the team pays for (lib/tier.ts): "full" = Hire Rocco, "reseller" = Rocco Reseller ($99/mo, $990/yr), "agency" = Rocco Agency (per account). Unset = full. */
-  tier?: "full" | "reseller" | "agency";
+  tier?: "full" | "reseller" | "agency" | "listings" | "logs";
   /** Rocco Agency (lib/tier.ts): Amazon accounts paid for (the Dodo checkout quantity). The team's account limit. */
   seats?: number;
   /** Rocco Agency subscriptions (lib/accounts.ts AgencySlot): the first plan plus any "add accounts" add-ons. */
@@ -220,7 +220,7 @@ export interface Workspace {
    * tier "reseller": started from /reseller ("See my account free first"): Today shows reseller jobs, no ad jobs, and
    * the hire sheet offers Rocco Reseller (lib/tier.ts tierOf). Paying sets ws.tier, which wins.
    */
-  audit?: { startedAt: string; pulls: number; lastPullAt?: string; connectedAt?: string; readyAt?: string; tier?: "reseller"; /** the plan picked before connecting (pricing/reseller/agency): the first approval opens that checkout */ plan?: import("../payments").CheckoutPlan; seats?: number };
+  audit?: { startedAt: string; pulls: number; lastPullAt?: string; connectedAt?: string; readyAt?: string; tier?: "reseller" | "listings" | "logs"; /** the plan picked before connecting (pricing/reseller/agency): the first approval opens that checkout */ plan?: import("../payments").CheckoutPlan; seats?: number };
   /** Free access granted by the founder for testing (/api/admin/tester). Never counted as a hire. */
   comp?: string;
   /** Fixes the team skipped on the dashboard (lib/memory.ts): Rocco learns what this account doesn't want. */

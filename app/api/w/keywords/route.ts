@@ -1,3 +1,4 @@
+import { refusal } from "@/lib/plan-gate";
 import { NextResponse } from "next/server";
 import { hasAccess } from "@/lib/access";
 import { datadoeOn } from "@/lib/datadoe";
@@ -19,6 +20,7 @@ export async function POST(req: Request) {
   const ws = store && b.t ? await loadWorkspace(store, b.t) : null;
   if (!store || !ws || !datadoeOn() || !ws.amazon?.accounts?.length) return NextResponse.json({ ok: false, error: "Connect Amazon first." }, { status: 400 });
   if (!hasAccess(ws)) return NextResponse.json({ ok: false, error: "Keyword watch comes with Hire Rocco." }, { status: 402 });
+  { const no = refusal(ws, "listings_copy"); if (no) return NextResponse.json(no.body, { status: no.status }); } // Rocco Logs / Reseller
   const account = ws.amazon.accounts.find((a) => a.id === b.account) ?? ws.amazon.accounts[0];
   const last = ws.amazon.keywordWatch?.[account.id];
   if (last && Date.now() - Date.parse(last.at) < REUSE_MS && last.view.rows.length) return NextResponse.json({ ok: true, reused: true, ...last });

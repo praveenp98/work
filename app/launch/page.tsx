@@ -7,6 +7,7 @@ import { BeforeYouShip, NinetyDays } from "@/components/launch/KitPlan";
 import { googleOn } from "@/lib/google";
 import { beforeYouShip, ninetyDayPlan } from "@/lib/launch-kit";
 import { MAKEOVER } from "@/lib/makeover";
+import { KIT_PRICE, LISTINGS_PRICE } from "@/lib/pricing";
 import { MARKETS } from "@/lib/season";
 import { SITE } from "@/lib/site";
 
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
 
 const FAQ: { q: string; a: string }[] = [
   { q: "Does my product need to be on Amazon already?", a: "No. Add a few photos and one line about the product; Rocco writes the listing and makes the images before there's any Amazon page. When the product goes live and you connect your account, Rocco puts the kit on it after your yes." },
-  { q: "What's free?", a: "The 90-day plan and the before-you-ship checklist on this page are free with no sign-up. Connecting Amazon is free too. Listing copy, listing images and the A+ page come with Hire Rocco, which includes " + MAKEOVER.included + " listings; extra listings are $" + MAKEOVER.priceUsd + " each. The image studio needs your Seller Central account connected (free, read-only until you approve something), even before the product has a page." },
+  { q: "What does it cost?", a: `The 90-day plan and the before-you-ship checklist on this page are free with no sign-up, and connecting Amazon is free too. The full kit for one product (listing copy, listing images and the A+ page) is ${KIT_PRICE} once, no plan needed: you download everything or send the review link. Putting it on Amazon in one tap when the product goes live needs a plan: Rocco Listings (${LISTINGS_PRICE.monthly}/mo) or Hire Rocco, which includes ${MAKEOVER.included} listings. The image studio needs your Seller Central account connected (free, read-only until you approve something), even before the product has a page.` },
   { q: "Does Rocco change anything in Amazon on its own?", a: "No. Every change (title, bullets, search terms, images, A+ page, launch campaigns) waits for your yes, is logged, and has Undo." },
   { q: "Which launch campaigns does Rocco build?", a: "Two: an automatic campaign where Amazon finds the searches, and one with Amazon's own suggested keywords for your product as exact match at Amazon's suggested bid, the top few also as broad. Bids are capped so a launch can't run away. After two weeks Rocco proposes moving winners into their own campaign and blocking searches that waste money." },
   { q: "Will the checklist tell me if my category needs approval?", a: "It flags categories where Amazon often asks for approval, children's products, batteries and other dangerous goods, and claims Amazon removes. The final answer is always in Seller Central when you add the product: Rocco tells you where to look." },
@@ -41,6 +42,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ m
           <HireButton google={google} label="Start my launch kit" className="btn hire-cta" />
           <a className="btn ghost" href="#try">Try the 90-day plan free</a>
         </div>
+        <p className="fine lk-price">{KIT_PRICE} once for one product. Connect Seller Central free first; you pay when you make the images.</p>
       </header>
 
       <div className="lk-gets">

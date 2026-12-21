@@ -27,7 +27,15 @@ const QUEUE: Item = { path: "/queue", label: "All clients", icon: "🗂", main: 
 const HEALTH: Item = { path: "/health", label: "Health", icon: "🩺" };
 const VENDOR: Item = { path: "/vendor", label: "Vendor", icon: "🏭" };
 
-export function itemsFor(tier: "full" | "reseller" | "agency", agencyMode = false, vendorMode = false): Item[] {
+/** Rocco Listings: the listing products only (home = the calendar). Rocco Logs: the change log only. */
+const LISTINGS_PATHS = ["/listings", "/products", "/images", "/launch-kit", "/log", "/account"];
+const LOGS_PATHS = ["/log", "/account"];
+
+export function itemsFor(tier: "full" | "reseller" | "agency" | "listings" | "logs", agencyMode = false, vendorMode = false): Item[] {
+  if (tier === "listings" || tier === "logs") {
+    const keep = tier === "listings" ? LISTINGS_PATHS : LOGS_PATHS;
+    return keep.map((p) => ITEMS.find((i) => i.path === p)!).map((i) => ({ ...i, main: i.path !== "/account" }));
+  }
   let out: Item[];
   if (tier !== "reseller") {
     out = [...ITEMS];

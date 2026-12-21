@@ -11,7 +11,8 @@ export const MAKEOVER = { priceUsd: 19, included: 10 } as const;
 
 export const makeoverKey = (account: string, sku: string) => `${account}:${sku}`;
 /** `plan` false = no paid Rocco plan (a seller who only uses the A+ skill in Claude): every listing is $19, none included. */
-export const includedMakeovers = (ws: Pick<Workspace, "tier">, plan = true) => (!plan || tierOf(ws) === "reseller" ? 0 : MAKEOVER.included);
+// Rocco Listings / Rocco Logs include none (lib/tier.ts: that is what keeps those plans at 80%+ margin); $19 each.
+export const includedMakeovers = (ws: Pick<Workspace, "tier">, plan = true) => (!plan || ["reseller", "listings", "logs"].includes(tierOf(ws)) ? 0 : MAKEOVER.included);
 
 export function makeoverState(ws: Pick<Workspace, "tier" | "makeovers">, plan = true) {
   const used = ws.makeovers?.used ?? [];

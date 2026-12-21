@@ -1,7 +1,7 @@
 import { PRICE, RESELLER_PRICE } from "./pricing";
 import { hasAccess } from "./access";
-import { checkoutUrl, isAgencyPlan, isResellerPlan, type CheckoutPlan } from "./payments";
-import { AGENCY, cleanSeats, tierOf } from "./tier";
+import { checkoutUrl, isAgencyPlan, isListingsPlan, isLogsPlan, isResellerPlan, type CheckoutPlan } from "./payments";
+import { AGENCY, cleanLogSeats, cleanSeats, LISTINGS, LOGS, tierOf } from "./tier";
 import { dollars, type PlanId, type PriceState } from "./pricing";
 import { SITE } from "./site";
 import type { Workspace } from "./store/types";
@@ -35,9 +35,10 @@ export const hireUrl = (ws: Workspace, plan?: CheckoutPlan, seats?: number) => {
   const t = tierOf(ws);
   // A free audit started from a plan button (connect first, pay at the first approval): that plan and seats.
   plan ??= ws.audit?.plan; seats ??= ws.audit?.seats;
-  const p: CheckoutPlan = plan ?? (t === "reseller" ? "reseller_annual" : t === "agency" ? (ws.plan === "monthly" ? "agency_monthly" : "agency_annual") : "annual");
-  const quantity = isAgencyPlan(p) ? cleanSeats(seats ?? ws.seats) : undefined;
-  return checkoutUrl({ ref: ws.id, partner: ws.partner, email: ws.ownerEmail ?? ws.checkoutEmail, redirect: `${SITE.url}/welcome`, plan: p, quantity }) ?? `${SITE.url}/${isResellerPlan(p) ? "reseller?soon=1" : isAgencyPlan(p) ? "agency?soon=1" : "pricing"}`;
+  const m = ws.plan === "monthly";
+  const p: CheckoutPlan = plan ?? (t === "reseller" ? "reseller_annual" : t === "agency" ? (m ? "agency_monthly" : "agency_annual") : t === "listings" ? (m ? "listings_monthly" : "listings_annual") : t === "logs" ? (m ? "logs_monthly" : "logs_annual") : "annual");
+  const quantity = isAgencyPlan(p) ? cleanSeats(seats ?? ws.seats) : isLogsPlan(p) ? cleanLogSeats(seats ?? ws.seats) : undefined;
+  return checkoutUrl({ ref: ws.id, partner: ws.partner, email: ws.ownerEmail ?? ws.checkoutEmail, redirect: `${SITE.url}/welcome`, plan: p, quantity }) ?? `${SITE.url}/${isResellerPlan(p) ? "reseller?soon=1" : isAgencyPlan(p) ? "agency?soon=1" : isListingsPlan(p) ? "listings?soon=1" : isLogsPlan(p) ? "logs?soon=1" : "pricing"}`;
 };
 /**
  * Rocco Agency: checkout for `add` more Amazon accounts on this team (a second agency subscription, same billing
@@ -69,7 +70,7 @@ export function paywall(
   ws.nudges = { ...(ws.nudges ?? {}), [tag]: now.toISOString() };
 
   const total = `~${$(freeValue + hiddenValue)}/mo across ${hidden} fix${hidden === 1 ? "" : "es"}`;
-  const offer = tierOf(ws) === "reseller" ? `Keep Rocco Reseller: ${RESELLER_PRICE.line}` : tierOf(ws) === "agency" ? `Keep ${AGENCY.name} on: ${PRICE.guarantee}.` : `Hire me: ${PRICE.short}, ${PRICE.then}. ${PRICE.guarantee}.`;
+  const offer = tierOf(ws) === "listings" ? `Keep ${LISTINGS.name}: ${dollars(LISTINGS.annualCents)} a year or ${dollars(LISTINGS.monthlyCents)} a month. ${PRICE.guarantee}.` : tierOf(ws) === "logs" ? `Keep ${LOGS.name}: ${dollars(LOGS.monthlyCents)} per account a month. ${PRICE.guarantee}.` : tierOf(ws) === "reseller" ? `Keep Rocco Reseller: ${RESELLER_PRICE.line}` : tierOf(ws) === "agency" ? `Keep ${AGENCY.name} on: ${PRICE.guarantee}.` : `Hire me: ${PRICE.short}, ${PRICE.then}. ${PRICE.guarantee}.`;
   const text = {
     found: `💰 I found ${total} in your account. ${offer}`,
     worked: `✅ That fix worked${o.saved ? ` (~${$(o.saved)} so far)` : ""}. Keep me on: ${offer}`,

@@ -3,7 +3,7 @@ import { makeApproved } from "@/lib/make-approved";
 import { permit, whoIsActing } from "@/lib/roles";
 import { displayName } from "@/lib/team";
 import { NextResponse } from "next/server";
-import { isAdProposal, UPGRADE_ERROR } from "@/lib/plan-gate";
+import { isAdProposal, jobsIncluded, UPGRADE_ERROR } from "@/lib/plan-gate";
 import { can } from "@/lib/tier";
 import { hasAccess, isAudit } from "@/lib/access";
 import { AUDIT_READ_ONLY } from "@/lib/free-audit";
@@ -55,6 +55,8 @@ export async function POST(req: Request) {
   const props = new Map<string, { p: Proposal; runId: string }>();
   for (const r of runs) r.proposals.forEach((p, i) => { allowed.set(p.code, hasAccess(ws) || i < FREE_PROPOSALS); props.set(p.code, { p, runId: r.id }); });
   // Rocco Reseller: ad proposals are part of Hire Rocco. They're not shown to reseller teams; refuse them here too.
+  // Rocco Listings / Rocco Logs: no daily jobs at all (lib/plan-gate.ts jobsIncluded).
+  if (!jobsIncluded(ws)) return NextResponse.json({ ok: false, error: "Today's jobs are part of Hire Rocco. Upgrade to use them.", upgrade: true }, { status: 402 });
   if (!can(ws, "ads")) {
     const ads = codes.filter((c) => { const x = props.get(c); return !!x && isAdProposal(x.p); });
     if (ads.length) return NextResponse.json({ ok: false, error: UPGRADE_ERROR, upgrade: true, refused: ads }, { status: 402 });

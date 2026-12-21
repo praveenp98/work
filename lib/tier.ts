@@ -11,8 +11,26 @@ import type { Workspace } from "./store/types";
  *    with named approvals, a weekly client report per account. ws.seats = Amazon accounts paid for.
  * Shared contract: billing sets ws.tier (and ws.seats for agency) from the Dodo product paid for; features gate on these helpers.
  */
-export type Tier = "full" | "reseller" | "agency";
+export type Tier = "full" | "reseller" | "agency" | "listings" | "logs";
 export const RESELLER = { monthlyCents: 9900, annualCents: 99000, name: "Rocco Reseller" } as const;
+
+/**
+ * Dec 21, 2026 (Praveen: "go ahead if we have 80%+ margin"; maths in docs/PRICING-MODEL.md "Listings, Logs, Launch kit"):
+ *  - "listings": Rocco Listings, $49/mo or $490/yr. Listing calendar, AI shopping check, listing copy rewrite + Undo,
+ *    keyword watch, launch kit, change log. Image makeovers $19 each (none included: that is what keeps 80%).
+ *    No ad jobs, no stock jobs.
+ *  - "logs": Rocco Logs, per Amazon account, $39/mo or $390/yr each, minimum 5 accounts. The change log only.
+ *  - Launch kit: $49 one time (LAUNCH_KIT), no tier: one product's copy + listing images + A+ for a product not on
+ *    Amazon yet, on any team with a connected account (it adds one makeover credit; lib/billing.ts).
+ */
+export const LISTINGS = { monthlyCents: 4900, annualCents: 49000, name: "Rocco Listings" } as const;
+export const LOGS = { monthlyCents: 3900, annualCents: 39000, minSeats: 5, name: "Rocco Logs" } as const;
+export const LAUNCH_KIT = { cents: 4900, name: "Launch kit" } as const;
+/** Whole number of Logs accounts, at least the minimum. */
+export const cleanLogSeats = (n: unknown): number => {
+  const v = Math.floor(Number(n));
+  return Number.isFinite(v) && v >= LOGS.minSeats ? Math.min(v, 10_000) : LOGS.minSeats;
+};
 
 /**
  * Rocco Agency price bands (Praveen, Dec 3). Price is per Amazon account; the band is set by how many accounts.
@@ -67,7 +85,7 @@ export function cheaperAt(seats: number, billing: AgencyBilling = "annual"): { s
   return best;
 }
 
-type TierInput = Pick<Workspace, "tier"> & { audit?: { tier?: "reseller" } };
+type TierInput = Pick<Workspace, "tier"> & { audit?: { tier?: "reseller" | "listings" | "logs" } };
 /**
  * The team's product. A paying team: what billing set (ws.tier). A free audit started from /reseller
  * (ws.audit.tier, Dec 3 item 20) reads as "reseller": reseller jobs, no ad jobs, Reseller prices on the hire sheet.
@@ -76,10 +94,18 @@ export const tierOf = (ws: TierInput): Tier => ws.tier ?? ws.audit?.tier ?? "ful
 
 /** Features a reseller team does not get (they open the upgrade sheet instead). */
 export const FULL_ONLY = ["ads", "listings_copy", "aplus", "images", "tidy", "actions_studio", "autopilot_ads"] as const;
-export type Feature = (typeof FULL_ONLY)[number] | "restock" | "buybox" | "aged" | "sourcing" | "invoices" | "profit" | "first_look" | "daily_text";
+export type Feature = (typeof FULL_ONLY)[number] | "restock" | "buybox" | "aged" | "sourcing" | "invoices" | "profit" | "first_look" | "daily_text" | "logs";
 
-/** Hire Rocco and Rocco Agency get everything; Rocco Reseller everything but FULL_ONLY. */
+/** What the two narrow plans get (everything else opens the upgrade sheet). */
+const ONLY: Partial<Record<Tier, readonly Feature[]>> = {
+  listings: ["listings_copy", "aplus", "images", "profit", "first_look", "logs"],
+  logs: ["first_look", "logs"],
+};
+
+/** Hire Rocco and Rocco Agency get everything; Rocco Reseller everything but FULL_ONLY; Listings and Logs only their list. */
 export function can(ws: TierInput, f: Feature): boolean {
   const t = tierOf(ws);
+  const only = ONLY[t];
+  if (only) return only.includes(f);
   return t === "full" || t === "agency" || !(FULL_ONLY as readonly string[]).includes(f);
 }

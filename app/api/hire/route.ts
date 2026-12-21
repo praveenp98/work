@@ -9,7 +9,7 @@ import { hostOf, identifyServer, planOf, trackServer } from "@/lib/track-server"
 import { SITE } from "@/lib/site";
 import { attachPartner, readPartnerCookie } from "@/lib/partners";
 import { getStore } from "@/lib/store";
-import { cleanSeats } from "@/lib/tier";
+import { cleanSeats, cleanLogSeats } from "@/lib/tier";
 import { seal, unseal } from "@/lib/vault";
 import { createWorkspace, ensureLinkCode, loadWorkspace, rememberToken } from "@/lib/workspace";
 
@@ -55,7 +55,7 @@ export async function POST(req: Request) {
   if (created) trackServer(ws.id, "signed_up", { intent: audit ? "audit" : "hire", method: "email" });
   if (audit && canStartAudit(ws) && startAudit(ws, new Date(), auditTier(body.tier))) trackServer(ws.id, "audit_started", { method: "email", host: hostOf(req), plan: planOf(ws), ...(auditTier(body.tier) ? { tier: "reseller" } : {}) });
   else if (audit && auditTier(body.tier)) startAudit(ws, new Date(), "reseller"); // running audit, tapped again from /reseller
-  if (audit && ws.audit && !hasAccess(ws)) noteAuditPlan(ws, typeof body.plan === "string" ? body.plan : null, typeof body.plan === "string" && body.plan.startsWith("agency_") ? cleanSeats(body.seats) : undefined); // connect first, pay at the first approval
+  if (audit && ws.audit && !hasAccess(ws)) noteAuditPlan(ws, typeof body.plan === "string" ? body.plan : null, typeof body.plan === "string" && body.plan.startsWith("agency_") ? cleanSeats(body.seats) : typeof body.plan === "string" && body.plan.startsWith("logs_") ? cleanLogSeats(body.seats) : undefined); // connect first, pay at the first approval
   await store.saveWorkspace(ws);
   // Rocco Reseller (picked on /reseller): straight to its checkout, tagged with this team. Hire Rocco: the plan step.
   const reseller = !audit && (body.plan === "reseller_annual" || body.plan === "reseller_monthly") && !hasAccess(ws) ? body.plan : null;

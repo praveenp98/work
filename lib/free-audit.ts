@@ -92,8 +92,8 @@ export function auditPullOk(ws: Workspace, now = new Date()): { ok: true } | { o
 
 /** Plan picked before connecting (a plan button anywhere on the site): remembered so the first approval opens that checkout. */
 export function noteAuditPlan(ws: Workspace, plan?: string | null, seats?: number): void {
-  if (!ws.audit || !plan || !/^(annual|monthly|reseller_annual|reseller_monthly|agency_annual|agency_monthly)$/.test(plan)) return;
-  ws.audit = { ...ws.audit, plan: plan as NonNullable<Workspace["audit"]>["plan"], ...(seats ? { seats } : {}), ...(plan.startsWith("reseller_") && !ws.tier ? { tier: "reseller" as const } : {}) };
+  if (!ws.audit || !plan || !/^(annual|monthly|reseller_annual|reseller_monthly|agency_annual|agency_monthly|listings_annual|listings_monthly|logs_annual|logs_monthly)$/.test(plan)) return;
+  ws.audit = { ...ws.audit, plan: plan as NonNullable<Workspace["audit"]>["plan"], ...(seats ? { seats } : {}), ...(plan.startsWith("reseller_") && !ws.tier ? { tier: "reseller" as const } : plan.startsWith("listings_") && !ws.tier ? { tier: "listings" as const } : plan.startsWith("logs_") && !ws.tier ? { tier: "logs" as const } : {}) };
 }
 
 /** Count one audit pull (mutates ws; the caller saves). No-op for paid teams. */

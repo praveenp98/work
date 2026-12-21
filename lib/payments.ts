@@ -9,7 +9,7 @@
 import { cleanCode } from "./partners";
 import { stateFor, type PlanId, type PriceState } from "./pricing";
 import { SITE } from "./site";
-import { AGENCY, agencyBand, cleanSeats, type AgencyBand } from "./tier";
+import { AGENCY, agencyBand, cleanLogSeats, cleanSeats, type AgencyBand } from "./tier";
 
 export const DODO_MODE: "live" | "test" = process.env.DODO_MODE === "test" ? "test" : "live";
 const API_BASE = DODO_MODE === "test" ? "https://test.dodopayments.com" : "https://live.dodopayments.com";
@@ -21,6 +21,7 @@ export const LEGACY_PRODUCT_ID = "pdt_0Ns7dcv01gDgTlIQC1O1b";
 /** Older subscription product (quarterly): the fallback until the yearly and monthly products are set. */
 export const PRODUCT_ID = process.env.DODO_PRODUCT_ID || (DODO_MODE === "live" ? LEGACY_PRODUCT_ID : undefined);
 const validId = (v?: string) => (v && /^pdt_[A-Za-z0-9]+$/.test(v) ? v : undefined);
+function validIdOf(v?: string) { return v && /^pdt_[A-Za-z0-9]+$/.test(v) ? v : undefined; }
 /** The Dodo product for a plan (yearly is the default everywhere). */
 // No fallback to the old $99/quarterly products: a missing plan product means checkout is off, never the wrong price.
 export const productFor = (plan: PlanId = "annual") => validId(plan === "monthly" ? process.env.DODO_PRODUCT_ID_MONTHLY : process.env.DODO_PRODUCT_ID_ANNUAL);
@@ -35,7 +36,25 @@ export type ResellerPlan = "reseller_annual" | "reseller_monthly";
  * "opening soon" and shows no checkout button.
  */
 export type AgencyPlan = "agency_annual" | "agency_monthly";
-export type CheckoutPlan = PlanId | ResellerPlan | AgencyPlan | "extra";
+/**
+ * Dec 21, 2026 (lib/tier.ts LISTINGS / LOGS / LAUNCH_KIT): Rocco Listings DODO_PRODUCT_ID_LISTINGS_{ANNUAL,MONTHLY},
+ * Rocco Logs DODO_PRODUCT_ID_LOGS_{ANNUAL,MONTHLY} (per account: quantity = accounts, min 5, Checkout Session like agency),
+ * Launch kit DODO_PRODUCT_ID_LAUNCH_KIT (one time). Unset = that button says "opening soon", never a broken link.
+ */
+export type ListingsPlan = "listings_annual" | "listings_monthly";
+export type LogsPlan = "logs_annual" | "logs_monthly";
+export type CheckoutPlan = PlanId | ResellerPlan | AgencyPlan | ListingsPlan | LogsPlan | "extra";
+export const isListingsPlan = (p?: string): p is ListingsPlan => p === "listings_annual" || p === "listings_monthly";
+export const isLogsPlan = (p?: string): p is LogsPlan => p === "logs_annual" || p === "logs_monthly";
+const listingsEnv = (monthly: boolean) => process.env[monthly ? "DODO_PRODUCT_ID_LISTINGS_MONTHLY" : "DODO_PRODUCT_ID_LISTINGS_ANNUAL"];
+const logsEnv = (monthly: boolean) => process.env[monthly ? "DODO_PRODUCT_ID_LOGS_MONTHLY" : "DODO_PRODUCT_ID_LOGS_ANNUAL"];
+export const listingsProductFor = (plan: ListingsPlan = "listings_annual") => validIdOf(listingsEnv(plan === "listings_monthly"));
+export const logsProductFor = (plan: LogsPlan = "logs_annual") => validIdOf(logsEnv(plan === "logs_monthly"));
+export const listingsOn = () => !!listingsProductFor("listings_annual") && !!listingsProductFor("listings_monthly");
+export const logsOn = () => !!logsProductFor("logs_annual") && !!logsProductFor("logs_monthly");
+const newPlanProducts = () => [listingsEnv(false), listingsEnv(true), logsEnv(false), logsEnv(true)].filter(Boolean) as string[];
+/** Launch kit, one time (lib/billing.ts adds one makeover credit per payment). */
+export const launchKitProduct = () => validIdOf(process.env.DODO_PRODUCT_ID_LAUNCH_KIT);
 export const isAgencyPlan = (p?: string): p is AgencyPlan => p === "agency_annual" || p === "agency_monthly";
 const agencyEnv = (band: AgencyBand, monthly: boolean) => process.env[`DODO_PRODUCT_ID_AGENCY_${band}_${monthly ? "MONTHLY" : "ANNUAL"}`];
 /** The Dodo product for `seats` accounts on an agency plan (that price band's product). */
@@ -49,8 +68,12 @@ export const resellerProducts = () => [process.env.DODO_PRODUCT_ID_RESELLER_ANNU
 /** Is reseller checkout switched on (both products set)? */
 export const resellerOn = () => !!resellerProductFor("reseller_annual") && !!resellerProductFor("reseller_monthly");
 /** What a Dodo product id buys: tier (full or reseller) and billing period. Null = not one of the current plans. */
-export function planOfProduct(product?: string | null): { tier: "full" | "reseller" | "agency"; plan: PlanId; band?: AgencyBand } | null {
+export function planOfProduct(product?: string | null): { tier: "full" | "reseller" | "agency" | "listings" | "logs"; plan: PlanId; band?: AgencyBand } | null {
   if (!product) return null;
+  if (product === listingsEnv(false)) return { tier: "listings", plan: "annual" };
+  if (product === listingsEnv(true)) return { tier: "listings", plan: "monthly" };
+  if (product === logsEnv(false)) return { tier: "logs", plan: "annual" };
+  if (product === logsEnv(true)) return { tier: "logs", plan: "monthly" };
   for (const b of AGENCY.bands) {
     if (product === agencyEnv(b.min, false)) return { tier: "agency", plan: "annual", band: b.min };
     if (product === agencyEnv(b.min, true)) return { tier: "agency", plan: "monthly", band: b.min };
@@ -63,12 +86,20 @@ export function planOfProduct(product?: string | null): { tier: "full" | "resell
 }
 /** Every product whose payments count as hiring Rocco. */
 /** Only the current plans unlock Rocco (a new purchase of an old product must not grant a year). */
-export const ourProducts = () => [process.env.DODO_PRODUCT_ID_ANNUAL, process.env.DODO_PRODUCT_ID_MONTHLY, ...resellerProducts(), ...agencyProducts()].filter(Boolean) as string[];
+export const ourProducts = () => [process.env.DODO_PRODUCT_ID_ANNUAL, process.env.DODO_PRODUCT_ID_MONTHLY, ...resellerProducts(), ...agencyProducts(), ...newPlanProducts()].filter(Boolean) as string[];
 /** Old products: still counted as past hires (the paying-customer count), never as new access. */
 export const pastProducts = () => [PRODUCT_ID, LEGACY_PRODUCT_ID].filter(Boolean) as string[];
 
 /** "Extra Amazon account" subscription (+$49/mo each). Unset = extra accounts are by email. */
 export const extraProduct = () => validId(process.env.DODO_PRODUCT_ID_EXTRA_ACCOUNT);
+
+/** Checkout for one launch kit, tagged with the workspace (lib/billing.ts adds the credit). Null when the product isn't set. */
+export function launchKitUrl(ref: string, redirect?: string): string | null {
+  const product = launchKitProduct();
+  if (!product) return null;
+  const q = new URLSearchParams({ quantity: "1", redirect_url: redirect ?? `${SITE.url}/thanks`, metadata_ref: ref, metadata_kind: "launch_kit" });
+  return `${CHECKOUT_BASE}/buy/${product}?${q.toString()}`;
+}
 
 /** $19 listing makeover (one-time, lib/makeover.ts). Unset = buying more makeovers is "coming soon". */
 export const makeoverProduct = () => validId(process.env.DODO_PRODUCT_ID_MAKEOVER);
@@ -87,9 +118,11 @@ export function makeoverUrl(ref: string, redirect?: string): string | null {
 /** `addon`: an agency team adding accounts. quantity = accounts added (≥ 1); the band comes from `total` (seats after). */
 export function checkoutUrl(opts: { email?: string; ref?: string; partner?: string; redirect?: string; plan?: CheckoutPlan; quantity?: number; addon?: { total: number } } = {}): string | null {
   const agency = isAgencyPlan(opts.plan);
+  const logs = isLogsPlan(opts.plan);
   const addon = agency && opts.addon ? opts.addon : undefined;
-  const quantity = !agency ? 1 : addon ? Math.max(1, Math.min(10_000, Math.floor(Number(opts.quantity) || 1))) : cleanSeats(opts.quantity);
-  const product = opts.plan === "extra" ? extraProduct() : isResellerPlan(opts.plan) ? resellerProductFor(opts.plan) : isAgencyPlan(opts.plan) ? agencyProductFor(opts.plan, addon ? addon.total : quantity) : productFor(opts.plan);
+  const quantity = logs ? cleanLogSeats(opts.quantity) : !agency ? 1 : addon ? Math.max(1, Math.min(10_000, Math.floor(Number(opts.quantity) || 1))) : cleanSeats(opts.quantity);
+  const product = opts.plan === "extra" ? extraProduct() : isResellerPlan(opts.plan) ? resellerProductFor(opts.plan) : isAgencyPlan(opts.plan) ? agencyProductFor(opts.plan, addon ? addon.total : quantity)
+    : isListingsPlan(opts.plan) ? listingsProductFor(opts.plan) : isLogsPlan(opts.plan) ? logsProductFor(opts.plan) : productFor(opts.plan);
   if (!product) return null;
   const q = new URLSearchParams({ quantity: String(quantity), redirect_url: opts.redirect ?? `${SITE.url}/thanks` });
   if (opts.email) q.set("email", opts.email);
@@ -100,14 +133,16 @@ export function checkoutUrl(opts: { email?: string; ref?: string; partner?: stri
   // The plan rides along so the checkout_started event (and Dodo's records) know which one was picked.
   // Reseller plans: metadata_plan stays monthly/annual (what every report reads); metadata_tier says which product.
   // Agency plans: metadata_tier=agency and metadata_seats (the accounts picked on /agency; billing reads the paid quantity).
-  if (opts.plan && opts.plan !== "extra") q.set("metadata_plan", isResellerPlan(opts.plan) || agency ? (/monthly$/.test(opts.plan) ? "monthly" : "annual") : opts.plan);
+  if (opts.plan && opts.plan !== "extra") q.set("metadata_plan", /_(annual|monthly)$/.test(opts.plan) ? (/monthly$/.test(opts.plan) ? "monthly" : "annual") : opts.plan);
   if (isResellerPlan(opts.plan)) q.set("metadata_tier", "reseller");
+  if (isListingsPlan(opts.plan)) q.set("metadata_tier", "listings");
+  if (logs) { q.set("metadata_tier", "logs"); q.set("metadata_seats", String(quantity)); }
   if (agency) { q.set("metadata_tier", "agency"); q.set("metadata_seats", String(quantity)); }
   if (addon) q.set("metadata_addon", "1");
   // Agency (quantity > 1): Dodo's docs don't confirm that static /buy links honour `quantity` for subscriptions, so
   // agency checkout goes through Rocco's /api/checkout/agency, which creates a Dodo Checkout Session with the exact
   // product_cart quantity and redirects there (Dec 3). Same query string, so metadata reaches the session the same way.
-  if (agency) return `${SITE.url}/api/checkout/agency?product=${encodeURIComponent(product)}&${q.toString()}`;
+  if (agency || logs) return `${SITE.url}/api/checkout/agency?product=${encodeURIComponent(product)}&${q.toString()}`;
   return `${CHECKOUT_BASE}/buy/${product}?${q.toString()}`;
 }
 

@@ -101,3 +101,6 @@ body { font-feature-settings: "ss01" on; }
   .logline { row-gap: 2px; padding: 7px 0; }
   .logline > :last-child { grid-column: 2; }
 }
+
+/* Buy / keep-running rows on the dashboard launch kit, images and change log pages (Dec 21). */
+.lk-buy, .log-keep { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 8px 0 18px; }

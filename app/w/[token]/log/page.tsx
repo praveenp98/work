@@ -13,6 +13,8 @@ import type { Proposal } from "@/lib/rules/types";
 import { getStore } from "@/lib/store";
 import { LogTimeline } from "@/components/logs/LogTimeline";
 import "@/app/logs.css";
+import { hireUrl } from "@/lib/paywall";
+import { tierOf } from "@/lib/tier";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Change log · Rocco", robots: { index: false, follow: false } };
@@ -101,6 +103,13 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     <section className="dash">
       <h1 className="dash-h1">Change log</h1>
       <p className="muted">Every change in your Amazon account, whichever tool made it: Rocco, the tools that report to Rocco, and the changes Amazon recorded that no tool claimed. Rocco&apos;s own changes also show whether they worked once enough data came in (two weeks for bids and budgets).</p>
+
+      {!hasAccess(ws) && (
+        <p className="log-keep">
+          <a className="btn" href={hireUrl(ws)}>{tierOf(ws) === "logs" ? "Keep the log running: start Rocco Logs" : tierOf(ws) === "listings" ? "Keep the log running: start Rocco Listings" : "Keep the log running: hire Rocco"}</a>
+          {" "}<span className="fine">The free first look shows what Amazon already recorded. The daily check and alerts run on a plan.</span>
+        </p>
+      )}
 
       <LogTimeline store={store} ws={ws} token={token} sp={sp} />
 

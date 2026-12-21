@@ -1,5 +1,5 @@
 import { GUARANTEE_DAYS } from "./guarantee";
-import { RESELLER } from "./tier";
+import { LAUNCH_KIT, LISTINGS, LOGS, RESELLER } from "./tier";
 
 /**
  * Hire Rocco pricing (Nov 24, 2026, Praveen: "just a little below Dr. PPC"): $279 a month, or $2,790 a year (2 months free),
@@ -36,6 +36,23 @@ export const RESELLER_PRICE = {
   from: `${dollars(RESELLER.monthlyCents)}/mo`,
   line: `${dollars(RESELLER.annualCents)} a year (2 months free) or ${dollars(RESELLER.monthlyCents)} a month. Cancel anytime, ${GUARANTEE_DAYS}-day money-back guarantee.`,
 } as const;
+
+/** Rocco Listings (lib/tier.ts LISTINGS): $490 a year (2 months free) or $49 a month. */
+export const LISTINGS_PRICE = {
+  annual: dollars(LISTINGS.annualCents), // "$490"
+  monthly: dollars(LISTINGS.monthlyCents), // "$49"
+  perMonthAnnual: `$${Math.round(LISTINGS.annualCents / 1200)}`, // "$41"
+  line: `${dollars(LISTINGS.annualCents)} a year (2 months free) or ${dollars(LISTINGS.monthlyCents)} a month. Cancel anytime, ${GUARANTEE_DAYS}-day money-back guarantee.`,
+} as const;
+/** Rocco Logs (lib/tier.ts LOGS): per Amazon account, $390 a year or $39 a month each, minimum 5 accounts. */
+export const LOGS_PRICE = {
+  annual: dollars(LOGS.annualCents), // "$390"
+  monthly: dollars(LOGS.monthlyCents), // "$39"
+  perMonthAnnual: `$${Math.round(LOGS.annualCents / 1200)}`, // "$33"
+  line: `${dollars(LOGS.annualCents)} a year or ${dollars(LOGS.monthlyCents)} a month per Amazon account, minimum ${LOGS.minSeats}. Cancel anytime, ${GUARANTEE_DAYS}-day money-back guarantee.`,
+} as const;
+/** Launch kit, one time (lib/tier.ts LAUNCH_KIT). */
+export const KIT_PRICE = dollars(LAUNCH_KIT.cents); // "$49"
 
 export interface PriceState {
   sold: number; // teams that have hired Rocco (unique paying customers)

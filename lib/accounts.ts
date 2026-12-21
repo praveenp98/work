@@ -1,5 +1,5 @@
 import type { Workspace } from "./store/types";
-import { AGENCY, tierOf } from "./tier";
+import { AGENCY, tierOf, LOGS } from "./tier";
 
 /**
  * Amazon accounts per plan (Nov 22, Praveen): 3 included (each marketplace counts as one account), each extra +$49/mo
@@ -42,6 +42,8 @@ export function heldSlots(ws: Workspace, now = new Date()): RemovedAccount[] {
  */
 export function accountLimit(ws: Workspace, now = new Date()) {
   if (tierOf(ws) === "agency") return activeAgencySeats(ws, now) || ws.seats || AGENCY.minSeats;
+  // Rocco Logs: per account, the accounts paid for (lib/billing.ts sets ws.seats from the checkout quantity).
+  if (tierOf(ws) === "logs") return Math.max(ws.seats ?? 0, LOGS.minSeats);
   return INCLUDED_ACCOUNTS + activeExtras(ws, now);
 }
 

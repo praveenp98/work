@@ -38,7 +38,7 @@ export function Analytics({ apiKey, uiHost }: { apiKey?: string; uiHost?: string
 }
 
 /** On a team's own pages: link this browser to the team so server-side events join the same person. */
-export function IdentifyTeam({ team, paid, accounts, plan }: { team: string; paid: boolean; accounts: number; plan?: "hire" | "reseller" | "agency" }) {
+export function IdentifyTeam({ team, paid, accounts, plan }: { team: string; paid: boolean; accounts: number; plan?: "hire" | "reseller" | "agency" | "listings" | "logs" }) {
   useEffect(() => { identifyTeam(team, { paid, accounts, plan }); }, [team, paid, accounts, plan]);
   return null;
 }
