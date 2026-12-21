@@ -125,6 +125,10 @@ export interface Workspace {
     pro?: Record<string, import("../pro-tactics").ProView>;
     /** Keyword watch run on demand ("Check my keywords now"); the newer of this and pro[acct].keywords is shown. */
     keywordWatch?: Record<string, { at: string; view: import("../rules/keyword-watch").KeywordWatch }>;
+    /** Listing calendar (lib/listing-calendar.ts): this month's plan per account per SKU. */
+    listingPlan?: Record<string, Record<string, import("../listing-calendar").ListingMonth>>;
+    /** Earlier months per "account:sku" (last 12): status and result. */
+    listingPlanPast?: Record<string, import("../listing-calendar").ListingMonthPast[]>;
   };
   /** Midday budget alert sent today, per account id (YYYY-MM-DD; one message a day). */
   pacedOn?: Record<string, string>;
@@ -189,6 +193,8 @@ export interface Workspace {
   mcpAplus?: import("../mcp/aplusTools").AplusDraftMcp;
   /** Listing copy drafted in Claude, waiting for the seller's yes (lib/mcp/listingTools.ts). */
   mcpCopy?: import("../mcp/listingTools").ListingCopyMcp;
+  /** Listing calendar in Claude: the month draft listing_month_prepare showed (one-time confirm id, 30 min). */
+  mcpMonth?: import("../mcp/calendarTools").ListingMonthMcp;
   /** Share-for-review links: product copy + images + team comments (lib/review.ts). */
   reviews?: import("../review").Review[];
   /** Changes a proposer put forward, waiting for an approver (lib/roles.ts). */

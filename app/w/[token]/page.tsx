@@ -68,6 +68,7 @@ import { ModeQuestion } from "@/components/dash/ModeQuestion";
 import { ModeFirstScreen } from "@/components/dash/ModeFirstScreen";
 import { ProChecks } from "@/components/dash/ProChecks";
 import { KeywordWatchCard } from "@/components/dash/KeywordWatchCard";
+import { ListingCalCard } from "@/components/dash/ListingCalCard";
 import { keywordWatchOf } from "@/lib/pro-tactics";
 
 export const dynamic = "force-dynamic";
@@ -368,6 +369,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           {paid && ads && strategySet(ws.brands[b.brand]) && <StrategyCard token={token} {...strategyProps(ws, b.brand)} suggestions={productWords(b.open.map((p) => p.campaign))} />}
           {paid && brainOn() && <AskRocco token={token} brand={b.brand} examples={["What should I do first today?", "Why did ad spend change?", "What worked last month?"]} />}
           {paid && ads && account && <KeywordWatchCard token={token} account={account.id} initial={keywordWatchOf(ws, account.id)} />}
+          {paid && account && can(ws, "listings_copy") && <ListingCalCard token={token} account={account.id} country={account.country} months={ws.amazon?.listingPlan?.[account.id] ?? {}} />}
           {paid && ads && pro && <ProChecks view={pro} />}
           <section className="rd-card">
             <h3>What worked</h3>
