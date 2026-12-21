@@ -100,13 +100,49 @@ To launch one (Praveen only): attach Rocco-owned mailboxes, set the schedule (US
 
 **Explee note:** the Amazon France lead came from Explee running a campaign from its own mailboxes. This engine plus Smartlead does the same job on our own mailboxes and our own data, with nothing extra to pay.
 
+## 5d. Use up the Smartlead credits yourself (Dec 19)
+
+Praveen will pull the list himself in Smartlead's Smart Prospect (StoreRadar dropped: only a few hundred proven Amazon sellers). About 26,165 credits left, 1 credit per revealed contact. Smart Prospect has no "sells on Amazon" filter and its revenue filter is total company revenue, so "$1M+ Amazon seller" is approximated:
+
+1. **Smart Prospect → Find leads.** Location: United States, Canada.
+2. **Company:** industries Retail, Consumer Goods / Consumer Products, E-commerce, Health & Beauty / Cosmetics, Food & Beverage, Sporting Goods, Home & Furniture, Pet, Toys, Apparel. Revenue $1–10M, $10–50M, $50–100M. Headcount 2 to 1,000.
+3. **Keywords (company):** "Amazon", "Amazon seller", "FBA", "Seller Central", "marketplace". Run one saved search with keywords (best fit) and one without (volume).
+4. **People:** job titles Founder, Co-Founder, Owner, CEO, President, Head of E-commerce, Director of E-commerce, VP E-commerce, Amazon Manager, Marketplace Manager; levels Owner / C-level / VP / Director. Tick "one per company" if offered; exclude agencies and software companies (exclude titles/keywords "agency", "SaaS", "software").
+**Keywords (Dec 19).** Smart Prospect's keywords match words on the company's own profile (website, LinkedIn specialties), not what people say on Reddit. Seller slang (ACoS, TACoS, PPC, Seller Central, sponsored ads) mostly appears on agencies' and tools' profiles, and "FBA prep / FBA shipping / US FBA shipments" are prep centers and freight forwarders: they sell to Amazon sellers, they aren't ones.
+- Keep (brands that sell on Amazon): Amazon, Amazon seller, Amazon FBA, FBA, Amazon brand, Amazon store, Amazon marketplace, Amazon best seller, Amazon's Choice, private label, consumer products, consumer goods, CPG, DTC, direct to consumer, ecommerce brand, online retail, Shopify, Walmart marketplace, Target, retail brand, product brand, plus product words (supplements, skincare, kitchen, pet products, baby products, home goods, fitness equipment, outdoor gear, toys, apparel, beauty, coffee, snacks).
+- Remove: Fba Prep, Amazon Fba Prep, Us Fba Shipments, Amazon Fba Shipping, Amazon PPC, Amazon Seller Central (agencies), plus anything with prep, 3PL, logistics, freight, warehousing, fulfillment services, agency, consulting, marketing services, account management, software, SaaS.
+- Also exclude these words (company keywords / industry): agency, consulting, marketing services, advertising services, logistics, freight, 3PL, warehousing, software. Keep the industry and title filters on, so a "kitchen" keyword still means a kitchen brand's founder.
+
+**If the list is too big (Dec 19: 29 keywords, no exclude box in the UI).** Keywords are OR: every broad word (Shopify, Target, coffee, kitchen, beauty) adds every company that uses it. Narrow in this order:
+1. Search A (fits the credits best): only the Amazon words (Amazon, Amazon seller, Amazon FBA, FBA, Amazon brand, Amazon store, Amazon marketplace, Amazon best seller, private label). Product and channel words out.
+2. Exclusion without an exclude box: pick industries instead of leaving it open (Consumer Goods, Retail, Health & Beauty, Food & Beverage, Sporting Goods, Home & Furniture, Pet, Toys, Apparel). Don't pick Marketing & Advertising, Logistics & Supply Chain, Transportation, Software, IT Services, Business Services: that's where agencies, prep centers and 3PLs sit.
+3. Titles: Founder, Co-Founder, Owner, CEO, President only (add Head / Director of E-commerce in a second pass). Seniority Owner / C-level.
+4. Revenue $1–10M and $10–50M; headcount 2–200.
+5. One contact per company.
+Fetch Search A until it's used up, then add back product words one niche at a time (Search B, C…) until the credits run out. Agencies or prep centers that slip through are removed after export (Claude filters by company name, industry and domain against the suppression list).
+The Smartlead API has exclude filters (excludeTitle, excludeCompany, excludeCompanyDomain) even though the UI doesn't show them: with the connector reconnected, Claude can run the same search with exclusions.
+
+5. Check the count, then **Fetch / reveal** in batches (e.g. 2,000 at a time) until the credits are gone. Keep only Valid (and, if needed, Catch-all) emails.
+6. **Export CSV** (name, title, company, website, email, email status, LinkedIn, location, revenue, headcount). Keep it out of git; Claude can dedupe it against the suppression list and the existing campaigns, and split it into the v2 drafts.
+
+## 5e. What Claude pulled with the credits (Dec 19, done)
+
+Claude ran the searches through the Smartlead API with exclude filters (agency, marketing, consulting, prep, logistics, fulfillment, 3PL, freight, software…), US + Canada, company revenue $1M–$500M, decision-maker titles, then revealed them and copied only **valid** emails into one lead list.
+
+- **Lead list 130847** "Rocco - Amazon sellers $1M+ US/CA - Smart Prospect Dec 19 (verified)": **24,404 contacts**, each with name, title, company, website, email, LinkedIn, location, revenue, headcount. List 130848 (catch-all) left empty on purpose (catch-all emails bounce more).
+- Searches (filter ids, contacts revealed): A 17831266 Amazon keywords (5,345) · B 17831267 brand keywords, exact titles, one per company (10,000) · C 17831268 (1,837) · D 17831270 product niches (10,000) · D2 17831273 (10,000) · E 17831293 second person per company + marketing/ops titles (8,853) · E2 17831299 (6,793) · E3 17831309 (2,480) · health/wellness 17831310 (724) · F 17831312 loose founder/e-com titles (3,070) · F2 17831339 (2,702). Contacts revealed with no email were refunded.
+- Credits: 30,000 total, 28,277 used, **1,723 left**. Not spent: the remaining matches (not yet revealed) are poor fits (RV makers, packaging, pest control, restaurants). Spend them only on a narrow, named search.
+- Money: **$0 new** (prepaid plan).
+- Caveats: revenue is total company revenue, not Amazon sales; keywords don't prove an Amazon store. Some agencies and partial-title matches from Search A slipped through. Before any campaign: export, run it through `rank()` / suppression (agencies, competitors, own domains), and send to a small slice first.
+- Export: Smartlead → Prospect → Lead lists → 130847 → Export CSV. Keep it out of git (`data/leads/`).
+
 ## 6. Costs
 
 | Source | What we use | Cost today | If we scale |
 |---|---|---|---|
 | Supabase `hiring_leads` job | hiring posts, reviewed | $0 extra (job already runs) | n/a |
 | StoreRadar MCP | Shopify stores with Amazon apps, real domains | $0 | annual plan for search traffic / reviews (not needed) |
-| Smartlead Smart Prospect | people search (free) + email finder (1 credit each) | **$0 extra**: prepaid credits (26,165 left, expiring) |
+| Smartlead Smart Prospect | people search (free) + email finder (1 credit each) | **$0 extra**: prepaid credits (1,723 left after the Dec 19 pull) |
 | Monid free tier | fallback people search + work email, 30 + 30 a day | **$0** | paid email finders $0.012–0.02 each; LinkedIn job search $0.00013–0.00015 a call; LinkedIn post comments ~$0.0006–0.003 a call |
 | Gojiberry | LinkedIn intent (signals 2 and 4) | $0 (key broken, nothing run) | Pro $99/mo; reveal 0.5 credit, email 1 credit |
 | Explee | not used | $0 | pay as you go, about $0.04 per email; no public detail on intent signals |

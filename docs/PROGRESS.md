@@ -4,6 +4,13 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 19, 2026: Smartlead credits used up, 24,404 verified seller emails
+- Praveen: use up the Smart Prospect credits ($159 plan, 30k, expiring) on Amazon sellers at $1M+ with LinkedIn. StoreRadar dropped (too few proven Amazon sellers).
+- Claude ran 11 searches through the API (US/CA, revenue $1M–$500M, decision makers, agencies / prep / 3PL / software excluded) and revealed 28,277 credits' worth; only valid emails were copied into **Smartlead lead list 130847: 24,404 contacts** with LinkedIn. Catch-all list 130848 left empty. Details and filter ids in docs/LEAD-ENGINE.md 5e.
+- 1,723 credits left on purpose: the rest of the matches are poor fits.
+- Marketing cost: $0 new (prepaid). Nothing sent; no campaign started.
+- Next: export the CSV → filter with `rank()` + suppression → load a first slice into the v2 drafts once the Rocco mailboxes are confirmed (hard rule 1).
+
 ## Dec 17, 2026 (later): cold email copy v2, lead with a free listing
 - Praveen: the emails sent so far got (almost) no replies; mail-tester says they land in the inbox, so the copy was the problem. Checked: the Nov 28 Rocco campaign ("your ads pay for searches that never sold", upload a report) went to 188 people, 7 replies, 2 bounces.
 - **v2 (all three drafts: HIRE 4859104, APLUS 4859105, AGENCY 4859106):** 4 emails. #1 offers a free listing made by Rocco (3 titles, 5 bullets + backend terms, listing images + A+ page from their own photos, on a shareable review page; nothing touches their account), reply with a product link, **no link in the email**. #2 explains the daily work + the click-through demo (/demo). #3 per offer: price vs a $4–6K hire, guarantee, free read-only look (hire) / A+ skill in Claude, $19 (A+) / agency pricing + 20% partners. #4 a short close. Footer uses the business address from the Nov 28 campaign (postal-address blocker closed).
