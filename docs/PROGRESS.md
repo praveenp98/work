@@ -52,6 +52,16 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 - Added (same day): selling points per product (§7) and **product 4, Rocco Logs** (§8): one log of every change from every tool (Amazon's ads change history + daily snapshot diff + `log_change` self-report from Claude projects / a Claude Code hook), filters, sorts, agency rollup, alerts, client report, AI-readable (connector tools, CSV/JSON/MD).
 - Nothing built, no prices changed. Waiting on Praveen: prices ($49 kit, $29/mo Listings proposed), autopilot yes/no, landing test, build order.
 
+## Dec 21, 2026: inbox run-out campaign launched (Smartlead 4886458)
+- Warm inboxes (bought pre-warmed; vendor set them up in Smartlead) renew in 7 days and won't be renewed, so Praveen launched one campaign to use them up: **4886458 "Rocco - Amazon sellers $1M+ - free listing - Dec 22 (inbox run-out)"**, all 24,404 verified leads from list 130847, all 24 inboxes attached (18 can send; 6 on upscaleconversionlab.co / upscalebrands.co fail SMTP until Praveen fixes them). The inboxes are shared with 7 other active campaigns.
+- Copy: written as the inbox owner (`%sender-firstname%`) about Praveen ("$5M+ in Amazon ad spend managed, accounts at 7-15% TACoS"). Email 1 has 3 even splits (A "your listing, rewritten by tomorrow", B "{{company_name}}'s best seller, redone", C "90 seconds, no call" = video ask), offering a free listing + images + A+ page for a product link. Email 2 (day 3, same thread): the stacked offer, $279/mo, 14-day guarantee, /demo link (utm_campaign=blast_dec22), Gmail fallback for late replies. Forward line: "Not for you? Please pass this to someone who sells on Amazon. They get a free listing too." Small grey footer with address + opt-out. No open/click tracking.
+- A TACoS guarantee was not used (it's a results promise with no written terms); it went in as a track record instead.
+- Settings as launched by Praveen: every day 04:00-17:00 New York time, mailbox limits cap the volume (about 660/day across healthy inboxes), follow-up to 20%, auto-pause at 200 bounces, stop on reply. Global block list: Amazon, competitors, rocco.works, habitnest.com, brandarenas.com.
+- Replies: Smartlead master inbox (no Reply-To available through the API). After expiry, late replies need vendor forwarding or the domains' MX pointed at a forwarder.
+- Owed to every lead who replies with a link: the free listing within 24 hours (image studio link mode → Write it for me → Get a review link).
+- Hackathon hard rules removed from CLAUDE.md (contest over); product rules kept.
+- Cost: $0 new. Next: check bounces/replies daily; stop the campaign when the inboxes expire so the ~19K unsent leads can move to the next mailboxes.
+
 ## Dec 19, 2026: Smartlead credits used up, 24,404 verified seller emails
 - Praveen: use up the Smart Prospect credits ($159 plan, 30k, expiring) on Amazon sellers at $1M+ with LinkedIn. StoreRadar dropped (too few proven Amazon sellers).
 - Claude ran 11 searches through the API (US/CA, revenue $1M–$500M, decision makers, agencies / prep / 3PL / software excluded) and revealed 28,277 credits' worth; only valid emails were copied into **Smartlead lead list 130847: 24,404 contacts** with LinkedIn. Catch-all list 130848 left empty. Details and filter ids in docs/LEAD-ENGINE.md 5e.
