@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assetOf, brandEntityOf, conceptProblem, headlineProblem, sbCampaignBody, sbCeiling, sbCollectionAdBody, sbKeywords, sbTargetsBody, sbVideoAdBody, videoConcepts, videoCostUsd } from "./sb-ads";
+import { applyVideoPayment, assetOf, extraVideosLeft, nextVideo, SB, type SbAd, videosThisMonth, brandEntityOf, conceptProblem, headlineProblem, sbCampaignBody, sbCeiling, sbCollectionAdBody, sbKeywords, sbTargetsBody, sbVideoAdBody, videoConcepts, videoCostUsd } from "./sb-ads";
 import { parseVideoStatus, videoBody } from "./higgsfield";
 
 describe("Brand ads (Sponsored Brands video + product collection)", () => {
@@ -38,5 +38,31 @@ describe("Brand ads (Sponsored Brands video + product collection)", () => {
     expect(parseVideoStatus({ status: "completed", request_id: "r", video: { url: "https://cdn/x.mp4" } })).toMatchObject({ status: "completed", video: "https://cdn/x.mp4" });
     expect(videoBody({ imageUrl: "https://x", prompt: "p", seconds: 60 }).duration).toBe(45);
     expect(videoCostUsd()).toBe(3.23);
+  });
+});
+
+describe("Extra brand videos ($10 each)", () => {
+  const vid = (o: Partial<SbAd>): SbAd => ({ id: Math.random().toString(), at: "2026-12-05T00:00:00Z", account: "a1", sku: "s", asin: "B0", title: "t", by: "me", format: "video", stage: "ready", videoRequestId: "r", keywords: [], budget: 20, ceiling: 1, done: [], ...o });
+  const now = new Date("2026-12-21T00:00:00Z");
+  it("uses the 2 included first, then paid extras, then asks to buy", () => {
+    expect(SB.extraVideoCents).toBe(1000);
+    expect(nextVideo([vid({})], "a1", [], now)).toBe("included");
+    const two = [vid({}), vid({})];
+    expect(nextVideo(two, "a1", [], now)).toBeNull();
+    expect(nextVideo(two, "a1", ["pay_1"], now)).toBe("extra");
+    expect(extraVideosLeft(["pay_1"], [...two, vid({ extra: true })])).toBe(0);
+    expect(nextVideo(two, "a2", [], now)).toBe("included"); // per account
+    expect(nextVideo(two, "a1", [], new Date("2027-01-02T00:00:00Z"))).toBe("included"); // new month
+  });
+  it("a render that failed doesn't use a video", () => {
+    expect(videosThisMonth([vid({ stage: "failed" }), vid({ stage: "failed" })], "a1", now)).toBe(0);
+    expect(extraVideosLeft(["p"], [vid({ extra: true, stage: "failed" })])).toBe(1);
+  });
+  it("adds one per payment and takes it back on refund", () => {
+    const ws: { brandVideos?: { paid: string[] } } = {};
+    applyVideoPayment(ws, "p1", true); applyVideoPayment(ws, "p1", true);
+    expect(ws.brandVideos?.paid).toEqual(["p1"]);
+    applyVideoPayment(ws, "p1", false);
+    expect(ws.brandVideos?.paid).toEqual([]);
   });
 });

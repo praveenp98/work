@@ -118,6 +118,7 @@ Create in Dodo (USD, tax category SaaS, localized pricing on, no license keys, d
 | `DODO_PRODUCT_ID_LOGS_ANNUAL` | Rocco Logs · per account, yearly | $390 per unit | subscription, yearly, quantity = accounts (checkout min 5) |
 | `DODO_PRODUCT_ID_LOGS_MONTHLY` | Rocco Logs · per account, monthly | $39 per unit | subscription, monthly, quantity = accounts |
 | `DODO_PRODUCT_ID_LAUNCH_KIT` | Rocco · Launch kit | $49 | one-time |
+| `DODO_PRODUCT_ID_EXTRA_VIDEO` | Rocco · Extra brand video | $10 one time | +1 brand video per succeeded payment (`metadata_kind=extra_video`, lib/sb-ads.ts `applyVideoPayment`), back on refund/dispute; PPP off (render costs about $3.23). Live id `pdt_0NuagcL9p6Dq4ESAaq9a1`, created and set in Vercel Dec 21 (night 6). |
 | `DODO_PRODUCT_ID_EXTRA_LISTING` | Rocco Listings · Extra listing | $2 per unit | subscription, monthly, quantity = extra listings (Checkout Session via `/api/checkout/agency`, `metadata_kind=extra_listings`); PPP off (price is near cost). Live id `pdt_0NuZM2FKpeij7MOv7TnvI`, created and set in Vercel Dec 21 (night 5). |
 
 Until set: /listings and /logs say "opening very soon", the launch kit buy button is hidden, /api/health lists what's missing. Logs checkout goes through /api/checkout/agency (Checkout Session with the exact quantity), the same as Agency. A launch kit payment adds one makeover credit (lib/billing.ts); refund or dispute takes it back.

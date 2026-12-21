@@ -6,7 +6,7 @@ Read this first in every session. Then read `docs/PROGRESS.md` (latest entries a
 Praveen's workspace for the **Ship or Die $100K Hackathon** (Nov 16 – Dec 16, 2026, profit-scored, solo entry).
 Chosen product: **Amazon Brain** — a hosted MCP server + mascot that runs an Amazon account alongside Claude/ChatGPT connectors (see STATUS below).
 
-> **STATUS (Dec 21, 2026, night 6): Brand ads `/w/<token>/brand-ads` (`lib/sb-ads.ts`, `app/api/w/brand-ads`, docs/BRAND-ADS.md): SB video (product photo → first frame → Higgsfield 15 s video → Amazon asset check → campaign) + SB product collection ad; bids price × 6% × 30%; Pause = Undo; formats dry-run validated, not run live.**
+> **STATUS (Dec 21, 2026, night 6): Brand ads `/w/<token>/brand-ads` (`lib/sb-ads.ts`, `app/api/w/brand-ads`, docs/BRAND-ADS.md): SB video (product photo → first frame → Higgsfield 15 s video → Amazon asset check → campaign) + SB product collection ad; bids price × 6% × 30%; Pause = Undo; formats dry-run validated, not run live. Hire Rocco + Agency only, 2 videos/account/mo, extra video $10 (`DODO_PRODUCT_ID_EXTRA_VIDEO`, `ws.brandVideos`); needs `HIGGSFIELD_KEY` in Vercel.**
 >
 > **STATUS (Dec 21, 2026, night 5): Listings = 3 listings + 1 makeover/mo ($49, ~73%), extra listings $2/listing/mo (`DODO_PRODUCT_ID_EXTRA_LISTING`, `ws.extraListings`, `calProducts`). Launch kit plan = Day N in 4 phases with bid ceiling `launchBids` (price × 7% CVR × 35% ACoS; $38 → $0.93), progress + ticks. Calendar: junk filter, 5-day lead, resolutions. Shared `components/Waiting.tsx` on slow buttons.**
 >

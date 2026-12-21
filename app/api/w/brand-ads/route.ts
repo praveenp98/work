@@ -9,9 +9,11 @@ import { allow } from "@/lib/human";
 import { storeImage } from "@/lib/image-store";
 import { suggestKeywords } from "@/lib/launch";
 import { fetchListings } from "@/lib/listings";
+import { extraVideoUrl } from "@/lib/payments";
 import { refusal } from "@/lib/plan-gate";
+import { SITE } from "@/lib/site";
 import type { TermLite } from "@/lib/rules/terms";
-import { buildSbCampaign, checkAsset, conceptProblem, findBrand, headlineProblem, newSbAd, pauseSb, SB, sbCeiling, sbKeywords, startAsset, videoConcepts, videoCostUsd, videoFile, videosThisMonth, type SbAd, type SbConcept, type SbKeyword } from "@/lib/sb-ads";
+import { buildSbCampaign, checkAsset, conceptProblem, findBrand, headlineProblem, newSbAd, pauseSb, SB, sbCeiling, sbKeywords, startAsset, videoConcepts, extraVideosLeft, nextVideo, videoCostUsd, videoFile, videosThisMonth, type SbAd, type SbConcept, type SbKeyword } from "@/lib/sb-ads";
 import { LIMIT_MSG, spend } from "@/lib/security";
 import { getStore } from "@/lib/store";
 import { approvedBy } from "@/lib/team";
@@ -49,6 +51,7 @@ export async function POST(req: Request) {
   const save = async () => { ws.amazon = { ...(ws.amazon ?? { accounts: [] }), brandAds: list.slice(-100) }; await store.saveWorkspace(ws); };
   const products = ws.amazon?.products?.[account.id]?.items ?? [];
   const day = new Date().toISOString().slice(0, 10);
+  const buyVideo = () => extraVideoUrl(ws.id, `${SITE.url}/w/${b.t}/brand-ads?paid=1`);
 
   if (b.op === "plan") {
     const p = products.find((x) => x.sku === b.sku);
@@ -71,7 +74,7 @@ export async function POST(req: Request) {
       ok: true, product: { sku: p.sku, asin: p.asin, title: l?.title ?? p.title ?? p.sku, price }, brand,
       photos: (l?.images ?? []).slice(0, 7), concepts: videoConcepts({ title: l?.title ?? p.title ?? p.sku, bullets: l?.bullets }),
       keywords, bid: { ...bid, clicks, orders }, budget: SB.budget, others,
-      video: { possible: higgsfieldOn() && geminiOn(), used: videosThisMonth(list, account.id), included: SB.videosPerMonth, seconds: SB.seconds, cost: videoCostUsd() },
+      video: { possible: higgsfieldOn() && geminiOn(), used: videosThisMonth(list, account.id), included: SB.videosPerMonth, extraLeft: extraVideosLeft(ws.brandVideos?.paid, list), extraPrice: SB.extraVideoCents / 100, buyUrl: buyVideo(), seconds: SB.seconds, cost: videoCostUsd() },
       ads: list.filter((a) => a.account === account.id && a.sku === p.sku).slice(-10),
       warn: sug.ok ? undefined : "Amazon didn't give keyword suggestions right now, so only searches from your own ads are listed.",
     });
@@ -81,7 +84,8 @@ export async function POST(req: Request) {
     const p = products.find((x) => x.sku === b.sku);
     if (!p?.asin) return NextResponse.json({ ok: false, error: "Which product?" }, { status: 400 });
     if (!higgsfieldOn() || !geminiOn()) return NextResponse.json({ ok: false, error: "Video making isn't switched on yet. Product image ads work now." }, { status: 400 });
-    if (videosThisMonth(list, account.id) >= SB.videosPerMonth) return NextResponse.json({ ok: false, error: `You've made this month's ${SB.videosPerMonth} brand videos for this account. More next month, or use a product image ad now.` }, { status: 402 });
+    const slot = nextVideo(list, account.id, ws.brandVideos?.paid);
+    if (!slot) { const buy = buyVideo(); return NextResponse.json({ ok: false, buyUrl: buy, error: `You've made this month's ${SB.videosPerMonth} brand videos for this account. ${buy ? `One more is $${SB.extraVideoCents / 100}, or` : "More next month, or"} use a product image ad now.` }, { status: 402 }); }
     const c = b.concept ?? {};
     const concept: SbConcept = { id: String(c.id ?? "custom").slice(0, 20), name: String(c.name ?? "Your idea").slice(0, 60), why: String(c.why ?? "").slice(0, 200), frame: String(c.frame ?? ""), motion: String(c.motion ?? "") };
     const problem = conceptProblem(concept);
@@ -89,7 +93,7 @@ export async function POST(req: Request) {
     const photo = String(b.photo ?? "");
     if (!/^https:\/\//.test(photo)) return NextResponse.json({ ok: false, error: "Pick a photo of the product first." }, { status: 400 });
     if (!(await spend(store, ws, "images", 2))) return NextResponse.json({ ok: false, error: LIMIT_MSG.images }, { status: 429 });
-    const ad = newSbAd({ account: account.id, sku: p.sku, asin: p.asin, title: p.title ?? p.sku, by, format: "video", stage: "frame", concept });
+    const ad = newSbAd({ account: account.id, sku: p.sku, asin: p.asin, title: p.title ?? p.sku, by, format: "video", stage: "frame", concept, ...(slot === "extra" ? { extra: true } : {}) });
     let frame: string | null = null, err = "";
     for (let i = 0; i < 2 && !frame; i++) {
       const g = await generateImage({ prompt: concept.frame, negative: "text, words, letters, watermark, logo, badge, price, star rating, extra products, distorted product", refs: [photo], aspect: "16:9", size: "2K" });

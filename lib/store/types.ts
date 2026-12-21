@@ -183,6 +183,8 @@ export interface Workspace {
   /** Rocco Listings: extra listings on the calendar beyond the 3 in the plan ($2/listing/month each, lib/accounts.ts). */
   extraListings?: import("../accounts").ListingSlot[];
   /** Listing makeovers (lib/makeover.ts): products counted (account:sku), $19 payments bought (Dodo payment ids). */
+  /** Paid extra brand videos (lib/sb-ads.ts): Dodo payment ids, one video each. */
+  brandVideos?: { paid: string[] };
   makeovers?: { used: string[]; paid: string[]; log?: { key: string; at: string }[]; /** Listings whose A+ images were made free to preview (lib/makeover.ts FREE_PREVIEWS). */ previews?: string[] };
   /** Accounts the team removed (slot held 30 days; Praveen also removes them in DataDoe to stop row costs). */
   removedAccounts?: import("../accounts").RemovedAccount[];

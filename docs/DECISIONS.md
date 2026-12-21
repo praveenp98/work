@@ -2,6 +2,7 @@
 
 | Date | Decision | Why | Alternatives considered |
 |---|---|---|---|
+| Dec 21, 2026 | Brand ads stay in Hire Rocco + Rocco Agency only (2 videos/account/month); extra video $10 one time | Praveen: add-ons like this keep about 60% ($10 − $3.23 render − about $0.80 fees) | $19 (makeover price, about 76%); adding Brand ads to Listings |
 | 2026-12-21 | Brand ads: SB video from the seller's real product photo (first frame) via Higgsfield Kling 4.5, no on-screen text; 2 videos/account/month in Hire Rocco + Agency; SB bids capped at price × 6% CVR × 30% ACoS | Videos play muted and burned-in text is where Amazon rejects claims; keeping the real product avoids misrepresenting it; ~$3.23 a video keeps margin | Text overlays; Amazon's own video generator (no API); unlimited videos |
 | 2026-12-21 | Rocco Listings = 3 listings + 1 makeover a month at $49 (~73%); extra listings $2/listing/month; launch bids capped at price × 7% CVR × 35% ACoS | Praveen: 73% is fine; margin stays in the base price, extras near cost; never above ~$1 a click on a $35–40 product | Makeover at $19 only; tiers of 10/25 listings; Amazon's suggested bids capped at $3 |
 | 2026-12-21 | Today shows only the jobs, Results and Ask Rocco; every other card (numbers, strategy, searches, keyword watch, checks, calendar, office) lives in one closed "More from Rocco" drawer | Praveen: dashboards with many options make sellers run away; the reason to come back is the jobs and what they did | Tabs on Today; keep the sidebar of cards |

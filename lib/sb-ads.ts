@@ -33,8 +33,10 @@ export const SB = {
   targetAcos: 0.3,
   floor: 0.25,
   cap: 3,
-  /** Videos per account per calendar month in plans that include Brand ads. Price of extras: Praveen to decide. */
+  /** Videos per account per calendar month in plans that include Brand ads (Hire Rocco, Rocco Agency). */
   videosPerMonth: 2,
+  /** One extra video, one time ($10: about $3.23 to make + about $0.80 Dodo fees, about 60% kept, the house rule for add-ons). Decided Dec 21. */
+  extraVideoCents: 1000,
   headlineMax: 32,
 } as const;
 
@@ -56,16 +58,39 @@ export interface SbAd {
   campaignId?: string; adGroupId?: string;
   keywords: SbKeyword[]; budget: number; ceiling: number;
   done: string[]; error?: string; checkAt?: string; updatedAt?: string;
+  /** Made with a paid extra-video credit (not one of the month's included videos). */
+  extra?: boolean;
 }
 
 export function newSbAd(o: Omit<SbAd, "id" | "at" | "done" | "keywords" | "budget" | "ceiling"> & Partial<Pick<SbAd, "keywords" | "budget" | "ceiling">>): SbAd {
   return { id: randomUUID(), at: new Date().toISOString(), done: [], keywords: [], budget: SB.budget, ceiling: SB.floor, ...o };
 }
 
-/** Videos made for this account this calendar month (counted when a video starts rendering). */
+/** A video counts once it started rendering; one that failed to render is on Rocco, not the seller. */
+const counts = (a: SbAd) => a.format === "video" && !!(a.videoRequestId || a.videoUrl) && !(a.stage === "failed" && !a.videoUrl);
+
+/** Included videos used for this account this calendar month (paid extras don't count here). */
 export function videosThisMonth(list: SbAd[], account: string, now = new Date()): number {
   const m = now.toISOString().slice(0, 7);
-  return list.filter((a) => a.account === account && a.format === "video" && a.at.slice(0, 7) === m && (a.videoRequestId || a.videoUrl)).length;
+  return list.filter((a) => a.account === account && !a.extra && a.at.slice(0, 7) === m && counts(a)).length;
+}
+
+/** Paid extra videos left for the workspace (any account, never expire): payments bought minus extras used. */
+export function extraVideosLeft(paid: string[] | undefined, list: SbAd[]): number {
+  return Math.max(0, (paid?.length ?? 0) - list.filter((a) => a.extra && counts(a)).length);
+}
+
+/** Next video: an included one, a paid extra, or none (buy one). */
+export function nextVideo(list: SbAd[], account: string, paid: string[] | undefined, now = new Date()): "included" | "extra" | null {
+  if (videosThisMonth(list, account, now) < SB.videosPerMonth) return "included";
+  return extraVideosLeft(paid, list) > 0 ? "extra" : null;
+}
+
+/** +1 extra video per succeeded payment; taken back on refund or dispute (same rule as makeovers). */
+export function applyVideoPayment(ws: { brandVideos?: { paid: string[] } }, paymentId: string, ok: boolean): void {
+  const v = (ws.brandVideos ??= { paid: [] });
+  const paid = v.paid.filter((p) => p !== paymentId);
+  v.paid = ok ? [...paid, paymentId] : paid;
 }
 
 const r2 = (n: number) => Math.round(n * 100) / 100;

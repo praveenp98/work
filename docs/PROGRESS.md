@@ -4,6 +4,11 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 21, 2026 (night, 6b): extra brand videos $10
+- **Praveen:** Brand ads only in Hire Rocco + Agency; $10 per extra video (add-ons keep about 60%).
+- Built: Dodo product "Rocco · Extra brand video" (`pdt_0NuagcL9p6Dq4ESAaq9a1`, $10, PPP off), env `DODO_PRODUCT_ID_EXTRA_VIDEO` in Vercel; webhook adds 1 video per payment (`ws.brandVideos.paid`); studio shows "Buy one more video · $10" when the month's 2 are used; failed renders no longer use a video. 939 tests pass, tsc clean.
+- Still open: `HIGGSFIELD_KEY` not in Vercel (video ads off until set); background cron for Amazon's video check.
+
 ## Dec 21, 2026 (night, 6): Brand ads (Sponsored Brands video + product image ads)
 - **Praveen:** killer Sponsored Brands campaigns end to end with Higgsfield videos and ads with the product image.
 - **Shipped:** `/w/<token>/brand-ads`. Video ad = product photo → 16:9 first frame (real product, no text) → Higgsfield Kling 4.5 image-to-video, 15 s 1080p → seller watches → DataDoe AD_ASSETS file → Amazon's asset check → SB campaign + ad group + video ad + keywords. Product image ad = SB product collection (3–10 ASINs, headline ≤ 32, no claims). Bids worked back: price × 6% (or own) conversion × 30% ACoS ($38 → $0.68). Keywords: own selling searches first, then Amazon's suggestions; ASINs and rival names skipped. Pause = Undo. Formats VALIDATED by DataDoe dry runs (campaign, video ad, collection ad). 2 videos per account per month (~$3.23 each to make).

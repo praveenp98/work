@@ -8,7 +8,7 @@ type Plan = {
   product: { sku: string; asin: string; title: string; price?: number }; brand: { id: string; name?: string };
   photos: string[]; concepts: SbConcept[]; keywords: SbKeyword[]; bid: { ceiling: number; cvr: number; acos: number; clicks: number; orders: number };
   budget: number; others: { sku: string; asin: string; title: string }[];
-  video: { possible: boolean; used: number; included: number; seconds: number; cost: number }; ads: SbAd[]; warn?: string;
+  video: { possible: boolean; used: number; included: number; extraLeft: number; extraPrice: number; buyUrl: string | null; seconds: number; cost: number }; ads: SbAd[]; warn?: string;
 };
 
 const PLAN_STEPS = [
@@ -144,7 +144,7 @@ export function BrandAdsStudio({ token, account, sym, items, first, ads: initial
             !plan.video.possible ? <p className="fine">Video making isn&apos;t switched on yet. The product image ad works now.</p> : (
               <section className="sb-sec">
                 <h3>1. Pick the photo and the idea</h3>
-                <p className="fine">The video starts on a frame made from your real product photo, plays 15 seconds in 1080p, and has no words on screen (brand videos play muted, and on-screen text is where claims get rejected). {plan.video.used}/{plan.video.included} videos used this month.</p>
+                <p className="fine">The video starts on a frame made from your real product photo, plays 15 seconds in 1080p, and has no words on screen (brand videos play muted, and on-screen text is where claims get rejected). {plan.video.used}/{plan.video.included} videos used this month{plan.video.extraLeft ? `, plus ${plan.video.extraLeft} extra paid for` : ""}.</p>
                 {plan.photos.length ? <div className="sb-photos">{plan.photos.map((u) => <button key={u} className={u === photo ? "on" : ""} onClick={() => setPhoto(u)} aria-label="Use this photo"><img src={u} alt="" /></button>)}</div> : <p className="sb-err">Amazon didn&apos;t return photos for this listing. Try again in a minute.</p>}
                 <div className="sb-ideas">{plan.concepts.map((c) => <button key={c.id} className={idea?.id === c.id ? "on" : ""} onClick={() => setIdea(c)}><b>{c.name}</b><span>{c.why}</span></button>)}</div>
                 {idea && (
@@ -153,7 +153,11 @@ export function BrandAdsStudio({ token, account, sym, items, first, ads: initial
                     <label>Motion<textarea rows={3} value={idea.motion} onChange={(e) => setIdea({ ...idea, id: "custom", motion: e.target.value })} /></label>
                   </details>
                 )}
-                <button className="btn" disabled={!!busy || !idea || !photo || plan.video.used >= plan.video.included} onClick={makeVideo}>{busy === "video" ? "Starting the video…" : "Make the video"}</button>
+                {plan.video.used >= plan.video.included && !plan.video.extraLeft ? (
+                  <p className="fine">This month&apos;s {plan.video.included} videos are made. {plan.video.buyUrl ? <><a className="btn" href={plan.video.buyUrl}>Buy one more video · ${plan.video.extraPrice}</a> It&apos;s added here as soon as the payment goes through, works on any of your accounts and doesn&apos;t expire.</> : "More next month."}</p>
+                ) : (
+                  <button className="btn" disabled={!!busy || !idea || !photo} onClick={makeVideo}>{busy === "video" ? "Starting the video…" : plan.video.used >= plan.video.included ? "Make the video (uses 1 extra)" : "Make the video"}</button>
+                )}
                 <Waiting active={busy === "video"} title="Starting your video" total={60} steps={VIDEO_STEPS} />
               </section>
             )

@@ -113,6 +113,16 @@ export function launchKitUrl(ref: string, redirect?: string): string | null {
   return `${CHECKOUT_BASE}/buy/${product}?${q.toString()}`;
 }
 
+/** $10 extra brand video (one-time, lib/sb-ads.ts). Unset = no extras beyond the 2 a month. */
+export const extraVideoProduct = () => validId(process.env.DODO_PRODUCT_ID_EXTRA_VIDEO);
+/** Checkout for one extra brand video, tagged with the workspace so the webhook adds the credit (lib/billing.ts). */
+export function extraVideoUrl(ref: string, redirect?: string): string | null {
+  const product = extraVideoProduct();
+  if (!product) return null;
+  const q = new URLSearchParams({ quantity: "1", redirect_url: redirect ?? `${SITE.url}/thanks`, metadata_ref: ref, metadata_kind: "extra_video" });
+  return `${CHECKOUT_BASE}/buy/${product}?${q.toString()}`;
+}
+
 /** $19 listing makeover (one-time, lib/makeover.ts). Unset = buying more makeovers is "coming soon". */
 export const makeoverProduct = () => validId(process.env.DODO_PRODUCT_ID_MAKEOVER);
 /** Checkout for one makeover, tagged with the workspace so the webhook adds the credit (lib/billing.ts). */

@@ -1,5 +1,6 @@
 import { applyMakeoverPayment } from "./makeover";
-import { extraListingProduct, extraProduct, launchKitProduct, makeoverProduct, fetchPayment, fetchSubscription, latestPaymentOf, ourProducts, planOfProduct, type DodoSubscription } from "./payments";
+import { applyVideoPayment } from "./sb-ads";
+import { extraListingProduct, extraProduct, extraVideoProduct, launchKitProduct, makeoverProduct, fetchPayment, fetchSubscription, latestPaymentOf, ourProducts, planOfProduct, type DodoSubscription } from "./payments";
 import { AGENCY, agencyBand, LISTINGS, LOGS, RESELLER } from "./tier";
 import { activeAgencySeats } from "./accounts";
 import type { Store, Workspace } from "./store/types";
@@ -43,10 +44,12 @@ export async function syncBilling(store: Store, body: { type?: string; data?: { 
   // $19 listing makeover (lib/makeover.ts): +1 per succeeded payment, taken back on refund or dispute. Never access.
   // Launch kit ($49 one time, lib/tier.ts LAUNCH_KIT): one product's copy + listing images + A+ = one makeover credit,
   // usable without a plan (app/api/w/creative). Same rule: +1 per succeeded payment, back on refund or dispute.
-  if (product && (product === makeoverProduct() || product === launchKitProduct())) {
+  // $10 extra brand video (lib/sb-ads.ts): same rule, +1 video. Never access.
+  if (product && (product === makeoverProduct() || product === launchKitProduct() || product === extraVideoProduct())) {
     if (!pay?.payment_id) return { ws: null, change: null };
     const bad = (pay.refunds ?? []).some((r) => /succeed/i.test(r.status ?? "")) || (pay.disputes ?? []).some((d) => !/won|cancel|expired/i.test(d.dispute_status ?? d.status ?? ""));
-    applyMakeoverPayment(ws, pay.payment_id, pay.status === "succeeded" && !bad);
+    if (product === extraVideoProduct()) applyVideoPayment(ws, pay.payment_id, pay.status === "succeeded" && !bad);
+    else applyMakeoverPayment(ws, pay.payment_id, pay.status === "succeeded" && !bad);
     await store.saveWorkspace(ws);
     return { ws, change: null };
   }

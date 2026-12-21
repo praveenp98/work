@@ -23,7 +23,9 @@ Keywords (`sbKeywords`): searches that already sold the product in your ads (exa
 - Targets only after the ad group has an ad.
 
 ## Cost
-One video ≈ $3.23 to make (first frame ~$0.27 + 15 s × $0.197). Failed / nsfw renders are not charged by Higgsfield. Proposed: 2 videos per account per month inside Hire Rocco / Agency (~$6.50). **Price for extra videos and whether Listings gets it: Praveen to decide.**
+One video ≈ $3.23 to make (first frame ~$0.27 + 15 s × $0.197). Failed / nsfw renders are not charged by Higgsfield. 2 videos per account per month inside Hire Rocco / Agency (~$6.50). Not in Rocco Listings (Praveen, Dec 21).
+
+**Extra video: $10 one time** (Praveen, Dec 21: add-ons keep about 60%; $10 − $3.23 render − about $0.80 Dodo fees ≈ $5.97 kept). Dodo product "Rocco · Extra brand video" `pdt_0NuagcL9p6Dq4ESAaq9a1`, PPP off, env `DODO_PRODUCT_ID_EXTRA_VIDEO` (Production + Preview). Each succeeded payment adds 1 video to `ws.brandVideos.paid` (lib/billing.ts, taken back on refund or dispute); it works on any account in the workspace and never expires. Included videos are used first (`nextVideo`); a video made with a credit is marked `extra`. A render that fails doesn't use a video.
 
 ## Where it lives
 - Page `/w/<token>/brand-ads` (menu: Brand ads 🎬, Hire Rocco / Agency; not Reseller), component `components/dash/BrandAdsStudio.tsx`, route `app/api/w/brand-ads/route.ts` (ops plan, video, status, launch, collection, pause), records `ws.amazon.brandAds`.
