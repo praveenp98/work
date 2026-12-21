@@ -1,0 +1,94 @@
+/* Launch kit (lib/launch-kit.ts): /launch, /w/<token>/launch-kit, "Put your kit live" on Products. Tokens only. */
+.lk-page h2 { margin: 0 0 4px; font-size: clamp(22px, 3vw, 30px); }
+.lk-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: flex-start; margin: 18px 0 8px; }
+.lk-head p { margin: 0; max-width: 64ch; }
+.lk-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.lk-sec { margin-top: 28px; }
+.lk-sec h3 { font-size: 20px; margin: 0 0 12px; }
+.lk-live { background: var(--soft); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin-top: 12px; }
+.lk-live p { margin: 0; }
+.lk-live p + p { margin-top: 8px; }
+
+.lk-copy { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; max-width: 78ch; }
+.lk-copy .lk-title { font-weight: 700; font-size: 17px; margin-bottom: 8px; }
+.lk-copy ul { margin: 0 0 8px; padding-left: 20px; display: grid; gap: 6px; }
+.lk-shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-top: 14px; }
+.lk-shots img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); background: var(--card); }
+
+/* 90-day plan: a timeline down the left edge */
+.lk-days { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--line); }
+.lk-day { position: relative; padding: 0 0 18px 20px; display: grid; grid-template-columns: 120px 1fr; gap: 12px; }
+.lk-day::before { content: ""; position: absolute; left: -7px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); }
+.lk-when b { display: block; }
+.lk-when span { color: var(--muted); font-size: 13px; }
+.lk-day > ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.lk-step { display: grid; grid-template-columns: 72px 1fr; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.lk-step p { margin: 2px 0 4px; font-size: 15px; }
+.lk-step small { color: var(--muted); font-size: 12px; }
+.lk-tag { align-self: start; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--soft); color: var(--ink); text-align: center; }
+.lk-ads .lk-tag { background: color-mix(in srgb, var(--accent) 16%, var(--card)); }
+.lk-season .lk-tag, .lk-promo .lk-tag { background: color-mix(in srgb, var(--gold) 30%, var(--card)); }
+@media (max-width: 640px) {
+  .lk-day { grid-template-columns: 1fr; gap: 6px; }
+  .lk-step { grid-template-columns: 1fr; }
+  .lk-tag { justify-self: start; }
+}
+
+/* Before you ship */
+.lk-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-width: 86ch; }
+.lk-check { display: grid; grid-template-columns: 84px 1fr; gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.lk-check p { margin: 2px 0 0; font-size: 15px; color: var(--muted); }
+.lk-status { align-self: start; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; text-align: center; background: var(--soft); }
+.lk-check.lk-block { border-color: color-mix(in srgb, var(--warn) 55%, var(--line)); }
+.lk-check.lk-block .lk-status { background: var(--warn); color: var(--accent-ink); }
+.lk-check.lk-warn .lk-status { background: color-mix(in srgb, var(--gold) 45%, var(--card)); }
+.lk-check.lk-done .lk-status { background: color-mix(in srgb, var(--accent) 18%, var(--card)); }
+@media (max-width: 640px) { .lk-check { grid-template-columns: 1fr; } .lk-status { justify-self: start; } }
+
+/* Kit form */
+.lk-form { display: grid; gap: 18px; max-width: 720px; margin-top: 16px; }
+.lk-form fieldset { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px 16px; background: var(--card); display: grid; gap: 12px; margin: 0; }
+.lk-form legend { font-weight: 700; padding: 0 6px; }
+.lk-form label { display: grid; gap: 4px; font-size: 14px; font-weight: 600; }
+.lk-form input:not([type="checkbox"]), .lk-form select, .lk-form textarea { font: inherit; font-weight: 400; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); width: 100%; }
+.lk-form input:focus-visible, .lk-form select:focus-visible, .lk-form textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.lk-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+@media (max-width: 640px) { .lk-row { grid-template-columns: 1fr; } }
+.lk-ticks { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.lk-ticks label { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.lk-err { color: var(--warn); font-weight: 600; }
+
+/* "Put your kit live" card on Products */
+.lk-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin: 16px 0; box-shadow: var(--shadow); }
+.lk-card h2 { font-size: 20px; margin: 0 0 4px; }
+.lk-parts { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 10px; }
+.lk-parts > li { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+.lk-parts p, .lk-parts ul { margin: 4px 0 0; font-size: 15px; }
+.lk-parts ul { padding-left: 18px; }
+.lk-done { font-weight: 700; color: var(--accent-deep); white-space: nowrap; }
+.lk-msg { font-weight: 600; }
+@media (max-width: 640px) { .lk-parts > li { flex-direction: column; } }
+
+/* /launch public page */
+.lk-hero { padding: 36px 0 8px; max-width: 760px; }
+.lk-hero h1 { margin-bottom: 0.25em; }
+.lk-hero .lede { font-size: clamp(17px, 2vw, 20px); color: var(--muted); }
+.lk-gets { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 18px 0; }
+.lk-gets > div { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+.lk-gets p { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+.lk-try { background: var(--soft); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin-top: 24px; }
+.lk-try form { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); align-items: end; }
+.lk-try label { display: grid; gap: 4px; font-size: 14px; font-weight: 600; }
+.lk-try input, .lk-try select { font: inherit; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); }
+.lk-try .lk-tick { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.lk-faq details { border-top: 1px solid var(--line); padding: 12px 0; max-width: 78ch; }
+.lk-faq summary { font-weight: 700; cursor: pointer; }
+.lk-faq p { margin: 8px 0 0; color: var(--muted); }
+
+@media print {
+  body * { visibility: hidden; }
+  .lk-kit, .lk-kit * { visibility: visible; }
+  .lk-kit { position: absolute; inset: 0 auto auto 0; width: 100%; padding: 0 12px; }
+  .lk-noprint, .lk-noprint * { display: none !important; }
+  .lk-step, .lk-check, .lk-copy { break-inside: avoid; box-shadow: none; }
+}

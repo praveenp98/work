@@ -25,6 +25,7 @@ const TOOLS: [string, string, "Read" | "Adds a record" | "Changes saved data" | 
   ["listing_copy_publish", "Puts the title, bullets or search terms you approved on the listing; Amazon checks each first.", "Changes Amazon (after your yes)"],
   ["listing_undo", "Puts the old title, bullets or search terms back.", "Changes Amazon (after your yes)"],
   ["rocco_usage", "Your plan, listing makeovers left and today's limits.", "Read"],
+  ["launch_plan", "For a product not on Amazon yet: a dated 90-day launch plan and the checklist before you ship (barcodes, Brand Registry, category approval, listing text, labels). Changes nothing.", "Read"],
   ["aplus_status", "Listings left and the price of another.", "Read"],
   ["rocco_brief", "Your daily brief: results of past changes, changes due for a check, approved fixes not applied yet, trends per brand.", "Read"],
   ["analyze_report", "Analyzes Amazon report rows (from Amazon's own connectors or an exported file) and returns findings plus a numbered approval list. Saves a snapshot so results can be measured later.", "Adds a record"],

@@ -191,6 +191,8 @@ export interface Workspace {
   mcpCopy?: import("../mcp/listingTools").ListingCopyMcp;
   /** Share-for-review links: product copy + images + team comments (lib/review.ts). */
   reviews?: import("../review").Review[];
+  /** Launch kits for products not on Amazon yet: 90-day plan, before-you-ship checklist, picked copy (lib/launch-kit.ts). */
+  launchKits?: import("../launch-kit").LaunchKit[];
   /** Changes a proposer put forward, waiting for an approver (lib/roles.ts). */
   proposed?: { code: string; brand: string; runId: string; by: string; at: string }[];
   /** Arbitrage / wholesale features (lib/reseller.ts): min/max prices per SKU, FBA stock snapshot, last Buy Box check. */

@@ -14,7 +14,10 @@ describe("dashboard menu per plan", () => {
   it("Rocco Reseller keeps Sourcing in the main bar, without Images or Tidy", () => {
     const r = itemsFor("reseller");
     expect(r.find((i) => i.path === "/sourcing")?.main).toBe(true);
-    expect(r.some((i) => i.path === "/images" || i.path === "/tidy")).toBe(false);
+    expect(r.some((i) => i.path === "/images" || i.path === "/tidy" || i.path === "/launch-kit")).toBe(false);
+  });
+  it("brands get the Launch kit under More", () => {
+    expect(itemsFor("full").find((i) => i.path === "/launch-kit")?.main).toBeFalsy();
   });
   it("Health is on every plan; Vendor only with a vendor account", () => {
     for (const t of ["full", "reseller", "agency"] as const) expect(itemsFor(t).some((i) => i.path === "/health")).toBe(true);

@@ -4,6 +4,7 @@ export const ITEMS = [
   { path: "/actions", label: "Actions", icon: "⚡", main: true },
   { path: "/products", label: "Products", icon: "💰", main: true },
   { path: "/images", label: "Images", icon: "🎨", main: true },
+  { path: "/launch-kit", label: "Launch kit", icon: "🚀" },
   { path: "/analytics", label: "Analytics", icon: "📈" },
   { path: "/log", label: "Change log", icon: "🧾" },
   { path: "/tidy", label: "Tidy campaigns", icon: "🗂️" },
@@ -32,7 +33,7 @@ export function itemsFor(tier: "full" | "reseller" | "agency", agencyMode = fals
     out.splice(out.findIndex((i) => i.path === "/analytics") + 1, 0, { ...SOURCING, main: false }, { ...INVOICES, main: false });
     if (tier === "agency" || agencyMode) out.splice(1, 0, QUEUE);
   } else {
-    out = ITEMS.filter((i) => i.path !== "/images" && i.path !== "/tidy");
+    out = ITEMS.filter((i) => i.path !== "/images" && i.path !== "/tidy" && i.path !== "/launch-kit");
     out.splice(out.findIndex((i) => i.path === "/products") + 1, 0, SOURCING, INVOICES);
   }
   out.splice(out.findIndex((i) => i.path === "/log"), 0, HEALTH);
