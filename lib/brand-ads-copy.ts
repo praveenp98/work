@@ -38,7 +38,7 @@ export function brandAdsObjection(): { q: string; a: string; link: { href: strin
   return {
     q: videoAdsOn() ? "Can Rocco make my Sponsored Brands ads, even video?" : "Can Rocco make my Sponsored Brands ads?",
     a: `Yes, on Hire Rocco. ${videoAdsOn() ? `A 15-second video from your real product photo (${SB.videosPerMonth} a month per account, more at $${SB.extraVideoCents / 100}) or a product image ad.` : "A product image ad with 3 to 10 of your products under your brand and headline."} Keywords come from the searches that already sell, bids are worked back from your price so a $38 product starts at about $0.68 a click, and nothing goes live until you approve. Needs Brand Registry.`,
-    link: { href: "/help/what-rocco-does-not-do", label: "What Rocco does and doesn't do" },
+    link: { href: "/brand-ads", label: "How Brand ads work" },
   };
 }
 

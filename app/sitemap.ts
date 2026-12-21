@@ -35,6 +35,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE.url}/compare`, lastModified: now, priority: 0.7 },
     { url: `${SITE.url}/connector`, lastModified: now, priority: 0.7 },
     { url: `${SITE.url}/aplus-skill`, lastModified: now, priority: 0.7 },
+    { url: `${SITE.url}/brand-ads`, lastModified: new Date("2026-12-21T00:00:00Z"), priority: 0.7 },
     { url: `${SITE.url}/launch`, lastModified: new Date("2026-12-21T00:00:00Z"), priority: 0.7 },
     { url: `${SITE.url}/listings`, lastModified: new Date("2026-12-21T00:00:00Z"), priority: 0.8 },
     { url: `${SITE.url}/logs`, lastModified: new Date("2026-12-21T00:00:00Z"), priority: 0.8 },

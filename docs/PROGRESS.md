@@ -4,6 +4,14 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 21, 2026 (night, 6d): Brand ads page, Habit Nest ad scripts, demo
+- Home "Brand ads" card went to /start (a bare connect screen); now `/brand-ads`: public page (how it works, bid calculator from `sbCeiling`, FAQ, video lines only when `videoAdsOn()`), in sitemap; the brand-tab answer links there too.
+- `docs/ads/HABIT-NEST-BRAND-ADS.md`: 3 Sponsored Brands video scripts for the Bodyweight Transformation Journal (first-frame + motion prompts for fal: Nano Banana Pro edit → Seedance 2.5 image-to-video, Kling O3 backup), headlines, Amazon rules, cost warning (Seedance 2.5 1080p on fal ~$10–21 per 15 s, more than the $10 extra-video price; Rocco itself uses Higgsfield Kling at ~$3.23).
+- `/demo/brand-ads` (noindex, not linked): auto-playing in-Rocco flow on the Habit Nest journal (real photos in public/demo/brand-ads), ends "Push it live" → live → "Every extra video ad: $10". Drop fal renders at public/demo/brand-ads/ad-1.mp4 to play them. `?at=N` jumps to a step.
+- Studio button renamed "Push it live · $X/day" (video + product image ad).
+- fal key: the secure save failed (session too long); Praveen adds it in the environment settings. fal.ai pages are blocked by this session's network, so model params/prices weren't checked here.
+- Open: Habit Nest in a demo vs the earlier "don't showcase Habit Nest" rule (demo kept unlisted until Praveen decides).
+
 ## Dec 21, 2026 (night, 6c): site says what Brand ads do
 - Removed the old "no Sponsored Brands" claims (agency, help, llms, Ask Rocco scope); added Brand ads to /pricing card + table, /agency card + FAQ, help, llms-full from one copy module (`lib/brand-ads-copy.ts`); video wording appears only once HIGGSFIELD_KEY is set. Build ok, 939 tests.
 

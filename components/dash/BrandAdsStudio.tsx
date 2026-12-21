@@ -186,7 +186,7 @@ export function BrandAdsStudio({ token, account, sym, items, first, ads: initial
           {format === "collection" && (
             <section className="sb-sec">
               <h3>3. Put it live</h3>
-              <button className="btn" disabled={!!busy || plan.others.length < 2 || headlineLeft < 0} onClick={launchCollection}>{busy === "collection" ? "Building in Amazon…" : `Build the product ad · ${sym}${b}/day`}</button>
+              <button className="btn" disabled={!!busy || plan.others.length < 2 || headlineLeft < 0} onClick={launchCollection}>{busy === "collection" ? "Building in Amazon…" : `Push it live · ${sym}${b}/day`}</button>
               <Waiting active={busy === "collection"} title="Building your brand ad in Amazon" total={110} steps={BUILD_STEPS} />
             </section>
           )}
@@ -205,7 +205,7 @@ export function BrandAdsStudio({ token, account, sym, items, first, ads: initial
               {a.stage === "ready" && a.format === "video" && (
                 <div className="sb-yes">
                   <p className="fine">Watch it. If it looks right, Rocco sends it to Amazon and builds the campaign with the keywords and budget above{plan && plan.product.sku === a.sku ? "" : " (plan this product first to pick them)"}.</p>
-                  <button className="btn" disabled={!!busy || !plan || plan.product.sku !== a.sku} onClick={() => launchVideo(a)}>{busy === `launch:${a.id}` ? "Sending to Amazon…" : `Use this video · ${sym}${b}/day`}</button>
+                  <button className="btn" disabled={!!busy || !plan || plan.product.sku !== a.sku} onClick={() => launchVideo(a)}>{busy === `launch:${a.id}` ? "Sending to Amazon…" : `Push it live · ${sym}${b}/day`}</button>
                   <a className="linkbtn" href={a.videoUrl} download>Download</a>
                   <Waiting active={busy === `launch:${a.id}`} title="Sending your video to Amazon" total={60} steps={LAUNCH_STEPS} />
                 </div>

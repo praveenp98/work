@@ -24,7 +24,7 @@ export function NewTools() {
         <p className="hs-lede">Five things every Amazon account needs and nobody does for them. Two are free without signing up.</p>
       </div>
       <div className="nt-grid four">
-        <Link href="/start" className="nt-card">
+        <Link href="/brand-ads" className="nt-card">
           <span className="chip ai">{sb.chip}</span>
           <h3>Brand ads</h3>
           <p>{sb.text}</p>

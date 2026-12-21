@@ -43,5 +43,6 @@ One video ≈ $3.23 to make (first frame ~$0.27 + 15 s × $0.197). Failed / nsfw
 
 ## On the site (Dec 21, night 6c)
 - One source for the wording: `lib/brand-ads-copy.ts` (`brandAdsShort`, `brandAdsLong`, `BRAND_ADS_LIMITS`). Video lines show only while `videoAdsOn()` (HIGGSFIELD_KEY + GEMINI_API_KEY); until then the site promises product image ads only. Pages re-render on the next deploy after the key is added.
+- Public page `/brand-ads` (home card + brand-tab answer link here). Demo `/demo/brand-ads` (unlisted). Habit Nest scripts: docs/ads/HABIT-NEST-BRAND-ADS.md.
 - Where it shows: home (/) "New in Rocco" Brand ads card (`brandAdsCard`, 4 cards a row, `.nt-grid.four`) and a brand-tab answer (`brandAdsObjection`, passed to ForYou as `more`), /pricing (Hire Rocco card "Sponsored Brands ads built for you" + comparison row, gated by `can(…, "ads")`), /agency (feature card, "not for" now Sponsored Display + changing SB campaigns you built, FAQ), /help/what-rocco-does-not-do, llms.txt, llms-full.txt, Ask Rocco's scope prompt (`scope-v2`).
 - Old "Sponsored Products only / no Sponsored Brands" claims are gone. Still true and still said: no Sponsored Display, Rocco doesn't change SB campaigns the seller built.
