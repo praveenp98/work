@@ -70,6 +70,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/pricing">Pricing</Link>
             <Link href="/reseller">Rocco Reseller ({RESELLER_PRICE.from})</Link>
             {SELL_PUBLISHED && <Link href="/sell-on-amazon">Start selling</Link>}
+            <Link href="/listings">Rocco Listings</Link>
+            <Link href="/logs">Rocco Logs</Link>
+            <Link href="/launch">Launch kit</Link>
             <Link href="/amazon-seller-calendar/us">Seller calendar</Link>
             <Link href="/free">Free tools</Link>
             <Link href="/compare">Compare</Link>

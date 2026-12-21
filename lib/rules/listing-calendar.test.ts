@@ -258,3 +258,14 @@ describe("own events, US holidays and searches from other tools (Dec 21)", () =>
     expect(cleanOwnEvent({ name: "Teacher week", month: 5, day: 4 }, [], "x")).toMatchObject({ words: ["teacher", "week"] });
   });
 });
+
+describe("bullet order note", () => {
+  it("names the bullet that actually moves to the top", () => {
+    const l: CalListing = { sku: "S", asin: "B0X", title: "Woodly Board Set", bullets: ["EASY CARE: wipe clean.", "THREE SIZES: small, medium and large cutting boards.", "KIND TO KNIVES: bamboo keeps knives sharp."], keywords: "" };
+    const w = (search: string, week: string, volume: number): SqpWeek => ({ search, asin: "B0X", week, volume, ai: 100, ac: 10, ap: 1, ti: 1000, tc: 200, tp: 20 });
+    const p = planListing({ listing: l, sqp: [w("large cutting boards", "2026-11-30", 3000), w("large cutting boards", "2026-10-26", 3000)], market: "US", now: new Date("2026-12-02T10:00:00Z") })!;
+    const note = p.changes.find((c) => c.kind === "bullet_order")!;
+    expect(note.why).toMatch(/^Puts "THREE SIZES" first/);
+    expect(note.why).toMatch(/large cutting boards/);
+  });
+});

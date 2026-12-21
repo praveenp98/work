@@ -1,5 +1,5 @@
 /* Listing calendar (/w/<token>/listings). Tokens only: the theme can change underneath. */
-.lc-page { max-width: 1120px; margin: 0 auto; padding: 0 16px 80px; }
+.lc-page { max-width: 1120px; margin: 0 auto; padding: 0 16px 16px; }
 .lc { display: grid; gap: 16px; }
 
 /* the year ahead */
@@ -96,3 +96,14 @@
 .lc-result.v-worse { box-shadow: inset 3px 0 0 var(--ink); font-weight: 600; }
 .lc-msg { margin: 0; font-size: 14px; }
 .lc-card :focus-visible, .lc-head :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Phones: each search becomes a small card (no sideways scroll on the searches table). */
+@media (max-width: 600px) {
+  .lc-t thead { display: none; }
+  .lc-t, .lc-t tbody { display: block; }
+  .lc-t tr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .lc-t td { display: block; padding: 0; border: 0; font-size: 14px; }
+  .lc-t td[data-l]::before { content: attr(data-l); display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 2px; }
+  .lc-t td.lc-q { grid-column: 1 / -1; font-weight: 600; }
+  .lc-t td.lc-miss { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; }
+  .lc-t td.lc-miss::before { display: inline; margin: 0 4px 0 0; }
+}

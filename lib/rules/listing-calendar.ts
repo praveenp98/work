@@ -324,7 +324,12 @@ export function planListing(p: PlanInput): ListingPlan | null {
   const backend = backendFor(l, missingWords, seasonWords);
 
   const changes: PlanChange[] = [];
-  if (reordered && searches[0]) changes.push({ kind: "bullet_order", why: `Moves the bullet about "${searches[0].search}" to the top: it's what shoppers searched most this month.` });
+  if (reordered && searches[0]) {
+    const lead = l.bullets[bulletOrder[0]].split(/[:.\u2013\u2014-]/)[0].trim().slice(0, 48);
+    changes.push({ kind: "bullet_order", why: bulletOrder[0] !== 0
+      ? `Puts "${lead}" first: it matches more of this month's top searches (led by "${searches[0].search}") than your current first bullet.`
+      : `Keeps "${lead}" first and moves the bullets that match this month's top searches (led by "${searches[0].search}") up.` });
+  }
   if (focus === "season" && moment) changes.push({ kind: "new_bullet", why: `${moment.name} starts in ${moment.daysToStart} days${moment.evidence.length ? `; your shoppers already search "${moment.evidence[0]}"` : ""}. One bullet speaks to it; your weakest bullet makes room.` });
   else if (focus === "searches") changes.push({ kind: "new_bullet", why: `Your listing never says ${missingWords.slice(0, 3).map((w) => `"${w}"`).join(", ")}, and shoppers searched ${missingWords.length > 1 ? "them" : "it"} this month. One bullet covers ${missingWords.length > 1 ? "them" : "it"}; your weakest bullet makes room.` });
   if (backend && backend !== l.keywords.trim().toLowerCase()) changes.push({ kind: "backend_terms", why: missingWords.length ? `Adds ${missingWords.slice(0, 4).join(", ")} to the hidden search terms (shoppers' words your listing doesn't use).` : "Refreshes the hidden search terms for this month." });

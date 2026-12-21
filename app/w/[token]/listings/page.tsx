@@ -39,7 +39,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   return (
     <section className="lc-page">
       <h1>Listing calendar</h1>
-      <p className="hello-lede">Every month Rocco reads what shoppers searched for your best sellers (your own Search Query Performance and Brand Analytics) and plans each listing for it, timed to Amazon&apos;s sales, the holidays and your own events. Planning in Claude with a rank tracker or keyword tool connected? Its searches go into the plan too. Your title&apos;s core words, main image and price stay as they are. Nothing changes until you say yes, and Undo is one tap.</p>
+      <p className="hello-lede">Each month Rocco plans your best sellers&apos; listings from what shoppers searched, timed to Amazon&apos;s sales, the holidays and your own events. Nothing goes live until you say yes, and Undo is one tap.</p>
       {accounts.length > 1 && <nav className="rd-tabs" aria-label="Accounts">{accounts.map((a) => <Link key={a.id} href={`/w/${token}/listings?account=${a.id}`} className={a.id === account?.id ? "on" : ""}>{acctLabel(a)}</Link>)}</nav>}
       {!account ? (
         <p className="fine">Connect Amazon first: <Link href={`/w/${token}`}>your Rocco page</Link>.</p>

@@ -97,7 +97,7 @@ a.card:hover, .card.lift:hover { transform: translateY(-4px); box-shadow: 0 16px
 .tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--soft); color: var(--muted); margin-bottom: 10px; }
 .tag.live { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-deep); }
 main > section { margin-top: 88px; }
-main > section.hero { margin-top: 0; }
+main > section.hero, main > section.lk-page, main > section.ar-page { margin-top: 0; }
 .section-head { max-width: 680px; margin-bottom: 22px; }
 .section-head h2 { margin-top: .2em; }
 .section-head p { color: var(--muted); font-size: 18px; }

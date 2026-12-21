@@ -119,12 +119,12 @@ function MonthCard({ m, token, account, canApprove, hire, past, onChange }: { m:
           <tbody>
             {p.searches.slice(0, 8).map((s) => (
               <tr key={s.search} className={s.rising ? "up" : ""}>
-                <td>{s.search}{s.source === "ba" && <span className="fine"> (Brand Analytics)</span>}{s.source === "tool" && <span className="fine"> (from {s.tool || "your tool"})</span>}</td>
-                <td>{s.volume ? s.volume.toLocaleString("en-US") : "–"}</td>
-                <td>{s.change === undefined ? (s.rising ? "new" : "–") : `${s.change >= 0 ? "▲" : "▼"} ${Math.abs(Math.round(s.change * 100))}%`}</td>
-                <td>{s.source === "sqp" ? pct(s.clickShare) : "–"}</td>
-                <td>{s.source === "sqp" ? pct(s.buyShare) : "–"}</td>
-                <td>{s.missing.length ? s.missing.map((w) => <span key={w} className="lc-chip">{w}</span>) : <span className="fine">covered</span>}</td>
+                <td className="lc-q">{s.search}{s.source === "ba" && <span className="fine"> (Brand Analytics)</span>}{s.source === "tool" && <span className="fine"> (from {s.tool || "your tool"})</span>}</td>
+                <td data-l="Searches">{s.volume ? s.volume.toLocaleString("en-US") : "–"}</td>
+                <td data-l="vs before">{s.change === undefined ? (s.rising ? "new" : "–") : Math.round(s.change * 100) === 0 ? "same" : `${s.change > 0 ? "▲" : "▼"} ${Math.abs(Math.round(s.change * 100))}%`}</td>
+                <td data-l="Your clicks">{s.source === "sqp" ? pct(s.clickShare) : "–"}</td>
+                <td data-l="Your buys">{s.source === "sqp" ? pct(s.buyShare) : "–"}</td>
+                <td data-l={s.missing.length ? "Never says" : undefined} className="lc-miss">{s.missing.length ? s.missing.map((w) => <span key={w} className="lc-chip">{w}</span>) : <span className="fine">covered</span>}</td>
               </tr>
             ))}
           </tbody>

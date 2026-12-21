@@ -77,10 +77,14 @@
 .lk-gets > div { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
 .lk-gets p { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
 .lk-try { background: var(--soft); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin-top: 24px; }
-.lk-try form { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); align-items: end; }
+.lk-try form { display: grid; gap: 12px 14px; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; }
+@media (max-width: 760px) { .lk-try form { grid-template-columns: repeat(2, minmax(0, 1fr)); } .lk-try form .btn { grid-column: 1 / -1; justify-self: stretch; } }
 .lk-try label { display: grid; gap: 4px; font-size: 14px; font-weight: 600; }
-.lk-try input, .lk-try select { font: inherit; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); }
-.lk-try .lk-tick { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.lk-try input:not([type=checkbox]), .lk-try select { width: 100%; min-width: 0; box-sizing: border-box; height: 42px; font: inherit; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); }
+.lk-try .lk-tick { display: flex; align-items: center; gap: 8px; font-weight: 500; min-height: 42px; }
+.lk-try h2 { margin: 0 0 14px; }
+.lk-try form .btn { min-height: 42px; padding-block: 0; justify-self: start; padding-inline: 24px; }
+.lk-try .lk-tick input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
 .lk-faq details { border-top: 1px solid var(--line); padding: 12px 0; max-width: 78ch; }
 .lk-faq summary { font-weight: 700; cursor: pointer; }
 .lk-faq p { margin: 8px 0 0; color: var(--muted); }
@@ -92,3 +96,4 @@
   .lk-noprint, .lk-noprint * { display: none !important; }
   .lk-step, .lk-check, .lk-copy { break-inside: avoid; box-shadow: none; }
 }
+.ps-page.lk-page > .hello-lede { margin: 8px 0 24px; }

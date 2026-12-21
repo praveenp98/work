@@ -60,7 +60,7 @@ function Row({ r, acc, many, token, paid, daily }: { r: LogRow; acc?: AccountLit
         {night && <span className="lg-flag">at night</span>}
         {big && <span className="lg-flag">big change</span>}
       </div>
-      <p className="lg-what"><b>{r.entity}</b>{r.campaign && r.campaign !== r.entity ? <> in “{r.campaign}”</> : null}{(r.from || r.to) && <span className="lg-move"> {r.from ?? "–"} → {r.to ?? "–"}</span>}</p>
+      <p className="lg-what"><b>{r.entity}</b>{r.campaign && r.campaign !== r.entity ? <> in “{r.campaign}”</> : null}{(r.from || r.to) && <span className="lg-move"> {r.from && r.to ? <>{r.from} → {r.to}</> : r.to ? <>→ {r.to}</> : <>{r.from} → –</>}</span>}</p>
       <p className="fine lg-sub">
         {r.who && <>by {r.who} · </>}
         {r.why && <>why: {r.why} · </>}
