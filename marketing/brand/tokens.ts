@@ -1,5 +1,5 @@
 /**
- * Rocco's look, in one file. Nothing here is new: every value is lifted from rocco.works (app/globals.css,
+ * Rocco's look, in one file. Theme v2 (Dec 21, "control room"). Every value is lifted from rocco.works (app/globals.css,
  * app/connect.css, components/Rocco.tsx). Videos (marketing/video), share images (lib/og.tsx), the /brand page,
  * image templates and carousels all import this, so there is one copy outside the site's own stylesheet.
  * lib/brand-tokens.test.ts fails if the site's CSS variables and this file ever disagree.
@@ -10,31 +10,31 @@
 // ── Colours ────────────────────────────────────────────────────────────────────────────────────────────────
 export const COLORS = {
   /** Page background. --bg */
-  bg: "#f4f2ee",
+  bg: "#f2f4f9",
   /** Alternating section background (.hband.soft). */
-  bgSoft: "#f8f6f2",
+  bgSoft: "#e8ecf4",
   /** Chat bubbles from Rocco, quiet fills. --bg2 */
-  bg2: "#ece9e3",
+  bg2: "#e8ecf4",
   /** Cards on the page background. --card */
-  card: "#fcfbf9",
+  card: "#ffffff",
   white: "#ffffff",
   /** Text. --ink */
-  ink: "#1c2433",
+  ink: "#0f1735",
   /** Secondary text. --muted */
-  muted: "#5d6676",
+  muted: "#586178",
   /** Borders. --line */
-  line: "#e2ddd5",
+  line: "#dbe0ec",
   /** Primary: buttons, links, kickers, the YES reply. --accent */
-  accent: "#1f6feb",
-  accentDeep: "#1559c7",
+  accent: "#3346f0",
+  accentDeep: "#2232c2",
   /** Approve, worked, money. Also the raccoon's hoodie family. */
-  green: "#1f9d63",
+  green: "#10996a",
   /** Green for small text ("worked", "13× what I cost"). */
-  greenDeep: "#1f7a4f",
+  greenDeep: "#0b7853",
   /** Green wash behind "done" rows and the ROI strip (7% green on white). */
   greenTint: "#eff8f4",
   /** Blue wash behind notes like "Before Rocco" (7% accent on white). */
-  accentTint: "#eff5fe",
+  accentTint: "#eef0fe",
   /** Countdown and the dot on the sample-account chip. */
   amber: "#e8a33d",
   /** Reverted / undone, as text. */
@@ -42,7 +42,7 @@ export const COLORS = {
   /** Errors. */
   danger: "#b4432f",
   /** Phone frame, dark surfaces, dark logo backgrounds. */
-  night: "#15181d",
+  night: "#141b3f",
 } as const;
 
 /** The raccoon's own colours (components/Rocco.tsx). Recolour only for the one-colour logo. */
@@ -140,7 +140,7 @@ export const TYPE: Record<FormatId, { headline: number; title: number; body: num
 };
 
 // ── Shape ──────────────────────────────────────────────────────────────────────────────────────────────────
-export const RADII = { sm: 12, md: 16, lg: 22, xl: 26, card: 30, pill: 999 } as const;
+export const RADII = { sm: 10, md: 12, lg: 14, xl: 18, card: 22, pill: 999 } as const;
 export const SPACING = { 1: 4, 2: 8, 3: 12, 4: 16, 5: 24, 6: 32, 7: 48, 8: 64, 9: 96 } as const;
 export const SHADOWS = {
   /** --shadow: resting cards. */
