@@ -61,7 +61,9 @@ export function PlanCard({ kind, google, ready, soon }: { kind: "listings" | "lo
         <button className="btn hire-cta" disabled={busy} onClick={start}>{busy ? "One moment…" : label}</button>
       )}
       {err && <p className="tm-err" role="status">{err}</p>}
-      <ConnectNote />
+      {kind === "logs"
+        ? <span className="fine connect-note">🔒 Secure connection through <b>DataDoe</b>, an Amazon-approved data partner · Rocco shows the change history Amazon already has free · you pay to keep the log running</span>
+        : <ConnectNote />}
     </div>
   );
 }

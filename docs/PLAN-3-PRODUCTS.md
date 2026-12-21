@@ -111,7 +111,7 @@ Words to use: "AI shopping assistants", "AI answers". Never "Rufus" or Amazon ma
 
 ## 4. One offer, so they just click buy
 
-The three are one product: **Rocco Listings.** Prices are proposals; none are live.
+The three are one product: **Rocco Listings.** **Prices set Dec 21 (80%+ margin rule, docs/PRICING-MODEL.md): Listings $49/mo or $490/yr, Logs $39 per account/mo, launch kit $49 once.** The table below is the original proposal.
 
 | Plan | Who | What | Proposed price |
 |---|---|---|---|

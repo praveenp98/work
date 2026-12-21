@@ -48,10 +48,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
         <div className="console pl-console" aria-label="Example month, made-up product">
           <header><span>listing calendar · May</span><span>example, made-up product</span></header>
           {EXAMPLE.map((e) => (
-            <div className="logline" key={e.at}>
+            <div className="logline pl-two" key={e.at}>
               <time>{e.at}</time>
-              <span><span className="was">{e.was}</span><br /><span className="now">{e.now}</span></span>
-              <span className="by">{e.why}</span>
+              <span><span className="was">{e.was}</span><br /><span className="now">{e.now}</span><br /><span className="by">{e.why}</span></span>
             </div>
           ))}
           <footer>Title core, main image and price stay locked. You approve each line.</footer>

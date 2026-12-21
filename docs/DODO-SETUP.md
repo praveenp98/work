@@ -104,3 +104,17 @@ Six subscription products, one per price band and billing period. Price = the pe
 
 ## Listing makeover product (Dec 8, 2026): created by Claude via the Dodo API
 `DODO_PRODUCT_ID_MAKEOVER` = `pdt_0NtedGM9jgR1BFdJGqoOq` · "Rocco · Listing makeover" · **$19 USD one-time**, tax category SaaS, localized pricing on, no license keys, description with the 14-day guarantee + "not affiliated with Amazon". Set in Vercel (Production + Preview). Each paid makeover adds one credit to the buyer's workspace (`lib/billing.ts`, once per payment id; a refund or dispute removes it). Hire Rocco and Agency include 10 makeovers (`lib/makeover.ts`).
+
+
+## Rocco Listings, Rocco Logs, Launch kit (Dec 21, 2026): Praveen creates these (no Dodo key in Claude's session)
+Create in Dodo (USD, tax category SaaS, localized pricing on, no license keys, description with the 14-day guarantee + "not affiliated with Amazon"), then set the ids in Vercel (Production + Preview):
+
+| Env var | Name | Price | Type |
+|---|---|---|---|
+| `DODO_PRODUCT_ID_LISTINGS_ANNUAL` | Rocco Listings · yearly | $490 | subscription, yearly |
+| `DODO_PRODUCT_ID_LISTINGS_MONTHLY` | Rocco Listings · monthly | $49 | subscription, monthly |
+| `DODO_PRODUCT_ID_LOGS_ANNUAL` | Rocco Logs · per account, yearly | $390 per unit | subscription, yearly, quantity = accounts (checkout min 5) |
+| `DODO_PRODUCT_ID_LOGS_MONTHLY` | Rocco Logs · per account, monthly | $39 per unit | subscription, monthly, quantity = accounts |
+| `DODO_PRODUCT_ID_LAUNCH_KIT` | Rocco · Launch kit | $49 | one-time |
+
+Until set: /listings and /logs say "opening very soon", the launch kit buy button is hidden, /api/health lists what's missing. Logs checkout goes through /api/checkout/agency (Checkout Session with the exact quantity), the same as Agency. A launch kit payment adds one makeover credit (lib/billing.ts); refund or dispute takes it back.

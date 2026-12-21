@@ -6,6 +6,7 @@
 .pl-console { padding: 14px 18px 8px; }
 .pl-console header { display: flex; justify-content: space-between; gap: 12px; font-family: var(--mono); font-size: 12px; color: var(--console-dim); padding-bottom: 8px; border-bottom: 1px solid var(--console-2); }
 .pl-console .logline { grid-template-columns: 74px minmax(0, 1fr) auto; }
+.pl-console .logline.pl-two { grid-template-columns: 74px minmax(0, 1fr); }
 .pl-console .was { color: var(--console-dim); text-decoration: line-through; }
 .pl-console .now { color: var(--console-ink); }
 .pl-console footer { font-size: 12px; color: var(--console-dim); padding: 10px 0 6px; }

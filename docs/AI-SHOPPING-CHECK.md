@@ -59,7 +59,7 @@ against hackathon profit.
 
 ## Not done (and why)
 - **Automatic monthly re-check** of every product: not wired into the cron (one Claude call per product per month adds
-  up with no one looking). The card and the connector tool re-check on demand once a check is 30 days old.
+  up with no one looking). The card and the connector tool re-check on demand once a check is 30 days old. Decided Dec 21 (Praveen): re-runs happen only when the customer asks, never on a schedule.
 - **A+ text in the check:** the listing read doesn't include A+ text yet; `listingText()` takes it when we pass it.
 - **Share image of the score** (per result): the page has the tool's OG image; a per-score card needs storing results,
   which the free tool deliberately doesn't do.

@@ -4,6 +4,14 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 21, 2026 (late night): prices for the new products, Logs gaps closed
+- **Prices (Praveen: yes if 80%+ margin):** Rocco Listings $49/mo or $490/yr, Rocco Logs $39 per account/mo or $390/yr (min 5), Launch kit $49 once. The proposed $29 / $9–19 didn't clear 80%; maths in docs/PRICING-MODEL.md, checked by `lib/small-plans.test.ts`.
+- Built: tiers `listings` / `logs` (lib/tier.ts `can()`: Listings = listing work + log, Logs = log only, no daily jobs for either: `jobsIncluded` in lib/plan-gate.ts, enforced in approve + `makeApproved`); Dodo products + checkout (lib/payments.ts, Logs via Checkout Session with quantity), billing (tier, Logs seats, kit = one makeover credit), account limit = Logs seats, dashboard menus, Today redirects to /listings or /log, free first look from those pages keeps the plan (`audit.tier`).
+- Pages: **/listings** and **/logs** (price card with yearly/monthly and accounts), "smaller plans" strip on /pricing, kit price on /launch, kit buy button on the dashboard launch kit and images pages (image studio opens for a kit buyer without a plan; Amazon writes stay plan-only), "keep the log running" on the log page, sitemap, /api/health.
+- **Logs gaps (Q3):** merged the Logs agent's phase 2: SD + SB/SP settings changes from history snapshots ("seen between"), coupons/promotions from promotion versions, weekly A+ read Action, listing change notices when switched on. 915 tests pass, tsc clean, build OK.
+- Decisions: autopilot after the first customer; AI check re-runs only when the customer asks.
+- **Praveen to do:** create the 5 Dodo products and set their ids in Vercel (docs/DODO-SETUP.md); switch on `amazon_notifications_branded_item_content_change` in DataDoe Settings → Data (image changes + exact listing times, Brand Registry only).
+
 ## Dec 21, 2026 (night): four products built + theme v2
 - Praveen: "Build all. Very correctly." Built in parallel and merged:
   - **Rocco Logs** (docs/LOGS.md): one log for every change from every tool. Amazon's ads change history daily (first pull a year), daily listing snapshot diff, `log_change` / `account_log` / `account_log_summary` connector tools, Claude Code hook (`public/logs/`, `/api/log/ingest`), new `/w/<token>/log` timeline (filters, sorts, groups, search, agency rollup, alerts, CSV/JSON/MD), Put it back (= a normal approval), client report, `/logs/setup`. Migration `011_log_entries` **applied** to Supabase.

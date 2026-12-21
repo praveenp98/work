@@ -135,3 +135,22 @@ Dodo charges each buyer in their own currency at a PPP-adjusted price; the site'
 - Flat at any ad spend: at $10k/mo ads Dr. PPC is $5,988/yr, at $50k $15,588/yr; Rocco $2,790.
 - **Before this deploy takes effect, update Dodo:** set the yearly product to $2,790 and the monthly to $279 (or create new products and swap DODO_PRODUCT_ID_ANNUAL / _MONTHLY in Vercel). Until then the site shows $279 but Dodo charges the old price. If PPP local prices are listed in LOCAL_PRICES, update those too.
 - Code: lib/pricing.ts (PLAN), tests updated.
+
+
+## Listings, Logs, Launch kit (Dec 21, 2026, approved by Praveen "if we have 80%+ margin")
+
+Proposed in docs/PLAN-3-PRODUCTS.md §4 at $29/mo Listings, $49 kit, ~$9–19/account Logs. **$29 and $9–19 failed the 80% rule**, so the prices went up to the lowest round numbers that clear it. Live in code (lib/tier.ts `LISTINGS`, `LOGS`, `LAUNCH_KIT`); checkout opens once the Dodo products exist (docs/DODO-SETUP.md).
+
+| Plan | Price | Cost per customer per month (middle / worst storage estimate) | Margin |
+|---|---|---|---|
+| Rocco Listings | $49/mo or $490/yr | $7.96 / $9.21 monthly; $7.27 / $8.52 yearly | 84% / 81% monthly, 82% / 79% yearly |
+| Rocco Logs | $39 per account/mo or $390/yr, min 5 | ~$5.9 / $7.1 monthly; ~$5.5 / $6.8 yearly | 85% / 82% monthly, 83% / 79% yearly |
+| Launch kit | $49 once | $7.42 (17 images each made twice + planning + Dodo) | 85% |
+
+Cost lines (docs/COSTS.md prices: DataDoe token ~$0.04, Gemini image $0.134, Dodo ~4% + $0.40 per charge; shared base costs $97 DataDoe + ~$48 Vercel/Supabase spread over 100 customers = $1.45):
+- **Listings:** calendar exports ~$0.40, Claude for 3 products ~$0.30, AI checks on demand ~$0.60, approved writes ~$0.60, DataDoe storage $1.00–3.50 (middle $2.25), shared $1.45, Dodo. **No makeovers included** ($19 each): 10 included would add ~$2.30/mo and drop it below 80%.
+- **Logs:** exports per group of 10 accounts ~9 tokens/day after the Dec 21 feeds = ~$1.10/account, weekly A+ read $0.08, monthly report ~$0.10, storage $1.00–3.50, shared $1.45, Dodo (one charge for all accounts).
+- **Launch kit:** listing + A+ images (17 × $0.134), each re-made once, ~$4.56 + Opus planning $0.50 + Dodo $2.36. One product only (one makeover credit).
+- Worst case is the top DataDoe storage estimate; it falls as tables go off and retention shortens (docs/COSTS.md fixes). Hackathon profit doesn't deduct any of these (AI/API/software), only Dodo fees.
+- Not covered by the rule: the free AI shopping check on the public page (≤150 a day site-wide, ~$0.15 each, up to ~$22/day if fully used). Watch it in docs/ROUTINE.md.
+- Test: `lib/small-plans.test.ts` re-does the sums and fails if a price change drops a plan under 80% (middle estimate).

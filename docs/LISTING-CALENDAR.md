@@ -40,7 +40,7 @@ Product 1 of docs/PLAN-3-PRODUCTS.md. Every month, and three weeks before each g
 **When it runs:** daily cron, per paying team's Seller Central account (vendors skipped in v1), only when due: a new month, or a gifting/peak moment starting within 21 days and the plan was made before that window opened (`planDue`), or a live change waiting for its 14/28-day check (`resultDue`). A plan already live or approved this month is never re-planned over. The cron stops at ~4 minutes and leaves the rest for the next day. It's a separate cron, not inside the morning pull, so the extra exports never push the morning jobs past their time limit.
 
 ## Not built yet
-- **TODO (pending Praveen's decision): Autopilot.** A standing, opt-in yes for monthly changes that touch only the seasonal layer. Hard rule 6 requires explicit approval for every account change; not built until Praveen decides (docs/PLAN-3-PRODUCTS.md §5).
+- **Autopilot: build once the first paying customer exists (Praveen, Dec 21).** Was: TODO pending decision. A standing, opt-in yes for monthly changes that touch only the seasonal layer. Hard rule 6 requires explicit approval for every account change; not built until Praveen decides (docs/PLAN-3-PRODUCTS.md §5).
 - A+ module rotation and secondary-image swaps (ideas only in v1; the image studio makes them).
 - Vendor Central accounts (skipped by the page and the daily run in v1).
 - More than 3 products per account per month.

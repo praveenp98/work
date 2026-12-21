@@ -2,6 +2,10 @@
 
 | Date | Decision | Why | Alternatives considered |
 |---|---|---|---|
+| 2026-12-21 | Rocco Listings $49/mo or $490/yr (no makeovers included), Rocco Logs $39/account/mo or $390/yr (min 5), Launch kit $49 once (one product, no plan needed; putting it on Amazon needs a plan) | Praveen: "go ahead if we have 80%+ margin". $29 Listings and $9–19 Logs fell to ~55–76%; these clear 80% at the middle cost estimate (docs/PRICING-MODEL.md) | $29 Listings with 10 makeovers; $19 Logs; kit as a month of Listings |
+| 2026-12-21 | Listing calendar autopilot is built only once the first paying customer exists | Praveen: "Built it as soon as we get one customer." | Build now |
+| 2026-12-21 | AI shopping check re-runs only when the customer asks; never on a schedule, not even by Praveen | Praveen: "When customer asks not even me." No AI cost nobody looks at | Monthly re-check |
+| 2026-12-21 | Logs gaps closed with Rocco's own DataDoe: SD/SB settings snapshots, promotion versions, weekly A+ read, listing change notices (once switched on) | Praveen: "rocco has its own datadoe so we cannot see those still?" Most of the gap was data we already had | Leave the gaps |
 | 2026-11-16 | Product = AI Junior Account Manager for Amazon brands (ads + listings/Rufus + account health) | Real money pain (fees, ad waste, suspensions), founder has agency know-how and a network, high-ticket annual plans fit profit scoring | Wrapped engine (parked), Desi AI Trend Studio, Launch Grade scanner, build-in-public autopilot |
 | 2026-11-16 | Ads pillar is first-class, led by Ad Waste Finder + Rufus Sponsored Prompts Auditor | Sponsored Prompts auto-enrolled with CPC billing since Mar 25, 2026; most sellers haven't looked; Ads MCP Server (Feb 2026) means sellers want AI to run ads | Listings-only tool |
 | 2026-11-16 | Upload-first MVP; API/MCP "Connect mode" later (v1.1) | Ads API approval takes days to weeks; uploads deliver value on day 1 | API-first |
