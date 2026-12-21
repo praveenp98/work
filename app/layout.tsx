@@ -1,7 +1,7 @@
 import { SELL_PUBLISHED } from "@/lib/sell";
 import { Notice } from "@/components/Notice";
 import type { Metadata } from "next";
-import { Inter, Raleway } from "next/font/google";
+import { Familjen_Grotesk, Figtree, JetBrains_Mono } from "next/font/google";
 import Link from "next/link";
 import { AccountLink } from "@/components/AccountLink";
 import { googleOn } from "@/lib/google";
@@ -18,9 +18,13 @@ import "./magnets.css";
 import "./wrapped.css";
 import "./sell.css";
 import "./connect.css";
+import "./theme.css";
 
-const display = Raleway({ subsets: ["latin"], variable: "--font-display", weight: ["400", "500", "600"], display: "swap" });
-const body = Inter({ subsets: ["latin"], variable: "--font-body", display: "swap" });
+// Theme v2 (Dec 21): Familjen Grotesk for headings (a grotesk with a human, slightly quirky edge), Figtree for reading,
+// JetBrains Mono only where Rocco shows a logged change (time, tool, before → after).
+const display = Familjen_Grotesk({ subsets: ["latin"], variable: "--font-display", weight: ["400", "500", "600", "700"], display: "swap" });
+const body = Figtree({ subsets: ["latin"], variable: "--font-body", display: "swap" });
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", weight: ["400", "500"], display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -35,7 +39,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable}`}>
+    <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`}>
       <head>
         <Tracker />
       </head>

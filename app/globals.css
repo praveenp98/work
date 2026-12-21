@@ -1,20 +1,29 @@
 :root {
-  --bg: #fbf7ef;
-  --bg2: #f3ecdf;
+  /* Theme v2 (Dec 21): "control room". Cool mist paper, deep navy ink, signal cobalt for actions,
+     green only for "approved / worked", a navy console for anything that shows what an AI did. */
+  --bg: #f2f4f9;
+  --bg2: #e8ecf4;
   --card: #ffffff;
-  --ink: #13161c;
-  --muted: #5a606b;
-  --line: #e7dfd0;
-  --accent: #1f9d63;
-  --accent-deep: #157a4b;
+  --ink: #0f1735;
+  --muted: #586178;
+  --line: #dbe0ec;
+  --accent: #3346f0;
+  --accent-deep: #2232c2;
   --accent-ink: #ffffff;
+  --ok: #10996a;
+  --ok-deep: #0b7853;
   --gold: #f6c445;
   --hot: #ff5a3c;
   --warn: #d9461f;
-  --soft: #f4eee3;
-  --radius: 18px;
-  --shadow: 0 1px 2px rgba(19, 22, 28, .04), 0 8px 30px rgba(19, 22, 28, .06);
+  --soft: #eaeef7;
+  --console: #141b3f;
+  --console-2: #1c2552;
+  --console-ink: #e8ecff;
+  --console-dim: #9aa3cf;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(15, 23, 53, .05), 0 10px 30px rgba(15, 23, 53, .07);
   --display: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  --mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
@@ -183,7 +192,7 @@ label.f input, label.f select { padding: 11px 12px; border: 1px solid var(--line
 .verdict { display: grid; grid-template-columns: auto 1fr auto; gap: 22px; align-items: center; }
 @media (max-width: 760px) { .verdict { grid-template-columns: auto 1fr; } .verdict .verdict-rocco { display: none; } }
 .grade { width: 110px; height: 110px; border-radius: 26px; display: grid; place-items: center; font-family: var(--display); font-size: 64px; font-weight: 800; color: #fff; animation: stampBig .6s cubic-bezier(.2,1.5,.4,1) both; box-shadow: 0 10px 30px rgba(0,0,0,.15); }
-.g-A { background: #1f9d63; } .g-B { background: #5b9a2e; } .g-C { background: #d4920a; } .g-D { background: #e2621f; } .g-F { background: #d02a1a; }
+.g-A { background: var(--ok); } .g-B { background: #5b9a2e; } .g-C { background: #d4920a; } .g-D { background: #e2621f; } .g-F { background: #d02a1a; }
 .verdict-head { font-family: var(--display); font-size: clamp(22px, 3vw, 30px); font-weight: 800; line-height: 1.15; letter-spacing: -.02em; }
 .aha { margin: 22px 0 8px; display: grid; gap: 14px; grid-template-columns: 1.1fr 1fr; }
 @media (max-width: 760px) { .aha { grid-template-columns: 1fr; } }
@@ -249,12 +258,7 @@ h3, h4 { font-weight: 600; letter-spacing: -0.02em; }
 
 /* ===================== Boardy look (Nov 17) =====================
    Warm light gray page, near-white cards, navy ink, one blue. Calm type, pill buttons, soft shadows. */
-:root {
-  --bg: #f4f2ee; --bg2: #ece9e3; --card: #fcfbf9; --ink: #1c2433; --muted: #5d6676; --line: #e2ddd5;
-  --accent: #1f6feb; --accent-deep: #1559c7; --accent-ink: #ffffff; --soft: #efece6;
-  --shadow: 0 1px 2px rgba(28, 36, 51, .04), 0 12px 32px rgba(28, 36, 51, .07);
-  --radius: 22px;
-}
+/* (Dec 21) The Boardy token block that lived here is replaced by theme v2 in :root at the top of this file. */
 :root { color-scheme: light; } /* Boardy: one light theme on every device (Nov 19) */
 body { letter-spacing: -0.005em; }
 h1, h2, .display { color: var(--ink); }
@@ -356,7 +360,7 @@ h1, h2, .display { color: var(--ink); }
 .vc input[type=range] { width: 100%; accent-color: var(--accent); margin: 0; }
 .vc-a { margin: 0; font-size: 14.5px; line-height: 1.45; }
 .vc-a b { font-variant-numeric: tabular-nums; }
-.vc-x { color: #1f7a4f; }
+.vc-x { color: var(--ok-deep); }
 .vc-proof { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.4; }
 
 /* Loading states: each step says what's happening (components/LoadingText.tsx) */
@@ -365,7 +369,7 @@ h1, h2, .display { color: var(--ink); }
 .lt-done { color: var(--muted); }
 .lt-now { color: var(--ink); font-weight: 600; }
 .lt-mark { flex: none; display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font-size: 11px; }
-.lt-done .lt-mark { background: color-mix(in srgb, #1f9d63 15%, transparent); color: #1f7a4f; }
+.lt-done .lt-mark { background: color-mix(in srgb, var(--ok) 15%, transparent); color: var(--ok-deep); }
 .lt-now .lt-mark { background: var(--accent); box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 50%, transparent); animation: lt-pulse 1.2s ease-out infinite; transform: scale(.55); }
 .lt-now .lt-txt { background: linear-gradient(90deg, var(--ink) 0%, var(--ink) 40%, color-mix(in srgb, var(--ink) 35%, transparent) 50%, var(--ink) 60%, var(--ink) 100%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: lt-shine 1.8s linear infinite; }
 @keyframes lt-in { from { opacity: 0; transform: translateY(6px); } }
@@ -418,7 +422,7 @@ h1, h2, .display { color: var(--ink); }
 .vc-bar i s { display: block; height: 100%; border-radius: 99px; background: #c9ced8; transition: width .45s cubic-bezier(.2,.9,.2,1); }
 .vc-bar.me i s { background: var(--accent); }
 .vc-bar b { font-variant-numeric: tabular-nums; min-width: 74px; text-align: right; }
-.vc-bar.me b { color: #1f7a4f; }
+.vc-bar.me b { color: var(--ok-deep); }
 .vc-note { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
 @media (prefers-reduced-motion: reduce) { .vc-bar i s { transition: none; } }
 
@@ -441,13 +445,13 @@ h1, h2, .display { color: var(--ink); }
 .ld-st.flip { display: inline-grid; }
 .ld-st.flip .a, .ld-st.flip .b { grid-area: 1 / 1; }
 .ld-st.flip .a { animation: ldOut .4s ease both; animation-delay: inherit; }
-.ld-st.flip .b { color: #1f7a4f; opacity: 0; animation: ldFlip .4s ease both; animation-delay: inherit; }
+.ld-st.flip .b { color: var(--ok-deep); opacity: 0; animation: ldFlip .4s ease both; animation-delay: inherit; }
 .ld-st.flip { animation: ldPulse .8s ease both; }
 .ld-past { margin: 2px 0 0; padding: 10px 12px; border-radius: 16px; background: color-mix(in srgb, var(--accent) 7%, #fff); border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line)); font-size: 13.5px; line-height: 1.45; opacity: 0; animation: ldIn .5s ease both; }
 @keyframes ldIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes ldOut { to { opacity: 0; } }
 @keyframes ldFlip { to { opacity: 1; } }
-@keyframes ldPulse { 0%, 100% { background: #fff; } 50% { background: color-mix(in srgb, #1f7a4f 12%, #fff); border-color: color-mix(in srgb, #1f7a4f 35%, var(--line)); } }
+@keyframes ldPulse { 0%, 100% { background: #fff; } 50% { background: color-mix(in srgb, var(--ok-deep) 12%, #fff); border-color: color-mix(in srgb, var(--ok-deep) 35%, var(--line)); } }
 .ld.still li, .ld.still .ld-past { opacity: 1; animation: none; }
 .ld.still .ld-st.flip .a { display: none; } .ld.still .ld-st.flip .b { opacity: 1; animation: none; }
 .ld.still .ld-st.flip { animation: none; }
@@ -468,7 +472,7 @@ h1, h2, .display { color: var(--ink); }
 .linkbtn.danger { color: #b4441b; }
 .tm-add { display: flex; gap: 8px; }
 .tm-add input { flex: 1; min-width: 0; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line); font: inherit; font-size: 14px; background: #fff; }
-.tm-ok { margin: 0; font-size: 13px; color: #1f7a4f; }
+.tm-ok { margin: 0; font-size: 13px; color: var(--ok-deep); }
 .tm-err { margin: 0; font-size: 13px; color: #b4441b; }
 .tm-invite { display: grid; gap: 8px; padding: 10px 12px; border-radius: 14px; background: var(--bg); border: 1px dashed var(--line); animation: lt-in .3s ease both; }
 .tm-invite p { margin: 0; font-size: 13px; line-height: 1.45; }

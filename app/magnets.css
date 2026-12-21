@@ -9,7 +9,7 @@
 .mg-slots.two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
 .mg-slots .drop { padding: 24px 16px; }
 .mg-kinds { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 4px; text-align: left; font-size: 15px; }
-.mg-kinds li.ok { color: #18794e; font-weight: 600; }
+.mg-kinds li.ok { color: var(--ok-deep); font-weight: 600; }
 .mg-field { display: grid; gap: 6px; border: 0; padding: 0; margin: 0; min-width: 0; }
 .mg-field > span, .mg-field legend { font-weight: 600; margin-bottom: 6px; }
 .mg-field em { font-style: normal; color: var(--muted); font-weight: 400; }
@@ -53,7 +53,7 @@
 .mg-mini small { color: var(--muted); font-weight: 700; }
 .mg-trust { display: flex; gap: 10px; align-items: flex-start; margin: 0; padding: 12px 14px; border-radius: 14px; background: #e9f7ef; color: #0f5132; font-size: 15px; }
 .mg-trust b { color: #0f5132; }
-.mg-lock { margin-top: 6px; font-size: 13px; font-weight: 600; color: #18794e; }
+.mg-lock { margin-top: 6px; font-size: 13px; font-weight: 600; color: var(--ok-deep); }
 .mg-note { display: flex; gap: 10px; margin: 0; padding: 12px 14px; border-radius: 14px; background: var(--soft); font-size: 15px; color: var(--muted); font-style: italic; }
 .mg-where { font-size: 14px; color: var(--muted); }
 .mg-where summary { cursor: pointer; font-weight: 600; color: var(--accent); padding: 6px 0; }
