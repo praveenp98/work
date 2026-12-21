@@ -28,6 +28,8 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
+/* A <select> sizes itself to its longest option (long Amazon titles): never let one widen the page on a phone. */
+select { max-width: 100%; min-width: 0; text-overflow: ellipsis; }
 body { background: var(--bg); color: var(--ink); font: 16px/1.55 var(--font-body), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 a { color: inherit; }
 main { max-width: 1120px; margin: 0 auto; padding: 0 16px 80px; }

@@ -95,8 +95,8 @@ export function ActionsStudio({ token, account, accountLabel }: { token: string;
           const items = shown.filter((a) => a.area === ar.id);
           if (!items.length) return null;
           return (
-            <details key={ar.id} className="ac-area" open={!!q || ar.id === "ads" || ar.id === "listings"}>
-              <summary><span aria-hidden>{ar.icon}</span> <b>{ar.label}</b> <small>{items.length}</small>{ar.blurb && <em>{ar.blurb}</em>}</summary>
+            <details key={ar.id} className="ac-area" open={!!q}>
+              <summary><span aria-hidden>{ar.icon}</span><b>{ar.label} <small>{items.length}</small></b>{ar.blurb && <em>{ar.blurb}</em>}</summary>
               <ul>{items.map((a) => <Row key={a.type} a={a} onAsk={() => { setText(`${a.what}: `); document.getElementById("ac-text")?.focus(); window.scrollTo({ top: 0, behavior: "smooth" }); }} />)}</ul>
             </details>
           );

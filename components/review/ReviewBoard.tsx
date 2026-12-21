@@ -18,7 +18,7 @@ export function ReviewBoard({ ws, reviewKey, name, updatedAt, copy, images, init
   const files = images.map((i) => ({ url: i.url, name: `${i.kind === "aplus" ? "aplus" : "image"}-${i.slot}-${i.title}` }));
   const p = { ws, reviewKey, who, comments, setComments };
   return (
-    <main className="rv">
+    <div className="rvb">
       <header className="rv-h">
         <small className="rv-eyebrow">Listing review · shared from Rocco</small>
         <h1>{name}</h1>
@@ -71,7 +71,7 @@ export function ReviewBoard({ ws, reviewKey, name, updatedAt, copy, images, init
         <Thread target="general" {...p} open />
       </section>
       <p className="rv-foot">Made with <a href="/">Rocco</a>. Nothing on this page is on Amazon until the seller approves it.</p>
-    </main>
+    </div>
   );
 }
 

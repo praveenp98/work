@@ -101,7 +101,7 @@ export function JobCards({ token, brand, jobs, direct, cur = USD, restock, week,
             const left = visible.filter((j) => !isDone(j));
             const tap = left.filter((j) => j.mode === "auto").length, make = left.filter((j) => j.mode === "create").length, you = left.filter((j) => j.mode === "manual").length, done = visible.length - left.length;
             const parts = [tap && `${tap} one-tap`, make && `${make} new campaign${make === 1 ? "" : "s"} to review`, you && `${you} step${you === 1 ? "" : "s"} for you`, done && `${done} done ✓`].filter(Boolean);
-            return parts.length ? <p className="rd-split">{parts.join(" · ")} · every change judged on ACoS and TACoS after 14 days</p> : null;
+            return parts.length ? <p className="rd-split">{parts.join(" · ")}</p> : null;
           })()}
           {following && <p className="rd-split">Following your strategy: {following}</p>}
           {week && week.found > 0 && <p className="rd-split">This week: {week.found} distinct fix{week.found === 1 ? "" : "es"} found · {week.approved} approved{week.cooling ? ` · ${week.cooling} on hold while I measure last week's changes` : ""}</p>}
@@ -124,7 +124,7 @@ export function JobCards({ token, brand, jobs, direct, cur = USD, restock, week,
       })}
       {thanks && <p className="tw-thanks" role="status"><span aria-hidden>🧠</span> <b>{thanks.title}</b>: {thanks.reason}</p>}
       {locked && <TrialSheet url={locked.url} price={locked.price} found={locked.found} name={locked.name} open={sheet} audit onClose={() => setSheet(false)} />}
-      <p className="fine"><b>Real work without the fluff.</b> {locked ? "Free audit: read-only, nothing changes in Amazon. Hire me, tap approve, and I make these changes: checked first, logged, and undoable." : direct ? "Approve and I make the changes in Amazon: checked first, logged, and undoable. Nothing changes without you." : "Nothing changes without your approval. Every change is logged and measured over two weeks."}</p>
+      {locked && <p className="fine">Free audit: read-only, nothing changes in Amazon. Hire me, tap approve, and I make these changes: checked first, logged, and undoable.</p>}
     </div>
   );
 }

@@ -81,7 +81,8 @@
 .ar-out-list li.named { border-left-color: var(--accent); }
 
 /* Products page card */
-.ar-card { margin-top: 28px; display: grid; gap: 14px; }
+.ar-card { margin-top: 28px; display: grid; gap: 14px; min-width: 0; }
+.ar-card > * { min-width: 0; }
 .ar-card-top { display: grid; gap: 10px; }
 .ar-card-top h2 { margin: 0 0 4px; }
 .ar-card-top p { margin: 0; max-width: 70ch; }
@@ -91,7 +92,7 @@
 .ar-mini b { font-variant-numeric: tabular-nums; margin-right: 4px; }
 .ar-pick { display: flex; gap: 8px; align-items: end; flex-wrap: wrap; }
 .ar-pick .ar-label { flex-basis: 100%; }
-.ar-pick select { flex: 1 1 280px; width: auto; }
+.ar-pick select { flex: 1 1 280px; width: auto; min-width: 0; max-width: 100%; text-overflow: ellipsis; }
 .ar-draft { display: grid; gap: 8px; width: 100%; }
 .ar-draft p { margin: 0; }
 .ar-draft-btns { display: flex; gap: 14px; align-items: center; }

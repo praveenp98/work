@@ -7,7 +7,7 @@ export const ITEMS = [
   { path: "/images", label: "Images", icon: "🎨", main: true },
   { path: "/launch-kit", label: "Launch kit", icon: "🚀" },
   { path: "/analytics", label: "Analytics", icon: "📈" },
-  { path: "/log", label: "Change log", icon: "🧾" },
+  { path: "/log", label: "Change log", icon: "📜" },
   { path: "/tidy", label: "Tidy campaigns", icon: "🗂️" },
   { path: "/report", label: "Report", icon: "📄" },
   { path: "/account", label: "Account", icon: "👤" },
