@@ -14,6 +14,36 @@
 .lc-strip span.k-gifting, .lc-strip span.k-peak { color: var(--ink); }
 .lc-strip span.k-peak::before { content: "◆ "; color: var(--accent); }
 .lc-strip span.k-gifting::before { content: "● "; color: var(--accent); }
+.lc-strip span.k-holiday { color: var(--ink); }
+.lc-strip span.k-holiday::before { content: "○ "; color: var(--muted); }
+.lc-strip span.k-own { color: var(--ink); font-weight: 600; }
+.lc-strip span.k-own::before { content: "★ "; color: var(--accent); }
+.lc-legend { display: flex; flex-wrap: wrap; gap: 14px; margin: -6px 0 0; }
+.lc-legend .k-peak::before { content: "◆ "; color: var(--accent); }
+.lc-legend .k-gifting::before { content: "● "; color: var(--accent); }
+.lc-legend .k-holiday::before { content: "○ "; color: var(--muted); }
+.lc-legend .k-own::before { content: "★ "; color: var(--accent); }
+
+/* your own events */
+.lc-own { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; display: grid; gap: 10px; }
+.lc-own-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.lc-own-head h3 { margin: 0; font-size: 16px; }
+.lc-own-head .fine { margin: 2px 0 0; max-width: 62ch; }
+.lc-own-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.lc-own-list li { display: grid; grid-template-columns: 64px 1fr auto; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+.lc-own-date { font-variant-numeric: tabular-nums; font-weight: 700; }
+.lc-own-name { display: grid; gap: 1px; min-width: 0; }
+.lc-own-name .fine { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lc-own-x { background: none; border: 0; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; text-decoration: underline; padding: 4px; }
+.lc-own-x:hover { color: var(--ink); }
+.lc-own-form { display: grid; grid-template-columns: 2fr 1fr 80px 2fr; gap: 10px; align-items: end; }
+.lc-own-form label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; }
+.lc-own-form label.wide { grid-column: 1 / -1; }
+.lc-own-form label .fine { font-weight: 400; }
+.lc-own-form input, .lc-own-form select { font: inherit; font-size: 15px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg, var(--card)); color: var(--ink); min-width: 0; }
+.lc-own-go { grid-column: 1 / -1; display: flex; gap: 8px; }
+@media (max-width: 700px) { .lc-own-form { grid-template-columns: 1fr 1fr; } .lc-own-form label:first-child, .lc-own-form label:nth-child(4) { grid-column: 1 / -1; } }
+
 .lc-moment { margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--soft); font-size: 15px; }
 
 .lc-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }

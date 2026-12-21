@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyPlan, backendFor, keepsLocked, listingResult, lockedWords, nextMoment, parseSqp, planDue, planListing, wordDiff, yearStrip, type CalListing, type SqpWeek } from "./listing-calendar";
+import { applyPlan, backendFor, cleanOwnEvent, keepsLocked, listingResult, lockedWords, nextMoment, ownMoment, parseSqp, planDue, planListing, usHolidays, wordDiff, yearStrip, type CalListing, type SqpWeek } from "./listing-calendar";
 import type { BaRow } from "./rank";
 
 const L: CalListing = {
@@ -198,5 +198,63 @@ describe("calendar", () => {
     expect(planDue({ month: "2026-12", at: "2026-12-01T00:00:00Z" }, "US", new Date("2026-12-05T00:00:00Z"))).toBe(true);
     // planned after the window opened → not again
     expect(planDue({ month: "2026-12", at: "2026-12-04T12:00:00Z" }, "US", new Date("2026-12-05T00:00:00Z"))).toBe(false);
+  });
+});
+
+describe("own events, US holidays and searches from other tools (Dec 21)", () => {
+  it("US holidays are on the amazon.com calendar only, on the right dates", () => {
+    const us = usHolidays(2027);
+    expect(us.find((e) => e.id === "memorial")?.start).toBe("2027-05-31");
+    expect(us.find((e) => e.id === "labor")?.start).toBe("2027-09-06");
+    expect(us.find((e) => e.id === "thanksgiving")?.start).toBe("2027-11-25");
+    expect(us.find((e) => e.id === "july4")?.start).toBe("2027-07-04");
+    const strip = yearStrip("US", NOW).flatMap((m) => m.events.map((e) => e.id));
+    expect(strip).toContain("july4");
+    expect(yearStrip("UK", NOW).flatMap((m) => m.events.map((e) => e.id))).not.toContain("july4");
+    // 4th of July is the next moment in mid-June, but its words only go in when shoppers search them.
+    expect(nextMoment("US", new Date("2027-06-25"))?.id).toBe("july4");
+  });
+
+  it("a seller's own event leads when it comes first, with their words, for that product only", () => {
+    const own = [{ id: "e1", name: "Woodly anniversary sale", date: "12-10", sku: "BB-01", words: ["anniversary sale"] }];
+    const p = planListing({ listing: L, sqp: SQP, market: "US", now: NOW, own })!;
+    expect(p.moment?.kind).toBe("own");
+    expect(p.moment?.name).toBe("Woodly anniversary sale");
+    expect(p.backend).toContain("anniversary sale");
+    expect(p.data.own).toBe(true);
+    const other = planListing({ listing: { ...L, sku: "OTHER" }, sqp: SQP, market: "US", now: NOW, own })!;
+    expect(other.moment?.kind).not.toBe("own");
+    expect(ownMoment(own, "BB-01", NOW)?.daysToStart).toBe(8);
+    expect(ownMoment([{ ...own[0], date: "11-01" }], "BB-01", NOW)?.start).toBeUndefined(); // next year's is past the 60-day horizon
+    const strip = yearStrip("US", NOW, own);
+    expect(strip[0].events.some((e) => e.kind === "own" && e.sku === "BB-01")).toBe(true);
+  });
+
+  it("an own event inside the 3-week window makes a new plan due", () => {
+    // amazon.ae has no Amazon event in the next 3 weeks after Dec 20, so only the seller's own event makes it due.
+    const own = [{ id: "e2", name: "Launch", date: "12-28", words: ["launch"] }];
+    expect(planDue({ month: "2026-12", at: "2026-12-06T00:00:00Z" }, "AE", new Date("2026-12-20T00:00:00Z"), { events: own, sku: "BB-01" })).toBe(true);
+    expect(planDue({ month: "2026-12", at: "2026-12-06T00:00:00Z" }, "AE", new Date("2026-12-20T00:00:00Z"))).toBe(false);
+  });
+
+  it("searches from another tool are used next to SQP, labelled, and alone they still make a plan", () => {
+    const tools = [{ search: "Cutting Board for Meat", tool: "RankTool" }, { search: "bamboo cutting board", tool: "RankTool" }];
+    const p = planListing({ listing: L, sqp: SQP, market: "US", now: NOW, tools })!;
+    const t = p.searches.find((s) => s.source === "tool");
+    expect(t?.search).toBe("cutting board for meat");
+    expect(t?.tool).toBe("RankTool");
+    expect(p.searches.filter((s) => s.search === "bamboo cutting board")).toHaveLength(1); // SQP row wins, no duplicate
+    expect(p.data.tools).toBe(true);
+    const alone = planListing({ listing: L, sqp: [], market: "US", now: NOW, tools: [{ search: "cutting board for meat", tool: "RankTool" }] });
+    expect(alone?.searches[0].source).toBe("tool");
+  });
+
+  it("cleanOwnEvent checks the date, the product and the words", () => {
+    expect(cleanOwnEvent({ name: "  Spring   launch ", month: 3, day: 20, words: "Spring Workout, gift!!, ,spring workout" }, ["BB-01"], "x")).toEqual({ id: "x", name: "Spring launch", date: "03-20", words: ["spring workout", "gift"] });
+    expect(cleanOwnEvent({ name: "Leap", month: 2, day: 29 }, [], "x")).toMatchObject({ date: "02-29" });
+    expect(cleanOwnEvent({ name: "Bad", month: 4, day: 31 }, [], "x")).toEqual({ error: "Pick a real month and day." });
+    expect(cleanOwnEvent({ name: "", month: 1, day: 1 }, [], "x")).toEqual({ error: "Give the event a name." });
+    expect(cleanOwnEvent({ name: "X", month: 1, day: 1, sku: "NOPE" }, ["BB-01"], "x")).toEqual({ error: "That product isn't on this account." });
+    expect(cleanOwnEvent({ name: "Teacher week", month: 5, day: 4 }, [], "x")).toMatchObject({ words: ["teacher", "week"] });
   });
 });

@@ -38,7 +38,7 @@ const ymd = (d: Date) => d.toISOString().slice(0, 10);
 const utc = (y: number, m: number, d: number) => new Date(Date.UTC(y, m - 1, d));
 const add = (d: Date, n: number) => new Date(d.getTime() + n * 86_400_000);
 /** n-th weekday (0=Sun) of a month; n = -1 for the last. */
-function nth(y: number, m: number, wd: number, n: number): Date {
+export function nth(y: number, m: number, wd: number, n: number): Date {
   if (n < 0) { const last = utc(y, m + 1, 0); return add(last, -((last.getUTCDay() - wd + 7) % 7)); }
   const first = utc(y, m, 1);
   return add(first, ((wd - first.getUTCDay() + 7) % 7) + (n - 1) * 7);

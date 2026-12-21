@@ -37,7 +37,7 @@ export function NewTools() {
         <Link href="/start" className="nt-card">
           <span className="chip">Connect Amazon</span>
           <h3>Listing calendar</h3>
-          <p>Every month Rocco reads what your shoppers searched (Search Query Performance and Brand Analytics) and the season ahead, then rewrites your bullets and search terms. Your core title and main image stay. You approve; Undo in one tap.</p>
+          <p>Every month Rocco reads what your shoppers searched (Search Query Performance and Brand Analytics), lines it up with Prime Day, the holidays and your own dates, then rewrites your bullets and search terms. Your core title and main image stay. You approve; Undo in one tap.</p>
           <b>See my 12 months</b>
         </Link>
         <Link href="/logs/setup" className="nt-card nt-log">

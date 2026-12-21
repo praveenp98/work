@@ -131,6 +131,8 @@ export interface Workspace {
     aiReady?: Record<string, Record<string, import("../ai-ready").AiReady>>;
     /** Listing calendar (lib/listing-calendar.ts): this month's plan per account per SKU. */
     listingPlan?: Record<string, Record<string, import("../listing-calendar").ListingMonth>>;
+    /** The seller's own events per account (launches, sales, a product's season), repeat yearly (lib/rules/listing-calendar.ts). */
+    listingEvents?: Record<string, import("../rules/listing-calendar").OwnEvent[]>;
     /** Earlier months per "account:sku" (last 12): status and result. */
     listingPlanPast?: Record<string, import("../listing-calendar").ListingMonthPast[]>;
     /** Rocco Logs daily pull per account: when it ran, how far back Amazon's history was read, what failed. */

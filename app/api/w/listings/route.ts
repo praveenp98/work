@@ -3,7 +3,7 @@ import { hasAccess, isAudit } from "@/lib/access";
 import { datadoeOn } from "@/lib/datadoe";
 import { AUDIT_READ_ONLY } from "@/lib/free-audit";
 import { allow } from "@/lib/human";
-import { planAccount, publishMonth, skipMonth, undoMonth } from "@/lib/listing-calendar";
+import { addOwnEvent, planAccount, publishMonth, removeOwnEvent, skipMonth, undoMonth } from "@/lib/listing-calendar";
 import { refusal } from "@/lib/plan-gate";
 import { permit } from "@/lib/roles";
 import { LIMIT_MSG, spend } from "@/lib/security";
@@ -18,11 +18,14 @@ import { loadWorkspace } from "@/lib/workspace";
  *  { t, account, op: "approve", sku, parts, bullets?, keywords? }  put the approved parts live (bullets / backend terms), Undo kept
  *  { t, account, op: "skip", sku }                           skip this month for the product
  *  { t, account, op: "undo", sku }                           put last month's text back
+ *  { t, account, op: "event_add", name, month, day, sku?, words? }  one of your own events (repeats yearly; sku empty = all)
+ *  { t, account, op: "event_remove", id }                    remove it
+ * Own events are settings: nothing changes in Amazon. The next plan uses them.
  * The free first look can plan (it's the "see your own listing, fixed" moment); every change needs Hire Rocco.
  */
 export const maxDuration = 300;
 
-type Body = { t?: string; account?: string; op?: string; sku?: string; parts?: unknown; bullets?: unknown; keywords?: unknown };
+type Body = { t?: string; account?: string; op?: string; sku?: string; parts?: unknown; bullets?: unknown; keywords?: unknown; id?: unknown; name?: unknown; month?: unknown; day?: unknown; words?: unknown };
 
 export async function POST(req: Request) {
   const b = (await req.json().catch(() => ({}))) as Body;
@@ -43,6 +46,16 @@ export async function POST(req: Request) {
     trackServer(ws.id, "listing_month_planned", { products: r.planned.length });
     const fresh = await store.getWorkspaceById(ws.id);
     return NextResponse.json({ ok: r.planned.length > 0, ...r, months: fresh?.amazon?.listingPlan?.[account.id] ?? {}, ...(r.planned.length ? {} : { error: r.errors[0] ?? "Nothing to plan yet." }) });
+  }
+
+  if (op === "event_add" || op === "event_remove") {
+    if (!hasAccess(ws) && !isAudit(ws)) return NextResponse.json({ ok: false, error: "Start Rocco Listings to add your own events." }, { status: 402 });
+    { const no = refusal(ws, "listings_copy"); if (no) return NextResponse.json(no.body, { status: no.status }); }
+    const r = op === "event_add"
+      ? await addOwnEvent(store, ws, account.id, { name: b.name, month: b.month, day: b.day, sku: b.sku, words: b.words })
+      : await removeOwnEvent(store, ws, account.id, String(b.id ?? ""));
+    if (r.ok && op === "event_add") trackServer(ws.id, "listing_event_added", {});
+    return NextResponse.json(r, { status: r.ok ? 200 : 400 });
   }
 
   if (!sku) return NextResponse.json({ ok: false, error: "Pick a product." }, { status: 400 });

@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import type { ListingMonth, ListingMonthPast } from "@/lib/listing-calendar";
-import { wordDiff, type SeasonMoment } from "@/lib/rules/listing-calendar";
+import { wordDiff, type OwnEvent, type SeasonMoment } from "@/lib/rules/listing-calendar";
+import { OwnEvents } from "./OwnEvents";
 import { words } from "@/lib/rules/rank";
 
 type Strip = { month: string; label: string; events: { id: string; name: string; kind: string; start: string }[] }[];
@@ -10,6 +11,7 @@ type Account = { id: string; name: string };
 const pct = (x: number) => `${(x * 100).toFixed(x > 0 && x < 0.1 ? 1 : 0)}%`;
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 const monthName = (ym: string) => new Date(`${ym}-01T12:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+const ORDER: Record<string, number> = { own: 0, peak: 1, gifting: 2, holiday: 3 };
 const STATUS: Record<ListingMonth["status"], string> = { draft: "Waiting for your yes", approved: "Sent to Amazon", live: "Live", skipped: "Skipped this month", undone: "Put back" };
 
 type Res = { ok: boolean; error?: string; months?: Record<string, ListingMonth>; month?: ListingMonth; lines?: { part: string; ok: boolean; error?: string }[] };
@@ -22,7 +24,7 @@ async function post(body: Record<string, unknown>): Promise<Res> {
 }
 
 /** The listing calendar: the year ahead, this month's plan per product, the diff, the approval, Undo and results. */
-export function ListingCalendar({ token, account, strip, moment, months: initial, past, canApprove, hire, hasProducts }: { token: string; account: Account; strip: Strip; moment: SeasonMoment | null; months: ListingMonth[]; past: Record<string, ListingMonthPast[]>; canApprove: boolean; hire?: string; hasProducts: boolean }) {
+export function ListingCalendar({ token, account, strip, moment, months: initial, past, canApprove, hire, hasProducts, events = [], products = [], canEditEvents = false }: { token: string; account: Account; strip: Strip; moment: SeasonMoment | null; months: ListingMonth[]; past: Record<string, ListingMonthPast[]>; canApprove: boolean; hire?: string; hasProducts: boolean; events?: OwnEvent[]; products?: { sku: string; title: string }[]; canEditEvents?: boolean }) {
   const [months, setMonths] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -43,12 +45,14 @@ export function ListingCalendar({ token, account, strip, moment, months: initial
         {strip.map((s, i) => (
           <li key={s.month} className={`${i === 0 ? "now" : ""}${moment && s.events.some((e) => e.id === moment.id) ? " next" : ""}`}>
             <b>{s.label}</b>
-            {s.events.slice(0, 2).map((e) => <span key={e.id + e.start} className={`k-${e.kind}`}>{e.name}</span>)}
-            {s.events.length > 2 && <span className="fine">+{s.events.length - 2} more</span>}
+            {[...s.events].sort((a, b) => (ORDER[a.kind] ?? 9) - (ORDER[b.kind] ?? 9)).slice(0, 3).map((e) => <span key={e.id + e.start} className={`k-${e.kind}`} title={e.start}>{e.name}</span>)}
+            {s.events.length > 3 && <span className="fine">+{s.events.length - 3} more</span>}
           </li>
         ))}
       </ol>
-      {moment && <p className="lc-moment"><b>{moment.name}</b> starts in {moment.daysToStart} days. Rocco re-plans three weeks before each gifting or sale moment, so your listing speaks to it while shoppers are searching.</p>}
+      <p className="lc-legend fine"><span className="k-peak">Amazon sale</span><span className="k-gifting">Gifting</span>{strip.some((s) => s.events.some((e) => e.kind === "holiday")) && <span className="k-holiday">US holiday</span>}<span className="k-own">Yours</span></p>
+      {moment && <p className="lc-moment"><b>{moment.name}</b> starts in {moment.daysToStart} days. Rocco re-plans three weeks before each Amazon sale, gifting day, holiday and event of your own, so your listing speaks to it while shoppers are searching.</p>}
+      <OwnEvents token={token} accountId={account.id} products={products} initial={events} canEdit={canEditEvents} />
 
       <div className="lc-head">
         <h2>{thisMonth ? monthName(thisMonth) : "This month"}</h2>
@@ -115,7 +119,7 @@ function MonthCard({ m, token, account, canApprove, hire, past, onChange }: { m:
           <tbody>
             {p.searches.slice(0, 8).map((s) => (
               <tr key={s.search} className={s.rising ? "up" : ""}>
-                <td>{s.search}{s.source === "ba" && <span className="fine"> (Brand Analytics)</span>}</td>
+                <td>{s.search}{s.source === "ba" && <span className="fine"> (Brand Analytics)</span>}{s.source === "tool" && <span className="fine"> (from {s.tool || "your tool"})</span>}</td>
                 <td>{s.volume ? s.volume.toLocaleString("en-US") : "–"}</td>
                 <td>{s.change === undefined ? (s.rising ? "new" : "–") : `${s.change >= 0 ? "▲" : "▼"} ${Math.abs(Math.round(s.change * 100))}%`}</td>
                 <td>{s.source === "sqp" ? pct(s.clickShare) : "–"}</td>
@@ -126,7 +130,7 @@ function MonthCard({ m, token, account, canApprove, hire, past, onChange }: { m:
           </tbody>
         </table>
       </div>
-      <p className="fine">From Amazon Search Query Performance{p.data.lastYear ? ", compared with the same weeks last year" : ""}{p.data.ba ? " and Brand Analytics" : ""}. Your share = your clicks or purchases out of everyone&apos;s on that search.</p>
+      <p className="fine">{p.data.sqp ? <>From Amazon Search Query Performance{p.data.lastYear ? ", compared with the same weeks last year" : ""}{p.data.ba ? " and Brand Analytics" : ""}</> : p.data.ba ? "From Brand Analytics" : "No Amazon search data yet"}{p.data.tools ? `${p.data.sqp || p.data.ba ? ", plus" : ":"} searches your other tools handed over in Claude` : ""}. Your share = your clicks or purchases out of everyone&apos;s on that search.</p>
       {p.moment && <p className="lc-moment"><b>{p.moment.name}</b> in {p.moment.daysToStart} days.{p.moment.evidence.length ? ` Your shoppers already search "${p.moment.evidence[0]}".` : ""}</p>}
 
       <h4>This month&apos;s listing</h4>

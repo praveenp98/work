@@ -7,7 +7,7 @@ import { hasAccess, isAudit } from "@/lib/access";
 import { acctLabel } from "@/lib/health";
 import { monthsOf } from "@/lib/listing-calendar";
 import { hireUrl, upgradeUrl } from "@/lib/paywall";
-import { nextMoment, yearStrip } from "@/lib/rules/listing-calendar";
+import { nextMoment, ownMoment, yearStrip } from "@/lib/rules/listing-calendar";
 import { marketOf } from "@/lib/season";
 import { getStore } from "@/lib/store";
 import { can } from "@/lib/tier";
@@ -30,11 +30,16 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const paid = hasAccess(ws), audit = isAudit(ws);
   const listings = can(ws, "listings_copy");
   const months = account ? Object.values(monthsOf(ws, account.id)).sort((a, b) => b.at.localeCompare(a.at)) : [];
+  const events = account ? ws.amazon?.listingEvents?.[account.id] ?? [] : [];
+  const products = account ? (ws.amazon?.products?.[account.id]?.items ?? []).map((p) => ({ sku: p.sku, title: p.title || p.sku })).slice(0, 50) : [];
+  const season = nextMoment(market, now);
+  const mine = ownMoment(events.map((e) => ({ ...e, sku: undefined })), "", now);
+  const moment = mine && (!season || mine.daysToStart <= season.daysToStart) ? mine : season;
   const past = account ? Object.fromEntries(Object.entries(ws.amazon?.listingPlanPast ?? {}).filter(([k]) => k.startsWith(`${account.id}:`)).map(([k, v]) => [k.slice(account.id.length + 1), v])) : {};
   return (
     <section className="lc-page">
       <h1>Listing calendar</h1>
-      <p className="hello-lede">Every month Rocco reads what shoppers searched for your best sellers (your own Search Query Performance and Brand Analytics) and plans each listing for it. Your title&apos;s core words, main image and price stay as they are. Nothing changes until you say yes, and Undo is one tap.</p>
+      <p className="hello-lede">Every month Rocco reads what shoppers searched for your best sellers (your own Search Query Performance and Brand Analytics) and plans each listing for it, timed to Amazon&apos;s sales, the holidays and your own events. Planning in Claude with a rank tracker or keyword tool connected? Its searches go into the plan too. Your title&apos;s core words, main image and price stay as they are. Nothing changes until you say yes, and Undo is one tap.</p>
       {accounts.length > 1 && <nav className="rd-tabs" aria-label="Accounts">{accounts.map((a) => <Link key={a.id} href={`/w/${token}/listings?account=${a.id}`} className={a.id === account?.id ? "on" : ""}>{acctLabel(a)}</Link>)}</nav>}
       {!account ? (
         <p className="fine">Connect Amazon first: <Link href={`/w/${token}`}>your Rocco page</Link>.</p>
@@ -46,8 +51,11 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         <ListingCalendar
           token={token}
           account={{ id: account.id, name: account.name }}
-          strip={yearStrip(market, now)}
-          moment={nextMoment(market, now) ?? null}
+          strip={yearStrip(market, now, events)}
+          moment={moment ?? null}
+          events={events}
+          products={products}
+          canEditEvents={paid || audit}
           months={months}
           past={past}
           canApprove={paid}

@@ -4,7 +4,7 @@ import { z } from "zod";
 import { hasAccess, isAudit } from "../access";
 import { datadoeOn } from "../datadoe";
 import { AUDIT_READ_ONLY } from "../free-audit";
-import { monthsOf, planAccount, publishMonth, type ListingMonth } from "../listing-calendar";
+import { addOwnEvent, monthsOf, planAccount, publishMonth, type ListingMonth } from "../listing-calendar";
 import { hireUrl } from "../paywall";
 import { refusal } from "../plan-gate";
 import { permit } from "../roles";
@@ -23,6 +23,7 @@ import type { McpContext } from "./server";
 export interface ListingMonthMcp { confirm: string; at: string; account: string; sku: string; month: string }
 const CONFIRM_MINUTES = 30;
 const ro = { readOnlyHint: true, destructiveHint: false, openWorldHint: false };
+const setting = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };
 const prep = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true };
 const live = { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true };
 const text = (t: string) => ({ content: [{ type: "text" as const, text: t }] });
@@ -37,6 +38,8 @@ export function monthMarkdown(m: ListingMonth, full = false): string[] {
   const L = [`### ${m.before.title.slice(0, 90)} (SKU ${p.sku}) · ${m.month} · ${m.status}`];
   if (p.moment) L.push(`- Season: **${p.moment.name}** in ${p.moment.daysToStart} days${p.moment.evidence.length ? ` (your shoppers already search "${p.moment.evidence[0]}")` : ""}.`);
   if (p.rising.length) L.push(`- Rising searches: ${p.rising.slice(0, 5).map((s) => `"${s.search}"${s.change !== undefined ? ` (${s.change >= 0 ? "+" : ""}${Math.round(s.change * 100)}%)` : ""}`).join(", ")}.`);
+  const fromTools = p.searches.filter((s) => s.source === "tool");
+  if (fromTools.length) L.push(`- Searches from ${fromTools[0].tool ?? "your other tool"} used next to Amazon's data: ${fromTools.slice(0, 6).map((s) => `"${s.search}"`).join(", ")}.`);
   if (p.missingWords.length) L.push(`- Words shoppers used that the listing never says: ${p.missingWords.slice(0, 8).join(", ")}.`);
   L.push(`- Locked (not changed): title words ${p.locked.titleWords.join(", ")}; the main image; the price.`);
   for (const c of p.changes) L.push(`- Change (${c.kind.replace("_", " ")}): ${c.why}`);
@@ -55,15 +58,18 @@ export function registerCalendarTools(server: McpServer, { store, ws, token }: M
 
   server.registerTool("listing_calendar", {
     title: "Listing calendar: this month's plan",
-    description: "For the account's best-selling products: what shoppers searched this month vs last month and the same month last year (Amazon Search Query Performance + Brand Analytics), the season moment coming up in the marketplace, the words the listing never uses, and this month's planned changes (bullet order, one new bullet, backend search terms). The title's core words, the main image and the price stay locked. Shows last month's result when a change went live. Read only. Use for \"what should my listing say this month\", \"seasonal listing\", \"refresh my listing\".",
+    description: "For the account's best-selling products: what shoppers searched this month vs last month and the same month last year (Amazon Search Query Performance + Brand Analytics), the season moment coming up in the marketplace, the words the listing never uses, and this month's planned changes (bullet order, one new bullet, backend search terms). The calendar follows Amazon's sales (Prime Day, Prime Big Deal Days, Black Friday), gifting days, US holidays on amazon.com, and the seller's own events (listing_event_add). The title's core words, the main image and the price stay locked. Shows last month's result when a change went live. Read only. Use for \"what should my listing say this month\", \"seasonal listing\", \"refresh my listing\".",
     inputSchema: { brand: brandArg },
     annotations: ro,
   }, async ({ brand }) => {
     const account = pickAccount(ws, brand);
     if (!account || !datadoeOn()) return fail(`Connect Amazon first (free, read-only until you approve something): ${dash}`);
     const months = Object.values(monthsOf(ws, account.id));
-    if (!months.length) return text(`No listing plan yet for ${account.name}. Call listing_month_prepare with a product to plan it now, or open ${dash}/listings.`);
+    const own = ws.amazon?.listingEvents?.[account.id] ?? [];
+    const ownLine = own.length ? `Your own events: ${own.map((e) => `${e.name} (${e.date}${e.sku ? `, SKU ${e.sku}` : ""})`).join("; ")}.` : "";
+    if (!months.length) return text(`No listing plan yet for ${account.name}. Call listing_month_prepare with a product to plan it now, or open ${dash}/listings.${ownLine ? `\n\n${ownLine}` : ""}`);
     const L = [`## Listing calendar · ${account.name}`, ""];
+    if (ownLine) L.push(ownLine, "");
     for (const m of months.sort((a, b) => b.at.localeCompare(a.at))) L.push(...monthMarkdown(m), "");
     L.push("To see a product's exact new text and put it live: listing_month_prepare, then listing_month_publish after the seller's yes.");
     return text(L.join("\n"));
@@ -71,24 +77,31 @@ export function registerCalendarTools(server: McpServer, { store, ws, token }: M
 
   server.registerTool("listing_month_prepare", {
     title: "Prepare this month's listing changes",
-    description: `Step 1 of 2. Plans (or re-reads) this month's listing for one product and shows the exact new bullets and backend search terms next to the current ones. Changes nothing in Amazon. Returns a confirm_id valid for ${CONFIRM_MINUTES} minutes. Show it to the seller, then call listing_month_publish only after they say yes.`,
-    inputSchema: { product: z.string().max(200).describe("SKU, ASIN or a few words of the product title."), replan: z.boolean().optional().describe("Plan again from the live listing and the latest data."), brand: brandArg },
+    description: `Step 1 of 2. Plans (or re-reads) this month's listing for one product and shows the exact new bullets and backend search terms next to the current ones. Changes nothing in Amazon. Returns a confirm_id valid for ${CONFIRM_MINUTES} minutes. Show it to the seller, then call listing_month_publish only after they say yes. Data: Amazon Search Query Performance and Brand Analytics lead. If the seller has another Amazon tool connected in this chat (a rank tracker or keyword tool), first read that tool's searches for this product (keywords slipping in rank, keywords it suggests) and pass them in outside_searches with the tool's name in outside_tool: Rocco plans with them next to Amazon's data and labels them in the plan. Never invent searches.`,
+    inputSchema: {
+      product: z.string().max(200).describe("SKU, ASIN or a few words of the product title."),
+      replan: z.boolean().optional().describe("Plan again from the live listing and the latest data."),
+      outside_searches: z.array(z.string().min(2).max(80)).max(30).optional().describe("Searches another connected tool shows for this product (copied from that tool's results, not made up). Plans again with them."),
+      outside_tool: z.string().max(40).optional().describe("Name of the tool those searches came from, e.g. the rank tracker's name."),
+      brand: brandArg,
+    },
     annotations: prep,
-  }, async ({ product, replan, brand }) => {
+  }, async ({ product, replan, outside_searches, outside_tool, brand }) => {
     const account = pickAccount(ws, brand);
     if (!account || !datadoeOn()) return fail(`Connect Amazon first (free, read-only until you approve something): ${dash}`);
-    if (!hasAccess(ws) && !isAudit(ws)) return fail(`The listing calendar comes with Hire Rocco: ${hireUrl(ws)}`);
+    if (!hasAccess(ws) && !isAudit(ws)) return fail(`The listing calendar comes with Rocco Listings and Hire Rocco: ${hireUrl(ws, ws.audit?.plan ?? "listings_annual")}`);
     const no = refusal(ws, "listings_copy");
     if (no) return fail(no.body.error);
+    const tools = (outside_searches ?? []).map((search) => ({ search, tool: (outside_tool ?? "").trim() || "your other tool" }));
     const items = ws.amazon?.products?.[account.id]?.items ?? [];
     const q = product.trim().toLowerCase();
     const hit = items.find((p) => p.sku.toLowerCase() === q || p.asin.toLowerCase() === q) ?? items.find((p) => p.title.toLowerCase().includes(q));
     if (!hit) return text(items.length ? `Which product?\n${items.slice(0, 10).map((x) => `- ${x.title.slice(0, 80)} (SKU ${x.sku}, ${x.asin})`).join("\n")}` : `I don't have this account's products yet. Dashboard: ${dash}`);
     let m = monthsOf(ws, account.id)[hit.sku];
     const thisMonth = new Date().toISOString().slice(0, 7);
-    if (!m || replan || m.month !== thisMonth || m.status === "skipped" || m.status === "undone") {
+    if (!m || replan || tools.length || m.month !== thisMonth || m.status === "skipped" || m.status === "undone") {
       if (!(await spend(store, ws, "listingCal"))) return fail(LIMIT_MSG.listingCal);
-      const r = await planAccount(store, ws.id, account, new Date(), { force: true, sku: hit.sku });
+      const r = await planAccount(store, ws.id, account, new Date(), { force: true, sku: hit.sku, tools });
       const fresh = await store.getWorkspaceById(ws.id);
       if (fresh) ws.amazon = fresh.amazon;
       m = monthsOf(ws, account.id)[hit.sku];
@@ -104,6 +117,38 @@ export function registerCalendarTools(server: McpServer, { store, ws, token }: M
       "", `confirm_id: **${confirm}** (valid ${CONFIRM_MINUTES} minutes). Ask the seller which parts to put live (bullets, search terms or both) and wait for their yes. Then call listing_month_publish. Nothing has changed in Amazon yet.`,
     ];
     return text(L.join("\n"));
+  });
+
+  server.registerTool("listing_event_add", {
+    title: "Add your own event to the listing calendar",
+    description: "Adds one of the seller's own moments to the listing calendar: a launch, their own sale, the month a product sells most. Repeats every year on that date, for one product or all. Rocco re-plans the listing three weeks before, using the words given. Saves a setting only; nothing changes in Amazon. Ask the seller for the name, date and words; never guess them.",
+    inputSchema: {
+      name: z.string().min(1).max(60),
+      month: z.number().int().min(1).max(12),
+      day: z.number().int().min(1).max(31),
+      product: z.string().max(200).optional().describe("SKU, ASIN or title words. Leave out for all products."),
+      words: z.array(z.string().max(40)).max(6).optional().describe("Words shoppers use around this event, from the seller."),
+      brand: brandArg,
+    },
+    annotations: setting,
+  }, async ({ name, month, day, product, words, brand }) => {
+    const account = pickAccount(ws, brand);
+    if (!account || !datadoeOn()) return fail(`Connect Amazon first (free, read-only until you approve something): ${dash}`);
+    if (!hasAccess(ws) && !isAudit(ws)) return fail(`The listing calendar comes with Rocco Listings and Hire Rocco: ${hireUrl(ws, ws.audit?.plan ?? "listings_annual")}`);
+    const no = refusal(ws, "listings_copy");
+    if (no) return fail(no.body.error);
+    let sku = "";
+    if (product?.trim()) {
+      const items = ws.amazon?.products?.[account.id]?.items ?? [];
+      const q = product.trim().toLowerCase();
+      const hit = items.find((p) => p.sku.toLowerCase() === q || p.asin.toLowerCase() === q) ?? items.find((p) => p.title.toLowerCase().includes(q));
+      if (!hit) return fail(`I couldn't find that product on ${account.name}. Leave product out for all products, or use the SKU.`);
+      sku = hit.sku;
+    }
+    const r = await addOwnEvent(store, ws, account.id, { name, month, day, sku, words });
+    if (!r.ok) return fail(r.error ?? "Couldn't save that event.");
+    const e = r.events.find((x) => x.name === name.trim() && x.date === `${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`);
+    return text(`Saved **${name}** on ${e?.date ?? `${month}/${day}`} (every year, ${sku ? `SKU ${sku}` : "all products"}). Rocco re-plans the listing three weeks before. Nothing changed in Amazon. ${dash}/listings`);
   });
 
   server.registerTool("listing_month_publish", {

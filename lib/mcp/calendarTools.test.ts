@@ -152,6 +152,28 @@ describe("connector tools", () => {
     expect(cal.text).toMatch(/live/);
   });
 
+  it("searches from another connected tool go into the plan, labelled", async () => {
+    await grantTrial(store, ws.id);
+    const p = await call("listing_month_prepare", { product: "HN-JOURNAL", outside_searches: ["workout planner for women"], outside_tool: "RankTool" });
+    expect(p.err).toBe(false);
+    expect(p.text).toMatch(/Searches from RankTool/);
+    expect(p.text).toMatch(/workout planner for women/);
+    expect(writes).toHaveLength(0);
+  });
+
+  it("listing_event_add saves the seller's own event and changes nothing in Amazon", async () => {
+    await grantTrial(store, ws.id);
+    const r = await call("listing_event_add", { name: "Spring launch", month: 3, day: 20, words: ["spring workout"] });
+    expect(r.err).toBe(false);
+    expect(r.text).toMatch(/03-20/);
+    const w = (await store.getWorkspaceById(ws.id))!;
+    expect(Object.values(w.amazon?.listingEvents ?? {})[0]?.[0]).toMatchObject({ name: "Spring launch", date: "03-20", words: ["spring workout"] });
+    expect((await call("listing_event_add", { name: "Bad", month: 2, day: 30 })).err).toBe(true);
+    expect(writes).toHaveLength(0);
+    const cal = await call("listing_calendar");
+    expect(cal.text).toMatch(/Spring launch/);
+  });
+
   it("the free first look can plan but not publish", async () => {
     const w = (await store.getWorkspaceById(ws.id))!;
     w.audit = { startedAt: new Date().toISOString() } as never;

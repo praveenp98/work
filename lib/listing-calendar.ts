@@ -6,7 +6,7 @@ import { fetchListings, type Listing } from "./listings";
 import { PRO_PULLS, rankProducts } from "./pro-tactics";
 import { baForRank } from "./rank-data";
 import { baRows } from "./rules/rank";
-import { applyPlan, listingResult, parseSqp, planDue, planListing, type CalListing, type ListingPlan, type ListingResult, type SqpWeek } from "./rules/listing-calendar";
+import { applyPlan, cleanOwnEvent, listingResult, OWN, parseSqp, planDue, planListing, type CalListing, type ListingPlan, type ListingResult, type OwnEvent, type SqpWeek, type ToolSearch } from "./rules/listing-calendar";
 import { marketOf } from "./season";
 import type { ConnectedAccount, Store, Workspace } from "./store/types";
 
@@ -57,7 +57,7 @@ export function accountDue(ws: Workspace, account: ConnectedAccount, now = new D
   const items = rankProducts(ws.amazon?.products?.[account.id]?.items ?? []).slice(0, CAL_PRODUCTS);
   if (!items.length) return false;
   const months = monthsOf(ws, account.id);
-  if (items.some((p) => planDue(months[p.sku], marketOf(account.country), now))) return true;
+  if (items.some((p) => planDue(months[p.sku], marketOf(account.country), now, { events: ws.amazon?.listingEvents?.[account.id], sku: p.sku }))) return true;
   return Object.values(months).some((m) => resultDue(m, now));
 }
 
@@ -76,7 +76,7 @@ const toCal = (l: Listing): CalListing => ({ sku: l.sku, asin: (l.asin ?? "").to
  * plan isn't due (the seller's "Plan this month now"), but never over a month that's already live.
  * Saves ws.amazon.listingPlan[account]. Changes nothing in Amazon.
  */
-export async function planAccount(store: Store, wsId: string, account: ConnectedAccount, now = new Date(), opts: { force?: boolean; sku?: string } = {}): Promise<{ planned: string[]; checked: string[]; errors: string[] }> {
+export async function planAccount(store: Store, wsId: string, account: ConnectedAccount, now = new Date(), opts: { force?: boolean; sku?: string; tools?: ToolSearch[] } = {}): Promise<{ planned: string[]; checked: string[]; errors: string[] }> {
   const ws = await store.getWorkspaceById(wsId);
   const out = { planned: [] as string[], checked: [] as string[], errors: [] as string[] };
   if (!ws) return { ...out, errors: ["team not found"] };
@@ -84,8 +84,9 @@ export async function planAccount(store: Store, wsId: string, account: Connected
   const all = rankProducts(ws.amazon?.products?.[account.id]?.items ?? []);
   const items = opts.sku ? all.filter((p) => p.sku === opts.sku) : all.slice(0, CAL_PRODUCTS);
   if (!items.length) return { ...out, errors: ["no products yet: profit per product fills in after the next data pull"] };
+  const ownEvents: OwnEvent[] = ws.amazon?.listingEvents?.[account.id] ?? [];
   const prior = monthsOf(ws, account.id);
-  const want = items.filter((p) => { const m = prior[p.sku]; const busy = m && m.month === ymd(now).slice(0, 7) && (m.status === "live" || m.status === "approved"); return !busy && (opts.force || planDue(m, market, now)); });
+  const want = items.filter((p) => { const m = prior[p.sku]; const busy = m && m.month === ymd(now).slice(0, 7) && (m.status === "live" || m.status === "approved"); return !busy && (opts.force || planDue(m, market, now, { events: ownEvents, sku: p.sku })); });
   const check = Object.entries(prior).filter(([, m]) => resultDue(m, now));
   if (!want.length && !check.length) return out;
 
@@ -110,8 +111,8 @@ export async function planAccount(store: Store, wsId: string, account: Connected
       const l = live.find((x) => x.sku === p.sku);
       if (!l || !l.asin) { out.errors.push(`${p.sku}: Amazon didn't return the listing`); continue; }
       const cal = toCal(l);
-      const plan = planListing({ listing: cal, sqp: sqp.filter((r) => r.asin === cal.asin), sqpLastYear: ly.filter((r) => r.asin === cal.asin), ba, market, now });
-      if (!plan) { out.errors.push(`${p.sku}: no search data yet (needs Search Query Performance or Brand Analytics in DataDoe)`); continue; }
+      const plan = planListing({ listing: cal, sqp: sqp.filter((r) => r.asin === cal.asin), sqpLastYear: ly.filter((r) => r.asin === cal.asin), ba, market, now, own: ownEvents, tools: opts.tools });
+      if (!plan) { out.errors.push(`${p.sku}: no search data yet (needs Search Query Performance or Brand Analytics in DataDoe, searches from a connected tool, or one of your own events)`); continue; }
       const written = await writeMonthBullet(cal, plan, account.country).catch(() => null);
       const draft = applyPlan(cal, plan, written ?? undefined);
       const prev = saved[p.sku] ?? prior[p.sku];
@@ -182,6 +183,32 @@ export async function undoMonth(store: Store, ws: Workspace, account: ConnectedA
   const cur = fresh.amazon?.listingPlan?.[account.id]?.[sku];
   if (cur) { cur.status = "undone"; await store.saveWorkspace(fresh); ws.amazon = fresh.amazon; }
   return { ok: true };
+}
+
+/** The seller's own events for one account (launches, sales, a product's season). Changes nothing in Amazon. */
+export async function addOwnEvent(store: Store, ws: Workspace, accountId: string, input: Record<string, unknown>): Promise<{ ok: boolean; events: OwnEvent[]; error?: string }> {
+  const fresh = (await store.getWorkspaceById(ws.id)) ?? ws;
+  const list = fresh.amazon?.listingEvents?.[accountId] ?? [];
+  if (list.length >= OWN.max) return { ok: false, events: list, error: `You can keep ${OWN.max} events per account. Remove one first.` };
+  const skus = (fresh.amazon?.products?.[accountId]?.items ?? []).map((p) => p.sku);
+  const e = cleanOwnEvent(input, skus, `e${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`);
+  if ("error" in e) return { ok: false, events: list, error: e.error };
+  const next = [...list, e].sort((a, b) => a.date.localeCompare(b.date));
+  fresh.amazon = { ...(fresh.amazon ?? {}), listingEvents: { ...(fresh.amazon?.listingEvents ?? {}), [accountId]: next } } as Workspace["amazon"];
+  await store.saveWorkspace(fresh);
+  ws.amazon = fresh.amazon;
+  return { ok: true, events: next };
+}
+
+export async function removeOwnEvent(store: Store, ws: Workspace, accountId: string, id: string): Promise<{ ok: boolean; events: OwnEvent[] }> {
+  const fresh = (await store.getWorkspaceById(ws.id)) ?? ws;
+  const list = fresh.amazon?.listingEvents?.[accountId] ?? [];
+  const next = list.filter((e) => e.id !== id);
+  if (next.length === list.length) return { ok: false, events: list };
+  fresh.amazon = { ...(fresh.amazon ?? {}), listingEvents: { ...(fresh.amazon?.listingEvents ?? {}), [accountId]: next } } as Workspace["amazon"];
+  await store.saveWorkspace(fresh);
+  ws.amazon = fresh.amazon;
+  return { ok: true, events: next };
 }
 
 export async function skipMonth(store: Store, ws: Workspace, accountId: string, sku: string): Promise<boolean> {

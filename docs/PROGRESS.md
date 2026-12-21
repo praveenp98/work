@@ -4,6 +4,13 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 21, 2026 (night, 2): listing calendar follows your tools, US holidays and your own events
+- **Praveen:** "if they have tools connected rocco can use those … if not Brand Analytics and sqp … lead the changes + calendar based on Amazon's prime days and other events + us specific events or product specific event they can add for any month."
+- **Built (true today):** (1) `listing_month_prepare` takes `outside_searches` + `outside_tool`: Claude passes a connected rank tracker's or keyword tool's searches; they join the plan as `source: "tool"`, labelled "(from <tool>)". Without them SQP + Brand Analytics lead. (2) US holidays on amazon.com (`usHolidays`: St. Patrick's, Memorial Day, 4th of July, Labor Day, Thanksgiving), listing calendar only (no ad budget changes), words used only with search evidence. (3) Your own events: name, month + day (yearly), one product or all, words; page panel (`components/dash/OwnEvents.tsx`), API ops `event_add` / `event_remove`, connector `listing_event_add`; they lead the plan when they come first and make a re-plan due 3 weeks before.
+- **Copy:** /listings hero, new "What each month's plan stands on" section, FAQ (rank tracker, which dates), rank line in "What it doesn't do"; dashboard lede; home NewTools; /connector; MCP server instructions; docs/LISTING-CALENDAR.md.
+- **Checks:** tsc clean, 923/923 tests, screenshots of /listings and the calendar.
+- **Dodo:** Praveen asked me to create the products. `DODO_API_KEY` in Vercel is a write-only sensitive var and there's no Dodo tool in the session, so I can't yet. Options: save the key as a network secret for the Dodo API host (I never see it), or create the 5 products in the Dodo dashboard (docs/DODO-SETUP.md). Logs price question pending.
+
 ## Dec 21, 2026 (late night): prices for the new products, Logs gaps closed
 - **Prices (Praveen: yes if 80%+ margin):** Rocco Listings $49/mo or $490/yr, Rocco Logs $39 per account/mo or $390/yr (min 5), Launch kit $49 once. The proposed $29 / $9–19 didn't clear 80%; maths in docs/PRICING-MODEL.md, checked by `lib/small-plans.test.ts`.
 - Built: tiers `listings` / `logs` (lib/tier.ts `can()`: Listings = listing work + log, Logs = log only, no daily jobs for either: `jobsIncluded` in lib/plan-gate.ts, enforced in approve + `makeApproved`); Dodo products + checkout (lib/payments.ts, Logs via Checkout Session with quantity), billing (tier, Logs seats, kit = one makeover credit), account limit = Logs seats, dashboard menus, Today redirects to /listings or /log, free first look from those pages keeps the plan (`audit.tier`).

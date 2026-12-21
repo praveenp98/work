@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }) }));
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ListingCalendar } from "../components/dash/ListingCalendar";
@@ -36,5 +38,14 @@ describe("listing calendar UI (server render)", () => {
   it("Today card points to the review", () => {
     const html = renderToStaticMarkup(createElement(ListingCalCard, { token: "t", account: "a", country: "US", months: { "BB-01": { ...month("draft"), month: new Date().toISOString().slice(0, 7) } } }));
     expect(html).toMatch(/Review this month/);
+  });
+
+  it("own events: the list, the legend and the add button", () => {
+    const html = renderToStaticMarkup(createElement(ListingCalendar, { token: "t", account: { id: "a", name: "main" }, strip: yearStrip("US", now, [{ id: "e1", name: "Spring launch", date: "03-20", words: ["spring"] }]), moment: null, months: [], past: {}, canApprove: true, hasProducts: true, events: [{ id: "e1", name: "Spring launch", date: "03-20", words: ["spring"] }], products: [{ sku: "BB-01", title: "Board" }], canEditEvents: true }));
+    expect(html).toMatch(/Your own events/);
+    expect(html).toMatch(/Mar 20/);
+    expect(html).toMatch(/Add an event/);
+    expect(html).toMatch(/k-own/);
+    expect(html).toMatch(/US holiday/);
   });
 });

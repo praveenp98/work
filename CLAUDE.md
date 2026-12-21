@@ -6,6 +6,8 @@ Read this first in every session. Then read `docs/PROGRESS.md` (latest entries a
 Praveen's workspace for the **Ship or Die $100K Hackathon** (Nov 16 – Dec 16, 2026, profit-scored, solo entry).
 Chosen product: **Amazon Brain** — a hosted MCP server + mascot that runs an Amazon account alongside Claude/ChatGPT connectors (see STATUS below).
 
+> **STATUS (Dec 21, 2026, night): listing calendar uses searches from tools connected in Claude (`listing_month_prepare` `outside_searches`), US holidays (`usHolidays`, listing only) and the seller's own yearly events (`ws.amazon.listingEvents`, `OwnEvents.tsx`, `listing_event_add`); SQP + Brand Analytics lead otherwise.**
+>
 > **STATUS (Dec 21, 2026, late): prices live in code (80%+ margin): Rocco Listings $49/mo · $490/yr (`ws.tier = "listings"`, /listings), Rocco Logs $39/account/mo · $390/yr min 5 (`"logs"`, /logs, seats), Launch kit $49 once (= one makeover credit, no plan). No daily jobs on either (`jobsIncluded`). Dodo products not created yet (docs/DODO-SETUP.md). Logs now also read SD/settings snapshots, promotions, weekly A+.**
 >
 > **STATUS (Dec 21, 2026): four new products live in code: Rocco Logs (every change from every tool: Amazon ads history + listing snapshot diff + `log_change` self-report / Claude Code hook; `/w/<token>/log`, `/logs/setup`, table `log_entries`), Listing calendar (`/w/<token>/listings`, SQP + BA + season, approve + Undo, own cron), AI shopping check (free `/tools/ai-shopping-check`, score only counts literal quotes, no rank claims), Launch kit (`/launch`, `/w/<token>/launch-kit`). Theme v2 "control room" in `app/theme.css` (tokens in globals.css :root; `marketing/brand/tokens.ts` must match). Prices unchanged.**

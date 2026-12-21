@@ -1,4 +1,4 @@
-import { upcoming, type Market, type SeasonEvent } from "../season";
+import { nth, upcoming, type Market, type SeasonEvent } from "../season";
 import { productFor, words, type BaRow } from "./rank";
 
 /**
@@ -87,13 +87,24 @@ export interface SearchStat {
   /** Volume vs last month (or vs the same month last year when that's the stronger signal), relative. */
   change?: number;
   rising: boolean;
-  /** "sqp" = from your Search Query Performance; "ba" = a Brand Analytics search that describes the product. */
-  source: "sqp" | "ba";
+  /** "sqp" = from your Search Query Performance; "ba" = a Brand Analytics search that describes the product;
+   *  "tool" = a search another tool the seller connected in Claude handed over (rank tracker, keyword tool). */
+  source: "sqp" | "ba" | "tool";
+  /** For "tool": which tool it came from, as the seller's Claude named it. */
+  tool?: string;
   /** Meaningful words of the search that your title, bullets and backend terms never use. */
   missing: string[];
 }
 
-export interface SeasonMoment { id: string; name: string; kind: SeasonEvent["kind"]; start: string; daysToStart: number; words: string[]; /** Your searches this month or last year that already use these words. */ evidence: string[] }
+/**
+ * The seller's own moments (Dec 21, Praveen): a launch, a sale, a product's own season. Repeats every year on the
+ * same date (MM-DD). `sku` empty = every product. `words` = what shoppers say around it (the seller's own words).
+ */
+export interface OwnEvent { id: string; name: string; date: string; sku?: string; words: string[] }
+/** A search another connected tool handed to Rocco (via Claude), e.g. a rank tracker's slipping keyword. */
+export interface ToolSearch { search: string; tool: string }
+
+export interface SeasonMoment { id: string; name: string; kind: SeasonEvent["kind"] | "holiday" | "own"; start: string; daysToStart: number; words: string[]; /** Your searches this month or last year that already use these words. */ evidence: string[] }
 
 export type ChangeKind = "bullet_order" | "new_bullet" | "backend_terms";
 export interface PlanChange { kind: ChangeKind; why: string }
@@ -119,7 +130,7 @@ export interface ListingPlan {
   /** Ideas Rocco doesn't change in v1: one A+ module, secondary images. */
   suggestions: string[];
   /** Which data the plan stood on. */
-  data: { sqp: boolean; lastYear: boolean; ba: boolean };
+  data: { sqp: boolean; lastYear: boolean; ba: boolean; tools?: boolean; own?: boolean };
 }
 
 export const CAL = { top: 12, missingMax: 15, risePct: 0.2, minVolume: 30, horizonDays: 60, leadDays: 21, backendBytes: 240 } as const;
@@ -130,6 +141,7 @@ export const SEASON_WORDS: Record<string, string[]> = {
   mothering: ["mothers day", "gift for mum"], "mothers-ae": ["mothers day", "gift for mom"], mothers: ["mothers day", "gift for mom"],
   easter: ["easter", "easter basket"], vatertag: ["vatertag", "geschenk"], fathers: ["fathers day", "gift for dad"], "fathers-au": ["fathers day", "gift for dad"],
   bts: ["back to school", "college", "dorm"], halloween: ["halloween"], christmas: ["christmas", "gift", "stocking stuffer"],
+  stpatricks: ["st patricks day", "irish"], memorial: ["memorial day"], july4: ["4th of july", "fourth of july", "patriotic"], labor: ["labor day"], thanksgiving: ["thanksgiving"],
   diwali: ["diwali", "gift"], ramadan: ["ramadan"], eid: ["eid", "gift"],
   primeday: [], pbdd: ["gift"], bfcm: ["gift", "christmas"], singles: ["gift"], boxing: [], eofy: [], whitefriday: ["gift"], "bf-jp": [], hatsuuri: [], gif: ["gift", "diwali"],
 };
@@ -139,15 +151,54 @@ const bytes = (s: string) => new TextEncoder().encode(s).length;
 export const baseId = (id: string) => id.replace(/-\d{4}-\d{2}-\d{2}$/, "");
 const uniq = <T,>(xs: T[]) => [...new Set(xs)];
 
-/** The next gifting or peak moment within the horizon (fees / returns / resets are other jobs). */
+/**
+ * US holidays shoppers buy around (Dec 21, Praveen: "us specific events"). Listing calendar only: they don't move ad
+ * budgets (lib/season.ts runs those). Their words go into a listing only when your own searches show them.
+ */
+export function usHolidays(y: number): { id: string; name: string; kind: "holiday"; start: string }[] {
+  const d = (x: Date) => ymd(x);
+  return [
+    { id: "stpatricks", name: "St. Patrick's Day", kind: "holiday", start: `${y}-03-17` },
+    { id: "memorial", name: "Memorial Day", kind: "holiday", start: d(nth(y, 5, 1, -1)) },
+    { id: "july4", name: "4th of July", kind: "holiday", start: `${y}-07-04` },
+    { id: "labor", name: "Labor Day", kind: "holiday", start: d(nth(y, 9, 1, 1)) },
+    { id: "thanksgiving", name: "Thanksgiving", kind: "holiday", start: d(nth(y, 11, 4, 4)) },
+  ];
+}
+
+/** Amazon's and the marketplace's gifting/peak events (lib/season.ts), plus US holidays on amazon.com, in date order. */
+function calendarEvents(market: Market, now: Date, horizon: number): { id: string; name: string; kind: SeasonEvent["kind"] | "holiday"; start: string }[] {
+  const today = ymd(now), y = now.getUTCFullYear();
+  const season = upcoming(market, now, horizon).filter((x) => x.kind === "gifting" || x.kind === "peak").map((e) => ({ id: e.id, name: e.name, kind: e.kind, start: e.start }));
+  const us = market === "US" ? [...usHolidays(y), ...usHolidays(y + 1)] : [];
+  return [...season, ...us].filter((e) => { const k = days(e.start, today); return k >= 0 && k <= horizon; }).sort((a, b) => a.start.localeCompare(b.start));
+}
+
+/** The next gifting, peak or (US) holiday moment within the horizon (fees / returns / resets are other jobs). */
 export function nextMoment(market: Market, now: Date, searches: string[] = []): SeasonMoment | undefined {
   const today = ymd(now);
-  const e = upcoming(market, now, CAL.horizonDays).find((x) => (x.kind === "gifting" || x.kind === "peak") && days(x.start, today) >= 0);
+  const e = calendarEvents(market, now, CAL.horizonDays)[0];
   if (!e) return undefined;
   const id = baseId(e.id);
   const w = SEASON_WORDS[id] ?? [];
   const evidence = searches.filter((s) => w.some((x) => ` ${s} `.includes(` ${x} `) || s.includes(x))).slice(0, 5);
   return { id, name: e.name, kind: e.kind, start: e.start, daysToStart: days(e.start, today), words: w, evidence };
+}
+
+/** The next occurrence (this year or next) of the seller's own events for this product, within the horizon. */
+export function ownMoment(own: OwnEvent[] | undefined, sku: string, now: Date): SeasonMoment | undefined {
+  const today = ymd(now), y = now.getUTCFullYear();
+  const out: SeasonMoment[] = [];
+  for (const e of own ?? []) {
+    if (e.sku && e.sku !== sku) continue;
+    if (!/^\d{2}-\d{2}$/.test(e.date)) continue;
+    for (const yr of [y, y + 1]) {
+      const start = `${yr}-${e.date}`;
+      const d = days(start, today);
+      if (d >= 0 && d <= CAL.horizonDays) { out.push({ id: `own:${e.id}`, name: e.name, kind: "own", start, daysToStart: d, words: e.words, evidence: [] }); break; }
+    }
+  }
+  return out.sort((a, b) => a.daysToStart - b.daysToStart)[0];
 }
 
 /**
@@ -208,6 +259,10 @@ export interface PlanInput {
   ba?: BaRow[];
   market: Market;
   now: Date;
+  /** The seller's own events (launches, sales, a product's own season), added on the listing calendar page. */
+  own?: OwnEvent[];
+  /** Searches another tool connected in Claude handed over (a rank tracker's keywords): used next to SQP and BA. */
+  tools?: ToolSearch[];
 }
 
 /** This month's plan for one product. Returns null when there's nothing to stand on (no SQP and no BA). */
@@ -238,17 +293,26 @@ export function planListing(p: PlanInput): ListingPlan | null {
     const change = first > 0 && sorted.length > 1 ? (first - last) / first : undefined;
     stats.push({ search: term, volume: 0, clickShare: 0, buyShare: 0, change, rising: (change ?? 0) >= CAL.risePct, source: "ba", missing: [] });
   }
-  if (!stats.length) return null;
+  // Searches from the seller's other tools (rank tracker, keyword tool via Claude): treated as rising, like a hint.
+  for (const t of p.tools ?? []) {
+    const search = t.search.toLowerCase().replace(/\s+/g, " ").trim();
+    if (!search || stats.some((s) => s.search === search)) continue;
+    stats.push({ search, volume: 0, clickShare: 0, buyShare: 0, rising: true, source: "tool", tool: t.tool.slice(0, 40), missing: uniq(words(search).filter((w) => !have.has(w))) });
+  }
+  const own = ownMoment(p.own, l.sku, now);
+  if (!stats.length && !own) return null;
 
-  const weight = (s: SearchStat) => s.volume * (1 + s.clickShare * 5 + s.buyShare * 10) * (s.rising ? 1.5 : 1) + (s.source === "ba" ? 1 : 0);
+  const weight = (s: SearchStat) => s.volume * (1 + s.clickShare * 5 + s.buyShare * 10) * (s.rising ? 1.5 : 1) + (s.source === "sqp" ? 0 : 1);
   const searches = [...stats].sort((a, b) => weight(b) - weight(a)).slice(0, CAL.top);
   const rising = searches.filter((s) => s.rising);
   const missingWords = uniq([...rising, ...searches].flatMap((s) => s.missing)).slice(0, CAL.missingMax);
 
   const best = [...stats].filter((s) => s.source === "sqp").sort((a, b) => b.buyShare * b.volume - a.buyShare * a.volume || b.clickShare * b.volume - a.clickShare * a.volume).slice(0, 3).map((s) => s.search);
   const locked = lockedWords(l, best);
-  const moment = nextMoment(p.market, now, [...aNow.keys(), ...aLy.keys()]);
-  const seasonWords = moment && (moment.evidence.length || moment.kind === "gifting") ? moment.words : [];
+  // The seller's own event wins when it comes first (they know their product); Amazon's calendar otherwise.
+  const season = nextMoment(p.market, now, [...aNow.keys(), ...aLy.keys()]);
+  const moment = own && (!season || own.daysToStart <= season.daysToStart) ? own : season;
+  const seasonWords = moment && (moment.kind === "own" || moment.evidence.length || moment.kind === "gifting") ? moment.words : [];
 
   // Bullet order: the bullet covering this month's searches best goes first; ties keep the seller's order.
   const scores = bulletScores(l.bullets, searches);
@@ -260,7 +324,7 @@ export function planListing(p: PlanInput): ListingPlan | null {
   const backend = backendFor(l, missingWords, seasonWords);
 
   const changes: PlanChange[] = [];
-  if (reordered) changes.push({ kind: "bullet_order", why: `Moves the bullet about "${searches[0].search}" to the top: it's what shoppers searched most this month.` });
+  if (reordered && searches[0]) changes.push({ kind: "bullet_order", why: `Moves the bullet about "${searches[0].search}" to the top: it's what shoppers searched most this month.` });
   if (focus === "season" && moment) changes.push({ kind: "new_bullet", why: `${moment.name} starts in ${moment.daysToStart} days${moment.evidence.length ? `; your shoppers already search "${moment.evidence[0]}"` : ""}. One bullet speaks to it; your weakest bullet makes room.` });
   else if (focus === "searches") changes.push({ kind: "new_bullet", why: `Your listing never says ${missingWords.slice(0, 3).map((w) => `"${w}"`).join(", ")}, and shoppers searched ${missingWords.length > 1 ? "them" : "it"} this month. One bullet covers ${missingWords.length > 1 ? "them" : "it"}; your weakest bullet makes room.` });
   if (backend && backend !== l.keywords.trim().toLowerCase()) changes.push({ kind: "backend_terms", why: missingWords.length ? `Adds ${missingWords.slice(0, 4).join(", ")} to the hidden search terms (shoppers' words your listing doesn't use).` : "Refreshes the hidden search terms for this month." });
@@ -275,7 +339,7 @@ export function planListing(p: PlanInput): ListingPlan | null {
     searches, rising, missingWords, moment, locked: { titleWords: locked, mainImage: true, price: true },
     bulletOrder, replaceAt: changes.some((c) => c.kind === "new_bullet") ? replaceAt : undefined, newBulletFocus: changes.some((c) => c.kind === "new_bullet") ? focus : undefined,
     backend, changes, suggestions: suggestions.slice(0, 3),
-    data: { sqp: aNow.size > 0, lastYear: aLy.size > 0, ba: byTerm.size > 0 },
+    data: { sqp: aNow.size > 0, lastYear: aLy.size > 0, ba: byTerm.size > 0, tools: stats.some((s) => s.source === "tool"), own: moment?.kind === "own" },
   };
 }
 
@@ -356,13 +420,15 @@ export function listingResult(rows: SqpWeek[], changedAt: string, now: Date, asi
 }
 
 /** Months for the 12-month strip: each month with the marketplace's gifting and peak events. */
-export function yearStrip(market: Market, now: Date): { month: string; label: string; events: { id: string; name: string; kind: SeasonEvent["kind"]; start: string }[] }[] {
-  const evs = upcoming(market, now, 370).filter((e) => e.kind === "gifting" || e.kind === "peak");
+export function yearStrip(market: Market, now: Date, own: OwnEvent[] = []): { month: string; label: string; events: { id: string; name: string; kind: SeasonEvent["kind"] | "holiday" | "own"; start: string; sku?: string }[] }[] {
+  const y = now.getUTCFullYear(), today = ymd(now);
+  const mine = own.flatMap((e) => [y, y + 1].map((yr) => ({ id: `own:${e.id}`, name: e.name, kind: "own" as const, start: `${yr}-${e.date}`, sku: e.sku }))).filter((e) => { const k = days(e.start, today); return k >= 0 && k <= 370; });
+  const evs = [...calendarEvents(market, now, 370), ...mine].sort((a, b) => a.start.localeCompare(b.start));
   const out = [];
   for (let k = 0; k < 12; k++) {
     const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + k, 1));
     const month = ymd(d).slice(0, 7);
-    out.push({ month, label: d.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" }), events: evs.filter((e) => e.start.slice(0, 7) === month).map((e) => ({ id: baseId(e.id), name: e.name, kind: e.kind, start: e.start })) });
+    out.push({ month, label: d.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" }), events: evs.filter((e) => e.start.slice(0, 7) === month).map((e) => ({ id: baseId(e.id), name: e.name, kind: e.kind, start: e.start, ...("sku" in e && e.sku ? { sku: e.sku } : {}) })) });
   }
   return out;
 }
@@ -371,11 +437,33 @@ export function yearStrip(market: Market, now: Date): { month: string; label: st
  * Is a new plan due for this product? A new month, or a gifting/peak moment that starts within 21 days and the plan
  * was made before that window opened.
  */
-export function planDue(last: { month: string; at: string } | undefined, market: Market, now: Date): boolean {
+export function planDue(last: { month: string; at: string } | undefined, market: Market, now: Date, own?: { events?: OwnEvent[]; sku: string }): boolean {
   if (!last) return true;
   if (last.month !== ymd(now).slice(0, 7)) return true;
-  const m = nextMoment(market, now);
+  const season = nextMoment(market, now);
+  const mine = own ? ownMoment(own.events, own.sku, now) : undefined;
+  const m = mine && (!season || mine.daysToStart <= season.daysToStart) ? mine : season;
   if (!m || m.daysToStart > CAL.leadDays) return false;
   const windowOpens = Date.parse(`${m.start}T00:00:00Z`) - CAL.leadDays * DAY;
   return Date.parse(last.at) < windowOpens;
+}
+
+/** Most own events per account, and the limits on each field. */
+export const OWN = { max: 24, name: 60, words: 6, word: 40 } as const;
+const DAYS_IN = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+/**
+ * Clean one event the seller typed: a name, a month and day (repeats every year), one product or all, and up to six
+ * words shoppers use around it. Returns an error line instead when it can't be used.
+ */
+export function cleanOwnEvent(input: { name?: unknown; month?: unknown; day?: unknown; sku?: unknown; words?: unknown }, skus: string[], id: string): OwnEvent | { error: string } {
+  const name = String(input.name ?? "").replace(/\s+/g, " ").trim().slice(0, OWN.name);
+  if (!name) return { error: "Give the event a name." };
+  const m = Math.trunc(Number(input.month)), d = Math.trunc(Number(input.day));
+  if (!(m >= 1 && m <= 12) || !(d >= 1 && d <= DAYS_IN[m - 1])) return { error: "Pick a real month and day." };
+  const sku = String(input.sku ?? "").trim();
+  if (sku && !skus.includes(sku)) return { error: "That product isn't on this account." };
+  const raw = Array.isArray(input.words) ? input.words.map(String) : String(input.words ?? "").split(",");
+  const ws = uniq(raw.map((w) => w.toLowerCase().replace(/[^\p{L}\p{N}' ]+/gu, " ").replace(/\s+/g, " ").trim().slice(0, OWN.word)).filter(Boolean)).slice(0, OWN.words);
+  return { id, name, date: `${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`, ...(sku ? { sku } : {}), words: ws.length ? ws : uniq(words(name)).slice(0, 3) };
 }
