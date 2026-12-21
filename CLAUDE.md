@@ -144,15 +144,12 @@ Chosen product: **Amazon Brain** — a hosted MCP server + mascot that runs an A
 | `docs/PROGRESS.md` | Running history log. **Append an entry at the end of every session.** |
 | `docs/DECISIONS.md` | Decisions with dates and reasons. Add one whenever a choice is made. |
 
-## Hard rules (hackathon eligibility; breaking these can disqualify)
-1. **New business only.** Never use the ShelfPilot or FBAmz names, the fb-amz.com domain, agency branding or agency payment accounts in this product.
-2. **Self-serve software only.** No services, consulting, "done for you" or call-booking flows.
-3. **Profit = revenue − refunds − chargebacks − payment fees − paid marketing.** AI/API, hosting and software costs are not deducted. Annual upfront plans count in full, so prefer annual plans.
-4. **Log every marketing cost** (lead DB, ads, commissions, Apollo credits) in `marketing_costs` / `docs/PROGRESS.md`.
-5. Payments only via providers TrustMRR supports (Dodo Payments for USD; Razorpay for INR). The hackathon traffic tracker must be installed on every page before traffic.
-6. No scraping Amazon. Inputs are user uploads or official Amazon APIs; reading the public listing page is allowed only as a fallback when official data is incomplete (decided Dec 6). Any account change needs explicit user approval, is logged, and is reversible. Follow Amazon's Agent Policy.
-7. Don't put Amazon trademarks (Amazon, Rufus, FBA, Sponsored Prompts) in the brand or domain.
-8. Don't use the Shopify connector for this project (it's tied to an unrelated store).
+## Product rules (Amazon policy and safety)
+The hackathon eligibility rules were removed on Dec 21, 2026 (Praveen; the contest ended Dec 16).
+1. No scraping Amazon. Inputs are user uploads or official Amazon APIs; reading the public listing page is allowed only as a fallback when official data is incomplete (decided Dec 6). Any account change needs explicit user approval, is logged, and is reversible. Follow Amazon's Agent Policy.
+2. Don't put Amazon trademarks (Amazon, Rufus, FBA, Sponsored Prompts) in the brand or domain.
+3. Don't use the Shopify connector for this project (it's tied to an unrelated store).
+4. Payments stay on Dodo Payments (TrustMRR verifies revenue for the sale listing).
 
 ## Tech conventions (once code exists)
 - Next.js App Router + TypeScript, deployed on Vercel. Server-render all tool/SEO pages.
