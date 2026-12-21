@@ -1,0 +1,32 @@
+/* Brand ads (components/dash/BrandAdsStudio.tsx) */
+.sb-page { max-width: 880px; }
+.sb-pick { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin: 12px 0; }
+.sb-pick label { display: grid; gap: 4px; flex: 1 1 260px; min-width: 0; font-weight: 600; }
+.sb-plan, .sb-sec { min-width: 0; }
+.sb-sec { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin: 12px 0; }
+.sb-sec h3 { margin: 0 0 6px; font-size: 18px; }
+.sb-tabs { display: flex; gap: 6px; margin: 12px 0 0; }
+.sb-tabs button { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 8px 14px; font-weight: 600; cursor: pointer; }
+.sb-tabs button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.sb-photos { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0; }
+.sb-photos button { border: 2px solid transparent; border-radius: 10px; padding: 0; background: none; cursor: pointer; flex: 0 0 auto; }
+.sb-photos button.on { border-color: var(--accent); }
+.sb-photos img { width: 76px; height: 76px; object-fit: contain; border-radius: 8px; background: #fff; display: block; }
+.sb-ideas { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin: 10px 0; }
+.sb-ideas button { text-align: left; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--card); cursor: pointer; display: grid; gap: 4px; }
+.sb-ideas button.on { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent); }
+.sb-ideas span { font-size: 14px; color: var(--muted); }
+.sb-edit { margin: 8px 0 12px; }
+.sb-edit label, .sb-head { display: grid; gap: 4px; margin: 8px 0; font-weight: 600; }
+.sb-edit textarea, .sb-head input { width: 100%; max-width: 100%; box-sizing: border-box; font: inherit; padding: 8px; border: 1px solid var(--line); border-radius: 8px; }
+.sb-others, .sb-kws { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+.sb-others label, .sb-kws label { display: flex; gap: 8px; align-items: baseline; overflow-wrap: anywhere; }
+.sb-budget input { width: 80px; margin-left: 4px; padding: 6px; border: 1px solid var(--line); border-radius: 8px; }
+.sb-err { color: var(--bad, #b42318); font-weight: 600; }
+.sb-ads { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.sb-ad { border-top: 1px solid var(--line); padding-top: 12px; min-width: 0; }
+.sb-ad-top { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.sb-stage { font-size: 14px; font-weight: 600; color: var(--accent-deep); }
+.sb-ad video, .sb-ad img { width: 100%; max-width: 560px; aspect-ratio: 16 / 9; border-radius: 10px; background: #000; margin: 8px 0; display: block; object-fit: cover; }
+.sb-yes { display: grid; gap: 8px; justify-items: start; }
+.is-failed .sb-stage { color: var(--bad, #b42318); }

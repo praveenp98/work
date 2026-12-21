@@ -4,6 +4,12 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 21, 2026 (night, 6): Brand ads (Sponsored Brands video + product image ads)
+- **Praveen:** killer Sponsored Brands campaigns end to end with Higgsfield videos and ads with the product image.
+- **Shipped:** `/w/<token>/brand-ads`. Video ad = product photo → 16:9 first frame (real product, no text) → Higgsfield Kling 4.5 image-to-video, 15 s 1080p → seller watches → DataDoe AD_ASSETS file → Amazon's asset check → SB campaign + ad group + video ad + keywords. Product image ad = SB product collection (3–10 ASINs, headline ≤ 32, no claims). Bids worked back: price × 6% (or own) conversion × 30% ACoS ($38 → $0.68). Keywords: own selling searches first, then Amazon's suggestions; ASINs and rival names skipped. Pause = Undo. Formats VALIDATED by DataDoe dry runs (campaign, video ad, collection ad). 2 videos per account per month (~$3.23 each to make).
+- **Not done:** never run live; background cron for Amazon's video check; price for extra videos (Praveen). docs/BRAND-ADS.md.
+- **Checks:** tsc clean, 936/936 tests, `next build` ok.
+
 ## Dec 21, 2026 (night, 5): Listings extras, strategic launch plan, Habit Nest review, waiting states
 - **Praveen:** 73% is fine; what if someone needs more than 3 listings; /listings doesn't say how many and the button is weak; launch kit plan mixes weeks and days and needs real strategy; bids worked back from conversion (never above $1 for a $35–40 product); is the Habit Nest calendar plan any good; loading messages on every wait.
 - **Shipped:** 1 makeover a month back in Listings ($49, ~73%). Extra listings $2/listing/month (Dodo `pdt_0NuZM2FKpeij7MOv7TnvI`, `DODO_PRODUCT_ID_EXTRA_LISTING` set in Vercel; Listings monthly/yearly descriptions updated in Dodo). /listings + /pricing + plan card: "3 listings, more at $2", listings stepper, clear button ("See my listing plan free"). Calendar page: "Add more listings" box. Launch kit: Day-N plan in 4 phases, bid ceiling ($38 → $0.93), progress + ticks after the plan starts, "What happens next" on /launch; Products launch capped by the same ceiling. Calendar: junk-word filter, 5-day lead, New Year resolutions moment, claim-rule flags. Shared `Waiting` component (timed steps, timer, bar, late note) on ~30 slow buttons.

@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { amazonError, doeHeaders, findId, runAction, waitForAction } from "./datadoe";
 import { BANNED_IMAGE } from "./creative";
 import { HF_VIDEO_USD_PER_SECOND } from "./higgsfield";
 import type { LaunchKeyword } from "./launch";
@@ -199,3 +200,105 @@ export const STAGE_TEXT: Record<SbStage, string> = {
   paused: "Paused in Amazon",
   failed: "Didn't finish",
 };
+
+// ---- Amazon steps (server only) ----
+
+const DOE = () => (process.env.DATADOE_API_URL || "https://api.datadoe.com/api/v1").replace(/\/$/, "");
+
+/** Brand entity id for this Amazon Ads account (AMAZON_ADS_BRANDS_FIND, a read). */
+export async function findBrand(accountId: string, key: string): Promise<{ id: string; name?: string } | null> {
+  const r = await runAction(accountId, "AMAZON_ADS_BRANDS_FIND", {}, { idempotencyKey: key }).catch(() => null);
+  if (!r?.ok || !r.id) return null;
+  const fin = await waitForAction(r.id, 12);
+  return fin ? brandEntityOf(fin.result) : null;
+}
+
+type FileReply = { file?: { id?: string; status?: string }; id?: string; uploadUrl?: string; status?: string; message?: unknown } | null;
+
+/** Put the video into DataDoe as an AD_ASSETS file: by URL first, else upload the bytes to DataDoe's upload URL. */
+export async function videoFile(accountId: string, url: string, name: string): Promise<{ ok: boolean; fileId?: string; error?: string }> {
+  const nm = name.replace(/[^\w.-]+/g, "-").slice(0, 80) + ".mp4";
+  const base = { name: nm, group: "AD_ASSETS", type: "MP4", sellerOrVendorId: accountId, ttlHours: 24 };
+  const byUrl = await fetch(`${DOE()}/files`, { method: "POST", headers: doeHeaders(), cache: "no-store", body: JSON.stringify({ ...base, sourceUrl: url }) }).catch(() => null);
+  let j = (await byUrl?.json().catch(() => null)) as FileReply;
+  let id = byUrl?.ok ? j?.file?.id ?? j?.id : undefined;
+  if (!id) {
+    const bytes = await fetch(url).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
+    if (!bytes) return { ok: false, error: "Couldn't read the video file to send it to Amazon." };
+    const mk = await fetch(`${DOE()}/files`, { method: "POST", headers: doeHeaders(), cache: "no-store", body: JSON.stringify({ ...base, uploadMode: "UPLOAD_URL" }) }).catch(() => null);
+    j = (await mk?.json().catch(() => null)) as FileReply;
+    id = j?.file?.id ?? j?.id;
+    if (!mk?.ok || !id || !j?.uploadUrl) return { ok: false, error: `DataDoe didn't take the video${j?.message ? `: ${String(j.message).slice(0, 160)}` : "."}` };
+    const put = await fetch(j.uploadUrl, { method: "PUT", headers: { "content-type": "video/mp4" }, body: bytes }).catch(() => null);
+    if (!put?.ok) return { ok: false, error: "Uploading the video to DataDoe failed. Try again." };
+  }
+  for (let i = 0; i < 40; i++) {
+    const f = (await fetch(`${DOE()}/files/${id}`, { headers: doeHeaders(false), cache: "no-store" }).then((x) => x.json()).catch(() => null)) as FileReply;
+    const st = f?.status ?? f?.file?.status;
+    if (st === "UPLOADED") return { ok: true, fileId: id };
+    if (st === "EXPIRED" || st === "FAILED") break;
+    await new Promise((res) => setTimeout(res, 2000));
+  }
+  return { ok: false, error: "DataDoe couldn't fetch the video in time. Try again." };
+}
+
+/** Start the asset upload (AMAZON_ADS_ASSETS_ADD). Amazon spec-checks the video; that can take hours, so we poll later. */
+export async function startAsset(accountId: string, a: { fileId: string; name: string; asin: string; brandEntityId: string }, key: string): Promise<{ ok: boolean; actionId?: string; error?: string }> {
+  const details = { assets: [{ fileId: a.fileId, name: a.name.slice(0, 200), assetType: "VIDEO", asins: [a.asin], brandEntityId: a.brandEntityId, tags: ["rocco"] }] };
+  const dry = await runAction(accountId, "AMAZON_ADS_ASSETS_ADD", details, { dryRun: true });
+  if (!dry.ok) return { ok: false, error: `Amazon's check said no: ${dry.error}` };
+  const live = await runAction(accountId, "AMAZON_ADS_ASSETS_ADD", details, { idempotencyKey: key });
+  return live.ok && live.id ? { ok: true, actionId: live.id } : { ok: false, error: live.error ?? "DataDoe didn't start the upload." };
+}
+
+/** One check of the asset upload: done (assetId), still checking, or rejected with Amazon's issues. */
+export async function checkAsset(actionId: string): Promise<{ state: "done" | "checking" | "failed"; assetId?: string; assetVersion?: string; error?: string }> {
+  const fin = await waitForAction(actionId, 1);
+  if (!fin) return { state: "checking" };
+  const a = assetOf(fin.result);
+  if (/FAIL|ERROR|REJECT|CANCEL/i.test(fin.status) || !a.assetId) return { state: "failed", error: a.issues.length ? `Amazon's video check: ${a.issues.join("; ")}` : amazonError(fin) };
+  return { state: "done", assetId: a.assetId, assetVersion: a.assetVersion ?? "version_v1" };
+}
+
+/** Campaign → ad group → ad → keywords. Each step dry-run first. Stops and says what's done if a step fails. */
+export async function buildSbCampaign(account: { id: string; country: string }, ad: SbAd, key: string, now = new Date()): Promise<{ ok: boolean; campaignId?: string; adGroupId?: string; done: string[]; error?: string }> {
+  const done: string[] = [];
+  const step = async (type: string, details: Record<string, unknown>, idKey?: string): Promise<{ ok: boolean; id?: string; error?: string }> => {
+    const dry = await runAction(account.id, type, details, { dryRun: true });
+    if (!dry.ok) return { ok: false, error: `checked first, rejected: ${dry.error}` };
+    const live = await runAction(account.id, type, details, { idempotencyKey: `${key}:${type}` });
+    if (!live.ok || !live.id) return { ok: false, error: live.error ?? "no action id" };
+    const fin = await waitForAction(live.id);
+    if (!fin || /FAIL|ERROR|REJECT|CANCEL/i.test(fin.status)) return { ok: false, error: fin ? amazonError(fin) : "Amazon didn't answer in time" };
+    return { ok: true, id: idKey ? findId(fin.result, idKey) : live.id };
+  };
+  const short = (ad.title.split(/[,|(]/)[0] || ad.sku).trim().slice(0, 40);
+  const kind = ad.format === "video" ? "Video" : "Products";
+  const name = `Rocco - Brand ${kind} - ${short} - ${now.toISOString().slice(0, 10)}`;
+  const stop = (what: string, e?: string, ids: { campaignId?: string; adGroupId?: string } = {}) => ({ ok: false, ...ids, done, error: `${what} didn't go through (${(e ?? "").slice(0, 180)}).${done.length ? ` Done so far: ${done.join(", ")}.` : ""}` });
+  const c = await step("AMAZON_ADS_CAMPAIGNS_ADD", sbCampaignBody({ name, budget: ad.budget, brandEntityId: ad.brandEntityId ?? "", country: account.country, start: now.toISOString() }), "campaignId");
+  if (!c.ok || !c.id) return stop("Creating the campaign", c.error);
+  done.push(`campaign "${name}" ($${ad.budget}/day)`);
+  const g = await step("AMAZON_ADS_AD_GROUPS_ADD", sbAdGroupBody({ campaignId: c.id, name: `${kind} ad`, bid: ad.ceiling }), "adGroupId");
+  if (!g.ok || !g.id) return stop("Adding the ad group", g.error, { campaignId: c.id });
+  done.push("ad group");
+  const body = ad.format === "video"
+    ? sbVideoAdBody({ adGroupId: g.id, name: `${short} video`, asin: ad.asin, assetId: ad.assetId ?? "", assetVersion: ad.assetVersion ?? "" })
+    : sbCollectionAdBody({ adGroupId: g.id, name: `${short} products`, brand: ad.brand ?? short, headline: ad.headline, asins: ad.asins ?? [ad.asin] });
+  const a = await step("AMAZON_ADS_ADS_ADD", body);
+  if (!a.ok) return stop("Adding the ad", a.error, { campaignId: c.id, adGroupId: g.id });
+  done.push(ad.format === "video" ? "video ad" : "product image ad");
+  if (ad.keywords.length) {
+    const t = await step("AMAZON_ADS_TARGETS_ADD", sbTargetsBody({ campaignId: c.id, adGroupId: g.id, keywords: ad.keywords }));
+    if (!t.ok) return stop("Adding the keywords", t.error, { campaignId: c.id, adGroupId: g.id });
+    done.push(`${ad.keywords.length} keywords`);
+  }
+  return { ok: true, campaignId: c.id, adGroupId: g.id, done };
+}
+
+export async function pauseSb(accountId: string, campaignId: string, key: string): Promise<{ ok: boolean; error?: string }> {
+  const r = await runAction(accountId, "AMAZON_ADS_CAMPAIGNS_UPDATE", sbPauseBody(campaignId), { idempotencyKey: key });
+  if (!r.ok || !r.id) return { ok: false, error: r.error };
+  const fin = await waitForAction(r.id, 15);
+  return fin && !/FAIL|ERROR|REJECT/i.test(fin.status) ? { ok: true } : { ok: false, error: fin ? amazonError(fin) : "Amazon didn't answer in time." };
+}

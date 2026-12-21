@@ -25,7 +25,12 @@ Keywords (`sbKeywords`): searches that already sold the product in your ads (exa
 ## Cost
 One video ≈ $3.23 to make (first frame ~$0.27 + 15 s × $0.197). Failed / nsfw renders are not charged by Higgsfield. Proposed: 2 videos per account per month inside Hire Rocco / Agency (~$6.50). **Price for extra videos and whether Listings gets it: Praveen to decide.**
 
+## Where it lives
+- Page `/w/<token>/brand-ads` (menu: Brand ads 🎬, Hire Rocco / Agency; not Reseller), component `components/dash/BrandAdsStudio.tsx`, route `app/api/w/brand-ads/route.ts` (ops plan, video, status, launch, collection, pause), records `ws.amazon.brandAds`.
+- Waiting states on every step: plan (~50 s), starting the video (~1 min), rendering (2–6 min, polls every 10 s), sending to Amazon (~1 min), Amazon's video check (up to 6 h, polls every minute while open), building (~2 min), pause.
+- Every live write goes through `runAction` (gateway + log) under the person's approval (`asPerson`); every step is dry-run first.
+
 ## Not built yet / limits
-- Route + page (`/w/<token>/brand-ads`) next.
+- Amazon's video check is polled only while the page is open; a cron that finishes it in the background is next.
 - SB video specs page (advertising.amazon.com) couldn't be fetched from this session; Amazon's spec check on upload is the final word, and Rocco shows its issues.
 - Not run live on a real account.

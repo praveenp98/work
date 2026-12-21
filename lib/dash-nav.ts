@@ -5,6 +5,7 @@ export const ITEMS = [
   { path: "/products", label: "Products", icon: "💰", main: true },
   { path: "/listings", label: "Listing calendar", icon: "🗓️" },
   { path: "/images", label: "Images", icon: "🎨", main: true },
+  { path: "/brand-ads", label: "Brand ads", icon: "🎬" },
   { path: "/launch-kit", label: "Launch kit", icon: "🚀" },
   { path: "/analytics", label: "Analytics", icon: "📈" },
   { path: "/log", label: "Change log", icon: "📜" },
@@ -42,7 +43,7 @@ export function itemsFor(tier: "full" | "reseller" | "agency" | "listings" | "lo
     out.splice(out.findIndex((i) => i.path === "/analytics") + 1, 0, { ...SOURCING, main: false }, { ...INVOICES, main: false });
     if (tier === "agency" || agencyMode) out.splice(1, 0, QUEUE);
   } else {
-    out = ITEMS.filter((i) => i.path !== "/images" && i.path !== "/tidy" && i.path !== "/launch-kit" && i.path !== "/listings");
+    out = ITEMS.filter((i) => i.path !== "/images" && i.path !== "/brand-ads" && i.path !== "/tidy" && i.path !== "/launch-kit" && i.path !== "/listings");
     out.splice(out.findIndex((i) => i.path === "/products") + 1, 0, SOURCING, INVOICES);
   }
   out.splice(out.findIndex((i) => i.path === "/log"), 0, HEALTH);
