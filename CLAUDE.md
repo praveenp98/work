@@ -77,6 +77,7 @@ Chosen product: **Amazon Brain** — a hosted MCP server + mascot that runs an A
 | `docs/COMPETITOR-DATADIVE-MCP.md` | DataDive MCP (Dec 17): its 57 tools, what sellers love, where Rocco wins (makes the change), ranked list of what to build. |
 | `lib/mcp/listingTools.ts` / `lib/listing-write.ts` / `lib/rules/keyword-watch.ts` | Listing copy + keyword watch (Dec 17): `writeListingField` / `undoListingEdit` = the one listing write path (products route + connector); `copyInput` in lib/listing-copy.ts feeds selling searches; `keywordWatch` (pure) → `ws.amazon.pro[acct].keywords`; connector draft → publish (`ws.mcpCopy`, 30 min, one use). |
 | `docs/TRUSTMRR-LISTING.md` | Rocco for sale on TrustMRR (Dec 19, $30K ask): every listing field + deal sheet answers, handover checklist. |
+| `docs/BLUE-OCEAN.md` | Blue ocean brainstorm (Dec 21): 8 positioning directions vs the red "Amazon MCP / AI PPC" ocean, filters, first pick to test. |
 | `docs/COMPETITORS.md` | Competitor map, pricing, gaps and positioning. |
 | `docs/GTM-PLAYBOOK.md` | All marketing channels, buyer targets per channel, offers, daily rhythm, cold email rules. |
 | `docs/E2E-TEST.md` | Ordered end-to-end launch test checklist. |

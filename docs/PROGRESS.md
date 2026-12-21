@@ -26,6 +26,9 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 - **New session** "Rocco LinkedIn content: posts, comment-to-get lead magnets, scheduling" (session_01VUuWKRuxmKtTBK9F5ixysZ): docs/LINKEDIN-CONTENT.md, first 10 posts, Zernio scheduled drafts only after Praveen connects the Rocco LinkedIn account; waits for the Grok .md file.
 - **Costs:** $0 new money (1 prepaid Smartlead credit).
 
+## Dec 21, 2026: blue ocean brainstorm
+- Praveen wants the landing page to lead with the MCP, a lower price, and a blue ocean. Brainstorm of 8 directions in `docs/BLUE-OCEAN.md` (safe hands for AI on Amazon, listing studio in Claude, agency white-label, agency watchdog, owner's brief, launch kit, reseller safety, ready for AI shopping). Nothing decided; pricing unchanged.
+
 ## Dec 19, 2026: Rocco listed for sale on TrustMRR
 - Praveen is listing Rocco on TrustMRR's marketplace at **$30,000** (his call). Verified revenue $0; tested on accounts he manages. Every field and deal-sheet answer: `docs/TRUSTMRR-LISTING.md`.
 - Lead file checked (Dec 19): 3,400+ leads after overlaps (1,011 agencies, 814 brands, X/Reddit/LinkedIn), reply board 490 posts / 236 drafted replies; all go to the buyer, plus every email found with Smartlead credits before the sale.
