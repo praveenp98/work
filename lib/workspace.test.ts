@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryStore } from "./store/memory";
 import { loadFixture } from "./test-utils";
 import { applyChanges, buildBrief, createWorkspace, expandCodes, loadWorkspace, revertChanges, runAnalysis, setBrandSettings } from "./workspace";
@@ -117,8 +117,12 @@ describe("judging waits for enough data (Dec 8)", () => {
     await applyChanges(store, ws, [bid.code]);
     for (const a of await store.listActions(ws.id)) { a.appliedAt = "2026-11-03T10:00:00Z"; await store.saveAction(a); }
     const week = laterReport().filter((r, i) => i === 0 || String(r[0]) <= "2026-11-11");
-    const res = await runAnalysis(store, ws, "main", week);
-    expect(res.checked).toHaveLength(0);
-    expect((await store.listActions(ws.id))[0].status).toBe("applied");
+    // Pin "now" to the week after the change; otherwise the 45-day give-up rule kicks in once the real date passes Dec 18.
+    vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-11-12T10:00:00Z"));
+    try {
+      const res = await runAnalysis(store, ws, "main", week);
+      expect(res.checked).toHaveLength(0);
+      expect((await store.listActions(ws.id))[0].status).toBe("applied");
+    } finally { vi.useRealTimers(); }
   });
 });
