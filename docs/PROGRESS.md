@@ -4,6 +4,10 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 21, 2026 (night, 6e): what AI shopping agents mean for Rocco
+- Praveen shared a LinkedIn post: Amazon partnered with Instinct (an AI shopping agent; Alexa picks, ads can show, checkout stays on Amazon). A web search found no source for the deal itself; Amazon's own pages do confirm the direction (Alexa for Shopping researches and compares for shoppers; Amazon Ads has an "agentic shopping advertising" page).
+- Read: no risk to Rocco (seller side, official APIs, not a shopping agent). Upside: listing data is now read by AI first. Proposed next build: a check for the item attributes AI reads (missing/empty fields per listing from the Listings API + product type definition), filled after the seller's yes with Undo; reposition the free AI shopping check around it. Waiting on Praveen.
+
 ## Dec 21, 2026 (night, 6d): Brand ads page, Habit Nest ad scripts, demo
 - Home "Brand ads" card went to /start (a bare connect screen); now `/brand-ads`: public page (how it works, bid calculator from `sbCeiling`, FAQ, video lines only when `videoAdsOn()`), in sitemap; the brand-tab answer links there too.
 - `docs/ads/HABIT-NEST-BRAND-ADS.md`: 3 Sponsored Brands video scripts for the Bodyweight Transformation Journal (first-frame + motion prompts for fal: Nano Banana Pro edit → Seedance 2.5 image-to-video, Kling O3 backup), headlines, Amazon rules, cost warning (Seedance 2.5 1080p on fal ~$10–21 per 15 s, more than the $10 extra-video price; Rocco itself uses Higgsfield Kling at ~$3.23).
