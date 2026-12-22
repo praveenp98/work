@@ -4,6 +4,11 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 23, 2026: slideshow scripts for the Rocco accounts (review first)
+- Praveen: teaching slideshows on the tactics top Amazon agencies, brand managers and DSP buyers use, with news in between, for LinkedIn, X, Instagram and YouTube; scripts first.
+- `content/slideshows/SCRIPTS.md`: 12 scripts (slides, picture notes, long caption, X opener, YouTube title, sources). 3 news, 9 tactics, 3 a week for 4 weeks. Worked examples are labelled; source pages were read as search summaries only, so the re-check list at the end must be done before design.
+- Waiting on Praveen: approve or edit scripts, then connect Rocco's accounts. Today Zernio has only Shaadi Movie (IG, FB); Buffer has getinkstreak (IG, X) and @veenonx, and its plan holds 3 channels and 10 scheduled posts, too few for this month. Nothing designed, scheduled or posted.
+
 ## Dec 22, 2026: LinkedIn plan and posts removed
 - Praveen: "posts are bad, remove the plan." Deleted `docs/LINKEDIN-CONTENT.md` and all of `content/linkedin/` (the first 10 posts and the feature-series posts added since), and the CLAUDE.md row. Nothing was ever scheduled, posted, replied to or DMed. Zernio untouched.
 - The LinkedIn intent routine in docs/LEAD-ENGINE.md §5c stays (it's lead finding, not posts).
@@ -144,6 +149,7 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 ## Dec 22, 2026: campaign 4886458 switched to the Amazon x Instinct news email
 - Praveen: nobody asks for a free listing at Christmas, so email 1 for the leads not yet emailed is now a news email: Amazon x Instinct (Dec 21: first outside AI assistant allowed to recommend products from Amazon's store; Alexa for Shopping feeds the picks; checkout on Amazon; sponsored ads can show; US, iMessage/RCS; terms not disclosed). It then introduces Rocco's AI shopping check + listing calendar ("Amazon management for the AI age"); the offer is a free AI shopping check for a product link. 3 subject splits (A "Amazon just let an outside AI recommend its products", B "Amazon x Instinct: what it means for {{company_name}}", C "the Amazon AI news this week"); D deleted. Email 2 now ends with the free check instead of the free listing. No claim that Rocco gets anyone recommended.
 - Inboxes: all had been capped at 5/day overnight (not by Claude); the 6 broken inboxes were replaced by 6 on silveora.co / solavero.co. Set the 18 original inboxes to 40/day and the 6 new ones to 25/day (about 870/day), and attached the new 6.
+- Inbox limits (Dec 22, Praveen, final): all 24 at **15/day** (~360/day, the vendor's limit), no daily ramp. Earlier the same day: 40, then 30. The warm-inbox vendor says their safe limit is 15/day and had cut them to 5; Praveen chose 40 anyway, so watch bounces and spam complaints, and re-check limits each morning in case the vendor caps them again.
 - Day 1 (Dec 21): ~490+ sent, 11 bounces, 3 auto-replies (spam-filter challenge, address change, out of office).
 
 ## Dec 21, 2026: inbox run-out campaign launched (Smartlead 4886458)
