@@ -53,7 +53,7 @@ export default function Page() {
       </div>
 
       <h2>Report a problem</h2>
-      <p>Security issues and questions: <a href="mailto:human@rocco.works">human@rocco.works</a>. A person replies, usually the same day. Release history: <Link href="/changelog">changelog</Link>.</p>
+      <p>Security issues and questions: <a href="mailto:human@rocco.works">human@rocco.works</a>. A person replies, usually the same day. Before you test anything, read the <Link href="/vdp">vulnerability disclosure policy</Link>: what is in scope, the rules, and our safe-harbour promise. Release history: <Link href="/changelog">changelog</Link>.</p>
     </section>
   );
 }
