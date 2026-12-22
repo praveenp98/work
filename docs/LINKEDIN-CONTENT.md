@@ -77,6 +77,8 @@ Every link: `?utm_source=linkedin&utm_medium=social&utm_campaign=<post_slug>` (p
 | Answer: when to negate a keyword | /answers/how-many-clicks-before-negating-a-keyword | NEGATIVE | open | "Here: {link}" |
 | Answer: brand defense | /answers/amazon-brand-defense | BRAND | open | "Here: {link}" |
 | Answer: can AI tools get you suspended? | /answers/can-ai-tools-get-amazon-account-suspended | SAFE | open | "Here: {link}" |
+| AI shopping check (added Dec 22, feature posts) | /tools/ai-shopping-check | AISHOP | open (3 checks a day) | "Here it is, {first}: {link} Paste your product link. Every \"answered\" comes with the exact words from your listing." |
+| 90-day launch plan (added Dec 22, feature posts) | /launch | LAUNCH | open | "Here's the 90-day plan, {first}: {link} Type your price and launch day. The bid ceiling comes from your own price." |
 
 Only link answer pages with `published: true` (checked Dec 17 for the ones above). Not used now: /free/black-friday-checklist (out of season until Oct 2027).
 
@@ -113,6 +115,33 @@ No follow-up DM unless they reply. No pitch in the first DM.
 | Fri Jan 15 | Rocco | 2 | comment-to-get | What actually worked → WORKED | to write |
 
 Weeks 3–4 get written after week 1's numbers (which types got comments), and after the Grok file is merged.
+
+### Feature series: 4 weeks, one post per feature (written Dec 22)
+
+Inventory and status: docs/FEATURES.md. Each post's front matter has `feature_status` from lib/status.ts and a `hold:` line where a live test has to come first. Order: what works today first, then dry-run features framed as building in public (each says "checked with Amazon, not yet run on a customer account"), the ones waiting on a live test last so the test can land first. Starts after the calendar above; Mon Jan 18 is a US holiday (MLK Day), so week 1 starts Tuesday.
+
+| Date | Account | Feature (status) | Type | Keyword | File |
+|---|---|---|---|---|---|
+| Tue Jan 19 | Veen | Today's jobs (live: bids + negatives) | comment-to-get | WATCH | 2027-01-19-todays-jobs.md |
+| Wed Jan 20 | Rocco | AI shopping check (free, works) | comment-to-get | AISHOP | 2027-01-20-ai-shopping-check.md |
+| Thu Jan 21 | Rocco | 10 free tools (works) | comment-to-get | ROAST | 2027-01-21-free-tools-roast.md |
+| Fri Jan 22 | Veen | Free first look (read-only, works) | build-in-public | link | 2027-01-22-free-first-look.md |
+| Mon Jan 25 | Veen | Rocco Logs (read-only) | comment-to-get | WORKED | 2027-01-25-rocco-logs.md |
+| Tue Jan 26 | Rocco | Launch kit (free plan works) | comment-to-get | LAUNCH | 2027-01-26-launch-kit.md |
+| Wed Jan 27 | Veen | Listing calendar (plans work; writes dry-run) | comment-to-get | CALENDAR | 2027-01-27-listing-calendar.md |
+| Thu Jan 28 | Rocco | Image studio (make + download work; publish built) | build-in-public | link | 2027-01-28-image-studio.md |
+| Fri Jan 29 | Veen | Rocco Agency (queue works; jobs by status) | comment-to-get | AUDIT | 2027-01-29-agency.md |
+| Mon Feb 1 | Veen | New campaigns (dry-run) | comment-to-get | LEAK | 2027-02-01-new-campaigns.md |
+| Tue Feb 2 | Rocco | Rocco Reseller (reads live; price changes dry-run) | build-in-public | link | 2027-02-02-reseller.md |
+| Wed Feb 3 | Veen | Budgets, placements, pro checks (dry-run) | comment-to-get | BREAKEVEN | 2027-02-03-ad-depth.md |
+| Thu Feb 4 | Veen | Connector in Claude (reads work; no live chat change yet) | comment-to-get | CHECK | 2027-02-04-connector-claude.md (hold) |
+| Fri Feb 5 | Rocco | Keyword watch + rewrite (watch works; rewrite dry-run) | build-in-public | link | 2027-02-05-keyword-watch-rewrite.md |
+| Mon Feb 8 | Rocco | Brand ads, product image (dry-run; video off) | comment-to-get | BRAND | 2027-02-08-brand-ads.md |
+| Tue Feb 9 | Rocco | A+ skill in Claude (publish built) | comment-to-get | APLUS | 2027-02-09-aplus-skill.md |
+| Wed Feb 10 | Veen | Restock plan (not yet run live) | comment-to-get | HEALTH | 2027-02-10-restock.md |
+| Thu Feb 11 | Rocco | Ask Rocco + texts (live text test first) | build-in-public | link | 2027-02-11-texting.md (hold) |
+
+Rules for this series: when a feature's line in lib/status.ts flips to live, rewrite its status sentence before posting (and drop the "not yet run" line). Dated lines to re-check if a slot moves: "Valentine's Day is 18 days away" (Jan 27). Answer pages (BREAKEVEN, BRAND) must still be `published: true` on the day.
 
 ## 6. Daily routine
 
