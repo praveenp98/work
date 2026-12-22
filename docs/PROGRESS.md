@@ -4,6 +4,10 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 22, 2026: LinkedIn plan and posts removed
+- Praveen: "posts are bad, remove the plan." Deleted `docs/LINKEDIN-CONTENT.md` and all of `content/linkedin/` (the first 10 posts and the feature-series posts added since), and the CLAUDE.md row. Nothing was ever scheduled, posted, replied to or DMed. Zernio untouched.
+- The LinkedIn intent routine in docs/LEAD-ENGINE.md §5c stays (it's lead finding, not posts).
+
 ## Dec 22, 2026 (night): feature marketing pack (content only, no code)
 - **docs/FEATURES.md:** one inventory of 38 customer-facing features: what the seller sees, plan (lib/tier.ts), status (lib/status.ts), where it lives, the one-line proof a demo can show, recording rules.
 - **docs/demo-scripts/** (18 + README): 30-60 s word-for-word scripts, shot lists, hook and a "must be true" line per feature. Dry-run / built features stop before the write and say "checked with Amazon, not yet run on a customer account"; each has a "later shot" for after its live test.
@@ -123,6 +127,11 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 - New `docs/PLAN-3-PRODUCTS.md`: one offer "Rocco Listings", the free first look for each (own SQP vs. own listing + 12-month calendar; photos in → full kit in 2 minutes; "your listing answers 7 of 20 shopper questions"), built vs. to build, safety (locked title core + main image, seasonal layer rotates, approval + Undo), landing test at /listings, build order.
 - Added (same day): selling points per product (§7) and **product 4, Rocco Logs** (§8): one log of every change from every tool (Amazon's ads change history + daily snapshot diff + `log_change` self-report from Claude projects / a Claude Code hook), filters, sorts, agency rollup, alerts, client report, AI-readable (connector tools, CSV/JSON/MD).
 - Nothing built, no prices changed. Waiting on Praveen: prices ($49 kit, $29/mo Listings proposed), autopilot yes/no, landing test, build order.
+
+## Dec 22, 2026: campaign 4886458 switched to the Amazon x Instinct news email
+- Praveen: nobody asks for a free listing at Christmas, so email 1 for the leads not yet emailed is now a news email: Amazon x Instinct (Dec 21: first outside AI assistant allowed to recommend products from Amazon's store; Alexa for Shopping feeds the picks; checkout on Amazon; sponsored ads can show; US, iMessage/RCS; terms not disclosed). It then introduces Rocco's AI shopping check + listing calendar ("Amazon management for the AI age"); the offer is a free AI shopping check for a product link. 3 subject splits (A "Amazon just let an outside AI recommend its products", B "Amazon x Instinct: what it means for {{company_name}}", C "the Amazon AI news this week"); D deleted. Email 2 now ends with the free check instead of the free listing. No claim that Rocco gets anyone recommended.
+- Inboxes: all had been capped at 5/day overnight (not by Claude); the 6 broken inboxes were replaced by 6 on silveora.co / solavero.co. Set the 18 original inboxes to 40/day and the 6 new ones to 25/day (about 870/day), and attached the new 6.
+- Day 1 (Dec 21): ~490+ sent, 11 bounces, 3 auto-replies (spam-filter challenge, address change, out of office).
 
 ## Dec 21, 2026: inbox run-out campaign launched (Smartlead 4886458)
 - Warm inboxes (bought pre-warmed; vendor set them up in Smartlead) renew in 7 days and won't be renewed, so Praveen launched one campaign to use them up: **4886458 "Rocco - Amazon sellers $1M+ - free listing - Dec 22 (inbox run-out)"**, all 24,404 verified leads from list 130847, all 24 inboxes attached (18 can send; 6 on upscaleconversionlab.co / upscalebrands.co fail SMTP until Praveen fixes them). The inboxes are shared with 7 other active campaigns.
