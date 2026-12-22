@@ -1,7 +1,8 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 import { approvedPartner } from "@/lib/partner-db";
 import { cleanCode, COOKIE_DAYS, cookieToSet, PARTNER_COOKIE, PARTNER_PARAM } from "@/lib/partners";
 import { trackServer } from "@/lib/track-server";
+import { aiBot } from "@/lib/ai-traffic";
 
 /**
  * Partner referrals (lib/partners.ts, docs/PARTNERSHIPS.md). Runs only on /p/<code> and on pages opened with
@@ -11,8 +12,12 @@ import { trackServer } from "@/lib/track-server";
  *  - ?partner= links redirect to the same page without the parameter, so referral URLs never get indexed or shared
  *    onwards with the code in them. /p/<code> renders its own page (noindex, canonical to /).
  */
-export async function proxy(req: NextRequest) {
+export async function proxy(req: NextRequest, ev?: NextFetchEvent) {
   const url = req.nextUrl;
+  // AI search measurement: count AI crawler / AI user-agent page fetches (no IP or full UA kept).
+  const bot = aiBot(req.headers.get("user-agent"));
+  if (bot) ev?.waitUntil(trackServer(`aibot:${bot}`, "ai_bot_visit", { bot, path: url.pathname.slice(0, 120) }));
+  if (!url.pathname.startsWith("/p/") && !url.searchParams.has(PARTNER_PARAM)) return NextResponse.next();
   const landing = url.pathname.startsWith("/p/");
   const incoming = landing ? url.pathname.split("/")[2] : url.searchParams.get(PARTNER_PARAM);
   const existing = req.cookies.get(PARTNER_COOKIE)?.value;
@@ -37,5 +42,7 @@ export const config = {
   matcher: [
     "/p/:code",
     { source: "/((?!api/|_next/|ingest/|admin|w/|mcp/).*)", has: [{ type: "query", key: "partner" }] },
+    // AI bot counting on public pages (no static files, no app or API routes)
+    "/((?!api/|_next/|ingest/|admin|w/|mcp|oauth|review/|aplus-preview/|.*\\.(?:png|jpe?g|gif|svg|ico|webp|avif|css|js|map|mp4|webm|zip|pdf|woff2?)$).*)",
   ],
 };

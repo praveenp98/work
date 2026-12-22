@@ -18,6 +18,14 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 - **Waiting on a live test:** connector (first change from a chat), listing calendar + rewrite + details fill (listing writes), A+ / slot images (publish), new campaigns + budgets/placements (sp_other), brand ads (first SB ad; video off), Buy Box / aged (prices), restock (first plan), texts (one real text + YES).
 - Nothing posted, sent or scheduled. No account, DataDoe, Supabase, Vercel or payment touched.
 
+## Dec 22, 2026 (late night): free checks run in Claude + AI search work
+- Praveen: sellers don't upload spreadsheets any more; keep the free tools, lead with Claude prompts/skills; make the site AI-search ready.
+- /tools/ad-roast ("Amazon PPC Audit in Claude") and /tools/account-check ("Amazon Account Check in Claude") now lead with set-up + copy-paste prompts (`lib/claude-prompts.ts`, `components/ClaudePrompts.tsx`, `ClaudeSetup.tsx`); the upload widget stays in a closed "Prefer a file?" box. URLs unchanged (kept rankings). Prompts only name real tools (`todays_jobs`, `rocco_brief`, `keyword_watch`; shared `/mcp` → `analyze_report`), tested in `lib/claude-prompts.test.ts`.
+- New skill `skills/rocco-amazon-check` (zip `public/skills/rocco-amazon-check.zip`), linked from both pages and /connector.
+- Research: docs/AEO-RESEARCH-2026-12.md (ranked actions; schema/llms.txt = folklore, indexing + G2/Capterra + listicles + connector directories = strong).
+- Built from it: every key page checked server-rendered for AI crawlers (all OK); AI measurement: `lib/ai-traffic.ts` (`aiEngine`, `aiBot`), funnel groups AI referrals as `ai:<engine>`, proxy.ts counts AI crawler page fetches as PostHog `ai_bot_visit` (bot name + path only); two compare pages: /compare/amazon-seller-assistant, /compare/amazon-selling-partner-claude (facts from third-party coverage, checked Dec 22).
+- Open: PostHog weekly digest shows 675 browser exceptions (+88%), 90.7% crash-free sessions; PostHog connector not loaded in this session, so the error list isn't read yet. Praveen's AEO items: Bing Webmaster + IndexNow, Claude/ChatGPT directory submissions, G2/Capterra, listicle outreach, YouTube.
+
 ## Dec 22, 2026 (night): DataDoe catalog table switched on
 - Praveen switched on "Product Catalog by ASIN (Raw JSON)" (`amazon_products_raw`). Checked: enabled, load 100%, columns `child_asin`, `product_type`, `attributes` match `CATALOG_PULL`. The product details check on /w/<token>/ai-shopping can now run; not yet run on a real product.
 

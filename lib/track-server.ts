@@ -24,14 +24,15 @@ export function hostOf(r: Request | Pick<Headers, "get"> | null | undefined): st
   return v ? v.split(",")[0].trim().toLowerCase().slice(0, 100) : undefined;
 }
 
-export function trackServer(distinctId: string, event: string, props: Record<string, string | number | boolean | undefined> = {}): void {
+/** Returns the send promise (never rejects) so edge code can hand it to waitUntil; callers may ignore it. */
+export function trackServer(distinctId: string, event: string, props: Record<string, string | number | boolean | undefined> = {}): Promise<void> {
   const key = process.env.POSTHOG_KEY || process.env.NEXT_PUBLIC_POSTHOG_KEY;
-  if (!key || !distinctId) return;
-  fetch(`${HOST}/capture/`, {
+  if (!key || !distinctId) return Promise.resolve();
+  return fetch(`${HOST}/capture/`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ api_key: key, event, distinct_id: distinctId, properties: { ...props, $lib: "rocco-server" }, timestamp: new Date().toISOString() }),
-  }).catch(() => {});
+  }).then(() => undefined, () => undefined);
 }
 
 /**

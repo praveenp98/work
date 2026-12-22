@@ -1,6 +1,7 @@
 import { createHmac } from "node:crypto";
 import { secretOk } from "./security";
 import { supabaseEnv } from "./store";
+import { aiEngine } from "./ai-traffic";
 
 /**
  * First-party funnel events (supabase/migrations/004_events.sql). Privacy-friendly on purpose: no third-party
@@ -123,7 +124,12 @@ export async function recordPaid(teamId: string, plan?: string, partner?: string
 }
 
 /** A partner's referral (props.partner, added on the server from the rocco_partner cookie) beats UTM tags. */
-const sourceOf = (e: EventRow) => (e.props?.partner ? `partner:${e.props.partner}` : e.utm_source || e.ref_host || "direct");
+/** First-touch source; visitors sent by an AI answer are grouped as "ai:<engine>" (lib/ai-traffic.ts). */
+const sourceOf = (e: EventRow) => {
+  if (e.props?.partner) return `partner:${e.props.partner}`;
+  const ai = aiEngine(e.ref_host, e.utm_source);
+  return ai ? `ai:${ai}` : e.utm_source || e.ref_host || "direct";
+};
 
 /** Same rules as the SQL function rocco_funnel: visits and checkouts count people, the rest count events. */
 export function funnelFromRows(rows: (EventRow & { id?: number })[], days: number, now = Date.now()): FunnelRow[] {

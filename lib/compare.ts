@@ -38,6 +38,32 @@ const commonRocco = [
 
 export const COMPETITORS: Competitor[] = [
   {
+    slug: "amazon-seller-assistant", name: "Amazon Seller Assistant", url: "https://sellercentral.amazon.com",
+    kind: "Amazon's free AI assistant inside Seller Central: ask about account health, inventory, listings and compliance, and set automations that recommend or act after your approval.",
+    price: "Free in Seller Central (US store first, per Amazon)",
+    model: "Included with a seller account", trial: "No trial needed",
+    bestFor: "Sellers who want help with account health, stock and listing problems inside Seller Central",
+    focus: ["Built by Amazon, inside Seller Central", "Account health, inventory and compliance help", "Free, with automations you approve"],
+    monthlyAt: () => 0,
+    pickThem: ["Your main worries are account health, stock and listing compliance", "You want Amazon's own tool and nothing outside Seller Central"],
+    pickRocco: ["You want your ads checked every morning too: searches to block, bids, budgets and new campaigns, judged on your ACoS target", "You want every change logged with who approved it, judged on real numbers after 7 or 14 days, and undoable", "You run several accounts, or want the same checks from Claude or ChatGPT"],
+    source: "Amazon Seller Central announcements and third-party coverage of the agentic Seller Assistant (memory and automations, Sept 2026); checked Dec 22, 2026. Features roll out by store, so check Seller Central for yours",
+    angle: "Seller Assistant looks after the account. Rocco runs the ads too.", sub: "Amazon's Seller Assistant is free and good at account health, stock and listing problems. Rocco works on the ads every morning, keeps money rules, logs and judges every change, and works from Claude or ChatGPT. Many sellers will use both.",
+  },
+  {
+    slug: "amazon-selling-partner-claude", name: "Amazon's Selling Partner plugin for Claude", url: "https://sellercentral.amazon.com",
+    kind: "Amazon's own connector and skills for Claude: ask about sales, listings, pricing, inventory, fees, FBA and orders, and approve the changes it drafts.",
+    price: "Free during the beta (US sellers on a Professional plan, per Amazon)",
+    model: "Free plugin; needs a Claude plan", trial: "Beta",
+    bestFor: "US sellers who already use Claude and want Seller Central answers in the chat",
+    focus: ["Made by Amazon, Amazon-hosted connector", "Sales, listings, inventory, FBA and fees in Claude", "Writes are previewed and need your approval"],
+    monthlyAt: () => 0,
+    pickThem: ["You want Seller Central data in Claude and your ads are handled elsewhere", "You want Amazon's own skills for listings, stock and FBA shipments"],
+    pickRocco: ["You want your ads in the same chat: the plugin covers Seller Central, not Amazon Ads", "You want a memory of every change and whether it worked, not only answers in one chat", "Use both: Rocco's analyze_report can check the sales and traffic rows the plugin pulls"],
+    source: "Amazon's Selling Partner plugin listing and skills (Claude plugin directory, launched Sept 23, 2026 at Amazon Accelerate) and third-party guides; checked Dec 22, 2026. Beta terms can change",
+    angle: "Amazon's plugin answers about Seller Central. Rocco adds the ads and the memory.", sub: "Amazon's Selling Partner plugin brings Seller Central into Claude: sales, listings, stock and FBA. It doesn't cover Amazon Ads. Rocco adds the ad checks, a log of every change and a result check on each one, in the same chat. They work side by side.",
+  },
+  {
     slug: "helium-10-ads", name: "Helium 10 Ads (Adtomic)", url: "https://www.helium10.com",
     kind: "The ads tool inside the Helium 10 seller suite (formerly Adtomic).",
     price: "A Helium 10 plan (Platinum from ~$129/mo) + 2% of managed ad spend",

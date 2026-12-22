@@ -6,6 +6,8 @@ Read this first in every session. Then read `docs/PROGRESS.md` (latest entries a
 Praveen's workspace for the **Ship or Die $100K Hackathon** (Nov 16 – Dec 16, 2026, profit-scored, solo entry).
 Chosen product: **Amazon Brain** — a hosted MCP server + mascot that runs an Amazon account alongside Claude/ChatGPT connectors (see STATUS below).
 
+> **STATUS (Dec 22, 2026, night): free checks run in Claude (`lib/claude-prompts.ts`, skill `skills/rocco-amazon-check`); AI search: `lib/ai-traffic.ts` (AI referrals `ai:<engine>` in funnel, `ai_bot_visit` in PostHog via proxy.ts), research docs/AEO-RESEARCH-2026-12.md, compare pages for Amazon Seller Assistant + Selling Partner plugin.**
+>
 > **STATUS (Dec 22, 2026, later): every live/dry-run claim reads `lib/status.ts`; facts + all prices in `lib/facts.ts` (llms, help, /press, /faq, /security, /changelog). Change status only after a real account test. Report: docs/FIX-PLAN-2026-12-22.md.**
 >
 > **STATUS (Dec 22, 2026): AI shopping page `/w/<token>/ai-shopping`: product details AI reads (`lib/ai-details.ts`, `lib/ai-details-account.ts`: product type definition + DataDoe "Product Catalog by ASIN (Raw JSON)" → empty catalog fields, quoted suggestions, fill empty only with Undo) + the questions check (moved from Products). Needs that DataDoe table switched on.**
