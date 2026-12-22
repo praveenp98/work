@@ -4,6 +4,16 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 22, 2026 (night): feature marketing pack (content only, no code)
+- **docs/FEATURES.md:** one inventory of 38 customer-facing features: what the seller sees, plan (lib/tier.ts), status (lib/status.ts), where it lives, the one-line proof a demo can show, recording rules.
+- **docs/demo-scripts/** (18 + README): 30-60 s word-for-word scripts, shot lists, hook and a "must be true" line per feature. Dry-run / built features stop before the write and say "checked with Amazon, not yet run on a customer account"; each has a "later shot" for after its live test.
+- **content/linkedin/:** 18 feature posts (Jan 19 - Feb 11, 2027) in the existing format; 4-week order + 2 new keywords (AISHOP -> /tools/ai-shopping-check, LAUNCH -> /launch) in docs/LINKEDIN-CONTENT.md. The Jan 6 A+ post got an honest status line and "my product" instead of "my journal".
+- **docs/X-FEATURES.md:** 10 thread drafts + Reddit topic briefs (briefs only; Praveen writes Reddit posts).
+- Not filmed anywhere: **/demo/brand-ads** (built on Habit Nest photos). Dashboard shots need a made-up workspace with fixture data; there's no seed script yet (ask the build session).
+- **Record first (live / works today):** today's jobs (bids + negatives, on /demo), free tools, AI shopping check (free), free first look, Rocco Logs, the /launch 90-day plan, image making + Download all.
+- **Waiting on a live test:** connector (first change from a chat), listing calendar + rewrite + details fill (listing writes), A+ / slot images (publish), new campaigns + budgets/placements (sp_other), brand ads (first SB ad; video off), Buy Box / aged (prices), restock (first plan), texts (one real text + YES).
+- Nothing posted, sent or scheduled. No account, DataDoe, Supabase, Vercel or payment touched.
+
 ## Dec 22, 2026 (night): DataDoe catalog table switched on
 - Praveen switched on "Product Catalog by ASIN (Raw JSON)" (`amazon_products_raw`). Checked: enabled, load 100%, columns `child_asin`, `product_type`, `attributes` match `CATALOG_PULL`. The product details check on /w/<token>/ai-shopping can now run; not yet run on a real product.
 
