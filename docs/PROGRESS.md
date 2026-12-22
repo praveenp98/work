@@ -4,6 +4,11 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 23, 2026: slideshow scripts for the Rocco accounts (review first)
+- Praveen: teaching slideshows on the tactics top Amazon agencies, brand managers and DSP buyers use, with news in between, for LinkedIn, X, Instagram and YouTube; scripts first.
+- `content/slideshows/SCRIPTS.md`: 12 scripts (slides, picture notes, long caption, X opener, YouTube title, sources). 3 news, 9 tactics, 3 a week for 4 weeks. Worked examples are labelled; source pages were read as search summaries only, so the re-check list at the end must be done before design.
+- Waiting on Praveen: approve or edit scripts, then connect Rocco's accounts. Today Zernio has only Shaadi Movie (IG, FB); Buffer has getinkstreak (IG, X) and @veenonx, and its plan holds 3 channels and 10 scheduled posts, too few for this month. Nothing designed, scheduled or posted.
+
 ## Dec 22, 2026: LinkedIn plan and posts removed
 - Praveen: "posts are bad, remove the plan." Deleted `docs/LINKEDIN-CONTENT.md` and all of `content/linkedin/` (the first 10 posts and the feature-series posts added since), and the CLAUDE.md row. Nothing was ever scheduled, posted, replied to or DMed. Zernio untouched.
 - The LinkedIn intent routine in docs/LEAD-ENGINE.md §5c stays (it's lead finding, not posts).
