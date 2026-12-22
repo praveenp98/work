@@ -4,6 +4,12 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 22, 2026 (night): "connect Rocco with Instinct": not possible, what to do instead
+- Confirmed (CNBC, Bloomberg, aboutamazon.com, Dec 21): Instinct (personal AI assistant, iMessage/RCS) shows Amazon products from Alexa for Shopping through Amazon's Shopping MCP. No checkout in Instinct; ads shown; terms undisclosed.
+- Instinct has no public developer API or seller program; its integrations are deals with Amazon, Google, Zocdoc. Amazon's Shopping MCP is partner-only and not for sellers. So a seller tool can't plug into Instinct.
+- What reaches Instinct shoppers: the catalog Alexa for Shopping reads (Rocco's AI shopping page: questions check + empty product details, needs the DataDoe catalog table on) and Sponsored ads (Amazon Ads says existing sponsored campaigns are automatically eligible in Alexa for Shopping; whether those ads show inside Instinct isn't confirmed).
+- Options put to Praveen: (1) name Alexa for Shopping / Instinct on the AI shopping pages, worded only as confirmed; (2) Praveen emails Instinct about a seller-side partnership (his call).
+
 ## Dec 22, 2026 (night): pre-flight before Praveen's first live connector change
 - Checked: production = ec66417 READY; /api/health all set (Supabase tables, Dodo live, DataDoe set, writes on); MCP `/mcp/login` answers 401 with the OAuth challenge, protected-resource + auth-server metadata OK, dynamic client registration 201, authorize page 200.
 - DataDoe: all 33 action types Rocco calls are switched on (ads, A+, listings incl. *_VERIFY, pricing, FBA inbound/removal). Still off: export table "Product Catalog by ASIN (Raw JSON)" (AI shopping details check only).
