@@ -5,11 +5,14 @@ import { LeakEstimator } from "@/components/home/LeakEstimator";
 import { Faq } from "@/components/Faq";
 import { ToolJsonLd } from "@/components/ToolJsonLd";
 import { toolBySlug } from "@/lib/tools";
+import { ClaudePrompts } from "@/components/ClaudePrompts";
+import { ClaudeSetup } from "@/components/ClaudeSetup";
+import { AD_PROMPTS } from "@/lib/claude-prompts";
 
 const tool = toolBySlug("ad-roast")!;
 
 export const metadata: Metadata = {
-  title: "Free Amazon PPC Audit: Roast My Amazon Ads",
+  title: "Free Amazon PPC Audit in Claude: Find Wasted Ad Spend",
   description: tool.description,
   alternates: { canonical: "/tools/ad-roast" },
 };
@@ -17,26 +20,34 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <>
-      <span className="tag">Free · no login · file stays in your browser</span>
-      <h1>Roast my Amazon ads</h1>
+      <span className="tag">Free · runs in Claude · no spreadsheets</span>
+      <h1>Ask Claude where your Amazon ad money leaks.</h1>
       <p className="lede muted" style={{ fontSize: 18, maxWidth: 680 }}>
-        Upload one Sponsored Products search term report. Rocco digs through every search term and tells you how much money is leaking, where, and exactly what to change.
+        Sellers don&apos;t download search term reports any more. They ask Claude. Turn on Rocco once, paste a prompt below, and Claude reads your live Amazon ads and tells you which searches waste money, which to add as exact, and which bids to move. Nothing changes in Amazon unless you approve it.
       </p>
-      <AdRoastTool />
+
+      <section style={{ marginTop: 32 }}>
+        <h2>Set up once (3 minutes)</h2>
+        <ClaudeSetup />
+      </section>
+
+      <section style={{ marginTop: 32 }}>
+        <h2>Prompts to paste into Claude</h2>
+        <ClaudePrompts prompts={AD_PROMPTS} />
+      </section>
 
       <section style={{ marginTop: 48 }}>
-        <h2>No report handy? Estimate the leak.</h2>
+        <h2>Not ready to connect? Estimate the leak.</h2>
         <LeakEstimator />
       </section>
 
-      <section className="prose">
-        <h2>How to download your search term report</h2>
-        <ol className="steps">
-          <li>In Amazon Ads (advertising.amazon.com), open <b>Measurement &amp; Reporting → Sponsored ads reports</b>.</li>
-          <li>Click <b>Create report</b>. Pick <b>Sponsored Products</b>, report type <b>Search term</b>, time unit <b>Summary</b>.</li>
-          <li>Choose the <b>last 30 or 60 days</b>, run it, and download the .xlsx. Drop it above.</li>
-        </ol>
+      <details className="cp-file">
+        <summary>Prefer a file? Drop in a search term report instead</summary>
+        <p className="muted">The report is read in your browser and never sent to us. In Amazon Ads: Measurement &amp; Reporting → Sponsored ads reports → Create report → Sponsored Products, Search term, Summary, last 30 or 60 days.</p>
+        <AdRoastTool />
+      </details>
 
+      <section className="prose">
         <h2>What Rocco checks</h2>
         <ul>
           <li><b>Zero-sale search terms:</b> terms with 10+ clicks (you can change this) and no orders. Fix: add as negative exact in that ad group.</li>
@@ -45,15 +56,16 @@ export default function Page() {
           <li><b>Missed harvest:</b> search terms converting in auto, broad or phrase campaigns that you don&apos;t target as exact yet.</li>
           <li><b>Bids:</b> new bid = current CPC × (target ACoS ÷ actual ACoS), never more than ±20% in one step, so nothing swings wildly in peak season.</li>
         </ul>
-        <p>Rocco never logs into or changes your account. You get a fix list and, if you add your bulk file, an upload-ready bulk sheet you review and upload yourself.</p>
+        <p>On the free first look Rocco reads your account and changes nothing. Changes need a plan and your yes, each one is logged, and each can be undone.</p>
         <p>Next: <Link href="/tools/breakeven-acos">find your breakeven ACoS</Link> so your target is right, or <Link href="/tools/coupon-calculator">check your Black Friday coupon margin</Link>.</p>
       </section>
 
       <Faq
         items={[
-          { q: "Is the Amazon ad roast really free?", a: "Yes. The Leak Score, your monthly leak estimate, the top 3 leaks and the share card are free with no login. The full list of fixes and the bulk file are part of a paid plan." },
-          { q: "Do you upload or store my report?", a: "No. The file is read inside your browser and is never sent to our servers. Close the tab and it's gone." },
-          { q: "Do I need Amazon Ads API access or to connect my account?", a: "No. Rocco works from the standard search term report any seller can download. No API keys, no login, no account access." },
+          { q: "Is this really free?", a: "Yes. Connecting Amazon and asking Claude these questions is free: Rocco reads your account and lists the fixes. Making the changes in Amazon for you is part of a paid plan, and only after you approve each one." },
+          { q: "Which Claude plan do I need?", a: "Any Claude plan that lets you add a custom connector. Rocco also works in ChatGPT with the same connector link." },
+          { q: "Do you store my data?", a: "When you connect, Rocco keeps your account numbers to track results; email human@rocco.works and everything is deleted. The file option below the prompts is read in your browser and never sent to us." },
+          { q: "Do I need Amazon Ads API access?", a: "No. You connect your Amazon account through DataDoe, Rocco's connection partner, in a few clicks. No API keys or developer account." },
           { q: "How is the money 'leaking' calculated?", a: "Leak = spend on search terms with enough clicks and zero orders, plus, for terms that do sell, the spend above what your target ACoS allows. It's scaled to a 30-day month using the report's dates." },
           { q: "What is the break-even ACoS (the 45%)?", a: "Break-even ACoS is your margin before ad costs: price minus product cost, Amazon fees and shipping, as a share of the price. At that ACoS one sale's ad cost eats the whole margin, so above it every ad sale loses money. If you don't enter your margin, Rocco assumes 1.5× your target ACoS (30% target → 45% break-even). Enter your real margin under the results and every number is recalculated with it." },
           { q: "What click threshold should I use for negatives?", a: "10 clicks is a safe default for most categories. If your conversion rate is below 5% or your price is high, raise it to 15–20 so you don't cut terms too early." },

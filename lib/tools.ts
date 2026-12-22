@@ -12,22 +12,22 @@ export interface ToolMeta {
 export const TOOLS: ToolMeta[] = [
   {
     slug: "account-check",
-    name: "Amazon Account Check",
-    short: "Score your whole account: ads, budgets, placements, listings, stock.",
+    name: "Amazon Account Check in Claude",
+    short: "Ask Claude to check your whole account: ads, budgets, stock, listings.",
     description:
-      "Free Amazon account check: drop in your search term, campaign, placement, business, restock and bulk reports to get a Rocco Score, the money at stake per month, and what to fix first. Runs in your browser.",
-    free: "Rocco Score, $ at stake, top 5 actions, area-by-area findings",
+      "Free Amazon account check you run in Claude: turn on the Rocco connector, paste a prompt, and Claude reads your live account and lists what to fix across ads, budgets, stock, new campaigns and listings, most money first. Read-only until you approve a change.",
+    free: "Copy-paste Claude prompts, the morning check, what changed and whether it worked",
     paid: "Every fix approved in one tap, made in Amazon and re-checked on real data",
     live: true,
   },
   {
     slug: "ad-roast",
-    name: "Amazon Ad Roast",
-    short: "Upload a search term report. Get your Leak Score and the fixes.",
+    name: "Amazon PPC Audit in Claude",
+    short: "Ask Claude which searches waste your ad money, and which bids to move.",
     description:
-      "Free Amazon PPC audit: upload your Sponsored Products search term report and see how much ad spend is leaking, which search terms to negate, which to harvest, and which bids to change. Runs in your browser.",
-    free: "Leak Score, monthly $ leaking, top 3 leaks, share card",
-    paid: "Every negative, harvest and bid fix + ready-to-upload bulk file",
+      "Free Amazon PPC audit you run in Claude: paste a prompt and Claude reads your live Sponsored Products ads through Rocco to find search terms that spend and never sell, winners to add as exact, and bids to change. No report downloads. Read-only until you approve a change.",
+    free: "Copy-paste Claude prompts, wasted spend, searches to block, bid changes",
+    paid: "Rocco makes the fixes you approve, logs them and checks the results",
     live: true,
   },
   {

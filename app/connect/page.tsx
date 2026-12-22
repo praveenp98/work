@@ -87,7 +87,7 @@ export default function Page() {
       <section className="prose">
         <h2>Already using Amazon&apos;s own Ads connector?</h2>
         <p>Amazon&apos;s Ads MCP server gives your AI hands: it can pull data and make changes if you have Amazon Ads API access. Rocco gives it judgment and memory. Let Amazon&apos;s connector pull the reports, Rocco decide and log, and apply only the codes you approve.</p>
-        <p>No API access? Download the reports and attach them. Or <Link href="/tools/ad-roast">use the web roast</Link>.</p>
+        <p>No API access? Download the reports and attach them, or <Link href="/tools/ad-roast">run the ad audit in Claude</Link>.</p>
       </section>
 
       <Faq items={[

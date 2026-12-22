@@ -172,7 +172,7 @@ export const GUIDES: Guide[] = [
     slug: "amazon-ads-bulk-file-upload",
     title: "How to upload an Amazon Ads bulk file (step by step)",
     description: "How Amazon Ads bulk operations work: download your bulk file, add changes, upload, and check errors. Safe for beginners.",
-    tool: { slug: "ad-roast", cta: "Get an upload-ready bulk file" },
+    tool: { slug: "ad-roast", cta: "Run the ad audit in Claude" },
     updated: "2026-11-17",
     body: [
       { p: "Bulk operations let you change hundreds of keywords, negatives and bids with one spreadsheet instead of clicking through every campaign." },

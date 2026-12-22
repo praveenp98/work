@@ -90,6 +90,7 @@ export default function Page() {
       <section className="pr-sec">
         <h2>Try these prompts</h2>
         <ul className="cx-prompts">{PROMPTS.map((p) => <li key={p}>&ldquo;{p}&rdquo;</li>)}</ul>
+        <p>More prompts to copy: <Link href="/tools/ad-roast">the ad audit</Link> and <Link href="/tools/account-check">the account check</Link>. Skills for Claude: <a href="/skills/rocco-amazon-check.zip" download>rocco-amazon-check.zip</a> (account and ad checks) and <Link href="/aplus-skill">the A+ skill</Link>.</p>
       </section>
 
       <section className="pr-sec">

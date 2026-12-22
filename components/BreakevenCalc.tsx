@@ -28,7 +28,7 @@ export function BreakevenCalc() {
         <div className="stat"><b>${b.maxCpcTarget.toFixed(2)}</b><span>max CPC at target</span></div>
       </div>
       <p style={{ fontWeight: 650 }}>
-        {b.breakeven <= 0 ? "Rocco says: you lose money on every sale before ads even start. Fix price or costs first." : `Rocco says: any search term above ${pct(b.breakeven)} ACoS is costing you money. Use ${pct(b.target)} as your target in the Ad Roast.`}
+        {b.breakeven <= 0 ? "Rocco says: you lose money on every sale before ads even start. Fix price or costs first." : `Rocco says: any search term above ${pct(b.breakeven)} ACoS is costing you money. Use ${pct(b.target)} as your target when you ask Claude for the ad audit.`}
       </p>
     </div>
   );

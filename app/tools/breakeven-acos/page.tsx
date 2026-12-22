@@ -19,7 +19,7 @@ export default function Page() {
         <h2>The formula</h2>
         <p><b>Breakeven ACoS = (price − referral fee − FBA fee − product cost − other costs) ÷ price.</b> It&apos;s your profit margin before advertising. An ad sale at exactly that ACoS makes zero profit.</p>
         <p><b>Target ACoS = breakeven ACoS − the profit margin you want to keep.</b> <b>Max CPC = price × ACoS × conversion rate.</b></p>
-        <p>Got your target? <Link href="/tools/ad-roast">Plug it into the free Ad Roast</Link> to see which search terms are above it.</p>
+        <p>Got your target? <Link href="/tools/ad-roast">Ask Claude which search terms are above it</Link> with the free ad audit.</p>
       </section>
       <Faq items={[
         { q: "What is a good ACoS on Amazon?", a: "There's no universal number. A good ACoS is below your breakeven ACoS, and close to your target ACoS for profit campaigns. Launch and brand-defense campaigns can run higher on purpose." },

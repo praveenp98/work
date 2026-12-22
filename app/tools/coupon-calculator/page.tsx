@@ -23,7 +23,7 @@ export default function Page() {
           <li><b>FBA fee, product cost and ad cost don&apos;t shrink.</b> That&apos;s why a 20% coupon can cut profit per unit by half or more.</li>
           <li><b>Deepest safe coupon</b> is the discount where profit per unit hits zero. Stay well above it in peak season, when CPCs rise.</li>
         </ul>
-        <p>Then check whether your ads are eating the margin: <Link href="/tools/ad-roast">run a free Ad Roast</Link>.</p>
+        <p>Then check whether your ads are eating the margin: <Link href="/tools/ad-roast">run the free ad audit in Claude</Link>.</p>
         <h3 style={{ marginTop: 24 }}>Get the per-SKU coupon plan when it launches</h3>
         <WaitlistForm source="coupon-calculator" cta="Notify me" />
       </section>

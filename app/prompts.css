@@ -1,0 +1,11 @@
+/* Claude prompt cards on the free check pages (components/ClaudePrompts.tsx). */
+.cp-list { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 12px; }
+.cp-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; min-width: 0; }
+.cp-head { display: flex; align-items: center; gap: 12px; }
+.cp-head b { flex: 1; min-width: 0; }
+.cp-text { margin: 10px 0 6px; font-size: 16px; line-height: 1.55; overflow-wrap: anywhere; }
+.cp-needs { margin: 0; }
+.cp-setup { margin: 12px 0 0; padding-left: 20px; }
+.cp-setup li { margin: 6px 0; overflow-wrap: anywhere; }
+.cp-file { margin-top: 40px; }
+.cp-file > summary { cursor: pointer; font-weight: 600; }
