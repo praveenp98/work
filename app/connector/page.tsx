@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
+import { statusLine } from "@/lib/status";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -72,6 +73,7 @@ export default function Page() {
         <span className="h5-kicker">Rocco connector</span>
         <h1>Your Amazon account&apos;s memory, inside Claude and ChatGPT.</h1>
         <p className="pr-sub">Claude and ChatGPT give great advice. Rocco keeps the receipts: what was changed, why, and whether it worked. Add Rocco to your chat and ask about your Amazon business with your real history behind every answer.</p>
+        <p className="fine">Changes from a chat go through the same checks as the dashboard; none has been made from a chat on a live account yet. {statusLine("sp_bids_negatives")} {statusLine("brand_ads", false)} {statusLine("listing_copy", false)} {statusLine("aplus", false)}</p>
       </header>
 
       <section className="pr-sec">

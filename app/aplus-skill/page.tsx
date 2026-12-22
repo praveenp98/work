@@ -1,6 +1,9 @@
+import { JsonLd } from "@/components/JsonLd";
+import { offer } from "@/lib/offer";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MAKEOVER } from "@/lib/makeover";
+import { statusLine } from "@/lib/status";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -21,7 +24,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
           <span className="h5-kicker">Paid</span>
           <h1>Thanks. This listing is paid for.</h1>
           <p className="pr-sub">Go back to Claude and say <b>&ldquo;paid&rdquo;</b>. Rocco shows you the exact change once more and puts the A+ page on Amazon after your yes.</p>
-        </header>
+          <p className="fine">{statusLine("aplus")}</p>
+      </header>
         <p className="fine">Receipt by email from Dodo Payments. Questions: <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.</p>
       </section>
     );
@@ -60,6 +64,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
         <p><b>${MAKEOVER.priceUsd} per listing</b>, paid once in the chat when you approve putting the page on Amazon. It covers image redos for that listing. Your first listing&apos;s images are free to preview. With <Link href="/pricing">Hire Rocco</Link>, {MAKEOVER.included} listings are included.</p>
         <p className="fine">Amazon reviews every A+ page (usually within 7 days) before shoppers see it. A+ needs a brand-registered product in an English-language Amazon store. Rocco is an independent tool, not affiliated with Amazon or Anthropic.</p>
       </section>
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "Product", name: "Rocco A+ skill for Claude", description: "A full A+ page for an Amazon listing, planned and made in Claude, published after your yes.", brand: { "@type": "Brand", name: "Rocco" }, offers: [offer("A+ page, per listing", MAKEOVER.priceUsd * 100, `${SITE.url}/aplus-skill`)] }} />
     </section>
   );
 }

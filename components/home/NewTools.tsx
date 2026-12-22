@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { statusLine } from "@/lib/status";
 import { brandAdsCard } from "@/lib/brand-ads-copy";
 
 /**
@@ -22,6 +23,7 @@ export function NewTools() {
         <span className="kicker">New in Rocco</span>
         <h2 className="big-h">Brand ads made for you, listings kept right, every change written down.</h2>
         <p className="hs-lede">Five things every Amazon account needs and nobody does for them. Two are free without signing up.</p>
+        <p className="fine">{statusLine("brand_ads", false)} {statusLine("listing_copy", false)}</p>
       </div>
       <div className="nt-grid four">
         <Link href="/brand-ads" className="nt-card">

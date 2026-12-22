@@ -17,7 +17,7 @@ This page says what Rocco does with Amazon data, and what it never does. It foll
 - Nothing reaches Amazon until a person approves it, or an auto-approve rule the account owner set matches it (job type, maximum size, daily cap).
 - Listing and A+ changes always need a person's approval, after a compliance check.
 - Hard caps on the server apply whatever the screen or a rule says: bids move at most 20% a step, daily budgets rise at most +100% or +$200 a step, prices at most 30% a step (inside your own min/max), and at most 300 changes per account per day.
-- Every change is logged with the old and new value, who proposed it and who approved it. Most can be undone in one tap. Seven days later Rocco measures it against the period before and marks it kept, reversed or inconclusive.
+- Every change is logged with the old and new value, who proposed it and who approved it. Most can be undone in one tap. Once the data is in (7 days for a blocked search, 14 for bids, budgets and new campaigns), Rocco measures it against the period before and marks it kept, reversed or inconclusive.
 - Any account can be paused with one switch. Rocco's stop switch blocks every read and change Rocco asks for, for one account, one organisation or everyone, within one minute, and deletes Rocco's scheduled data exports. DataDoe's own regular data fetch keeps running until the account is disconnected (DataDoe has no pause); disconnecting stops it.
 
 ## No model training on Amazon data

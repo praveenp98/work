@@ -1,6 +1,7 @@
 import { HELP, HELP_SECTIONS, helpMarkdown } from "@/lib/help";
 import { BRAND_ADS_LIMITS, brandAdsShort } from "@/lib/brand-ads-copy";
-import { PRICE } from "@/lib/pricing";
+import { factsBlock, PRODUCT_LINES } from "@/lib/facts";
+import { statusLine } from "@/lib/status";
 import { SITE } from "@/lib/site";
 
 export const dynamic = "force-static";
@@ -14,17 +15,21 @@ export function GET() {
   const body = [
     `# ${SITE.name}: full help (${SITE.domain})`,
     "",
-    "> Rocco is an AI Amazon manager. A seller connects Seller Central and Amazon Ads once. Every morning Rocco lays out today's work as a few jobs ranked by money; the team approves and Rocco makes the change in Amazon, then measures it over the next two weeks.",
+    ...factsBlock(SITE.url),
     "",
-    `Pricing: ${PRICE.line}`,
-    "Support: human@rocco.works (a person replies, usually the same day). Each customer's dashboard is private (rocco.works/w/<private link>); assistants can't open it, so ask the customer to paste what they see.",
+    "Each customer's dashboard is private (rocco.works/w/<private link>); assistants can't open it, so ask the customer to paste what they see.",
     "",
     "# What Rocco can and can't do",
-    "- Makes in Amazon after the team approves: negative keywords, bid changes, daily budget changes, new exact-match Sponsored Products campaigns from proven searches, campaign tidy-ups (names, portfolios, pausing idle campaigns), and undoing those.",
-    `- Hire Rocco and Rocco Agency: ${brandAdsShort()}. Pause undoes it. Needs Brand Registry. ${BRAND_ADS_LIMITS}`,
-    "- Flags with exact manual steps: restock, listing problems (suppressed, low sessions or conversion), lost Buy Box.",
-    "- Does not do: listing, image, A+ or price edits; coupons, deals, promotions; Sponsored Display; changes to Sponsored Brands campaigns the seller built; inventory shipments.",
+    `- Makes in Amazon after the team approves: negative keywords, bid changes, daily budget changes, new exact-match Sponsored Products campaigns from proven searches, campaign tidy-ups (names, portfolios, pausing idle campaigns), and undoing those. ${statusLine("sp_bids_negatives")} ${statusLine("sp_other", false)}`,
+    `- Hire Rocco and Rocco Agency: ${brandAdsShort()}. Pause undoes it. Needs Brand Registry. ${BRAND_ADS_LIMITS} ${statusLine("brand_ads", false)}`,
+    `- With approval: backend search terms, title, bullets, product details, A+ pages (text and image modules) and images into listing slots 2 to 7 (Hire Rocco, Rocco Listings, Launch kit). The main image is never changed. ${statusLine("listing_copy", false)} ${statusLine("aplus", false)}`,
+    `- Rocco Reseller: Buy Box price match and aged-stock price drop inside the seller's min and max, after approval. Hire Rocco doesn't change prices. ${statusLine("prices", false)}`,
+    "- Flags with exact manual steps: listing problems (suppressed, low sessions or conversion), coupons and Brand Tailored Promotions. Restock: Rocco creates the FBA shipment plan; the seller boxes and ships.",
+    "- Does not do: main image changes, coupons, deals or promotions in Amazon, Sponsored Display, changes to Sponsored Brands campaigns the seller built, inventory shipments.",
     "- Ask Rocco (dashboard, text, Slack) only answers questions about the seller's Amazon business.",
+    "",
+    "# Products",
+    ...PRODUCT_LINES(SITE.url).map((l) => `- ${l}`),
     "",
     ...HELP_SECTIONS.flatMap((sec) => [`# ${sec}`, "", ...HELP.filter((h) => h.section === sec).map((h) => helpMarkdown(h, SITE.url) + "\n")]),
     `# Notes`,

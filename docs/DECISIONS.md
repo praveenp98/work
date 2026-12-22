@@ -2,6 +2,7 @@
 
 | Date | Decision | Why | Alternatives considered |
 |---|---|---|---|
+| 2026-12-22 | Feature status lives in lib/status.ts and every public claim reads it; A+ and listing-image writes are "built, not yet run live" | The site told two stories (live vs dry-run); buyers and Dilip test exactly this. Only bids + negatives have run live. | Hand-edit each page (drifted before); call A+ dry-run (no evidence). |
 | 2026-12-22 | AI shopping readiness = its own page with two checks: product details AI reads (catalog fields, fill empty only, Undo) + the questions check | Instinct/Alexa-style shopping agents read catalog details; listing-only data (FIND) shows just this account's contribution, so the catalog table is required; never overwrite what Amazon shows. | Listing-only check (wrong on shared catalogs); keep the card on Products (too buried). |
 | Dec 21, 2026 | Brand ads stay in Hire Rocco + Rocco Agency only (2 videos/account/month); extra video $10 one time | Praveen: add-ons like this keep about 60% ($10 − $3.23 render − about $0.80 fees) | $19 (makeover price, about 76%); adding Brand ads to Listings |
 | 2026-12-21 | Brand ads: SB video from the seller's real product photo (first frame) via Higgsfield Kling 4.5, no on-screen text; 2 videos/account/month in Hire Rocco + Agency; SB bids capped at price × 6% CVR × 30% ACoS | Videos play muted and burned-in text is where Amazon rejects claims; keeping the real product avoids misrepresenting it; ~$3.23 a video keeps margin | Text overlays; Amazon's own video generator (no API); unlimited videos |

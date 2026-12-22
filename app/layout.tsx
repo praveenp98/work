@@ -83,6 +83,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/agency">For agencies</Link>
             <Link href="/rocco">Meet Rocco</Link>
             <Link href="/data-policy">Data policy</Link>
+            <Link href="/security">Security</Link>
+            <Link href="/faq">FAQ</Link>
             <Link href="/agent">Automated agent</Link>
             <Link href="/privacy">Privacy</Link>
             <Link href="/terms">Terms</Link>

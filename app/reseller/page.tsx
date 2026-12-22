@@ -17,7 +17,7 @@ import { RESELLER } from "@/lib/tier";
 export const revalidate = 60;
 const TITLE = `Rocco Reseller: Buy Box, aged stock and restock for arbitrage and wholesale sellers`;
 const DESC = `For Amazon arbitrage and wholesale sellers. Buy Box lost? Match the price in one tap inside your min and max. Aged stock, restock, stranded alerts, profit per SKU and a sourcing ROI check. ${RESELLER_PRICE.line}`;
-export const metadata: Metadata = { title: TITLE, description: DESC, alternates: { canonical: "/reseller" }, openGraph: { title: TITLE, description: DESC, url: `${SITE.url}/reseller` } };
+export const metadata: Metadata = { title: TITLE, description: DESC, alternates: { canonical: "/reseller" }, openGraph: { title: TITLE, description: DESC, url: `${SITE.url}/reseller`, images: ["/opengraph-image"] } };
 
 const WHAT: { ic: string; t: string; d: string; note?: string }[] = [
   { ic: "🏷️", t: "Buy Box lost: match in one tap", d: "Each morning I list the SKUs where you lost the Buy Box, with the winning price from Amazon. You set a min and max price per SKU; I only suggest a match inside them. Tap approve and I change the price in Amazon.", note: "Already run a repricer? Rocco spots it and switches to read-only, showing why you're losing the Buy Box instead of fighting your repricer." },

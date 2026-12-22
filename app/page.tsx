@@ -1,3 +1,4 @@
+import { honestStatus } from "@/lib/status";
 import { ConnectNote, HireButton } from "@/components/home/HireButton";
 import { BrandLogo } from "@/components/BrandLogo";
 import { LiveHero } from "@/components/home/LiveHero";
@@ -45,13 +46,13 @@ const STEPS: { n: string; t: string; d: string }[] = [
   { n: "1", t: "I check everything, every morning", d: "Ads, stock, Buy Box and listings, ranked by how much money is at stake. No asking required." },
   { n: "2", t: "You see the reason and tap approve", d: "On the dashboard, in Slack, or reply 1 to a text. Or let small, safe fixes through inside rules you set." },
   { n: "3", t: "I make the change in Amazon", d: "Checked with Amazon first, logged with who approved it, and undoable in one tap." },
-  { n: "4", t: "Two weeks later, I check it worked", d: "Every change is measured on real data, never judged on a day or two. Skip a fix and tell me why, and I stop suggesting it." },
+  { n: "4", t: "Then I check it worked", d: "Blocked searches are judged after 7 days, bids, budgets and new campaigns after 14, never on a day or two. Skip a fix and tell me why, and I stop suggesting it." },
 ];
 
 const FAQ: [string, string][] = [
   ["Who decides the strategy?", "You do. After connecting you set what matters (profit, balance or growth), your target ACoS, your margin, a monthly budget limit and what never to touch. I say the plan back in plain English and every job follows it. Agencies set one per client."],
   ["How fast do I see fixes?", "Usually within hours of connecting. Amazon's full history keeps loading for a day or two; I only need the last 30 days to start."],
-  ["What exactly can you change?", "Negative keywords, bids, budgets, new exact campaigns from proven searches, campaign names and portfolios, and prices within your min and max. Restock, listing and deduction problems come with the exact steps."],
+  ["What exactly can you change?", `Negative keywords, bids, budgets, new exact campaigns from proven searches, campaign names and portfolios, and (on Rocco Reseller) prices within your min and max. On Hire Rocco, also new Sponsored Brands product image ads, and listing search terms, titles, bullets, product details and A+ pages, each with your approval. ${honestStatus()} Restock and deduction problems come with the exact steps.`],
   ["Which AI runs Rocco? Do I need my own?", "Anthropic's Claude Opus 5.5 reads your numbers, ranks the jobs and writes the reasons. The money math (bid limits, break-even, budget caps, restock quantities) runs on fixed, tested rules, so the AI never invents a number. It's included; you don't need an AI subscription."],
   ["Which marketplaces?", "Every Amazon marketplace DataDoe connects: US, UK, EU, Canada, India, Japan, Australia and more, Seller Central and Amazon Ads (Vendor Central in early access). Changes are verified live in the US so far; other marketplaces are in early access."],
   ["How do I get my money back?", `Email us within ${GUARANTEE_DAYS} days of paying. Every cent back, no call. Cancel any time after that.`],

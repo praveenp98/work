@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { offer } from "@/lib/offer";
 import Link from "next/link";
 import "../plans.css";
 import { JsonLd } from "@/components/JsonLd";
@@ -71,8 +72,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
       <p className="fine">Want Rocco to make the changes too? <Link href="/agency">Rocco Agency</Link> includes the log on every account.</p>
 
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Product", name: LOGS.name, description: metadata.description, brand: { "@type": "Brand", name: "Rocco" }, offers: [
-        { "@type": "Offer", name: `${LOGS.name}, per account, yearly`, price: (LOGS.annualCents / 100).toFixed(2), priceCurrency: "USD", url: `${SITE.url}/logs` },
-        { "@type": "Offer", name: `${LOGS.name}, per account, monthly`, price: (LOGS.monthlyCents / 100).toFixed(2), priceCurrency: "USD", url: `${SITE.url}/logs` },
+        offer(`${LOGS.name}, per account, yearly`, LOGS.annualCents, `${SITE.url}/logs`, "P1Y", "per Amazon account"),
+        offer(`${LOGS.name}, per account, monthly`, LOGS.monthlyCents, `${SITE.url}/logs`, "P1M", "per Amazon account"),
       ] }} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }} />
     </section>

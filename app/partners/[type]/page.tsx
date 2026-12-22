@@ -12,7 +12,7 @@ type P = { params: Promise<{ type: string }> };
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const p = partnerPage((await params).type);
   if (!p) return {};
-  return { title: p.metaTitle, description: p.metaDescription, alternates: { canonical: p.path }, openGraph: { title: p.metaTitle, description: p.metaDescription } };
+  return { title: p.metaTitle, description: p.metaDescription, alternates: { canonical: p.path }, openGraph: { title: p.metaTitle, description: p.metaDescription, images: ["/opengraph-image"] } };
 }
 
 export default async function Page({ params }: P) {

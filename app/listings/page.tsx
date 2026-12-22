@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { offer } from "@/lib/offer";
 import Link from "next/link";
 import "../plans.css";
 import { JsonLd } from "@/components/JsonLd";
@@ -9,6 +10,7 @@ import { MAKEOVER } from "@/lib/makeover";
 import { listingsOn } from "@/lib/payments";
 import { KIT_PRICE, LISTINGS_PRICE, PRICE } from "@/lib/pricing";
 import { SITE } from "@/lib/site";
+import { statusLine } from "@/lib/status";
 import { LISTINGS } from "@/lib/tier";
 
 export const metadata: Metadata = {
@@ -45,8 +47,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
         <div>
           <span className="kicker">{LISTINGS.name}</span>
           <h1>Your whole listing, redone. Then kept fresh every month.</h1>
-          <p className="lede">Pick a product or paste its link. Rocco rewrites the title, bullets and search terms from the searches that sell it, makes every image except your main one plus the A+ page, and puts it all live after your yes. Then, every month, it re-plans your best sellers for what shoppers search next: Prime Day, the holidays, your own dates. Undo on everything.</p>
+          <p className="lede">Pick a product or paste its link. Rocco rewrites the title, bullets and search terms from the searches that sell it, makes every image except your main one plus the A+ page, and sends it to Amazon after your yes. Then, every month, it re-plans your best sellers for what shoppers search next: Prime Day, the holidays, your own dates. Undo on everything.</p>
           <PlanCard kind="listings" google={googleOn()} ready={listingsOn()} soon={sp.soon === "1"} />
+          <p className="fine">{statusLine("listing_copy")}</p>
         </div>
         <div className="console pl-console" aria-label="Example month, made-up product">
           <header><span>listing calendar · May</span><span>example, made-up product</span></header>
@@ -102,8 +105,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
       <p className="fine">New product, not on Amazon yet? <Link href="/launch">The launch kit</Link>. Agency with many accounts? <Link href="/logs">Rocco Logs</Link> or <Link href="/agency">Rocco Agency</Link>.</p>
 
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Product", name: LISTINGS.name, description: metadata.description, brand: { "@type": "Brand", name: "Rocco" }, offers: [
-        { "@type": "Offer", name: `${LISTINGS.name}, yearly`, price: (LISTINGS.annualCents / 100).toFixed(2), priceCurrency: "USD", url: `${SITE.url}/listings` },
-        { "@type": "Offer", name: `${LISTINGS.name}, monthly`, price: (LISTINGS.monthlyCents / 100).toFixed(2), priceCurrency: "USD", url: `${SITE.url}/listings` },
+        offer(`${LISTINGS.name}, yearly`, LISTINGS.annualCents, `${SITE.url}/listings`, "P1Y"),
+        offer(`${LISTINGS.name}, monthly`, LISTINGS.monthlyCents, `${SITE.url}/listings`, "P1M"),
       ] }} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }} />
     </section>

@@ -23,7 +23,7 @@ const TOUR: Step[] = [
   { tab: "today", focus: "dm-pace", cap: "I watch budgets during the day too: this winner runs dry by 4 PM. One tap adds $40 for today.", ms: 8000, act: "pace" },
   { tab: "today", focus: "job-neg", cap: "Each job shows its evidence. Six searches got clicks and no orders, so I block them.", ms: 7000 },
   { tab: "today", focus: "job-neg", cap: "You approve. I check it with Amazon first, then make it in your account.", ms: 7000, act: "neg" },
-  { tab: "today", focus: "job-bud", cap: "Every change is measured after 7 days, and the undo is armed.", ms: 7000, act: "bud" },
+  { tab: "today", focus: "job-bud", cap: "Every change is measured once the data is in, and the undo is armed.", ms: 7000, act: "bud" },
   { tab: "today", focus: "job-camp", cap: "Searches that already sell get their own exact campaign: built in Amazon in one tap.", ms: 8000, act: "camp" },
   { tab: "today", focus: "job-stock", cap: "Not just ads. When stock runs low, I create the FBA shipment plan in Amazon. You just box it.", ms: 9000, act: "stock" },
   { tab: "terms", focus: "dm-terms", cap: "Every search term, every day, with what I'm doing about it.", ms: 9000 },

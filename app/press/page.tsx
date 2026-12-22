@@ -4,9 +4,14 @@ import type { Metadata } from "next";
 import kit from "@/content/launch-kit.json";
 import { CopyField } from "@/components/CopyField";
 import { Rocco } from "@/components/Rocco";
+import { FACTS_ABOUT, FACTS_TECH, PLAN_LINES } from "@/lib/facts";
+import { honestStatus } from "@/lib/status";
+
+/** Prices come from lib/facts (the checkout constants), never from the static JSON (fix plan P0-9). */
+const fields = kit.fields.map((f) => (f.id === "pricing_text" ? { ...f, text: PLAN_LINES.join("\n") } : f));
 
 export const metadata: Metadata = {
-  title: "Press & launch kit",
+  title: "Press kit",
   description: "Copy-paste descriptions, taglines, links, logos, mascot art and screenshots for Rocco, the AI Amazon manager: you approve, Rocco does the rest.",
   alternates: { canonical: "/press" },
 };
@@ -16,7 +21,7 @@ export default function Page() {
     <>
       <div className="split" style={{ alignItems: "center", marginTop: 12 }}>
         <div>
-          <span className="eyebrow">Press &amp; launch kit</span>
+          <span className="eyebrow">Press kit</span>
           <h1 style={{ fontSize: "clamp(34px,5vw,54px)" }}>Everything to list Rocco anywhere.</h1>
           <p className="muted" style={{ fontSize: 18 }}>Copy-paste text in every length directories ask for, plus logos, mascot art and screenshots.</p>
         </div>
@@ -24,8 +29,10 @@ export default function Page() {
       </div>
 
       <section style={{ marginTop: 32 }}>
-        <h2 style={{ marginTop: 0 }}>Copy</h2>
-        <div className="copygrid">{kit.fields.map((f) => <CopyField key={f.id} label={f.label} text={f.text} />)}</div>
+        <h2 style={{ marginTop: 0 }}>Facts</h2>
+        <div className="copygrid" style={{ marginBottom: 24 }}><CopyField label="About Rocco (use this text anywhere)" text={[FACTS_ABOUT, "", FACTS_TECH, "", honestStatus()].join("\n")} /></div>
+        <h2>Copy</h2>
+        <div className="copygrid">{fields.map((f) => <CopyField key={f.id} label={f.label} text={f.text} />)}</div>
       </section>
 
       <section>

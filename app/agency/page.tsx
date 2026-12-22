@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { offer } from "@/lib/offer";
 import Link from "next/link";
 import { AgencyPlans } from "@/components/agency/AgencyPlans";
 import { Faq } from "@/components/Faq";
@@ -20,7 +21,7 @@ const usd = (c: number) => `$${Math.round(c / 100).toLocaleString("en-US")}`;
 const [B10, B25, B50] = AGENCY.bands;
 const TITLE = "Rocco Agency: Amazon PPC and account management software for agencies, per account";
 const DESC = `For Amazon ads freelancers and agencies running ${AGENCY.minSeats}+ client accounts. Everything in Hire Rocco on every account, one login, named approvals, a client report per account. From ${usd(B50.perMonthYearlyCents)}/account/month billed yearly.`;
-export const metadata: Metadata = { title: TITLE, description: DESC, alternates: { canonical: "/agency" }, openGraph: { title: TITLE, description: DESC, url: `${SITE.url}/agency` } };
+export const metadata: Metadata = { title: TITLE, description: DESC, alternates: { canonical: "/agency" }, openGraph: { title: TITLE, description: DESC, url: `${SITE.url}/agency`, images: ["/opengraph-image"] } };
 
 const WHAT: { ic: string; t: string; d: string }[] = [
   { ic: "☀️", t: "Every client's jobs, every morning", d: "For each Amazon account: wasted search terms to block, winners to harvest, bids and budgets to move, out-of-stock ads to pause, restock, Buy Box lost and aged stock. Ranked by dollars." },
@@ -41,7 +42,7 @@ const FOR = [
 const NOT_FOR = [
   "Anyone who wants a white-glove service. Rocco is software: no account manager, no onboarding calls, no strategy calls.",
   `Sponsored Display, or changing Sponsored Brands campaigns you built yourself. Rocco works on Sponsored Products and builds new Sponsored Brands ads.`,
-  "Fully hands-off automation. Every change waits for someone on your team to approve it.",
+  "Changes nobody looked at. By default every change waits for someone on your team to approve it; autopilot for ad jobs is opt-in per account and stays inside the guardrails.",
   "Marketplaces outside the US if you need live changes there today. Live changes are verified in the US so far; other marketplaces are in early access.",
   "Fewer than 10 accounts: Hire Rocco covers 3 accounts for one team.",
 ];
@@ -121,8 +122,8 @@ export default function Page() {
       </section>
 
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Product", name: AGENCY.name, description: DESC, brand: { "@type": "Brand", name: "Rocco" }, offers: AGENCY.bands.flatMap((b) => [
-        { "@type": "Offer", name: `${b.min}+ accounts, yearly, per account`, price: (b.annualCents / 100).toFixed(2), priceCurrency: "USD", url: `${SITE.url}/agency` },
-        { "@type": "Offer", name: `${b.min}+ accounts, monthly, per account`, price: (b.monthlyCents / 100).toFixed(2), priceCurrency: "USD", url: `${SITE.url}/agency` },
+        offer(`${b.min}+ accounts, yearly, per account`, b.annualCents, `${SITE.url}/agency`, "P1Y", "per Amazon account"),
+        offer(`${b.min}+ accounts, monthly, per account`, b.monthlyCents, `${SITE.url}/agency`, "P1M", "per Amazon account"),
       ]) }} />
     </section>
   );

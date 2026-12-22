@@ -316,7 +316,7 @@ function whatWorked(i: Inputs): Result {
 // ---------------------------------------------------------------- 9. Could I fire my agency?
 export const AGENCY_TASKS: { k: string; t: string; who: "rocco" | "partly" | "human"; why: string }[] = [
   { k: "negatives", t: "Blocking wasted searches", who: "rocco", why: "Rocco finds them every morning and blocks them in one tap." },
-  { k: "bids", t: "Bid changes", who: "rocco", why: "Daily, capped at ±20% a step, never past break-even, measured a week later." },
+  { k: "bids", t: "Bid changes", who: "rocco", why: "Daily, capped at ±20% a step, never past break-even, measured after 14 days." },
   { k: "harvest", t: "Moving winning searches to exact campaigns", who: "rocco", why: "Built in Amazon in one tap." },
   { k: "budgets", t: "Budgets and pacing", who: "rocco", why: "Moves budget to profitable campaigns; midday alerts when a winner runs dry." },
   { k: "structure", t: "Campaign structure and naming", who: "rocco", why: "Tidy: one naming system, one portfolio per product." },

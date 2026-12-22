@@ -3,12 +3,15 @@ import Link from "next/link";
 import "../launch-kit.css";
 import { HireButton } from "@/components/home/HireButton";
 import { JsonLd } from "@/components/JsonLd";
+import { offer } from "@/lib/offer";
+import { LAUNCH_KIT } from "@/lib/tier";
 import { BeforeYouShip, NinetyDays, PlanGlance } from "@/components/launch/KitPlan";
 import { googleOn } from "@/lib/google";
 import { beforeYouShip, launchBids, ninetyDayPlan } from "@/lib/launch-kit";
 import { MAKEOVER } from "@/lib/makeover";
 import { KIT_PRICE, LISTINGS_PRICE } from "@/lib/pricing";
 import { MARKETS } from "@/lib/season";
+import { statusLine } from "@/lib/status";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -45,6 +48,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ m
           <a className="btn ghost" href="#try">Try the 90-day plan free</a>
         </div>
         <p className="fine lk-price">{KIT_PRICE} once for one product. Connect Seller Central free first; you pay when you make the images.</p>
+        <p className="fine">The kit's copy, images and plan are yours to download today. {statusLine("listing_copy", false)}</p>
       </header>
 
       <div className="lk-gets">
@@ -102,6 +106,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ m
       <p className="fine">Already selling? <Link href="/">See what Rocco does for live listings and ads</Link>.</p>
       <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "WebPage", name: "Launch kit for a new Amazon product", url: `${SITE.url}/launch`, description: metadata.description }} />
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "Product", name: "Rocco Launch kit", description: metadata.description, brand: { "@type": "Brand", name: "Rocco" }, offers: [offer("Launch kit, one time, one product", LAUNCH_KIT.cents, `${SITE.url}/launch`)] }} />
     </section>
   );
 }

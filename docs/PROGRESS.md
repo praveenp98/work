@@ -4,6 +4,14 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 22, 2026 (later): fix plan for what AI assistants, customers and buyers read
+- Executed Praveen's audit (P0 all, P1 /faq, P2 9/10/12/13/14/15/16/17). Report + what's left: docs/FIX-PLAN-2026-12-22.md.
+- One source: `lib/status.ts` (per-feature live / dry-run / built) + `lib/facts.ts` (facts + all plan prices from checkout constants) → llms.txt, llms-full.txt, help, /press, /faq, /security, /changelog, product pages. `lib/facts.test.ts` guards it.
+- Corrections to the plan itself: A+ image pages ARE built (help was stale, not /aplus-skill); A+ and listing-image writes have no record of Amazon's check on a real account, so they're "built, not yet run live", not "dry-run"; the connector has never made a live change from a chat (now said).
+- New pages: /faq, /security, /changelog (footer + sitemap + llms). Logs/Listings yearly price shows the exact charge. Result timing = 7 days (blocked search) / 14 days (bids, budgets, campaigns) everywhere.
+- 954 tests pass; build OK; 6 pages screenshotted desktop + phone, no overflow.
+- Praveen: live tests (then flip lib/status.ts), founder name for buyers, partner commission scope, TrustMRR text (P3), Dilip answers.
+
 ## Dec 22, 2026: AI shopping page + product details AI reads
 - New dashboard page **AI shopping** (`/w/<token>/ai-shopping`, menu for Hire Rocco / Agency / Rocco Listings): 1. product details AI reads (new), 2. the questions check (moved from Products; Products links there). Free tool page /tools/ai-shopping-check explains the details part + FAQ.
 - Details check: Amazon's field list for the product type (PTD) + the catalog record (DataDoe "Product Catalog by ASIN (Raw JSON)") → empty fields shoppers ask AI about; Claude suggests a value only when the listing says it (quote proved in code); fill empty fields only, after the yes, each with Undo (DELETE of exactly what was sent). docs/AI-SHOPPING-CHECK.md.

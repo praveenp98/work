@@ -6,6 +6,8 @@ Read this first in every session. Then read `docs/PROGRESS.md` (latest entries a
 Praveen's workspace for the **Ship or Die $100K Hackathon** (Nov 16 – Dec 16, 2026, profit-scored, solo entry).
 Chosen product: **Amazon Brain** — a hosted MCP server + mascot that runs an Amazon account alongside Claude/ChatGPT connectors (see STATUS below).
 
+> **STATUS (Dec 22, 2026, later): every live/dry-run claim reads `lib/status.ts`; facts + all prices in `lib/facts.ts` (llms, help, /press, /faq, /security, /changelog). Change status only after a real account test. Report: docs/FIX-PLAN-2026-12-22.md.**
+>
 > **STATUS (Dec 22, 2026): AI shopping page `/w/<token>/ai-shopping`: product details AI reads (`lib/ai-details.ts`, `lib/ai-details-account.ts`: product type definition + DataDoe "Product Catalog by ASIN (Raw JSON)" → empty catalog fields, quoted suggestions, fill empty only with Undo) + the questions check (moved from Products). Needs that DataDoe table switched on.**
 >
 > **STATUS (Dec 21, 2026, night 6): Brand ads `/w/<token>/brand-ads` (`lib/sb-ads.ts`, `app/api/w/brand-ads`, docs/BRAND-ADS.md): SB video (product photo → first frame → Higgsfield 15 s video → Amazon asset check → campaign) + SB product collection ad; bids price × 6% × 30%; Pause = Undo; formats dry-run validated, not run live. Hire Rocco + Agency only, 2 videos/account/mo, extra video $10 (`DODO_PRODUCT_ID_EXTRA_VIDEO`, `ws.brandVideos`); needs `HIGGSFIELD_KEY` in Vercel.**

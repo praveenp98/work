@@ -53,12 +53,12 @@
     {
       "id": "desc_500",
       "label": "Medium description (≤ 500 chars)",
-      "text": "Rocco is an AI Amazon manager for sellers and their teams. Connect Seller Central and Amazon Ads once with Amazon's own sign-in. Every morning Rocco groups what's worth doing into a few clear jobs, ranked by money: block wasteful searches, fix bids, move budget, turn proven searches into exact campaigns, restock before you run out, tidy hundreds of campaigns. Tap approve and he makes the change in Amazon, checks it a week later, and learns your style."
+      "text": "Rocco is an AI Amazon manager for sellers, brands and agencies. Connect Seller Central and Amazon Ads once with Amazon's own sign-in. Every morning Rocco lists the fixes worth making, ranked by money: wasted searches, bids, budgets, new exact campaigns, restocks. It also builds Sponsored Brands ads, keeps listings right for the season, writes A+ pages and logs every change on the account. Approve and Rocco makes the change in Amazon, logs it and checks the result on real data."
     },
     {
       "id": "desc_long",
       "label": "Long description",
-      "text": "Most Amazon tools give you data. Rocco does the job.\n\nConnect Seller Central and Amazon Ads once with Amazon's own sign-in (through DataDoe, an Amazon-approved data partner). Every morning Rocco reads your account the way a senior Amazon manager would and lays out today's work as a few clear jobs, ranked by money:\n\n• Block searches that waste money\n• Lower bids that overspend, raise bids on winners\n• Turn proven searches into a new exact campaign, in one click\n• Raise budgets on profitable campaigns, cut losing ones\n• Restock before you run out; fix suppressed listings and Buy Box losses\n• Tidy your campaigns: one naming system, one portfolio per product\n\nYou tap approve and Rocco makes the change in Amazon: checked with Amazon first, logged, undoable. A week later he measures what it did. Skip a fix and tell him why in one tap; he learns how you work. Reminders on iMessage, WhatsApp or Slack, and approve-by-text once you've seen how he works.\n\n$2,790 a year (2 months free) or $279 a month, whole team, every marketplace. 14-day money-back guarantee."
+      "text": "Most Amazon tools give you data. Rocco does the job.\n\nConnect Seller Central and Amazon Ads once with Amazon's own sign-in (through DataDoe, an Amazon-approved data partner). Every morning Rocco reads your account the way a senior Amazon manager would and lays out today's work as a few clear jobs, ranked by money:\n\n• Block searches that waste money\n• Lower bids that overspend, raise bids on winners\n• Turn proven searches into a new exact campaign, in one click\n• Raise budgets on profitable campaigns, cut losing ones\n• Restock before you run out; fix suppressed listings and Buy Box losses\n• Tidy your campaigns: one naming system, one portfolio per product\n\nMore since launch:\n• Brand ads: Sponsored Brands product image ads from the searches that already sell, bids your price can afford\n• Rocco Listings: a monthly listing calendar from Amazon's search data and the season, with title core, main image and price locked\n• Rocco Logs: one change log across every tool that touches the account\n• Launch kit: listing, images, A+ page and a 90-day plan for a new product\n• A+ skill in Claude, and a free AI shopping check\n\nYou approve and Rocco makes the change in Amazon: checked with Amazon first, logged, undoable. Once the data is in, he measures what it did. Approve on the dashboard, by text, or in Claude or ChatGPT through the Rocco connector.\n\nHonest status: Sponsored Products bid changes and negative keywords have been made live in a US account. Sponsored Brands, listing and price writes have passed Amazon's dry-run checks; A+ pages are built. None of these has run on a live customer account yet.\n\nFlat prices, never a % of ad spend. 14-day money-back guarantee on plans."
     },
     {
       "id": "tags",
@@ -78,12 +78,12 @@
     {
       "id": "founder",
       "label": "Maker bio",
-      "text": "Praveen builds tools for Amazon sellers and has spent years in Amazon ads. Rocco is being built in public for the Ship or Die hackathon."
+      "text": "Praveen (Veen on the site) manages Amazon ad accounts every day and built Rocco to do that job: find the fixes, make the ones you approve, and check they worked."
     },
     {
       "id": "maker_comment",
       "label": "Maker first comment (Product Hunt / launch sites)",
-      "text": "Hey everyone 👋\n\nI'm Praveen. I've spent years running Amazon ads, and the job is the same every morning: find the waste, move the bids, keep winners funded, don't run out of stock. Tools give you dashboards; you still have to do the work.\n\nRocco does the work. Connect Seller Central and Amazon Ads once, and every morning he lays out a few clear jobs ranked by money. Tap approve and he makes the change in Amazon, then checks a week later whether it worked. Skip something and tell him why, and he learns your style.\n\nReal work without the fluff.\n\n$279/month or $2,790/year, 14-day money-back guarantee. I'd love your toughest feedback."
+      "text": "Hey everyone 👋\n\nI'm Praveen. I manage Amazon ad accounts every day, and the job is the same every morning: find the waste, move the bids, keep winners funded, don't run out of stock. Tools give you dashboards; you still have to do the work.\n\nRocco does the work. Connect Seller Central and Amazon Ads once, and every morning he lays out a few clear jobs ranked by money. Tap approve and he makes the change in Amazon, then checks on real data whether it worked. Skip something and tell him why, and he learns your style.\n\nReal work without the fluff.\n\n$279/month or $2,790/year, 14-day money-back guarantee. I'd love your toughest feedback."
     },
     {
       "id": "show_hn_title",
@@ -93,7 +93,7 @@
     {
       "id": "show_hn_body",
       "label": "Show HN text",
-      "text": "Rocco reads an Amazon seller's Seller Central and Amazon Ads data every morning (official APIs, via DataDoe) and turns it into a few jobs ranked by money: negative keywords, bid changes, budget moves, new exact campaigns from converting search terms, restock warnings, campaign renaming. A deterministic rules engine computes every fix and number; Claude only picks and orders them and writes a one-line why, and any sentence with a number that isn't in the input is thrown away. On approval Rocco dry-runs each change with Amazon, applies it, logs it and measures it a week later. Skips with a reason tune what it suggests. Feedback welcome, especially from people who run Amazon ads."
+      "text": "Rocco reads an Amazon seller's Seller Central and Amazon Ads data every morning (official APIs, via DataDoe) and turns it into a few jobs ranked by money: negative keywords, bid changes, budget moves, new exact campaigns from converting search terms, restock warnings, campaign renaming. A deterministic rules engine computes every fix and number; Claude only picks and orders them and writes a one-line why, and any sentence with a number that isn't in the input is thrown away. On approval Rocco dry-runs each change with Amazon, applies it, logs it and measures it on real data. Skips with a reason tune what it suggests. Feedback welcome, especially from people who run Amazon ads."
     },
     {
       "id": "x_bio",

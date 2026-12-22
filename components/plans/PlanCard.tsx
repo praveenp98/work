@@ -12,6 +12,7 @@ import { cleanLogSeats, LISTINGS, LOGS } from "@/lib/tier";
  * Dodo (`ready` false): "opening soon", never a broken link.
  */
 const usd = (c: number) => `$${Math.round(c / 100).toLocaleString("en-US")}`;
+const usd2 = (c: number) => `$${(c / 100).toFixed(2).replace(/\.00$/, "")}`;
 
 export function PlanCard({ kind, google, ready, soon }: { kind: "listings" | "logs"; google: boolean; ready: boolean; soon?: boolean }) {
   const [billing, setBilling] = useState<"annual" | "monthly">("annual");
@@ -62,8 +63,9 @@ export function PlanCard({ kind, google, ready, soon }: { kind: "listings" | "lo
         </label>
       )}
       <p className="pl-price">
-        <b>{usd(billing === "annual" ? Math.round(P.annualCents / 12) : P.monthlyCents)}</b>
-        <span>{kind === "logs" ? " per account a month" : " a month"}{billing === "annual" ? ", billed yearly" : ""}</span>
+        {/* Yearly shows the exact amount charged ($390 / $490), not a rounded monthly figure that doesn't multiply back (fix plan P0-10). */}
+        <b>{usd(billing === "annual" ? P.annualCents : P.monthlyCents)}</b>
+        <span>{kind === "logs" ? " per account" : ""}{billing === "annual" ? ` a year (${usd2(P.annualCents / 12)} a month)` : " a month"}</span>
       </p>
       <p className="fine pl-total">{billing === "annual" ? `${usd(total)} a year` : `${usd(total)} a month`}{kind === "logs" ? ` for ${n} accounts (minimum ${LOGS.minSeats})` : ""}{extra ? `, plus ${usd(extraMonthly)} a month for ${extra} extra listing${extra > 1 ? "s" : ""}` : ""}. 14-day money-back guarantee.</p>
       {kind === "listings" && (

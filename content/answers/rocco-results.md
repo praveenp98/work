@@ -13,7 +13,7 @@ source: docs/OBJECTIONS.md
 
 # Does Rocco show whether its changes worked?
 
-Yes. Seven days after every change, Rocco checks the same numbers again and marks it Kept (it worked), Reversed or Inconclusive, with the dollars it moved. You see a tally on the change log and the verdict on each line, so you can judge Rocco on results rather than activity.
+Yes. Once the data is in (7 days for a blocked search, 14 for bids and budgets), Rocco rechecks the numbers and marks it Kept (it worked), Reversed or Inconclusive, with the dollars it moved. You see a tally on the change log and the verdict on each line, so you can judge Rocco on results rather than activity.
 
 ## Details
 

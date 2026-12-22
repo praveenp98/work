@@ -4,13 +4,14 @@ import "../launch-kit.css";
 import { HireButton } from "@/components/home/HireButton";
 import { JsonLd } from "@/components/JsonLd";
 import { BRAND_ADS_LIMITS, videoAdsOn } from "@/lib/brand-ads-copy";
+import { statusLine } from "@/lib/status";
 import { googleOn } from "@/lib/google";
 import { PRICE } from "@/lib/pricing";
 import { SB, sbCeiling } from "@/lib/sb-ads";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Sponsored Brands ads built for you: video and product image ads, bids your price can afford",
+  title: "Sponsored Brands product image ads built for you, bids your price can afford",
   description: "Pick a product. Rocco plans a Sponsored Brands ad from your real product photo, picks keywords from the searches that already sell it, works the bid back from your price, and builds it in Amazon after your yes. Pause undoes it.",
   alternates: { canonical: "/brand-ads" },
 };
@@ -42,13 +43,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
       <header className="lk-hero">
         <h1>Sponsored Brands ads, built for you.</h1>
         <p className="lede">{video
-          ? "Pick a product. Rocco makes a 15-second video from your real product photo, or a product image ad, picks the keywords that already sell it and sets bids your price can afford. You press one button; it's live in Amazon."
-          : "Pick a product. Rocco builds a product image ad with 3 to 10 of your products under your brand and headline, picks the keywords that already sell them and sets bids your price can afford. You press one button; it's live in Amazon."}</p>
+          ? "Pick a product. Rocco makes a 15-second video from your real product photo, or a product image ad, picks the keywords that already sell it and sets bids your price can afford. You approve once and Rocco builds it in Amazon."
+          : "Pick a product. Rocco builds a product image ad with 3 to 10 of your products under your brand and headline, picks the keywords that already sell them and sets bids your price can afford. You approve once and Rocco builds it in Amazon."}</p>
         <div className="ctas">
           <HireButton google={google} plan="annual" label="Connect your Amazon · free" className="btn hire-cta" />
           <a className="btn ghost" href="#bid">What would my bid be?</a>
         </div>
         <p className="fine lk-price">In Hire Rocco ({PRICE.monthly}/mo) and Rocco Agency.{video ? ` ${SB.videosPerMonth} videos a month per account, extras ${extra} each.` : ""} Connecting Amazon is free and read-only until you approve something.</p>
+        <p className="fine">{statusLine("brand_ads")}</p>
       </header>
 
       <div className="lk-gets">

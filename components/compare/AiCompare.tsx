@@ -20,7 +20,7 @@ export function AiCompare({ ai }: { ai: AiTool }) {
     ["Memory", "Each chat works from what you give it (projects help)", "Every change, result and skip-with-a-reason, kept for your account; your strategy written down once"],
     ["The money math", "The model reasons over the numbers you share; worth double-checking", "Bid caps (±20% a step), break-even, budget limits and restock quantities run on fixed, tested rules; the AI explains"],
     ["Making changes", ai.act, "One tap to approve; checked with Amazon first, logged, undoable"],
-    ["Did it work?", "You'd check later yourself", "Measured 7 days later with before/after numbers: worked, flat, or undone in one tap"],
+    ["Did it work?", "You'd check later yourself", "Measured on real data (7 days for blocked searches, 14 for bids and budgets) with before/after numbers: worked, flat, or undone in one tap"],
     ["Team", "Your chat", "Everyone approves, every approval named; iMessage, WhatsApp or Slack"],
     ["Price", ai.plan, `${PRICE.monthly}/mo or ${PRICE.annual}/yr, flat`],
   ];

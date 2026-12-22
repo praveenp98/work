@@ -29,7 +29,7 @@ export default function Page() {
       <section className="prose">
         <h2>Rocco&apos;s rules</h2>
         <ul>
-          <li><b>Never touches your account.</b> He hands you the fixes. You decide.</li>
+          <li><b>The free roast never touches your account.</b> He hands you the fixes. You decide. (The Rocco manager makes the changes you approve.)</li>
           <li><b>Never panics.</b> Bid moves are capped at ±20% per step.</li>
           <li><b>Never keeps your file.</b> Reports are read in your browser and forgotten.</li>
           <li><b>Never sugarcoats.</b> If a keyword is a donation, he&apos;ll say so.</li>

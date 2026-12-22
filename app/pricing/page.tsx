@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { offer } from "@/lib/offer";
+import { LAUNCH_KIT } from "@/lib/tier";
+import { MAKEOVER } from "@/lib/makeover";
 import Link from "next/link";
 import { visitorPricing } from "@/lib/ppp-server";
 import { Faq } from "@/components/Faq";
@@ -12,6 +15,7 @@ import { PLAN_NAME, PLAN_ORDER } from "@/lib/plan-cards";
 import { COMPARE_ROWS } from "@/lib/plan-compare";
 import { dollars, KIT_PRICE, LISTINGS_PRICE, LOGS_PRICE, PLAN, PRICE, RESELLER_PRICE } from "@/lib/pricing";
 import { SITE } from "@/lib/site";
+import { STATUS } from "@/lib/status";
 import { AGENCY, LISTINGS, LOGS, RESELLER } from "@/lib/tier";
 
 const AGENCY_FROM = dollars(Math.min(...AGENCY.bands.map((b) => b.perMonthYearlyCents)));
@@ -60,7 +64,7 @@ export default async function Page() {
           <Link href="/listings" className="nt-card">
             <span className="chip ai">{LISTINGS_PRICE.monthly}/mo or {LISTINGS_PRICE.annual}/yr</span>
             <h3>{LISTINGS.name}</h3>
-            <p>{LISTINGS.listings} listings planned every month from Amazon&apos;s search data and the season (more at ${LISTINGS.extraListingCents / 100} each), plus one full makeover a month: images 2 to 7 and an A+ page. Live after your yes. AI shopping check, change log. No ad jobs.</p>
+            <p>{LISTINGS.listings} listings planned every month from Amazon&apos;s search data and the season (more at ${LISTINGS.extraListingCents / 100} each), plus one full makeover a month: images 2 to 7 and an A+ page. Each change waits for your yes; listing writes have {STATUS.listing_copy.note}. AI shopping check, change log. No ad jobs.</p>
             <b>See Rocco Listings</b>
           </Link>
           <Link href="/logs" className="nt-card">
@@ -113,13 +117,16 @@ export default async function Page() {
       </section>
 
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Product", name: "Rocco", description: SITE.description, brand: { "@type": "Brand", name: "Rocco" }, offers: [
-        { "@type": "Offer", name: "Hire Rocco, yearly", price: (PLAN.annualCents / 100).toFixed(2), priceCurrency: "USD", url: `${SITE.url}/pricing` },
-        { "@type": "Offer", name: "Hire Rocco, monthly", price: (PLAN.monthlyCents / 100).toFixed(2), priceCurrency: "USD", url: `${SITE.url}/pricing` },
-        { "@type": "Offer", name: "Rocco Reseller, yearly", price: (RESELLER.annualCents / 100).toFixed(2), priceCurrency: "USD", url: `${SITE.url}/reseller` },
-        { "@type": "Offer", name: "Rocco Reseller, monthly", price: (RESELLER.monthlyCents / 100).toFixed(2), priceCurrency: "USD", url: `${SITE.url}/reseller` },
-        { "@type": "Offer", name: "Rocco Listings, yearly", price: (LISTINGS.annualCents / 100).toFixed(2), priceCurrency: "USD", url: `${SITE.url}/listings` },
-        { "@type": "Offer", name: "Rocco Listings, monthly", price: (LISTINGS.monthlyCents / 100).toFixed(2), priceCurrency: "USD", url: `${SITE.url}/listings` },
-        { "@type": "Offer", name: "Rocco Logs, per Amazon account per month", price: (LOGS.monthlyCents / 100).toFixed(2), priceCurrency: "USD", url: `${SITE.url}/logs` },
+        offer("Hire Rocco, yearly", PLAN.annualCents, `${SITE.url}/pricing`, "P1Y"),
+        offer("Hire Rocco, monthly", PLAN.monthlyCents, `${SITE.url}/pricing`, "P1M"),
+        offer("Rocco Reseller, yearly", RESELLER.annualCents, `${SITE.url}/reseller`, "P1Y"),
+        offer("Rocco Reseller, monthly", RESELLER.monthlyCents, `${SITE.url}/reseller`, "P1M"),
+        offer("Rocco Listings, yearly", LISTINGS.annualCents, `${SITE.url}/listings`, "P1Y"),
+        offer("Rocco Listings, monthly", LISTINGS.monthlyCents, `${SITE.url}/listings`, "P1M"),
+        offer("Rocco Logs, per Amazon account per month", LOGS.monthlyCents, `${SITE.url}/logs`, "P1M", "per Amazon account"),
+        offer("Rocco Logs, per Amazon account per year", LOGS.annualCents, `${SITE.url}/logs`, "P1Y", "per Amazon account"),
+        offer("Launch kit, one time", LAUNCH_KIT.cents, `${SITE.url}/launch`),
+        offer("A+ skill, per listing", MAKEOVER.priceUsd * 100, `${SITE.url}/aplus-skill`),
         { "@type": "AggregateOffer", name: "Rocco Agency, per Amazon account per month", lowPrice: (Math.min(...AGENCY.bands.map((b) => b.perMonthYearlyCents)) / 100).toFixed(2), highPrice: (Math.max(...AGENCY.bands.map((b) => b.monthlyCents)) / 100).toFixed(2), priceCurrency: "USD", url: `${SITE.url}/agency` },
       ] }} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }} />

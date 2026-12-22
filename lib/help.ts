@@ -1,3 +1,5 @@
+import { honestStatus, statusLine } from "./status";
+import { PLAN_LINES } from "./facts";
 import { PLAN, PRICE, RESELLER_PRICE } from "./pricing";
 import { BRAND_ADS_LIMITS, brandAdsLong } from "./brand-ads-copy";
 import { SITE } from "./site";
@@ -57,8 +59,8 @@ export const HELP: HelpArticle[] = [
   {
     slug: "what-approve-does", section: "Daily work", updated: U,
     q: "What happens when I tap Approve?",
-    short: "Rocco checks the change with Amazon first (a dry run), then makes it in your account, logs it in your change log, and measures the result a week later. Nothing changes until you approve.",
-    steps: ["Tap Approve on a job (or Approve all).", "Rocco dry-runs each change with Amazon. If Amazon would reject it, nothing is sent and you see why.", "The change is made and logged with who approved it.", "About a week later the change log shows whether it worked, using your real numbers."],
+    short: "Rocco checks the change with Amazon first (a dry run), then makes it in your account, logs it in your change log, and measures the result once the data is in (7 days for a blocked search, 14 for bids, budgets and new campaigns). Nothing changes until you approve.",
+    steps: ["Tap Approve on a job (or Approve all).", "Rocco dry-runs each change with Amazon. If Amazon would reject it, nothing is sent and you see why.", "The change is made and logged with who approved it.", "Once the data is in (7 days for a blocked search, 14 for bids, budgets and new campaigns), the change log shows whether it worked, using your real numbers."],
     more: ["Ads Rocco can change: negative keywords, bids, daily budgets, new exact-match campaigns from proven searches, campaign names, portfolios, pausing idle campaigns and pausing ads for products that are out of stock.", "Seller Central: one-tap restock (Rocco creates the FBA shipment plan; you box and ship), backend search terms, title and bullets, and fixes for the issues Amazon flags on a listing. Full details: rocco.works/help/listing-changes and rocco.works/help/what-rocco-does-not-do."],
   },
   {
@@ -79,19 +81,19 @@ export const HELP: HelpArticle[] = [
   {
     slug: "change-log", section: "Daily work", updated: U,
     q: "Where can I see everything Rocco changed?",
-    short: "Your change log (dashboard → Change log) lists every change: what, when, who approved it and where, and the result a week later. \"Before Rocco\" shows what was changed in your ads before you hired Rocco, from Amazon's own history.",
+    short: "Your change log (dashboard → Change log) lists every change: what, when, who approved it and where, and the result once the data is in. \"Before Rocco\" shows what was changed in your ads before you hired Rocco, from Amazon's own history.",
   },
   {
     slug: "what-rocco-does-not-do", section: "Daily work", updated: U,
     q: "What doesn't Rocco do?",
-    short: "Rocco doesn't change your main image, add A+ image modules, change prices, run coupons or deals, change Sponsored Brands campaigns you built yourself, or do Sponsored Display. For those it tells you exactly what to do in Seller Central. With your approval, Hire Rocco does update backend search terms, title and bullets, sends text A+ modules for Amazon's review, and puts images it made into listing image slots 2 to 8. Ask Rocco only answers questions about your Amazon business.",
+    short: "Rocco doesn't change your main image, run coupons, deals or promotions in Amazon, change Sponsored Brands campaigns you built yourself, or do Sponsored Display. Hire Rocco doesn't change prices (Rocco Reseller can, inside your min and max). For those it tells you exactly what to do in Seller Central. With your approval, Hire Rocco does update backend search terms, title, bullets and product details, sends A+ pages (text and images) for Amazon's review, and puts images it made into listing image slots 2 to 7. Ask Rocco only answers questions about your Amazon business.",
     more: [
-      "Main image: never changed. Images Rocco makes go into slots 2 to 8 only, after you approve each one (needs the image studio, which is opening soon).",
-      "A+ image modules: Rocco can make the images, you add them in Seller Central. Rocco sends text modules only, and Amazon reviews them before they go live.",
+      "Main image: never changed. Images Rocco makes go into listing slots 2 to 7 only, after you approve them (Images in the menu). You can also download them and add them yourself.",
+      "A+ pages: Rocco makes the images, crops them to Amazon's modules and sends the whole page (text and image modules) for Amazon's review after you approve. Undo puts your previous A+ page back.",
       "Prices: Hire Rocco doesn't change prices. Rocco Reseller can match a lost Buy Box or drop an aged-stock price, inside the min and max you set and only after you approve.",
       "Restock: Rocco creates the FBA shipment plan in Amazon; you box and ship.",
       `Sponsored Brands (Hire Rocco and Rocco Agency, Brand ads in the menu): ${brandAdsLong()} ${BRAND_ADS_LIMITS} Honest status: the Sponsored Brands requests passed Amazon's dry-run checks but have not yet run on a live customer account.`,
-      "Honest status: listing, A+, price and removal changes have passed Amazon's dry-run checks but have not yet been run on a live customer account. Ad changes (pausing out-of-stock ads) have been made live in a US account.",
+      honestStatus(),
     ],
   },
   {
@@ -124,9 +126,9 @@ export const HELP: HelpArticle[] = [
   {
     slug: "listing-changes", section: "Daily work", updated: "2026-11-25",
     q: "Can Rocco change my listings and A+ content?",
-    short: "Yes, on Hire Rocco, with your approval, from Products & profit → Listing. Rocco adds words from searches that already sell to your backend search terms (one tap), lets you edit the title and bullets with suggestions (one-tap save), fixes the issues Amazon flags on a listing, drafts text A+ modules you edit and send for Amazon's review, and can put images it made into listing image slots 2 to 8. Amazon checks every change before it goes live, and title, bullet and keyword changes can be undone in one tap. It never changes your main image.",
+    short: "Yes, on Hire Rocco, with your approval, from Products & profit → Listing. Rocco adds words from searches that already sell to your backend search terms (one tap), lets you edit the title and bullets with suggestions (one-tap save), fills empty product details AI shopping assistants read (AI shopping in the menu), fixes the issues Amazon flags on a listing, makes a full A+ page (text and images) you approve before it goes to Amazon's review, and can put images it made into listing image slots 2 to 7. Amazon checks every change before it goes live, and title, bullet and keyword changes can be undone in one tap. It never changes your main image.",
     steps: ["Products & profit → Listing → next to a product.", "Backend search terms: review the before/after, then Update search terms in Amazon.", "Title and bullets: edit the text (Rocco shows which selling words are missing), then Save. Change one thing at a time on your best sellers and give it two weeks.", "A+: Draft A+ with Rocco, edit every word, Send to Amazon for review (usually within 7 days)."],
-    more: ["Needs DataDoe's Listings and A+ actions switched on and the account connected with read & write access.", "A+ needs Brand Registry; Rocco never replaces A+ you already have. It sends text modules only: A+ image modules Rocco makes are added by you in Seller Central.", "Images into slots 2 to 8 need the image studio, which is opening soon.", "Attribute fixes for listing issues can't be undone automatically; Amazon validates the value first.", "So far these listing and A+ writes have passed Amazon's dry-run checks only; none has been run on a live customer account yet."],
+    more: ["Needs DataDoe's Listings and A+ actions switched on and the account connected with read & write access.", "A+ needs Brand Registry. Putting a new A+ page on a product that already has one replaces it after your yes; Undo puts the previous one back.", "Images go into slots 2 to 7 (your main image is never touched); you can also download them.", "Attribute fixes for listing issues can't be undone automatically; Amazon validates the value first.", `${statusLine("listing_copy", false)} ${statusLine("aplus", false)}`],
   },
   {
     slug: "set-your-strategy", section: "Daily work", updated: "2026-11-24",
@@ -178,15 +180,15 @@ export const HELP: HelpArticle[] = [
     slug: "ask-rocco-by-text", section: "Team & reminders", updated: U,
     q: "Can I text Rocco questions on iMessage, WhatsApp or Slack?",
     short: "Yes. Text Rocco like you'd text your Amazon manager: \"why did sales drop yesterday?\", \"is the 3-pack about to stock out?\", \"what's wasting money in Kitchen – Exact?\". Rocco answers in seconds from your connected account's real numbers, reads screenshots you send, and when a fix fits, gives you its code so you can reply YES.",
-    steps: ["Connect once: on your Rocco page open \"Ping me\", pick iMessage or WhatsApp and send the first message from your phone, or tap Add to Slack.", "Ask anything about your Amazon account in plain words. In Slack, @Rocco in a channel or DM Rocco.", "Send a screenshot of Seller Central, Amazon Ads or another tool and Rocco reads the numbers off it.", "To approve a suggested fix, reply YES and its code (e.g. YES G1). Rocco makes the change in Amazon and checks it a week later."],
+    steps: ["Connect once: on your Rocco page open \"Ping me\", pick iMessage or WhatsApp and send the first message from your phone, or tap Add to Slack.", "Ask anything about your Amazon account in plain words. In Slack, @Rocco in a channel or DM Rocco.", "Send a screenshot of Seller Central, Amazon Ads or another tool and Rocco reads the numbers off it.", "To approve a suggested fix, reply YES and its code (e.g. YES G1). Rocco makes the change in Amazon and checks whether it worked."],
     more: ["Rocco only answers Amazon questions and never invents numbers: if the data isn't connected yet, it says what it needs.", "A chat reply never changes your account by itself. Only a YES with a code does, and only once approve by text is on.", "Everyone on your team can text Rocco; every approval is logged with who sent it."],
   },
   // Billing
   {
-    slug: "plans-and-pricing", section: "Billing", updated: U,
+    slug: "plans-and-pricing", section: "Billing", updated: "2026-12-22",
     q: "How much does Rocco cost?",
     short: `Hire Rocco: ${PRICE.line} It covers your whole team and 3 Amazon accounts (each marketplace counts as one); each extra account is +$49 a month.`,
-    more: ["The price is flat: the same for every team, whatever you spend on ads.", `Arbitrage or wholesale seller who doesn't run ads or own the brand? Rocco Reseller is ${RESELLER_PRICE.annual} a year or ${RESELLER_PRICE.monthly} a month: see ${SITE.url}/reseller.`],
+    more: ["The price is flat: the same for every team, whatever you spend on ads.", `Every plan and price: ${SITE.url}/pricing.`, ...PLAN_LINES.slice(1)],
   },
   {
     slug: "rocco-reseller", section: "Billing", updated: "2026-12-03",
