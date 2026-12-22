@@ -4,6 +4,10 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 22, 2026: LinkedIn plan and posts removed
+- Praveen: "posts are bad, remove the plan." Deleted `docs/LINKEDIN-CONTENT.md` and all of `content/linkedin/` (the first 10 posts and the feature-series posts added since), and the CLAUDE.md row. Nothing was ever scheduled, posted, replied to or DMed. Zernio untouched.
+- The LinkedIn intent routine in docs/LEAD-ENGINE.md §5c stays (it's lead finding, not posts).
+
 ## Dec 22, 2026 (night): feature marketing pack (content only, no code)
 - **docs/FEATURES.md:** one inventory of 38 customer-facing features: what the seller sees, plan (lib/tier.ts), status (lib/status.ts), where it lives, the one-line proof a demo can show, recording rules.
 - **docs/demo-scripts/** (18 + README): 30-60 s word-for-word scripts, shot lists, hook and a "must be true" line per feature. Dry-run / built features stop before the write and say "checked with Amazon, not yet run on a customer account"; each has a "later shot" for after its live test.
