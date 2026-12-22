@@ -4,6 +4,11 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 22, 2026 (night): pre-flight before Praveen's first live connector change
+- Checked: production = ec66417 READY; /api/health all set (Supabase tables, Dodo live, DataDoe set, writes on); MCP `/mcp/login` answers 401 with the OAuth challenge, protected-resource + auth-server metadata OK, dynamic client registration 201, authorize page 200.
+- DataDoe: all 33 action types Rocco calls are switched on (ads, A+, listings incl. *_VERIFY, pricing, FBA inbound/removal). Still off: export table "Product Catalog by ASIN (Raw JSON)" (AI shopping details check only).
+- Custom connector URL for Claude: https://rocco.works/mcp/login. After the test, flip the connector line in lib/status.ts / changelog.
+
 ## Dec 22, 2026 (later): fix plan for what AI assistants, customers and buyers read
 - Executed Praveen's audit (P0 all, P1 /faq, P2 9/10/12/13/14/15/16/17). Report + what's left: docs/FIX-PLAN-2026-12-22.md.
 - One source: `lib/status.ts` (per-feature live / dry-run / built) + `lib/facts.ts` (facts + all plan prices from checkout constants) → llms.txt, llms-full.txt, help, /press, /faq, /security, /changelog, product pages. `lib/facts.test.ts` guards it.
