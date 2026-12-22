@@ -74,7 +74,7 @@ Plans: **H** = Hire Rocco, **A** = Agency, **R** = Reseller, **L** = Listings, *
 | 23 | Buy Box check + price match | Won / shared / lost per SKU; match price inside your min/max; repricer spotted → read-only with the reason | H, A, R | **Dry-run** (prices); the check itself reads live | Today → "Buy Box & stock" card | The card: lost SKUs and why | [reseller](demo-scripts/reseller.md) |
 | 24 | Aged stock | Units past 180 days + Amazon's estimated fees; drop price 10% or a removal order | H, A, R | **Dry-run** | same card | The aged units and the fee estimate | [reseller](demo-scripts/reseller.md) |
 | 25 | Sourcing ROI check | Paste ASIN + buy cost → profit, ROI, Buy / Thin / Skip from Amazon's own fee quote | H, A, R | **Works (reads only)**. Free public version hidden (no public account set) | `/w/<token>/sourcing` | A pasted list turning into Buy / Skip verdicts | [reseller](demo-scripts/reseller.md) |
-| 26 | Invoice vault | Upload invoices → Claude reads → matched to ASINs → sold vs invoiced gaps → per-ASIN PDF pack | every paid plan | **Works (no Amazon change)** | `/w/<token>/invoices` | An ASIN showing "sold 140, invoiced 120" | [reseller](demo-scripts/reseller.md) |
+| 26 | Invoice vault | Upload invoices → Claude reads → matched to ASINs → sold vs invoiced gaps → per-ASIN PDF pack | H, A, R | **Works (no Amazon change)** | `/w/<token>/invoices` | An ASIN showing "sold 140, invoiced 120" | [reseller](demo-scripts/reseller.md) |
 
 ### Watch, prove, report
 
