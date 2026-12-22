@@ -4,6 +4,9 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 22, 2026 (night): DataDoe catalog table switched on
+- Praveen switched on "Product Catalog by ASIN (Raw JSON)" (`amazon_products_raw`). Checked: enabled, load 100%, columns `child_asin`, `product_type`, `attributes` match `CATALOG_PULL`. The product details check on /w/<token>/ai-shopping can now run; not yet run on a real product.
+
 ## Dec 22, 2026 (night): "connect Rocco with Instinct": not possible, what to do instead
 - Confirmed (CNBC, Bloomberg, aboutamazon.com, Dec 21): Instinct (personal AI assistant, iMessage/RCS) shows Amazon products from Alexa for Shopping through Amazon's Shopping MCP. No checkout in Instinct; ads shown; terms undisclosed.
 - Instinct has no public developer API or seller program; its integrations are deals with Amazon, Google, Zocdoc. Amazon's Shopping MCP is partner-only and not for sellers. So a seller tool can't plug into Instinct.
