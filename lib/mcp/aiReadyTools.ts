@@ -43,7 +43,7 @@ export function aiReadyMarkdown(r: AiReady, dash?: string): string {
   if (r.fixes.aplus.items.length) L.push("", `### A+ module: ${r.fixes.aplus.headline}`, ...r.fixes.aplus.items.map((i) => `- **${i.q}** ${i.a}`));
   if (r.fixes.callouts.length) L.push("", "### Lines for the images", ...r.fixes.callouts.map((c) => `- ${c.text} _(answers ${num(c.answers)})_`));
   L.push("", "[fill in: …] marks a fact only the seller knows: ask them, never guess it. Rocco checks the listing's words; it can't see or promise what any AI shopping assistant shows.");
-  if (r.source === "account") L.push("To put new bullets live: listing_copy_draft with a note listing the open questions, then listing_copy_publish after the seller's yes (Undo kept)." + (dash ? ` Or the Products page: ${dash}/products` : ""));
+  if (r.source === "account") L.push("To put new bullets live: listing_copy_draft with a note listing the open questions, then listing_copy_publish after the seller's yes (Undo kept)." + (dash ? ` Or the AI shopping page, which also fills the empty product details AI reads: ${dash}/ai-shopping` : ""));
   return L.join("\n");
 }
 

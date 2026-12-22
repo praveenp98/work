@@ -131,6 +131,10 @@ export interface Workspace {
     keywordWatch?: Record<string, { at: string; view: import("../rules/keyword-watch").KeywordWatch }>;
     /** AI shopping check per account per ASIN (lib/ai-ready.ts), re-checked after 30 days. */
     aiReady?: Record<string, Record<string, import("../ai-ready").AiReady>>;
+    /** Product details AI reads (lib/ai-details.ts), per account per ASIN, re-checked after 30 days. */
+    aiDetails?: Record<string, Record<string, import("../ai-details").DetailsCheck>>;
+    /** Amazon's AI-readable fields per "country:productType" (product type definition, kept 30 days). */
+    ptdFields?: Record<string, { at: string; fields: import("../ai-details").DetailField[] }>;
     /** Listing calendar (lib/listing-calendar.ts): this month's plan per account per SKU. */
     listingPlan?: Record<string, Record<string, import("../listing-calendar").ListingMonth>>;
     /** The seller's own events per account (launches, sales, a product's season), repeat yearly (lib/rules/listing-calendar.ts). */

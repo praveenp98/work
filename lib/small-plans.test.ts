@@ -90,7 +90,7 @@ describe("what each plan gets", () => {
     expect(includedMakeovers({ tier: "full" })).toBe(10);
   });
   it("dashboard menus", () => {
-    expect(itemsFor("listings").map((i) => i.path)).toEqual(["/listings", "/products", "/images", "/launch-kit", "/log", "/account"]);
+    expect(itemsFor("listings").map((i) => i.path)).toEqual(["/listings", "/products", "/ai-shopping", "/images", "/launch-kit", "/log", "/account"]);
     expect(itemsFor("logs").map((i) => i.path)).toEqual(["/log", "/account"]);
   });
 });

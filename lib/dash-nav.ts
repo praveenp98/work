@@ -4,6 +4,7 @@ export const ITEMS = [
   { path: "/actions", label: "Actions", icon: "⚡", main: true },
   { path: "/products", label: "Products", icon: "💰", main: true },
   { path: "/listings", label: "Listing calendar", icon: "🗓️" },
+  { path: "/ai-shopping", label: "AI shopping", icon: "🤖" },
   { path: "/images", label: "Images", icon: "🎨", main: true },
   { path: "/brand-ads", label: "Brand ads", icon: "🎬" },
   { path: "/launch-kit", label: "Launch kit", icon: "🚀" },
@@ -29,7 +30,7 @@ const HEALTH: Item = { path: "/health", label: "Health", icon: "🩺" };
 const VENDOR: Item = { path: "/vendor", label: "Vendor", icon: "🏭" };
 
 /** Rocco Listings: the listing products only (home = the calendar). Rocco Logs: the change log only. */
-const LISTINGS_PATHS = ["/listings", "/products", "/images", "/launch-kit", "/log", "/account"];
+const LISTINGS_PATHS = ["/listings", "/products", "/ai-shopping", "/images", "/launch-kit", "/log", "/account"];
 const LOGS_PATHS = ["/log", "/account"];
 
 export function itemsFor(tier: "full" | "reseller" | "agency" | "listings" | "logs", agencyMode = false, vendorMode = false): Item[] {

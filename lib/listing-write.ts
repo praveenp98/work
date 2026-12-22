@@ -1,5 +1,6 @@
 import { asPerson } from "./amazon/approve";
 import { checkCopy, fetchListings, newEdit, updateBody, verifiedWrite, type Listing, type ListingEdit } from "./listings";
+import { undoDetail } from "./ai-details-account";
 import { LIMIT_MSG, spend } from "./security";
 import type { ConnectedAccount, Store, Workspace } from "./store/types";
 
@@ -28,8 +29,9 @@ export async function writeListingField(store: Store, ws: Workspace, account: Co
 export async function undoListingEdit(store: Store, ws: Workspace, account: ConnectedAccount, editId: string): Promise<{ ok: boolean; error?: string; status?: number }> {
   const e = ws.amazon?.listingEdits?.find((x) => x.id === editId && x.account === account.id);
   if (!e || e.status === "undone") return { ok: false, error: "Nothing to undo.", status: 400 };
-  if (e.field === "attribute") return { ok: false, error: "Attribute fixes can't be reverted automatically. Change it back in Seller Central if you need to.", status: 400 };
+  if (e.field === "attribute" && !e.sent?.length) return { ok: false, error: "Attribute fixes can't be reverted automatically. Change it back in Seller Central if you need to.", status: 400 };
   if (!(await spend(store, ws, "writes", 1))) return { ok: false, error: LIMIT_MSG.writes, status: 429 };
+  if (e.field === "attribute") return undoDetail(store, ws, account, e);
   const res = await asPerson(store, ws, () => verifiedWrite(account.id, updateBody(e.sku, account.country, e.field as CopyField, e.before), `rocco:${ws.id}:undo:${e.id}`));
   if (res.ok) { e.status = "undone"; await store.saveWorkspace(ws); }
   return { ok: res.ok, error: res.error };

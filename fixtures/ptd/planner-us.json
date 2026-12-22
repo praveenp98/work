@@ -1,0 +1,2817 @@
+{
+  "productType": "PLANNER",
+  "groups": {
+    "offer": {
+      "title": "Offer",
+      "description": "Product Offer",
+      "propertyNames": [
+        "skip_offer",
+        "fulfillment_availability",
+        "purchasable_offer",
+        "condition_type",
+        "condition_note",
+        "list_price",
+        "product_tax_code",
+        "merchant_release_date",
+        "merchant_shipping_group",
+        "max_order_quantity",
+        "gift_options",
+        "main_offer_image_locator",
+        "other_offer_image_locator_1",
+        "other_offer_image_locator_2",
+        "other_offer_image_locator_3",
+        "other_offer_image_locator_4",
+        "other_offer_image_locator_5",
+        "supplemental_condition_information"
+      ]
+    },
+    "images": {
+      "title": "Images",
+      "description": "Provide media content, such as product images",
+      "propertyNames": [
+        "main_product_image_locator",
+        "other_product_image_locator_1",
+        "other_product_image_locator_2",
+        "other_product_image_locator_3",
+        "other_product_image_locator_4",
+        "other_product_image_locator_5",
+        "other_product_image_locator_6",
+        "other_product_image_locator_7",
+        "other_product_image_locator_8",
+        "swatch_product_image_locator"
+      ]
+    },
+    "shipping": {
+      "title": "Shipping",
+      "description": "Information to determine shipping and storage of your product (e.g., package dimensions, weight, volume)",
+      "propertyNames": [
+        "item_package_dimensions",
+        "item_package_weight"
+      ]
+    },
+    "variations": {
+      "title": "Variations",
+      "description": "Variations that product will use",
+      "propertyNames": [
+        "parentage_level",
+        "child_parent_sku_relationship",
+        "variation_theme"
+      ]
+    },
+    "safety_and_compliance": {
+      "title": "Safety & Compliance",
+      "description": "Information to indicate product compliance, hazardous materials, and legal and safety warnings (e.g., lithium batteries, choking hazards, Consumer Product Safety Information Act (CPSIA))",
+      "propertyNames": [
+        "post_consumer_recycled_content_percent",
+        "country_of_origin",
+        "batteries_required",
+        "batteries_included",
+        "battery",
+        "num_batteries",
+        "number_of_lithium_metal_cells",
+        "number_of_lithium_ion_cells",
+        "lithium_battery",
+        "supplier_declared_dg_hz_regulation",
+        "ghs",
+        "hazmat",
+        "safety_data_sheet_url",
+        "is_this_product_subject_to_buyer_age_restrictions",
+        "california_proposition_65",
+        "pesticide_marking",
+        "dsa_responsible_party_address",
+        "compliance_media",
+        "gpsr_safety_attestation",
+        "gpsr_manufacturer_reference",
+        "has_multiple_battery_powered_components",
+        "contains_battery_or_cell",
+        "ships_globally",
+        "battery_contains_free_unabsorbed_liquid",
+        "is_battery_non_spillable",
+        "non_lithium_battery_packaging",
+        "has_replaceable_battery",
+        "non_lithium_battery_energy_content",
+        "has_less_than_30_percent_state_of_charge",
+        "battery_installation_device_type",
+        "is_oem_sourced_product",
+        "ghs_chemical_h_code",
+        "baa_taa_regulation_compliance",
+        "baa_taa_compliance_acknowledgement",
+        "taa_compliant_country"
+      ]
+    },
+    "product_identity": {
+      "title": "Product Identity",
+      "description": "Information to uniquely identify your product (e.g., UPC, EAN, GTIN, Product Type, Brand)",
+      "propertyNames": [
+        "item_name",
+        "title_differentiation",
+        "brand",
+        "supplier_declared_has_product_identifier_exemption",
+        "externally_assigned_product_identifier",
+        "merchant_suggested_asin",
+        "item_type_keyword",
+        "package_level",
+        "package_contains_sku",
+        "target_audience",
+        "model_number",
+        "manufacturer",
+        "unspsc_code",
+        "national_stock_number",
+        "model_year"
+      ]
+    },
+    "product_details": {
+      "title": "Product Details",
+      "description": "Information and characteristics to describe the product to support search, browse and detail page content (e.g., bullets, product features, model, style name)",
+      "propertyNames": [
+        "product_description",
+        "bullet_point",
+        "generic_keyword",
+        "special_feature",
+        "style",
+        "material",
+        "number_of_items",
+        "item_package_quantity",
+        "color",
+        "size",
+        "part_number",
+        "calendar_type",
+        "pages",
+        "edition",
+        "format",
+        "configuration",
+        "paper_size",
+        "language",
+        "ruling_type",
+        "binding",
+        "orientation",
+        "pattern",
+        "unit_count",
+        "street_date",
+        "product_site_launch_date",
+        "league_name",
+        "team_name",
+        "recommended_uses_for_product",
+        "cover",
+        "item_length_width",
+        "item_length_width_thickness",
+        "number_of_packs",
+        "set_name",
+        "paper_dimensions",
+        "government_contract_information",
+        "collection_item",
+        "item_weight",
+        "a_plus_brand_content",
+        "a_plus_product_description"
+      ]
+    }
+  },
+  "properties": {
+    "item_type_keyword": {
+      "title": "Item Type Keyword",
+      "description": "Item type keywords are used to place new ASINs in the appropriate place(s) within the graph. Select the most specific accurate term for optimal placement.",
+      "examples": [
+        "Fitness planners"
+      ],
+      "type": "array",
+      "minItems": 1,
+      "minUniqueItems": 1,
+      "maxUniqueItems": 1,
+      "selectors": [
+        "marketplace_id"
+      ],
+      "items": {
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "properties": {
+          "value": {
+            "title": "Item Type Keyword",
+            "description": "Item type keywords are used to place new ASINs in the appropriate place(s) within the graph. Select the most specific accurate term for optimal placement.",
+            "editable": true,
+            "hidden": false,
+            "examples": [
+              "Fitness planners"
+            ],
+            "type": "string",
+            "maxLength": 20090,
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "personal-organizers",
+                  "appointment-book-and-planner-refills",
+                  "appointment-books-and-planners",
+                  "planning-pads",
+                  "wall-planners",
+                  "teachers-grade-books",
+                  "teachers-calendars-and-planners",
+                  "fitness-planners"
+                ],
+                "enumNames": [
+                  "Office Products > Office & School Supplies > Calendars, Planners & Personal Organizers > Personal Organizers",
+                  "Office Products > Office & School Supplies > Calendars, Planners & Personal Organizers > Planners, Refills & Covers > Planner Refills",
+                  "Office Products > Office & School Supplies > Calendars, Planners & Personal Organizers > Planners, Refills & Covers > Planners",
+                  "Office Products > Office & School Supplies > Calendars, Planners & Personal Organizers > Planning Pads",
+                  "Office Products > Office & School Supplies > Calendars, Planners & Personal Organizers > Wall Planners",
+                  "Office Products > Office & School Supplies > Education & Crafts > Teaching Materials > Class Records & Lesson Books",
+                  "Office Products > Office & School Supplies > Education & Crafts > Teaching Materials > Teachers Calendars & Planners",
+                  "Sports & Outdoors > Exercise & Fitness > Accessories > Fitness Planners"
+                ]
+              }
+            ]
+          },
+          "marketplace_id": {
+            "$ref": "#/$defs/marketplace_id"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "target_audience": {
+      "title": "Target Audience",
+      "description": "Specify the target audience that the product is intended for",
+      "examples": [
+        "Tweens"
+      ],
+      "type": "array",
+      "minItems": 1,
+      "minUniqueItems": 1,
+      "maxUniqueItems": 35,
+      "selectors": [
+        "marketplace_id",
+        "language_tag"
+      ],
+      "items": {
+        "type": "object",
+        "required": [
+          "language_tag",
+          "value"
+        ],
+        "properties": {
+          "value": {
+            "title": "Target Audience",
+            "description": "Specify the target audience that the product is intended for",
+            "editable": true,
+            "hidden": false,
+            "examples": [
+              "Tweens"
+            ],
+            "type": "string",
+            "maxLength": 3949,
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "Adult",
+                  "Kid",
+                  "Student",
+                  "Teacher",
+                  "Teen"
+                ],
+                "enumNames": [
+                  "Adult",
+                  "Kid",
+                  "Student",
+                  "Teacher",
+                  "Teen"
+                ]
+              }
+            ]
+          },
+          "language_tag": {
+            "$ref": "#/$defs/language_tag"
+          },
+          "marketplace_id": {
+            "$ref": "#/$defs/marketplace_id"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "special_feature": {
+      "title": "Special Features",
+      "description": "Provide the distinctive features of the planner that set it apart from similar products, such as unique functionality or design elements.",
+      "examples": [
+        "Dishwasher Safe"
+      ],
+      "type": "array",
+      "minItems": 1,
+      "minUniqueItems": 1,
+      "maxUniqueItems": 62,
+      "selectors": [
+        "marketplace_id",
+        "language_tag"
+      ],
+      "items": {
+        "type": "object",
+        "required": [
+          "language_tag",
+          "value"
+        ],
+        "properties": {
+          "value": {
+            "title": "Special Features",
+            "description": "Provide the notable characteristics or functions that enhance the item's usability, such as bookmarks, pockets, or specialized page layouts.",
+            "editable": true,
+            "hidden": false,
+            "examples": [
+              "Dishwasher Safe"
+            ],
+            "type": "string",
+            "maxLength": 500,
+            "maxUtf8ByteLength": 2000,
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "Double-Sided",
+                  "Dust Proof",
+                  "Elastic Closure",
+                  "Fade Resistant",
+                  "Foldable",
+                  "Lay-Flat Binding",
+                  "Magnetic Closure",
+                  "Pen Loop",
+                  "Perforated Page",
+                  "Pockets",
+                  "Refillable",
+                  "Reusable",
+                  "Ribbon",
+                  "Scratch Resistant",
+                  "Scratch-Off Surface",
+                  "Self-Adhesive",
+                  "Stain Resistant",
+                  "Tab",
+                  "Tear Resistant",
+                  "Waterproof"
+                ],
+                "enumNames": [
+                  "Double-Sided",
+                  "Dust Proof",
+                  "Elastic Closure",
+                  "Fade Resistant",
+                  "Foldable",
+                  "Lay-Flat Binding",
+                  "Magnetic Closure",
+                  "Pen Loop",
+                  "Perforated Page",
+                  "Pockets",
+                  "Refillable",
+                  "Reusable",
+                  "Ribbon",
+                  "Scratch Resistant",
+                  "Scratch-Off Surface",
+                  "Self-Adhesive",
+                  "Stain Resistant",
+                  "Tab",
+                  "Tear Resistant",
+                  "Waterproof"
+                ]
+              }
+            ]
+          },
+          "language_tag": {
+            "$ref": "#/$defs/language_tag"
+          },
+          "marketplace_id": {
+            "$ref": "#/$defs/marketplace_id"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "style": {
+      "title": "Style",
+      "description": "Provide the style of the product. Style refers to the aesthetic choices of a person or a group of people. It describes the distinctive visual representation of a product",
+      "examples": [
+        "Art Deco"
+      ],
+      "type": "array",
+      "minItems": 1,
+      "minUniqueItems": 1,
+      "maxUniqueItems": 1,
+      "selectors": [
+        "marketplace_id",
+        "language_tag"
+      ],
+      "items": {
+        "type": "object",
+        "required": [
+          "language_tag",
+          "value"
+        ],
+        "properties": {
+          "value": {
+            "title": "Style",
+            "description": "Provide the style of the product. Style refers to the aesthetic choices of a person or a group of people. It describes the distinctive visual representation of a product",
+            "editable": true,
+            "hidden": false,
+            "examples": [
+              "Art Deco"
+            ],
+            "type": "string",
+            "maxLength": 2200,
+            "maxUtf8ByteLength": 2000
+          },
+          "language_tag": {
+            "$ref": "#/$defs/language_tag"
+          },
+          "marketplace_id": {
+            "$ref": "#/$defs/marketplace_id"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "material": {
+      "title": "Material",
+      "description": "Specify the primary material used for manufacturing the item",
+      "examples": [
+        "Plastic"
+      ],
+      "type": "array",
+      "minItems": 1,
+      "minUniqueItems": 1,
+      "maxUniqueItems": 14,
+      "selectors": [
+        "marketplace_id",
+        "language_tag"
+      ],
+      "items": {
+        "type": "object",
+        "required": [
+          "language_tag",
+          "value"
+        ],
+        "properties": {
+          "value": {
+            "title": "Material",
+            "description": "Specify the primary materials used for manufacturing the item",
+            "editable": true,
+            "hidden": false,
+            "examples": [
+              "Plastic"
+            ],
+            "type": "string",
+            "maxUtf8ByteLength": 2000,
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "Acrylic",
+                  "Cardboard",
+                  "Cardstock",
+                  "Cork",
+                  "Cotton",
+                  "Faux Leather",
+                  "Leather",
+                  "Linen",
+                  "Metal",
+                  "Neoprene",
+                  "Paper",
+                  "Plastic",
+                  "Polyester",
+                  "Polyethylene",
+                  "Polypropylene",
+                  "Polyurethane",
+                  "Polyvinyl Chloride",
+                  "Suede",
+                  "Vinyl",
+                  "Wood"
+                ],
+                "enumNames": [
+                  "Acrylic",
+                  "Cardboard",
+                  "Cardstock",
+                  "Cork",
+                  "Cotton",
+                  "Faux Leather",
+                  "Leather",
+                  "Linen",
+                  "Metal",
+                  "Neoprene",
+                  "Paper",
+                  "Plastic",
+                  "Polyester",
+                  "Polyethylene",
+                  "Polypropylene",
+                  "Polyurethane",
+                  "Polyvinyl Chloride",
+                  "Suede",
+                  "Vinyl",
+                  "Wood"
+                ]
+              }
+            ]
+          },
+          "language_tag": {
+            "$ref": "#/$defs/language_tag"
+          },
+          "marketplace_id": {
+            "$ref": "#/$defs/marketplace_id"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "number_of_items": {
+      "title": "Number of Items",
+      "description": "Provide the total number of identical items in the selling unit to the customer",
+      "examples": [
+        "5"
+      ],
+      "type": "array",
+      "minItems": 1,
+      "minUniqueItems": 1,
+      "maxUniqueItems": 1,
+      "selectors": [
+        "marketplace_id"
+      ],
+      "items": {
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "properties": {
+          "value": {
+            "title": "Number of Items",
+            "description": "Provide the number of identical items in the selling unit (pack of 5 identical shirts = 5). For a kit or set of different items, enter 1.",
+            "editable": true,
+            "hidden": false,
+            "examples": [
+              "5"
+            ],
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999999999
+          },
+          "marketplace_id": {
+            "$ref": "#/$defs/marketplace_id"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "color": {
+      "title": "Color",
+      "description": "Provide the color or visual appearance of the product, including solid colors, color combinations, patterns, or graphic designs, using branded or standardized color terms.",
+      "examples": [
+        "Cranberry"
+      ],
+      "type": "array",
+      "minItems": 1,
+      "minUniqueItems": 1,
+      "maxUniqueItems": 1,
+      "selectors": [
+        "marketplace_id",
+        "language_tag"
+      ],
+      "items": {
+        "type": "object",
+        "required": [
+          "language_tag"
+        ],
+        "properties": {
+          "value": {
+            "title": "Color",
+            "description": "Provide the color of the product",
+            "editable": true,
+            "hidden": false,
+            "examples": [
+              "Cranberry"
+            ],
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 1000
+          },
+          "language_tag": {
+            "$ref": "#/$defs/language_tag"
+          },
+          "marketplace_id": {
+            "$ref": "#/$defs/marketplace_id"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "size": {
+      "title": "Size",
+      "description": "Provide the size of the item",
+      "examples": [
+        "Extra Large"
+      ],
+      "type": "array",
+      "minItems": 1,
+      "minUniqueItems": 1,
+      "maxUniqueItems": 1,
+      "selectors": [
+        "marketplace_id",
+        "language_tag"
+      ],
+      "items": {
+        "type": "object",
+        "required": [
+          "language_tag",
+          "value"
+        ],
+        "properties": {
+          "value": {
+            "title": "Size",
+            "description": "Provide the size of the item",
+            "editable": true,
+            "hidden": false,
+            "examples": [
+              "Extra Large"
+            ],
+            "type": "string",
+            "maxLength": 50,
+            "maxUtf8ByteLength": 2000
+          },
+          "language_tag": {
+            "$ref": "#/$defs/language_tag"
+          },
+          "marketplace_id": {
+            "$ref": "#/$defs/marketplace_id"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "calendar_type": {
+      "title": "Calendar Type",
+      "description": "Provide the format of time organization used in the planner, such as daily, weekly, monthly, or academic year layouts.",
+      "examples": [
+        "Date And Month"
+      ],
+      "type": "array",
+      "minItems": 1,
+      "minUniqueItems": 1,
+      "maxUniqueItems": 1,
+      "selectors": [
+        "marketplace_id",
+        "language_tag"
+      ],
+      "items": {
+        "type": "object",
+        "required": [
+          "language_tag",
+          "value"
+        ],
+        "properties": {
+          "value": {
+            "title": "Calendar Type",
+            "description": "Provide the format of time organization used in the planner, such as daily, weekly, monthly, or academic year layouts.",
+            "editable": true,
+            "hidden": false,
+            "examples": [
+              "Date And Month"
+            ],
+            "type": "string",
+            "maxLength": 1281,
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "Daily",
+                  "Hourly",
+                  "Monthly",
+                  "Non Dated",
+                  "Weekly",
+                  "Yearly"
+                ],
+                "enumNames": [
+                  "Daily",
+                  "Hourly",
+                  "Monthly",
+                  "Non Dated",
+                  "Weekly",
+                  "Yearly"
+                ]
+              }
+            ]
+          },
+          "language_tag": {
+            "$ref": "#/$defs/language_tag"
+          },
+          "marketplace_id": {
+            "$ref": "#/$defs/marketplace_id"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "pages": {
+      "title": "Pages",
+      "description": "Provide the number of pages that the item has",
+      "examples": [
+        "71"
+      ],
+      "type": "array",
+      "minItems": 1,
+      "minUniqueItems": 1,
+      "maxUniqueItems": 1,
+      "selectors": [
+        "marketplace_id"
+      ],
+      "items": {
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "properties": {
+          "page_count_source": {
+            "title": "Pages",
+            "description": "Please enter the number of pages contained within the product",
+            "examples": [
+              "150"
+            ],
+            "type": "object",
+            "required": [
+              "language_tag",
+              "value"
+            ],
+            "properties": {
+              "value": {
+                "title": "Number of Pages",
+                "description": "Please enter the number of pages contained within the product",
+                "editable": true,
+                "hidden": false,
+                "examples": [
+                  "192"
+                ],
+                "type": "string",
+                "maxUtf8ByteLength": 5000
+              },
+              "language_tag": {
+                "$ref": "#/$defs/language_tag"
+              }
+            },
+            "additionalProperties": false
+          },
+          "marketplace_id": {
+            "$ref": "#/$defs/marketplace_id"
+          },
+          "unit": {
+            "title": "Number of Pages Unit",
+            "description": "Please select the appropriate unit relevant to the number of pages contained within the product",
+            "editable": true,
+            "hidden": false,
+            "examples": [
+              "pages, pages_per_sheet"
+            ],
+            "type": "string",
+            "enum": [
+              "pages",
+              "pages_per_month",
+              "pages_per_second",
+              "pages_per_sheet",
+              "pages_per_minute"
+            ],
+            "enumNames": [
+              "Pages",
+              "Pages per month",
+              "Pages per second",
+              "Pages per Sheet",
+              "ppm"
+            ]
+          },
+          "value": {
+            "title": "Number of Pages",
+            "description": "Please enter the number of pages contained within the product",
+            "editable": true,
+            "hidden": false,
+            "examples": [
+              "71"
+            ],
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "format": {
+      "title": "Format",
+      "description": "Select the format of the item from the list of valid values",
+      "examples": [
+        "Box calendar, Subtitled, Picture Book"
+      ],
+      "type": "array",
+      "minItems": 1,
+      "minUniqueItems": 1,
+      "maxUniqueItems": 25,
+      "selectors": [
+        "marketplace_id"
+      ],
+      "items": {
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "properties": {
+          "value": {
+            "title": "Format",
+            "description": "Select the format of the item from the list of valid values",
+            "editable": true,
+            "hidden": false,
+            "examples": [
+              "Box calendar, Subtitled, Picture Book"
+            ],
+            "type": "string",
+            "enum": [
+              "18_month_calendar",
+              "address_book",
+              "almanac_calendar",
+              "day_to_day_calendar",
+              "desk_calendar",
+              "engagement_calendar",
+              "mini_calendar",
+              "notebook",
+              "organizer",
+              "perpetual_calendar",
+              "poster_calendar",
+              "student_calendar",
+              "wall_calendar"
+            ],
+            "enumNames": [
+              "18 Month Calendar",
+              "Address Book",
+              "Almanac Calendar",
+              "Day To Day Calendar",
+              "Desk Calendar",
+              "Engagement Calendar",
+              "Mini Calendar",
+              "Notebook",
+              "Organizer",
+              "Perpetual Calendar",
+              "Poster Calendar",
+              "Student Calendar",
+              "Wall Calendar"
+            ]
+          },
+          "marketplace_id": {
+            "$ref": "#/$defs/marketplace_id"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "paper_size": {
+      "title": "Paper Size",
+      "description": "Specify the size of the paper",
+      "deprecated": true,
+      "examples": [
+        "6 x 5 Millimeters, 8 1/2 x 11 Inches"
+      ],
+      "type": "array",
+      "minItems": 1,
+      "minUniqueItems": 1,
+      "maxUniqueItems": 1,
+      "selectors": [
+        "marketplace_id",
+        "language_tag"
+      ],
+      "items": {
+        "type": "object",
+        "required": [
+          "language_tag",
+          "value"
+        ],
+        "properties": {
+          "value": {
+            "title": "Paper Size",
+            "description": "Provide the dimensions of the paper used in the pages, indicating the physical size of the writing surface for appointments and events.",
+            "editable": true,
+            "hidden": false,
+            "examples": [
+              "8.5 x 11, 5 x 7, 11 x 17"
+            ],
+            "type": "string",
+            "maxLength": 1335,
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "10 X 8",
+                  "10.5 X 7.5",
+                  "11 X 8.375",
+                  "11 X 8.5",
+                  "11 X 9",
+                  "12 X 12",
+                  "12 X 9",
+                  "24 X 18",
+                  "3.25 X 6.25",
+                  "3.5 X 6",
+                  "3.62 X 6.12",
+                  "3.625 X 6.25",
+                  "3.875 X 6.75",
+                  "36 X 24",
+                  "4 X 6",
+                  "4 X 8",
+                  "4.5 X 7.25",
+                  "4.75 X 6.5",
+                  "4.825 X 7.9",
+                  "48 X 36",
+                  "5 X 7",
+                  "5 X 8",
+                  "5 X 8.25",
+                  "5.25 X 5.25",
+                  "5.5 X 8.5",
+                  "5.625 X 8.25",
+                  "5.75 X 8.5",
+                  "5.875 X 8.5",
+                  "5.875 X 8.625",
+                  "6 X 7.75",
+                  "6 X 8",
+                  "6 X 8.25",
+                  "6 X 9",
+                  "6.5 X 8",
+                  "6.75 X 9.5",
+                  "7 X 10.25",
+                  "7 X 9",
+                  "7.25 X 9.5",
+                  "7.375 X 9",
+                  "7.5 X 10.25",
+                  "7.5 X 10.5",
+                  "7.5 X 9",
+                  "7.5 X 9.75",
+                  "7.625 X 11.75",
+                  "8 X 10",
+                  "8 X 11",
+                  "8 X 6",
+                  "8.25 X 11",
+                  "8.25 X 11.75",
+                  "8.375 X 11",
+                  "8.5 X 10.75",
+                  "8.5 X 11",
+                  "8.5 X 7",
+                  "8.75 X 6.875",
+                  "8.75 X 7",
+                  "8.75 X 7.25",
+                  "9 X 11",
+                  "9 X 7",
+                  "9.125 X 11.25",
+                  "9.75 X 7.375",
+                  "9.75 X 7.75",
+                  "9.875 X 7.875",
+                  "A3",
+                  "A4",
+                  "A5"
+                ],
+                "enumNames": [
+                  "10 X 8",
+                  "10.5 X 7.5",
+                  "11 X 8.375",
+                  "11 X 8.5",
+                  "11 X 9",
+                  "12 X 12",
+                  "12 X 9",
+                  "24 X 18",
+                  "3.25 X 6.25",
+                  "3.5 X 6",
+                  "3.62 X 6.12",
+                  "3.625 X 6.25",
+                  "3.875 X 6.75",
+                  "36 X 24",
+                  "4 X 6",
+                  "4 X 8",
+                  "4.5 X 7.25",
+                  "4.75 X 6.5",
+                  "4.825 X 7.9",
+                  "48 X 36",
+                  "5 X 7",
+                  "5 X 8",
+                  "5 X 8.25",
+                  "5.25 X 5.25",
+                  "5.5 X 8.5",
+                  "5.625 X 8.25",
+                  "5.75 X 8.5",
+                  "5.875 X 8.5",
+                  "5.875 X 8.625",
+                  "6 X 7.75",
+                  "6 X 8",
+                  "6 X 8.25",
+                  "6 X 9",
+                  "6.5 X 8",
+                  "6.75 X 9.5",
+                  "7 X 10.25",
+                  "7 X 9",
+                  "7.25 X 9.5",
+                  "7.375 X 9",
+                  "7.5 X 10.25",
+                  "7.5 X 10.5",
+                  "7.5 X 9",
+                  "7.5 X 9.75",
+                  "7.625 X 11.75",
+                  "8 X 10",
+                  "8 X 11",
+                  "8 X 6",
+                  "8.25 X 11",
+                  "8.25 X 11.75",
+                  "8.375 X 11",
+                  "8.5 X 10.75",
+                  "8.5 X 11",
+                  "8.5 X 7",
+                  "8.75 X 6.875",
+                  "8.75 X 7",
+                  "8.75 X 7.25",
+                  "9 X 11",
+                  "9 X 7",
+                  "9.125 X 11.25",
+                  "9.75 X 7.375",
+                  "9.75 X 7.75",
+                  "9.875 X 7.875",
+                  "A3",
+                  "A4",
+                  "A5"
+                ]
+              }
+            ]
+          },
+          "unit": {
+            "title": "Paper Size Unit",
+            "description": "Select the corresponding unit",
+            "editable": true,
+            "hidden": false,
+            "examples": [
+              "Inches"
+            ],
+            "type": "string",
+            "enum": [
+              "thirty_seconds_inches",
+              "angstrom",
+              "centiliters",
+              "centimeters",
+              "deciliters",
+              "decimeters",
+              "degrees",
+              "feet",
+              "gauge",
+              "hundredths_inches",
+              "inches",
+              "kilometer",
+              "kilometers",
+              "liters",
+              "meter",
+              "meters",
+              "micrometer",
+              "mile",
+              "miles",
+              "millimeters",
+              "mils",
+              "nanometer",
+              "picometer",
+              "yards"
+            ],
+            "enumNames": [
+              "32nds",
+              "Angstrom",
+              "Centiliters",
+              "Centimeters",
+              "Deciliters",
+              "decimeters",
+              "Degrees",
+              "Feet",
+              "Gauge",
+              "hundredths-inches",
+              "Inches",
+              "Kilometer",
+              "Kilometers",
+              "Liters",
+              "Meter",
+              "Meters",
+              "Micron",
+              "Mile",
+              "Miles",
+              "Millimeters",
+              "Mils",
+              "Nanometer",
+              "Picometer",
+              "Yards"
+            ]
+          },
+          "language_tag": {
+            "$ref": "#/$defs/language_tag"
+          },
+          "marketplace_id": {
+            "$ref": "#/$defs/marketplace_id"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "language": {
+      "title": "Language",
+      "description": "Select the appropriate language from the list of valid values",
+      "examples": [
+        "English"
+      ],
+      "type": "array",
+      "minItems": 1,
+      "minUniqueItems": 1,
+      "maxUniqueItems": 103,
+      "selectors": [
+        "marketplace_id",
+        "type"
+      ],
+      "items": {
+        "type": "object",
+        "required": [
+          "type",
+          "value"
+        ],
+        "properties": {
+          "type": {
+            "title": "Language Type",
+            "description": "Provide the language type of the planner. This indicates the language format or feature that characterizes the planner's content or usage.",
+            "editable": true,
+            "hidden": false,
+            "examples": [
+              "Audio Description, Dictionary"
+            ],
+            "type": "string",
+            "enum": [
+              "audio_description",
+              "dictionary",
+              "dubbed",
+              "ingredients",
+              "manual",
+              "menu",
+              "original",
+              "parallel",
+              "published",
+              "spoken",
+              "subtitled",
+              "subtitles_for_dubbed",
+              "subtitles_for_hearing_impaired",
+              "translation",
+              "unknown"
+            ],
+            "enumNames": [
+              "Audio Description",
+              "Dictionary",
+              "Dubbed",
+              "Ingredients",
+              "Manual",
+              "Menu",
+              "Original Language",
+              "Parallel",
+              "Published",
+              "Spoken",
+              "Subtitled",
+              "Subtitles for Dubbed",
+              "Subtitles for the Hearing Impaired",
+              "Translation",
+              "Unknown"
+            ]
+          },
+          "value": {
+            "title": "Language",
+            "description": "Select the appropriate language from the list of valid values",
+            "editable": true,
+            "hidden": false,
+            "examples": [
+              "English"
+            ],
+            "type": "string",
+            "enum": [
+              "abkhazian",
+              "achinese",
+              "acoli",
+              "adangme",
+              "adygei",
+              "afar",
+              "afghan_pashtu",
+              "afrihili",
+              "afrikaans",
+              "afro_asiatic_languages",
+              "ainu",
+              "akan",
+              "akkadian",
+              "albanian",
+              "aleut",
+              "algonquian_languages",
+              "alsatian",
+              "altaic_languages",
+              "american_sign_language",
+              "sign_language",
+              "amharic",
+              "ancient_greek",
+              "angika",
+              "apache_languages",
+              "arabic",
+              "aragonese",
+              "aramaic",
+              "arapaho",
+              "arawak",
+              "armenian",
+              "aromanian",
+              "artificial_languages",
+              "assamese",
+              "assyrian",
+              "asturian",
+              "athapascan_languages",
+              "australian_languages",
+              "austronesian",
+              "avaric",
+              "avestan",
+              "awadhi",
+              "aymara",
+              "azerbaijani",
+              "bahasa",
+              "balinese",
+              "baltic_languages",
+              "baluchi",
+              "bambara",
+              "bamileke_languages",
+              "banda_languages",
+              "bantu",
+              "basa",
+              "bashkir",
+              "basque",
+              "batak",
+              "beja",
+              "belarusian",
+              "belgian",
+              "bemba",
+              "bengali",
+              "berber",
+              "bhojpuri",
+              "bhutani",
+              "bihari",
+              "bikol",
+              "bini",
+              "bislama",
+              "blin",
+              "bliss",
+              "bodo",
+              "norwegian_bokmal",
+              "bosnian",
+              "braj",
+              "breton",
+              "bribri",
+              "buginese",
+              "bulgarian",
+              "burmese",
+              "buryat",
+              "byelorussian",
+              "caddo",
+              "cambodian",
+              "cantonese_chinese",
+              "castillian",
+              "catalan",
+              "caucasian_languages",
+              "cayuga",
+              "cebuano",
+              "celtic_languages",
+              "central_american_indian_languages",
+              "chagatai",
+              "chamic_languages",
+              "chamorro",
+              "chechen",
+              "cherokee",
+              "cheyenne",
+              "chhattisgarhi",
+              "chibcha",
+              "chichewa",
+              "chinese",
+              "chinook_jargon",
+              "chipewyan",
+              "chiricahua",
+              "choctaw",
+              "chuukese",
+              "chuvash",
+              "classical_newari",
+              "classical_syriac",
+              "coptic",
+              "cornish",
+              "corsican",
+              "cree",
+              "creek",
+              "creole",
+              "crimean_tatar",
+              "croatian",
+              "cushitic_languages",
+              "czech",
+              "dakota",
+              "danish",
+              "dargwa",
+              "dari",
+              "delaware",
+              "dhivehi",
+              "dinka",
+              "dogri",
+              "dogrib",
+              "dravidian_languages",
+              "duala",
+              "dutch",
+              "dzongkha",
+              "eastern_frisian",
+              "efik",
+              "egyptian",
+              "ekajuk",
+              "elamite",
+              "english",
+              "erzya",
+              "esperanto",
+              "estonian",
+              "ewe",
+              "ewondo",
+              "fang",
+              "fanti",
+              "faroese",
+              "farsi",
+              "fiji",
+              "filipino",
+              "finnish",
+              "finno_ugrian",
+              "flemish",
+              "fon",
+              "french",
+              "french_canadian",
+              "french_creole",
+              "frisian",
+              "friulian",
+              "fulah",
+              "ga",
+              "gahrwali",
+              "galibi_carib",
+              "galician",
+              "gallegan",
+              "ganda",
+              "garo",
+              "gayo",
+              "gbaya",
+              "geez",
+              "georgian",
+              "german",
+              "germanic_languages",
+              "gibberish",
+              "gilbertese",
+              "gondi",
+              "gorontalo",
+              "gothic",
+              "grebo",
+              "greek",
+              "greenlandic",
+              "guarani",
+              "gujarati",
+              "gullah",
+              "gwichin",
+              "haida",
+              "haitian",
+              "haryanvi",
+              "hausa",
+              "hawaiian",
+              "hebrew",
+              "herero",
+              "hiligaynon",
+              "himachali_languages",
+              "hindi",
+              "hiri_motu",
+              "hittite",
+              "hmong",
+              "hokkien",
+              "hungarian",
+              "hupa",
+              "iban",
+              "icelandic",
+              "ido",
+              "igbo",
+              "ijo_languages",
+              "iloko",
+              "inari_sami",
+              "indic",
+              "indo_european",
+              "indonesian",
+              "ingush",
+              "interlingua",
+              "interlingue",
+              "inuktitun",
+              "inuktitut",
+              "inupiak",
+              "inupiaq",
+              "iranian_languages",
+              "irish",
+              "iroquoian_languages",
+              "italian",
+              "japanese",
+              "javanese",
+              "judeo_arabic",
+              "judeo_persian",
+              "jula",
+              "kabardian",
+              "kabyle",
+              "kachin",
+              "kalaallisut",
+              "kalmyk",
+              "kamba",
+              "kannada",
+              "kanuri",
+              "kara_kalpak",
+              "karachay_balkar",
+              "karelian",
+              "karen_languages",
+              "kashmiri",
+              "kashubian",
+              "kawi",
+              "kazakh",
+              "khasi",
+              "khmer",
+              "khoisan_languages",
+              "khotanese",
+              "kikuyu",
+              "kimbundu",
+              "kinyarwanda",
+              "kirghiz",
+              "kirundi",
+              "klingon",
+              "kokborok",
+              "komi",
+              "kongo",
+              "konkani",
+              "korean",
+              "kosraean",
+              "kpelle",
+              "kru_languages",
+              "kuanyama",
+              "kubo",
+              "kumaoni",
+              "kumyk",
+              "kurdish",
+              "kurukh",
+              "kutenai",
+              "ladino",
+              "lahnda",
+              "lamba",
+              "land_dayak_languages",
+              "lao",
+              "lapp",
+              "latin",
+              "latin_spanish",
+              "latvian",
+              "lezghian",
+              "limburgan",
+              "lingala",
+              "lithuanian",
+              "lojban",
+              "low_german",
+              "lower_sorbian",
+              "lozi",
+              "luba_katanga",
+              "luba_lulua",
+              "luiseno",
+              "lule_sami",
+              "lunda",
+              "luo",
+              "lushai",
+              "luxembourgish",
+              "macedonian",
+              "madurese",
+              "magahi",
+              "maharati",
+              "maithili",
+              "makasar",
+              "malagasy",
+              "malay",
+              "malayalam",
+              "maltese",
+              "manchu",
+              "mandar",
+              "mandarin_chinese",
+              "mandingo",
+              "manipuri",
+              "manobo_languages",
+              "manx",
+              "maori",
+              "mapudungun",
+              "marathi",
+              "mari",
+              "marshallese",
+              "marwari",
+              "masai",
+              "mayan",
+              "mende",
+              "micmac",
+              "middle_dutch",
+              "middle_english",
+              "middle_french",
+              "middle_high_german",
+              "middle_irish",
+              "minangkabau",
+              "mirandese",
+              "mizo",
+              "mohawk",
+              "moksha",
+              "moldavian",
+              "mon_khmer_languages",
+              "mongo",
+              "mongolian",
+              "mossi",
+              "multilingual",
+              "multiple_languages",
+              "munda_languages",
+              "nahuatl",
+              "nauru",
+              "navaho",
+              "ndonga",
+              "neapolitan",
+              "nepal_bhasa",
+              "nepali",
+              "nias",
+              "niger_kordofanian_languages",
+              "nigerian_pidgin",
+              "nilo_saharan_languages",
+              "niuean",
+              "nko",
+              "nogai",
+              "none",
+              "north_ndebele",
+              "north_american_indian_languages",
+              "northern_frisian",
+              "northern_sami",
+              "norwegian",
+              "nubian_languages",
+              "nyamwezi",
+              "nyankole",
+              "norwegian_nynorsk",
+              "nyoro",
+              "nzima",
+              "occitan",
+              "ojibwa",
+              "old_english",
+              "old_french",
+              "old_high_german",
+              "old_irish",
+              "old_norse",
+              "old_persian",
+              "old_provencal",
+              "old_slavonic",
+              "oriya",
+              "oromo",
+              "osage",
+              "ossetian",
+              "otomian_languages",
+              "ottoman_turkish",
+              "pahlavi",
+              "palauan",
+              "pali",
+              "pampanga",
+              "pangasinan",
+              "papiamento",
+              "papuan_languages",
+              "pashto",
+              "pedi",
+              "persian",
+              "philippine_languages",
+              "phoenician",
+              "pidgin_english",
+              "pig_latin",
+              "pohnpeian",
+              "polish",
+              "portuguese",
+              "portuguese_brazilian",
+              "portuguese_creole",
+              "prakrit_languages",
+              "provencal",
+              "punjabi",
+              "quechua",
+              "rajasthani",
+              "rapanui",
+              "rarotongan",
+              "romance",
+              "romanian",
+              "romansh",
+              "romansch",
+              "romany",
+              "russian",
+              "salishan_languages",
+              "samaritan",
+              "sami",
+              "samoan",
+              "sandawe",
+              "sangho",
+              "sanskrit",
+              "santali",
+              "sardinian",
+              "sasak",
+              "scandanavian_languages",
+              "scandinavian_languages",
+              "scots",
+              "scots_gaelic",
+              "gaelic_scots",
+              "selkup",
+              "semitic_languages",
+              "serbian",
+              "serbo-croatian",
+              "serer",
+              "sesotho",
+              "setswana",
+              "severn_ojibwa",
+              "shan",
+              "shona",
+              "sichuan_yi",
+              "sicilian",
+              "sidamo",
+              "siksika",
+              "simplified_chinese",
+              "sindhi",
+              "sinhalese",
+              "sino_tibetan",
+              "siouan_languages",
+              "siswati",
+              "skolt_sami",
+              "slave_athapascan",
+              "slavic",
+              "slovak",
+              "slovakian",
+              "slovene",
+              "sogdian",
+              "somali",
+              "songhai_languages",
+              "soninke",
+              "sorbian_languages",
+              "south_american_indian",
+              "south_ndebele",
+              "southern_altai",
+              "southern_sami",
+              "southern_sotho",
+              "spanish",
+              "sranan_tongo",
+              "sukuma",
+              "sumerian",
+              "sundanese",
+              "susu",
+              "swahili",
+              "swedish",
+              "swiss_german",
+              "syriac",
+              "tagalog",
+              "tahitian",
+              "tai_languages",
+              "taiwanese_chinese",
+              "tajik",
+              "tamashek",
+              "tamil",
+              "tatar",
+              "telugu",
+              "tereno",
+              "tetum",
+              "thai",
+              "tibetan",
+              "tigre",
+              "tigrinya",
+              "timne",
+              "tiv",
+              "tlingit",
+              "tok_pisin",
+              "tokelau",
+              "tonga",
+              "tonga_nyasa",
+              "traditional_chinese",
+              "tsimshian",
+              "tsonga",
+              "tulu",
+              "tumbuka",
+              "tupi_languages",
+              "turkish",
+              "turkmen",
+              "tuvalu",
+              "tuvinian",
+              "twi",
+              "tzeltal",
+              "udmurt",
+              "ugaritic",
+              "uighur",
+              "ukrainian",
+              "ukranian",
+              "umbundu",
+              "unknown",
+              "unqualified",
+              "upper_sorbian",
+              "urdu",
+              "uzbek",
+              "vai",
+              "valencian",
+              "venda",
+              "vietnamese",
+              "volapuk",
+              "votic",
+              "wakashan_languages",
+              "walamo",
+              "walloon",
+              "waray",
+              "washo",
+              "welsh",
+              "wolof",
+              "xhosa",
+              "yakut",
+              "yao",
+              "yapese",
+              "yiddish",
+              "yoruba",
+              "yugoslavian",
+              "yupik_languages",
+              "zande_languages",
+              "zapotec",
+              "zaza",
+              "zenaga",
+              "zhuang",
+              "zulu",
+              "zuni"
+            ],
+            "enumNames": [
+              "Abkhazian",
+              "Achinese",
+              "Acoli",
+              "Adangme",
+              "Adygei",
+              "Afar",
+              "Afghan Pashtu",
+              "Afrihili",
+              "Afrikaans",
+              "Afro-Asiatic Languages",
+              "Ainu",
+              "Akan",
+              "Akkadian",
+              "Albanian",
+              "Aleut",
+              "Algonquian Languages",
+              "Alsatian",
+              "Altaic Languages",
+              "American Sign Language",
+              "American Sign Language",
+              "Amharic",
+              "Ancient Greek",
+              "Angika",
+              "Apache Languages",
+              "Arabic",
+              "Aragonese",
+              "Aramaic",
+              "Arapaho",
+              "Arawak",
+              "Armenian",
+              "Aromanian",
+              "Artificial Languages",
+              "Assamese",
+              "Assyrian",
+              "Asturian",
+              "Athapascan Languages",
+              "Australian Languages",
+              "Austronesian",
+              "Avaric",
+              "Avestan",
+              "Awadhi",
+              "Aymara",
+              "Azerbaijani",
+              "Bahasa",
+              "Balinese",
+              "Baltic Languages",
+              "Baluchi",
+              "Bambara",
+              "Bamileke Languages",
+              "Banda Languages",
+              "Bantu",
+              "Basa",
+              "Bashkir",
+              "Basque",
+              "Batak",
+              "Beja",
+              "Belarusian",
+              "Belgian",
+              "Bemba",
+              "Bengali",
+              "Berber",
+              "Bhojpuri",
+              "Bhutani",
+              "Bihari",
+              "Bikol",
+              "Bini",
+              "Bislama",
+              "Blin",
+              "Bliss",
+              "Bodo",
+              "Bokmål Norwegian",
+              "Bosnian",
+              "Braj",
+              "Breton",
+              "Bribri",
+              "Buginese",
+              "Bulgarian",
+              "Burmese",
+              "Buryat",
+              "Byelorussian",
+              "Caddo",
+              "Cambodian",
+              "Cantonese",
+              "Castilian",
+              "Catalan",
+              "Caucasian Languages",
+              "Cayuga",
+              "Cebuano",
+              "Celtic Languages",
+              "Central American Indian Languages",
+              "Chagatai",
+              "Chamic Languages",
+              "Chamorro",
+              "Chechen",
+              "Cherokee",
+              "Cheyenne",
+              "Chhattisgarhi",
+              "Chibcha",
+              "Chichewa",
+              "Chinese",
+              "Chinook Jargon",
+              "Chipewyan",
+              "Chiricahua",
+              "Choctaw",
+              "Chuukese",
+              "Chuvash",
+              "Classical Newari",
+              "Classical Syriac",
+              "Coptic",
+              "Cornish",
+              "Corsican",
+              "Cree",
+              "Creek",
+              "Creole",
+              "Crimean Tatar",
+              "Croatian",
+              "Cushitic Languages",
+              "Czech",
+              "Dakota",
+              "Danish",
+              "Dargwa",
+              "Dari",
+              "Delaware",
+              "Dhivehi",
+              "Dinka",
+              "Dogri",
+              "Dogrib",
+              "Dravidian Languages",
+              "Duala",
+              "Dutch",
+              "Dzongkha",
+              "Eastern Frisian",
+              "Efik",
+              "Egyptian",
+              "Ekajuk",
+              "Elamite",
+              "English",
+              "Erzya",
+              "Esperanto",
+              "Estonian",
+              "Ewe",
+              "Ewondo",
+              "Fang",
+              "Fanti",
+              "Faroese",
+              "Farsi",
+              "Fiji",
+              "Filipino",
+              "Finnish",
+              "Finno-Ugrian",
+              "Flemish",
+              "Fon",
+              "French",
+              "French Canadian",
+              "French Creole",
+              "Frisian",
+              "Friulian",
+              "Fulah",
+              "Ga",
+              "Gahrwali",
+              "Galibi-Carib",
+              "Galician",
+              "Gallegan",
+              "Ganda",
+              "Garo",
+              "Gayo",
+              "Gbaya",
+              "Geez",
+              "Georgian",
+              "German",
+              "Germanic Languages",
+              "Gibberish",
+              "Gilbertese",
+              "Gondi",
+              "Gorontalo",
+              "Gothic",
+              "Grebo",
+              "Greek",
+              "Greenlandic",
+              "Guarani",
+              "Gujarati",
+              "Gullah",
+              "Gwich'In",
+              "Haida",
+              "Haitian",
+              "Haryanvi",
+              "Hausa",
+              "Hawaiian",
+              "Hebrew",
+              "Herero",
+              "Hiligaynon",
+              "Himachali Languages",
+              "Hindi",
+              "Hiri-Motu",
+              "Hittite",
+              "Hmong",
+              "Hokkien",
+              "Hungarian",
+              "Hupa",
+              "Iban",
+              "Icelandic",
+              "Ido",
+              "Igbo",
+              "Ijo Languages",
+              "Iloko",
+              "Inari-Sami",
+              "Indic",
+              "Indo-European",
+              "Indonesian",
+              "Ingush",
+              "Interlingua",
+              "Interlingue",
+              "Inuktitun",
+              "Inuktitut",
+              "Inupiak",
+              "Inupiaq",
+              "Iranian Languages",
+              "Irish",
+              "Iroquoian Languages",
+              "Italian",
+              "Japanese",
+              "Javanese",
+              "Judeo-Arabic",
+              "Judeo-Persian",
+              "Jula",
+              "Kabardian",
+              "Kabyle",
+              "Kachin",
+              "Kalaallisut",
+              "Kalmyk",
+              "Kamba",
+              "Kannada",
+              "Kanuri",
+              "Kara-Kalpak",
+              "Karachay-Balkar",
+              "Karelian",
+              "Karen Languages",
+              "Kashmiri",
+              "Kashubian",
+              "Kawi",
+              "Kazakh",
+              "Khasi",
+              "Khmer",
+              "Khoisan Languages",
+              "Khotanese",
+              "Kikuyu",
+              "Kimbundu",
+              "Kinyarwanda",
+              "Kirghiz",
+              "Kirundi",
+              "Klingon",
+              "Kokborok",
+              "Komi",
+              "Kongo",
+              "Konkani",
+              "Korean",
+              "Kosraean",
+              "Kpelle",
+              "Kru Languages",
+              "Kuanyama",
+              "Kubo",
+              "Kumaoni",
+              "Kumyk",
+              "Kurdish",
+              "Kurukh",
+              "Kutenai",
+              "Ladino",
+              "Lahnda",
+              "Lamba",
+              "Land-Dayak Languages",
+              "Lao",
+              "Lapp",
+              "Latin",
+              "Latin Spanish",
+              "Latvian",
+              "Lezghian",
+              "Limburgan",
+              "Lingala",
+              "Lithuanian",
+              "Lojban",
+              "Low German",
+              "Lower Sorbian",
+              "Lozi",
+              "Luba-Katanga",
+              "Luba-Lulua",
+              "Luiseno",
+              "Lule-Sami",
+              "Lunda",
+              "Luo",
+              "Lushai",
+              "Luxembourgish",
+              "Macedonian",
+              "Madurese",
+              "Magahi",
+              "Maharati",
+              "Maithili",
+              "Makasar",
+              "Malagasy",
+              "Malay",
+              "Malayalam",
+              "Maltese",
+              "Manchu",
+              "Mandar",
+              "Mandarin Chinese",
+              "Mandingo",
+              "Manipuri",
+              "Manobo Languages",
+              "Manx",
+              "Maori",
+              "Mapudungun",
+              "Marathi",
+              "Mari",
+              "Marshallese",
+              "Marwari",
+              "Masai",
+              "Mayan",
+              "Mende",
+              "Micmac",
+              "Middle Dutch",
+              "Middle English",
+              "Middle French",
+              "Middle High German",
+              "Middle Irish",
+              "Minangkabau",
+              "Mirandese",
+              "Mizo",
+              "Mohawk",
+              "Moksha",
+              "Moldavian",
+              "Mon-Khmer Languages",
+              "Mongo",
+              "Mongolian",
+              "Mossi",
+              "Multilingual",
+              "Multiple Languages",
+              "Munda Languages",
+              "Nahuatl",
+              "Nauru",
+              "Navaho",
+              "Ndonga",
+              "Neapolitan",
+              "Nepal (Bhasa)",
+              "Nepali",
+              "Nias",
+              "Niger-Kordofanian Languages",
+              "Nigerian Pidgin",
+              "Nilo-Saharan Languages",
+              "Niuean",
+              "Nko",
+              "Nogai",
+              "None",
+              "North Ndebele",
+              "North-American Indian Languages",
+              "Northern Frisian",
+              "Northern Sami",
+              "Norwegian",
+              "Nubian Languages",
+              "Nyamwezi",
+              "Nyankole",
+              "Nynorsk Norwegian",
+              "Nyoro",
+              "Nzima",
+              "Occitan",
+              "Ojibwa",
+              "Old English",
+              "Old French",
+              "Old High German",
+              "Old Irish",
+              "Old Norse",
+              "Old Persian",
+              "Old Provencal",
+              "Old Slavonic",
+              "Oriya",
+              "Oromo",
+              "Osage",
+              "Ossetian",
+              "Otomian Languages",
+              "Ottoman Turkish",
+              "Pahlavi",
+              "Palauan",
+              "Pali",
+              "Pampanga",
+              "Pangasinan",
+              "Papiamento",
+              "Papuan Languages",
+              "Pashto",
+              "Pedi",
+              "Persian",
+              "Philippine Languages",
+              "Phoenician",
+              "Pidgin English",
+              "Pig Latin",
+              "Pohnpeian",
+              "Polish",
+              "Portuguese",
+              "Portuguese Brazilian",
+              "Portuguese Creole",
+              "Prakrit Languages",
+              "Provençal",
+              "Punjabi",
+              "Quechua",
+              "Rajasthani",
+              "Rapanui",
+              "Rarotongan",
+              "Romance",
+              "Romanian",
+              "Romansh",
+              "Romansh",
+              "Romany",
+              "Russian",
+              "Salishan Languages",
+              "Samaritan",
+              "Sami",
+              "Samoan",
+              "Sandawe",
+              "Sangho",
+              "Sanskrit",
+              "Santali",
+              "Sardinian",
+              "Sasak",
+              "Scandinavian",
+              "Scandinavian Languages",
+              "Scots",
+              "Scots Gaelic",
+              "Scottish Gaelic",
+              "Selkup",
+              "Semitic Languages",
+              "Serbian",
+              "Serbo-Croatian",
+              "Serer",
+              "Sesotho",
+              "Setswana",
+              "Severn Ojibwa",
+              "Shan",
+              "Shona",
+              "Sichuan Yi",
+              "Sicilian",
+              "Sidamo",
+              "Siksika",
+              "Simplified Chinese",
+              "Sindhi",
+              "Sinhalese",
+              "Sino Tibetan",
+              "Siouan Languages",
+              "Siswati",
+              "Skolt-Sami",
+              "Slave (Athapascan)",
+              "Slavic",
+              "Slovak",
+              "Slovakian",
+              "Slovene",
+              "Sogdian",
+              "Somali",
+              "Songhai Languages",
+              "Soninke",
+              "Sorbian Languages",
+              "South American Indian",
+              "South Ndebele",
+              "Southern Altai",
+              "Southern Sami",
+              "Southern Sotho",
+              "Spanish",
+              "Sranan-Tongo",
+              "Sukuma",
+              "Sumerian",
+              "Sundanese",
+              "Susu",
+              "Swahili",
+              "Swedish",
+              "Swiss German",
+              "Syriac",
+              "Tagalog",
+              "Tahitian",
+              "Tai Languages",
+              "Taiwanese Chinese",
+              "Tajik",
+              "Tamashek",
+              "Tamil",
+              "Tatar",
+              "Telugu",
+              "Tereno",
+              "Tetum",
+              "Thai",
+              "Tibetan",
+              "Tigre",
+              "Tigrinya",
+              "Timne",
+              "Tiv",
+              "Tlingit",
+              "Tok-Pisin",
+              "Tokelau",
+              "Tonga",
+              "Tonga (Nyasa)",
+              "Traditional Chinese",
+              "Tsimshian",
+              "Tsonga",
+              "Tulu",
+              "Tumbuka",
+              "Tupi Languages",
+              "Turkish",
+              "Turkmen",
+              "Tuvalu",
+              "Tuvinian",
+              "Twi",
+              "Tzeltal",
+              "Udmurt",
+              "Ugaritic",
+              "Uighur",
+              "Ukrainian",
+              "Ukranian",
+              "Umbundu",
+              "Unknown",
+              "Unqualified",
+              "Upper Sorbian",
+              "Urdu",
+              "Uzbek",
+              "Vai",
+              "Valencian",
+              "Venda",
+              "Vietnamese",
+              "Volapuk",
+              "Votic",
+              "Wakashan Languages",
+              "Walamo",
+              "Walloon",
+              "Waray",
+              "Washo",
+              "Welsh",
+              "Wolof",
+              "Xhosa",
+              "Yakut",
+              "Yao",
+              "Yapese",
+              "Yiddish",
+              "Yoruba",
+              "Yugoslavian",
+              "Yupik Languages",
+              "Zande Languages",
+              "Zapotec",
+              "Zaza",
+              "Zenaga",
+              "Zhuang",
+              "Zulu",
+              "Zuni"
+            ]
+          },
+          "marketplace_id": {
+            "$ref": "#/$defs/marketplace_id"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "ruling_type": {
+      "title": "Ruling Type",
+      "description": "Provide the pattern of lines on the pages that guides writing and note-taking, such as horizontal, vertical, or grid patterns.",
+      "examples": [
+        "Legal, College, Wide"
+      ],
+      "type": "array",
+      "minItems": 1,
+      "minUniqueItems": 1,
+      "maxUniqueItems": 1,
+      "selectors": [
+        "marketplace_id",
+        "language_tag"
+      ],
+      "items": {
+        "type": "object",
+        "required": [
+          "language_tag",
+          "value"
+        ],
+        "properties": {
+          "value": {
+            "title": "Ruling Type",
+            "description": "Provide the type of lines printed on the planner pages, indicating the spacing and pattern of guidelines used for writing.",
+            "editable": true,
+            "hidden": false,
+            "examples": [
+              "Legal, College, Wide"
+            ],
+            "type": "string",
+            "maxLength": 100,
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "College",
+                  "Legal",
+                  "Narrow",
+                  "Plain",
+                  "Wide"
+                ],
+                "enumNames": [
+                  "College",
+                  "Legal",
+                  "Narrow",
+                  "Plain",
+                  "Wide"
+                ]
+              }
+            ]
+          },
+          "language_tag": {
+            "$ref": "#/$defs/language_tag"
+          },
+          "marketplace_id": {
+            "$ref": "#/$defs/marketplace_id"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "binding": {
+      "title": "Binding",
+      "description": "Provide the way the item's pages are held together, how the cover attaches to the pages, allowing easy use and portability.",
+      "examples": [
+        "Hardcover"
+      ],
+      "type": "array",
+      "minItems": 1,
+      "minUniqueItems": 1,
+      "maxUniqueItems": 1,
+      "selectors": [
+        "marketplace_id"
+      ],
+      "items": {
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "properties": {
+          "value": {
+            "title": "Binding",
+            "description": "Select the product's binding",
+            "editable": true,
+            "hidden": false,
+            "examples": [
+              "Hardcover"
+            ],
+            "type": "string",
+            "enum": [
+              "flexibound",
+              "hardcover",
+              "ring_bound",
+              "spiral_bound"
+            ],
+            "enumNames": [
+              "Flexibound",
+              "Hardcover",
+              "Ring Bound",
+              "Spiral Bound"
+            ]
+          },
+          "marketplace_id": {
+            "$ref": "#/$defs/marketplace_id"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "pattern": {
+      "title": "Pattern",
+      "description": "Provide the most prominent repeated decorative design of the item",
+      "examples": [
+        "Floral, Geometric, Polka Dot"
+      ],
+      "type": "array",
+      "minItems": 1,
+      "minUniqueItems": 1,
+      "maxUniqueItems": 1,
+      "selectors": [
+        "marketplace_id",
+        "language_tag"
+      ],
+      "items": {
+        "type": "object",
+        "required": [
+          "language_tag",
+          "value"
+        ],
+        "properties": {
+          "value": {
+            "title": "Pattern",
+            "description": "Provide the most prominent repeated decorative design of the item",
+            "editable": true,
+            "hidden": false,
+            "examples": [
+              "Floral, Geometric, Polka Dot"
+            ],
+            "type": "string",
+            "maxLength": 2200,
+            "maxUtf8ByteLength": 2000,
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "Animal Print",
+                  "Argyle",
+                  "Camouflage",
+                  "Checkered",
+                  "Chevron",
+                  "Floral",
+                  "Geometric",
+                  "Herringbone",
+                  "Houndstooth",
+                  "Moiré",
+                  "Paisley",
+                  "Plaid",
+                  "Polka Dot",
+                  "Solid",
+                  "Striped",
+                  "Toile"
+                ],
+                "enumNames": [
+                  "Animal Print",
+                  "Argyle",
+                  "Camouflage",
+                  "Checkered",
+                  "Chevron",
+                  "Floral",
+                  "Geometric",
+                  "Herringbone",
+                  "Houndstooth",
+                  "Moiré",
+                  "Paisley",
+                  "Plaid",
+                  "Polka Dot",
+                  "Solid",
+                  "Striped",
+                  "Toile"
+                ]
+              }
+            ]
+          },
+          "language_tag": {
+            "$ref": "#/$defs/language_tag"
+          },
+          "marketplace_id": {
+            "$ref": "#/$defs/marketplace_id"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "unit_count": {
+      "title": "Unit Count",
+      "description": "Specify the number of units and the unit type of the product",
+      "examples": [
+        "72.0 Ounces"
+      ],
+      "type": "array",
+      "minItems": 1,
+      "minUniqueItems": 1,
+      "maxUniqueItems": 1,
+      "selectors": [
+        "marketplace_id"
+      ],
+      "items": {
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "properties": {
+          "value": {
+            "title": "Unit Count",
+            "description": "For products that are consumed by volume, weight, linear dimension, etc., provide the net quantity that would be shipped to a customer who orders one ASIN (e.g. 12 pack of 6 floz. bottles of water = 72, vs. a single 2 liter bottle = 2). For products consumed as individual units, provide the total number of units (pack of 12 pens = 12). For packed assortments of non-identical items, enter 1",
+            "editable": true,
+            "hidden": false,
+            "examples": [
+              "72.0"
+            ],
+            "type": "number"
+          },
+          "type": {
+            "title": "Unit Count Type",
+            "description": "For items consumed by volume, weight, linear dimension etc., provide the unit of measure listed on the products. For products consumed as individual units, enter: count",
+            "examples": [
+              "Ounces"
+            ],
+            "type": "object",
+            "required": [
+              "language_tag",
+              "value"
+            ],
+            "properties": {
+              "value": {
+                "title": "Unit Count Type",
+                "description": "For items consumed by volume, weight, linear dimension etc., provide the unit of measure listed on the products. For products consumed as individual units, enter: count",
+                "editable": true,
+                "hidden": false,
+                "examples": [
+                  "Ounces"
+                ],
+                "type": "string",
+                "maxLength": 100,
+                "maxUtf8ByteLength": 20
+              },
+              "language_tag": {
+                "$ref": "#/$defs/language_tag"
+              }
+            },
+            "additionalProperties": false
+          },
+          "marketplace_id": {
+            "$ref": "#/$defs/marketplace_id"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "recommended_uses_for_product": {
+      "title": "Recommended Uses For Product",
+      "description": "Specify the recommended uses for the product",
+      "examples": [
+        "Meal Planning"
+      ],
+      "type": "array",
+      "minItems": 1,
+      "minUniqueItems": 1,
+      "maxUniqueItems": 11,
+      "selectors": [
+        "marketplace_id",
+        "language_tag"
+      ],
+      "items": {
+        "type": "object",
+        "required": [
+          "language_tag",
+          "value"
+        ],
+        "properties": {
+          "value": {
+            "title": "Recommended Uses For Product",
+            "description": "Specify the recommended uses for the product",
+            "editable": true,
+            "hidden": false,
+            "examples": [
+              "Meal Planning"
+            ],
+            "type": "string",
+            "maxLength": 2329,
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "Appointment",
+                  "Birthday",
+                  "Budgeting",
+                  "Educational",
+                  "Gardening",
+                  "Health & Fitness",
+                  "Meal Planning",
+                  "Office",
+                  "Personal",
+                  "Travel",
+                  "Wedding"
+                ],
+                "enumNames": [
+                  "Appointment",
+                  "Birthday",
+                  "Budgeting",
+                  "Educational",
+                  "Gardening",
+                  "Health & Fitness",
+                  "Meal Planning",
+                  "Office",
+                  "Personal",
+                  "Travel",
+                  "Wedding"
+                ]
+              }
+            ]
+          },
+          "language_tag": {
+            "$ref": "#/$defs/language_tag"
+          },
+          "marketplace_id": {
+            "$ref": "#/$defs/marketplace_id"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "cover": {
+      "title": "Cover",
+      "description": "Provide the material of the products cover",
+      "examples": [
+        "Paper, PVC, Vinyl"
+      ],
+      "type": "array",
+      "minItems": 1,
+      "minUniqueItems": 1,
+      "maxUniqueItems": 1,
+      "selectors": [
+        "marketplace_id"
+      ],
+      "items": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "marketplace_id": {
+            "$ref": "#/$defs/marketplace_id"
+          },
+          "material": {
+            "title": "Cover Material",
+            "description": "Describe the material of the item's cover",
+            "examples": [
+              "Paper"
+            ],
+            "type": "array",
+            "minItems": 1,
+            "minUniqueItems": 1,
+            "maxUniqueItems": 1,
+            "selectors": [
+              "language_tag"
+            ],
+            "items": {
+              "type": "object",
+              "required": [
+                "language_tag",
+                "value"
+              ],
+              "properties": {
+                "value": {
+                  "title": "Cover Material",
+                  "description": "Describe the material of the item's cover",
+                  "editable": true,
+                  "hidden": false,
+                  "examples": [
+                    "Paper"
+                  ],
+                  "type": "string",
+                  "maxUtf8ByteLength": 5000,
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "string",
+                      "enum": [
+                        "Cardboard",
+                        "Cardstock",
+                        "Cotton",
+                        "Faux Leather",
+                        "Leather",
+                        "Linen",
+                        "Metal",
+                        "Paper",
+                        "Plastic",
+                        "Polycarbonate (PC)",
+                        "Polyester",
+                        "Polyethylene",
+                        "Polypropylene",
+                        "Polyurethane",
+                        "Polyvinyl Chloride",
+                        "Suede",
+                        "Vinyl",
+                        "Wood"
+                      ],
+                      "enumNames": [
+                        "Cardboard",
+                        "Cardstock",
+                        "Cotton",
+                        "Faux Leather",
+                        "Leather",
+                        "Linen",
+                        "Metal",
+                        "Paper",
+                        "Plastic",
+                        "Polycarbonate (PC)",
+                        "Polyester",
+                        "Polyethylene",
+                        "Polypropylene",
+                        "Polyurethane",
+                        "Polyvinyl Chloride",
+                        "Suede",
+                        "Vinyl",
+                        "Wood"
+                      ]
+                    }
+                  ]
+                },
+                "language_tag": {
+                  "$ref": "#/$defs/language_tag"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "item_weight": {
+      "title": "Item Weight",
+      "description": "Provide the weight of the item (not including the packaging)",
+      "examples": [
+        "30.0 Pounds, 1.5 Kilograms"
+      ],
+      "type": "array",
+      "minItems": 1,
+      "minUniqueItems": 1,
+      "maxUniqueItems": 1,
+      "selectors": [
+        "marketplace_id"
+      ],
+      "items": {
+        "type": "object",
+        "required": [
+          "unit",
+          "value"
+        ],
+        "properties": {
+          "value": {
+            "title": "Item Weight",
+            "description": "Provide the item weight numeric value (not including the packaging)",
+            "editable": true,
+            "hidden": false,
+            "examples": [
+              "30.0, 1.5"
+            ],
+            "type": "number",
+            "minimum": 0,
+            "maxLength": 5000
+          },
+          "unit": {
+            "title": "Item Weight Unit",
+            "description": "Provide the corresponding unit used to designate the physical weight of the product being sold.",
+            "editable": true,
+            "hidden": false,
+            "examples": [
+              "Pounds, Grams"
+            ],
+            "type": "string",
+            "enum": [
+              "grams",
+              "hundredths_pounds",
+              "kilograms",
+              "milligrams",
+              "ounces",
+              "pounds",
+              "tons"
+            ],
+            "enumNames": [
+              "Grams",
+              "Hundredths Pounds",
+              "Kilograms",
+              "Milligrams",
+              "Ounces",
+              "Pounds",
+              "Tons"
+            ]
+          },
+          "marketplace_id": {
+            "$ref": "#/$defs/marketplace_id"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

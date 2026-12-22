@@ -36,6 +36,8 @@ export interface ListingEdit {
   actionId?: string; error?: string; followUpAt: string;
   /** Sessions and conversion around the change (filled by the result check). */
   result?: { checkedAt: string; summary: string };
+  /** Attribute fills (product details AI reads): exactly what Rocco sent, so Undo can delete it (lib/ai-details.ts). */
+  sent?: Record<string, unknown>[];
 }
 
 // ---------- reading a listing ----------

@@ -5,8 +5,6 @@ import { notFound } from "next/navigation";
 import { ProductsStudio } from "@/components/dash/ProductsStudio";
 import { KitLive } from "@/components/launch/KitLive";
 import "../../../launch-kit.css";
-import { AiShoppingCard } from "@/components/ai-ready/AiShoppingCard";
-import { aiChecksOf } from "@/lib/ai-ready-account";
 import { hasAccess, isAudit } from "@/lib/access";
 import { currencyOf } from "@/lib/currency";
 import { acctLabel } from "@/lib/health";
@@ -49,7 +47,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       ) : (
         <>
           <ProductsStudio token={token} account={{ id: account.id, name: account.name, country: account.country }} items={data.items} at={data.at} sym={currencyOf(account.country).symbol.trim()} listings={can(ws, "listings_copy")} ads={can(ws, "ads")} launches={(ws.amazon?.launches ?? []).filter((l) => l.account === account.id)} comps={(ws.amazon?.competitorCampaigns ?? []).filter((l) => l.account === account.id)} upgrade={upgradeUrl(ws)} hire={isAudit(ws) ? hireUrl(ws) : undefined} />
-          <AiShoppingCard token={token} account={account.id} products={data.items.slice(0, 50).map((p) => ({ sku: p.sku, asin: p.asin, title: p.title }))} initial={aiChecksOf(ws, account.id)} canWrite={hasAccess(ws) && !isAudit(ws) && can(ws, "listings_copy")} upgrade={isAudit(ws) ? hireUrl(ws) : upgradeUrl(ws)} />
+          <p className="fine" id="ai"><b>Ready for AI shopping?</b> The questions check and the product details AI reads now live on their own page: <Link href={`/w/${token}/ai-shopping?account=${account.id}`}>AI shopping</Link>.</p>
         </>
       )}
     </section>

@@ -4,6 +4,14 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 22, 2026: AI shopping page + product details AI reads
+- New dashboard page **AI shopping** (`/w/<token>/ai-shopping`, menu for Hire Rocco / Agency / Rocco Listings): 1. product details AI reads (new), 2. the questions check (moved from Products; Products links there). Free tool page /tools/ai-shopping-check explains the details part + FAQ.
+- Details check: Amazon's field list for the product type (PTD) + the catalog record (DataDoe "Product Catalog by ASIN (Raw JSON)") → empty fields shoppers ask AI about; Claude suggests a value only when the listing says it (quote proved in code); fill empty fields only, after the yes, each with Undo (DELETE of exactly what was sent). docs/AI-SHOPPING-CHECK.md.
+- Checked on Habit Nest read-only (no writes): PLANNER definition read (122 fields); the Bodyweight journal's listing read shows the account's own contribution only (empty bullets), so the check uses the catalog table, not the listing.
+- **Praveen: switch on DataDoe → Settings → Data → "Product Catalog by ASIN (Raw JSON)"**; until then the page says how.
+- 950 tests pass; build compiles; desktop + iPhone screenshots checked (no overflow).
+- Next: the fix plan Praveen sent (rocco-claude-code-fix-plan-2026-12-22.md).
+
 ## Dec 21, 2026 (night, 6e): what AI shopping agents mean for Rocco
 - Praveen shared a LinkedIn post: Amazon partnered with Instinct (an AI shopping agent; Alexa picks, ads can show, checkout stays on Amazon). A web search found no source for the deal itself; Amazon's own pages do confirm the direction (Alexa for Shopping researches and compares for shoppers; Amazon Ads has an "agentic shopping advertising" page).
 - Read: no risk to Rocco (seller side, official APIs, not a shopping agent). Upside: listing data is now read by AI first. Proposed next build: a check for the item attributes AI reads (missing/empty fields per listing from the Listings API + product type definition), filled after the seller's yes with Undo; reposition the free AI shopping check around it. Waiting on Praveen.

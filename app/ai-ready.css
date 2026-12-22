@@ -97,3 +97,17 @@
 .ar-draft p { margin: 0; }
 .ar-draft-btns { display: flex; gap: 14px; align-items: center; }
 .ar-draft details ul { margin: 6px 0 0; padding-left: 18px; }
+
+/* Product details AI reads (components/ai-ready/AiDetailsCard.tsx): name | value, the listing quote under the value. */
+.ad-row { display: grid; grid-template-columns: minmax(180px, 240px) minmax(0, 1fr); gap: 6px 16px; align-items: center; padding: 12px 14px; background: var(--card); }
+.ad-name { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.ad-name input { margin-top: 3px; flex: none; }
+.ad-name span { display: grid; gap: 2px; }
+.ad-name small { color: var(--muted); font-size: 12px; }
+.ad-row .ar-input, .ad-row select { width: 100%; max-width: 100%; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; font-size: 14px; }
+.ad-quote { grid-column: 2; color: var(--muted); font-size: 13px; }
+@media (max-width: 640px) {
+  .ad-row { grid-template-columns: minmax(0, 1fr); }
+  .ad-quote { grid-column: 1; }
+}
+.ar-draft-btns .btn { white-space: nowrap; flex: none; }

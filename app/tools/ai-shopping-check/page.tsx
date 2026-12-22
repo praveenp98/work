@@ -27,6 +27,7 @@ const FAQ = [
   { q: "Can Rocco write the missing answers?", a: "Yes. It writes new bullets, a \"questions answered\" A+ module and short lines for your images, each tagged with the questions it answers. Facts Rocco can't know are left as [fill in: …] gaps for you, never made up." },
   { q: "Is the competitor check allowed?", a: "Rocco reads the one public product page you paste, once, and keeps nothing. It's the same page any shopper sees." },
   { q: "What's the \"Ask Claude\" part?", a: "Rocco asks Claude three shopper questions like \"best bamboo cutting board for meat\" and shows whether your brand comes up. It's what Claude said today from what it knows, without browsing. Answers change and differ between AI assistants, so treat it as a signal, not a ranking." },
+  { q: "Does it check the product details too, not just the text?", a: "Yes, with your Amazon connected. Rocco reads Amazon's catalog record for the product and Amazon's list of details for its product type (material, special features, recommended uses, number of items and so on), and shows which are empty. It suggests a value only when your listing already says it, with the words as proof; you type the rest. It fills empty details only, after your yes, each with Undo." },
   { q: "Is there a limit?", a: `${FREE_AI.perIpDay} free checks a day. Connected accounts get up to 10 checks a day, with the searches their own shoppers typed.` },
 ];
 
@@ -42,7 +43,10 @@ export default function Page() {
         <p>Each question is <b>answered</b> (your listing says it clearly), <b>partly</b> answered (it touches it but leaves the shopper unsure) or <b>not answered</b>. Every answer comes with the exact words from your listing. If Rocco can&apos;t find those words in your listing, the question counts as not answered. So the score can be low, but it&apos;s never inflated.</p>
         <p>The fix is usually small: one bullet that gives the size, a line that says how to clean it, an A+ module that answers the five questions everyone asks. Rocco writes those for you.</p>
         <h2>With your Amazon connected</h2>
-        <p>Rocco reads your live listing and the searches your own shoppers typed for each product (Search Query Performance), checks every product, and puts the new bullets live after your yes, with Undo. Connecting is free and read-only until you approve something. Plans come with a {GUARANTEE_DAYS}-day money-back guarantee. <Link href="/">See what else Rocco does</Link>.</p>
+        <p>Rocco reads your live listing and the searches your own shoppers typed for each product (Search Query Performance), checks every product, and puts the new bullets live after your yes, with Undo.</p>
+        <h2>Product details AI reads</h2>
+        <p>AI shopping assistants also answer from a product&apos;s details on Amazon: material, special features, what it&apos;s for, how many in the pack. Those fields don&apos;t show in a pasted link, so this part needs your account connected. Rocco reads Amazon&apos;s catalog record and the list of details Amazon has for your kind of product, shows which are empty, and suggests a value only when your listing already says it. You fill the rest. Rocco only fills empty details, never changes one Amazon already shows, and every one has Undo.</p>
+        <p>Connecting is free and read-only until you approve something. Plans come with a {GUARANTEE_DAYS}-day money-back guarantee. <Link href="/">See what else Rocco does</Link>.</p>
       </section>
       <Faq items={FAQ} />
       <ToolJsonLd tool={tool} />

@@ -64,3 +64,24 @@ against hackathon profit.
 - **Share image of the score** (per result): the page has the tool's OG image; a per-score card needs storing results,
   which the free tool deliberately doesn't do.
 - **Brand Analytics questions on the connected path:** the BA export is huge; SQP covers the product's own searches.
+
+## Product details AI reads (Dec 22, 2026)
+AI shopping assistants answer from a product's catalog details (material, special features, recommended uses, number
+of items…), not only the title and bullets. Lives on the new **AI shopping** page (`/w/<token>/ai-shopping`, menu
+item for Hire Rocco, Agency and Rocco Listings), above the questions check, which moved there from Products.
+
+| Step | How |
+|---|---|
+| Field list | `AMAZON_LISTINGS_PRODUCT_TYPE_DEFINITION_FIND` (read) → `detailFields()` keeps the plain fields in `AI_FIELDS` order, max 12; nested ones (weight + unit, language + type, cover) skipped. Kept 30 days per `country:productType` in `ws.amazon.ptdFields`. |
+| What Amazon shows | DataDoe **"Product Catalog by ASIN (Raw JSON)"** (`amazon_products_raw`, one export). **Off by default: Praveen/the seller switches it on in DataDoe → Settings → Data.** Without it the check stops and says so. Why not the listing: `AMAZON_LISTINGS_FIND` returns only what this account sent; on Habit Nest's Bodyweight journal (ISBN ASIN, another contributor's catalog) it came back with empty bullets while the page has bullets, so a listing-only check would call everything empty. |
+| Suggestions | One Claude call (`ai-details-v1`, effort low, ~2K in / ~0.5K out). `cleanSuggestion()` keeps a value only when its quote is literally in the catalog text, a number appears in its quote, and a list value is one Amazon accepts (code or display name → code). |
+| Fill | Seller ticks / edits → `fillDetails()`: every value checked (`checkValue`), a field Amazon already has is refused (never overwrites), one `AMAZON_LISTINGS_DETAILS_UPDATE` (dry run → VERIFY → write), one log entry per field with `sent` = exactly what went to Amazon. |
+| Undo | `undoDetail()`: `DELETE` with the sent instances. Also reachable through the normal listing undo (`undoListingEdit`). |
+
+Limits and costs: check = `aiChecks` (10/day/team); fill = `writes`. DataDoe: PTD read 0.5 AI tokens (once per type per
+30 days), catalog export 2 tokens per check, listing read 0.5, write 3. Code: `lib/ai-details.ts` (pure, tests with a
+real PLANNER definition in `fixtures/ptd/planner-us.json`), `lib/ai-details-account.ts`, `lib/prompts/ai-details.ts`,
+`/api/w/ai-check` ops `details` / `fill` / `undo_detail`, `components/ai-ready/AiDetailsCard.tsx`.
+
+Not done: run live on a real account (dry/read only so far: the PTD and listing reads above); a connector tool for it;
+books (ISBN ASINs) may not take seller contributions; Amazon's VERIFY will say so.
