@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Filming the made-up demo workspace (scripts/demo.sh): no dev badge in the corner.
+  ...(process.env.ROCCO_DEMO === "1" ? { devIndicators: false as const } : {}),
   // Answer pages read content/answers/*.md (lib/answers.ts): keep the files with every server bundle.
   outputFileTracingIncludes: { "/**": ["./content/answers/**"] },
   // PostHog through rocco.works/ingest so ad blockers don't drop the funnel (lib/analytics.ts).
