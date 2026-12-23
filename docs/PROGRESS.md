@@ -4,6 +4,10 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 23, 2026: Whop free listing
+- Praveen set up a free Whop product, "Rocco: free Amazon seller checks" (whop.com/rocco-a30a/rocco-free-amazon-seller-checks). It's only for reach: checkout redirect goes to rocco.works/free with `utm_source=whop`. Paid plans stay on Dodo (product rule 4). Whop affiliate rate off (Rocco's own partner program is 20% recurring).
+- Whop's auto-written description claimed "seller verification", "compliance violations" and "account health risks". That's not true, so Claude wrote a replacement (headline, description, FAQs, settings) using only claims from lib/facts.ts.
+
 ## Dec 23, 2026 (later): slideshow 1 designed (Instinct)
 - `content/slideshows/01-instinct/`: 10 slides (1080x1350 at 2x), PDF for LinkedIn, overview. Source: `marketing/carousels/01-instinct/build.mjs` (robots, rope and tick drawing kit; brand fonts, colours and Rocco poses). Look: nightclub door, one velvet rope that runs on across every swipe.
 - Copy changed from the script: nothing implies photos don't matter to the AI (how it picks isn't known).
