@@ -25,8 +25,10 @@ Order: 3 a week for 4 weeks. Tactic, tactic, news, so the feed never turns into 
 
 ## 1. Amazon let an outside AI in
 
-**1.** Amazon spent the year blocking AI shopping bots.
-On December 21, it let one in.
+Designed: `content/slideshows/01-instinct/` (final slide words are in the images; source `marketing/carousels/01-instinct/build.mjs`).
+
+**1.** Amazon kept outside AI shoppers out.
+Then it let one in.
 **[A velvet rope. A line of robots waiting. One walks through.]**
 
 **2.** It's called Instinct.
@@ -79,7 +81,7 @@ Amazon has spent months keeping outside AI agents off its store. On December 21 
 
 It's called Instinct, a personal assistant you text over iMessage or RCS. Ask it for a product, and it asks Amazon's own assistant, Alexa for Shopping. You get picks and a link, then you pay on Amazon as usual. US only for now.
 
-The part sellers should notice is the middle step. One AI describes what the shopper wants. Another AI decides which products fit. Your main image and your clever headline come into it after that, if at all.
+The part sellers should notice is the middle step. One AI describes what the shopper wants. Another AI decides which products fit. So your product has to be easy for a machine to describe, not only nice to look at.
 
 I want to be straight about what isn't known. Amazon hasn't said how the picks are made or how many people use this. Coverage disagrees on where ads appear. So I won't tell you there's a trick to ranking in it.
 
@@ -89,7 +91,7 @@ The 10-minute test: write the message a real shopper would send, with three or f
 
 What's the first question buyers ask about your product? Tell me and check if your listing answers it.
 
-**X opener:** Amazon spent the year blocking AI shopping bots. On December 21 it let one in. Here's what happens when someone texts it, and the one part sellers can control.
+**X opener:** Amazon kept outside AI shopping bots out for months. On December 21 it let one in. Here's what happens when someone texts it, and the one part sellers can control.
 **YouTube title:** Amazon just let an outside AI shop its store
 **Sources:** [Amazon](https://www.aboutamazon.com/news/retail/amazon-instinct-alexa-for-shopping), [CNBC](https://www.cnbc.com/2026/12/21/amazon-instinct-ai-agent.html), [Tech Times](https://www.techtimes.com/articles/332864/20261222/amazon-ai-shopping-joins-instinct-assistant-paid-listings-no-side-side-rivals.htm)
 
