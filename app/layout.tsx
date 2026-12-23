@@ -46,10 +46,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <header className="top top-b">
           <div className="top-in">
-            <TopNav />
             <Link href="/" className="brand">
               <Raccoon size={34} /> <span>Rocco</span>
             </Link>
+            <TopNav />
             <div className="top-right">
               <AccountLink google={googleOn()} />
             </div>

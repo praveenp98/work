@@ -23,6 +23,16 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 - **Waiting on a live test:** connector (first change from a chat), listing calendar + rewrite + details fill (listing writes), A+ / slot images (publish), new campaigns + budgets/placements (sp_other), brand ads (first SB ad; video off), Buy Box / aged (prices), restock (first plan), texts (one real text + YES).
 - Nothing posted, sent or scheduled. No account, DataDoe, Supabase, Vercel or payment touched.
 
+## Dec 23, 2026: home page v3, Rocco pitched as the connector (letlena.com as the model)
+- Praveen: the site wasn't telling a story, views weren't turning into leads, Boardy-era design; pitch the Rocco MCP as the product, every product as a prompt you paste into Claude.
+- Studied letlena.com (Meta-ads MCP): one prompt to copy in the hero, a setup.md the AI reads, time saved per task (by hand vs with Lena), chat demos, a table against Meta's own MCP, free tier, FAQ, the same prompt again at the end.
+- New `/` (app/page.tsx, app/home3.css, content in `lib/home-mcp.ts`): hero "Run your Amazon account from Claude." + copy-prompt box (`SETUP_PROMPT` → `/setup.md`) + connector URL; Veen's line; **14 product prompt cards** with by-hand time (Veen's estimate, labelled) vs one message, each marked honestly: works in Claude today (11), Claude finds it/you change it (restock, Buy Box), dashboard only (brand video ads); 4 chat demos on the made-up Oakline Kitchen account with the real tool names in a log strip; Rocco vs Amazon's Selling Partner plugin (only rows backed by lib/compare.ts); safety + log; **email capture "prompt pack"** (LeadCapture, magnet `prompt-pack`, hands over the Claude skill + every prompt); pricing (Free / Listings / Hire Rocco / Agency, from lib/pricing); FAQ + JSON-LD; closing copy-prompt.
+- `/setup.md` (app/setup.md/route.ts): steps for the AI assistant (add connector in Claude / Claude Code / ChatGPT, Google sign-in, `todays_jobs` gives the dashboard link to connect Amazon, rules: prepare → yes → make).
+- Header: logo left, links "What Rocco does · Demo · Pricing · Compare · Help" (was Boardy's centred logo).
+- Test `lib/home-mcp.test.ts`: every "works in Claude" card and chat log names only registered connector tools.
+- Old persona home (ForYou, LiveHero, NewTools) no longer on `/`; components kept.
+- Next: brand ads via fal (no fal path today: lib/higgsfield.ts only), connector tools for Buy Box price match and brand ads, then move those cards to "works in Claude".
+
 ## Dec 22, 2026 (late night 3): vulnerability disclosure policy
 - New /vdp (how to report, promises: reply within 3 business days, high-severity fix target 30 days, credit on /changelog, no paid bounty; in/out of scope; testing rules incl. own workspace only and never an Amazon account you don't own; safe harbour) and /.well-known/security.txt (RFC 9116: Contact human@rocco.works, Expires +1 year, Policy, Canonical). One source `lib/vdp.ts` (test `lib/vdp.test.ts`). Linked from /security and the footer; in the sitemap.
 - Praveen: the 3-day reply and 30-day fix promises are commitments; change `VDP.ackDays` / `VDP.fixDays` if they don't fit. A security@ alias can replace `SITE.contactEmail` later.

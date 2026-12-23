@@ -106,3 +106,10 @@ body { font-feature-settings: "ss01" on; }
 
 /* Buy / keep-running rows on the dashboard launch kit, images and change log pages (Dec 21). */
 .lk-buy, .log-keep { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 8px 0 18px; }
+
+/* Header v3 (Dec 23): logo left, links next to it, sign-in right (was Boardy's centred logo). */
+.top-b .top-in { grid-template-columns: auto 1fr auto; gap: 28px; max-width: 1160px; }
+.top-b .brand { justify-self: start; }
+.top-b .top-nav { justify-self: start; }
+.top-b .top-left { gap: 24px; font-weight: 500; }
+@media (max-width: 640px) { .top-b .top-in { gap: 12px; } .top-b .top-nav { justify-self: end; } }

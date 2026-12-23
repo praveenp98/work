@@ -1,210 +1,165 @@
-import { honestStatus } from "@/lib/status";
-import { ConnectNote, HireButton } from "@/components/home/HireButton";
-import { BrandLogo } from "@/components/BrandLogo";
-import { LiveHero } from "@/components/home/LiveHero";
-import { ChatPlay, Reveal } from "@/components/home/Reveal";
-import { DemoVideo } from "@/components/demo/DemoVideo";
-import { LogDemo } from "@/components/home/LogDemo";
-import { NewTools } from "@/components/home/NewTools";
-import { StickyHire } from "@/components/home/StickyHire";
+import type { Metadata } from "next";
+import Link from "next/link";
+import Image from "next/image";
+import { CopyPrompt } from "@/components/home3/CopyPrompt";
+import { ProductPrompts } from "@/components/home3/ProductPrompts";
+import { LeadCapture } from "@/components/LeadCapture";
 import { JsonLd } from "@/components/JsonLd";
-import { ForYou } from "@/components/home/ForYou";
-import { brandAdsObjection } from "@/lib/brand-ads-copy";
-import { VeenByline, VeenSection } from "@/components/home/Veen";
-import { EVERYONE, PERSONAS } from "@/lib/home-personas";
-import { googleOn } from "@/lib/google";
-import { PLAN, PRICE, RESELLER_PRICE } from "@/lib/pricing";
+import { FOUNDER, photoUrl } from "@/lib/founder";
+import { CHATS, CONNECTOR_URL, HOME_FAQ, PRODUCTS, SETUP_PROMPT, VS_AMAZON, type Chat } from "@/lib/home-mcp";
+import { LISTINGS_PRICE, PRICE } from "@/lib/pricing";
 import { AGENCY } from "@/lib/tier";
 import { GUARANTEE_DAYS } from "@/lib/guarantee";
-import Link from "next/link";
-import type { Metadata } from "next";
+import { statusLine } from "@/lib/status";
 import { SITE } from "@/lib/site";
+import "./home3.css";
 
 export const revalidate = 60;
 
-// Homepage positioning (Dec 8): one page for all four buyers (brand owners, agencies, resellers, vendors). Each one
-// picks themselves in "Who's reading?" and gets their own objections answered (lib/home-personas.ts).
+// Home v3 (Dec 23): Rocco is pitched as one product, the MCP connector for Claude and ChatGPT. Every product is a
+// prompt you paste (lib/home-mcp.ts). Replaces the Dec 8 four-persona dashboard page (personas live on /pricing,
+// /agency, /reseller and the answers hub).
 export const metadata: Metadata = {
-  title: { absolute: "Rocco: the AI Amazon manager that never misses a morning" },
-  description: `For Amazon brands, agencies, resellers and vendors. Rocco checks your ads, stock, Buy Box and listings every morning, shows what to fix and why, and makes the change in Amazon when you approve. Every change logged, measured and undoable. Connect free; ${GUARANTEE_DAYS}-day money-back guarantee.`,
+  title: { absolute: "Rocco: run your Amazon account from Claude" },
+  description: "Rocco is an MCP connector for Claude and ChatGPT. Paste one prompt to cut wasted ad spend, fix bids, rewrite listings, make A+ pages and see every change in your Amazon account, with your yes before anything changes. Free to connect.",
   alternates: { canonical: "/" },
 };
 
-/** What Rocco does, tagged with who it's for. Only built features; vendor mode is marked early access. */
-const JOBS: { ic: string; t: string; d: string; who: string }[] = [
-  { ic: "✂️", t: "Stop wasted ad spend", d: "Searches with clicks and no orders, blocked. Bids and budgets moved to what's profitable, capped at ±20%.", who: "Brands · Agencies" },
-  { ic: "🚚", t: "Stay in stock", d: "Restock warnings before you run out, and ads eased on products that can't ship.", who: "Brands · Resellers" },
-  { ic: "🏆", t: "Win back the Buy Box", d: "Why you lost it (price, Prime, Amazon itself or seller metrics), and a one-tap price match that never goes under your floor.", who: "Resellers" },
-  { ic: "⏳", t: "Clear aged stock", d: "What to drop in price or pull out before long-term storage fees eat the margin.", who: "Resellers" },
-  { ic: "🛡️", t: "Defend your brand", d: "How much of the clicks and sales on searches for your own brand name go to other brands, and what to do about it.", who: "Brands" },
-  { ic: "📋", t: "Run every client from one queue", d: "Approvals across all accounts, junior and senior roles, reports under your agency's name.", who: "Agencies" },
-  { ic: "🧾", t: "Make sense of POs and deductions", d: "Fill rate, shortages and which deductions look worth disputing. Early access.", who: "Vendors" },
-  { ic: "💬", t: "Answer anything by text", d: "Ask on iMessage, WhatsApp or Slack and get an answer from your real numbers in seconds.", who: "Everyone" },
-];
-
-const STEPS: { n: string; t: string; d: string }[] = [
-  { n: "1", t: "I check everything, every morning", d: "Ads, stock, Buy Box and listings, ranked by how much money is at stake. No asking required." },
-  { n: "2", t: "You see the reason and tap approve", d: "On the dashboard, in Slack, or reply 1 to a text. Or let small, safe fixes through inside rules you set." },
-  { n: "3", t: "I make the change in Amazon", d: "Checked with Amazon first, logged with who approved it, and undoable in one tap." },
-  { n: "4", t: "Then I check it worked", d: "Blocked searches are judged after 7 days, bids, budgets and new campaigns after 14, never on a day or two. Skip a fix and tell me why, and I stop suggesting it." },
-];
-
-const FAQ: [string, string][] = [
-  ["Who decides the strategy?", "You do. After connecting you set what matters (profit, balance or growth), your target ACoS, your margin, a monthly budget limit and what never to touch. I say the plan back in plain English and every job follows it. Agencies set one per client."],
-  ["How fast do I see fixes?", "Usually within hours of connecting. Amazon's full history keeps loading for a day or two; I only need the last 30 days to start."],
-  ["What exactly can you change?", `Negative keywords, bids, budgets, new exact campaigns from proven searches, campaign names and portfolios, and (on Rocco Reseller) prices within your min and max. On Hire Rocco, also new Sponsored Brands product image ads, and listing search terms, titles, bullets, product details and A+ pages, each with your approval. ${honestStatus()} Restock and deduction problems come with the exact steps.`],
-  ["Which AI runs Rocco? Do I need my own?", "Anthropic's Claude Opus 5.5 reads your numbers, ranks the jobs and writes the reasons. The money math (bid limits, break-even, budget caps, restock quantities) runs on fixed, tested rules, so the AI never invents a number. It's included; you don't need an AI subscription."],
-  ["Which marketplaces?", "Every Amazon marketplace DataDoe connects: US, UK, EU, Canada, India, Japan, Australia and more, Seller Central and Amazon Ads (Vendor Central in early access). Changes are verified live in the US so far; other marketplaces are in early access."],
-  ["How do I get my money back?", `Email us within ${GUARANTEE_DAYS} days of paying. Every cent back, no call. Cancel any time after that.`],
-];
-
+const inClaude = PRODUCTS.filter((p) => p.where === "claude").length;
 const agencyLow = `$${AGENCY.bands[AGENCY.bands.length - 1].perMonthYearlyCents / 100}`;
-const agencyHigh = `$${AGENCY.bands[0].perMonthYearlyCents / 100}`;
 
-const PLANS = [
-  { who: "Brands & vendors", name: "Hire Rocco", price: PRICE.annual, per: "a year", alt: `or ${PRICE.monthly} a month`, pts: ["Flat at any ad spend, whole team", "Ads, stock, listings and brand defense", "Vendor mode included (early access)"], intent: { plan: "annual" }, href: "/pricing", hot: true },
-  { who: "Agencies", name: "Rocco Agency", price: `${agencyLow}–${agencyHigh}`, per: "per account / mo", alt: `billed yearly, from ${AGENCY.minSeats} accounts`, pts: ["One queue for every client", "Junior and senior roles, per-client kill switch", "White-label client reports"], intent: { plan: "agency_annual", seats: AGENCY.minSeats }, href: "/agency" },
-  { who: "Resellers", name: "Rocco Reseller", price: RESELLER_PRICE.annual, per: "a year", alt: `or ${RESELLER_PRICE.monthly} a month · OA, RA and wholesale`, pts: ["Buy Box cause + price match with your floor", "Aged stock: drop the price or pull it", "Works next to your repricer"], intent: { plan: "reseller_annual", tier: "reseller" as const }, href: "/reseller" },
-];
-
-export default async function Home() {
-  const google = googleOn();
+export default function Home() {
+  const photo = photoUrl();
   return (
-    <section className="home">
-      <div className="h5-hero">
-        <div className="h5-copy">
-          <span className="h5-kicker">For Amazon brands, agencies, resellers and vendors</span>
-          <h1 className="h5-h1">The Amazon manager that never misses a morning.</h1>
-          <p className="h5-sub">Rocco checks your ads, stock, Buy Box and listings every day, shows you what to fix and why, and makes the change in Amazon when you tap approve. Every change is logged, measured and undoable.</p>
-          <div className="h5-cta">
-            <HireButton google={google} label="Connect your Amazon · free →" className="btn hire-cta" />
-            <DemoVideo className="btn ghost" />
-          </div>
-          <p className="h5-alt"><ConnectNote /></p>
-          <nav className="h5-who" aria-label="Jump to your answers"><span>I&apos;m</span>{PERSONAS.map((p) => <a key={p.id} href={`#${p.id}`}><span aria-hidden>{p.emoji}</span> {p.short}</a>)}</nav>
-          <VeenByline />
+    <div className="m3">
+      <section className="m3-hero" id="start">
+        <Image className="m3-mascot" src="/brand/rocco-hero.png" alt="Rocco the raccoon holding a magnifying glass" width={150} height={180} priority />
+        <h1>Run your Amazon account<br /><span>from Claude.</span></h1>
+        <p className="m3-lede">Rocco is an MCP connector that gives Claude and ChatGPT your real Amazon numbers and the hands to act on them. Ask, read the reason, say yes. Rocco makes the change in Amazon and remembers whether it worked.</p>
+        <div className="m3-hero-box">
+          <p className="m3-hint">Copy this prompt into Claude to start</p>
+          <CopyPrompt text={SETUP_PROMPT} where="hero" note="Works in Claude, Claude Code and ChatGPT" className="big" />
+          <p className="m3-or">Or add it yourself: Settings → Connectors → Add custom connector → <code>{CONNECTOR_URL}</code></p>
         </div>
-        <div className="h5-vis"><LiveHero /></div>
+        <ul className="m3-trust">
+          <li>Free to connect</li>
+          <li>Nothing changes without your yes</li>
+          <li>Every change logged and undoable</li>
+          <li>Amazon&apos;s official APIs, through DataDoe</li>
+        </ul>
+      </section>
+
+      <section className="m3-founder" aria-label="Who built Rocco">
+        {photo ? <Image src={photo} alt={FOUNDER.name} width={72} height={72} /> : <span className="m3-v">V</span>}
+        <blockquote>
+          <p>&ldquo;{FOUNDER.line}&rdquo;</p>
+          <footer><b>{FOUNDER.name}</b> · built Rocco · <a href={FOUNDER.x} rel="noopener">@veenonx</a></footer>
+        </blockquote>
+      </section>
+
+      <section className="m3-sec" id="products">
+        <header className="m3-head">
+          <h2>Every Rocco product is <span>one prompt.</span></h2>
+          <p>Paste it into Claude. Jobs that take an hour by hand become one message and your yes. {inClaude} of these work end to end in Claude today.</p>
+        </header>
+        <ProductPrompts />
+        <p className="m3-fine">&ldquo;By hand&rdquo; times are Veen&apos;s estimates from managing Amazon ad accounts, not a lab test. Before any of these prompts can change Amazon, add the connector and connect your account (the prompt at the top walks you through it).</p>
+      </section>
+
+      <section className="m3-sec m3-band" id="how">
+        <header className="m3-head"><h2>Set up in three steps</h2><p>All the work happens in your chat. You never switch tabs.</p></header>
+        <ol className="m3-steps">
+          <li><b>Copy the prompt</b><p>Paste it into Claude, Claude Code or ChatGPT. Your assistant walks you through adding Rocco.</p></li>
+          <li><b>Connect Amazon</b><p>Sign in with Google, then connect Seller Central and Amazon Ads through DataDoe. Free, read only to start.</p></li>
+          <li><b>Ask for anything</b><p>Rocco answers from your real numbers. When it&apos;s a change, it shows the exact list and waits for your yes.</p></li>
+        </ol>
+      </section>
+
+      <section className="m3-sec" id="watch">
+        <header className="m3-head"><h2>Watch Rocco work</h2><p>An example account with made-up numbers, as it looks in Claude.</p></header>
+        <div className="m3-chats">{CHATS.map((c, i) => <ChatDemo key={c.id} c={c} flip={i % 2 === 1} />)}</div>
+      </section>
+
+      <section className="m3-sec m3-band" id="vs">
+        <header className="m3-head"><h2>Rocco and Amazon&apos;s own Claude plugin</h2><p>Amazon&apos;s Selling Partner plugin brings Seller Central into Claude. Rocco adds your ads, the memory and the result checks. Use both.</p></header>
+        <div className="m3-vs-wrap">
+          <table className="m3-vs">
+            <thead><tr><th scope="col"><span className="sr">Feature</span></th><th scope="col">Rocco</th><th scope="col">Amazon&apos;s plugin</th></tr></thead>
+            <tbody>{VS_AMAZON.map(([f, r, a]) => <tr key={f}><th scope="row">{f}</th><td className={r ? "y" : "n"}>{r ? "Yes" : "No"}</td><td className={a ? "y" : "n"}>{a ? "Yes" : "No"}</td></tr>)}</tbody>
+          </table>
+        </div>
+        <p className="m3-fine">Amazon&apos;s plugin per its listing in the Claude plugin directory, checked Dec 22, 2026; beta terms can change. <Link href="/compare/amazon-selling-partner-claude">Full comparison</Link>.</p>
+      </section>
+
+      <section className="m3-sec m3-safe" id="safe">
+        <div>
+          <h2>Nothing goes live until you say yes.</h2>
+          <p>Rocco lists exactly what will change, for exactly which campaign or listing. Your yes works once, for 15 minutes. Every change is logged with who approved it, judged after 7 or 14 days, and can be undone in one step.</p>
+          <p className="m3-fine">{statusLine("sp_bids_negatives")} Changes from a chat go through the same checks as the dashboard. <Link href="/security">Security and what is live</Link>.</p>
+        </div>
+        <pre className="m3-log" aria-label="Example change log">{`09:02  todays_jobs        12 jobs · read only
+09:04  prepare_changes    N1 · 6 negatives · waiting for yes
+09:05  make_changes       6/6 ok · approved by you
+09:05  follow-up          judge on Dec 30
+       undo N1            puts all 6 back`}</pre>
+      </section>
+
+      <section className="m3-sec m3-lead" id="pack">
+        <div>
+          <h2>Not ready to connect?</h2>
+          <p>Take the prompts with you. Get the Rocco prompt pack: every prompt on this page plus the free Claude skill for the Amazon account check. Use it with any Amazon data you already have in Claude.</p>
+          <p>Or check one listing right now, no account needed: <Link href="/tools/ai-shopping-check">does your listing answer what shoppers ask AI?</Link></p>
+        </div>
+        <LeadCapture leadMagnet="prompt-pack" title="Send me the prompt pack" cta="Get the prompt pack" downloadUrl="/skills/rocco-amazon-check.zip" downloadLabel="Download the Claude skill (.zip)">
+          <ul className="m3-pack">{PRODUCTS.map((p) => <li key={p.id}><b>{p.name}:</b> {p.prompt}</li>)}</ul>
+        </LeadCapture>
+      </section>
+
+      <section className="m3-sec" id="pricing">
+        <header className="m3-head"><h2>Pricing</h2><p>Free to connect and look around. Pay when you want Rocco to make changes. {GUARANTEE_DAYS}-day money-back guarantee.</p></header>
+        <ul className="m3-plans">
+          <li><h3>Free</h3><p className="m3-price">$0</p><p>No card. Connect, ask anything, see today&apos;s jobs. Read only.</p><a className="m3-btn ghost" href="#start">Copy the prompt</a></li>
+          <li><h3>Rocco Listings</h3><p className="m3-price">{LISTINGS_PRICE.monthly}<small>/mo</small></p><p>Listing calendar, rewrites and AI shopping checks for 3 listings, plus a makeover a month.</p><Link className="m3-btn ghost" href="/listings">See Listings</Link></li>
+          <li className="hot"><h3>Hire Rocco</h3><p className="m3-price">{PRICE.monthly}<small>/mo</small></p><p>Everything: ads, stock, listings, A+ pages, brand defense, the change log. Flat at any ad spend. Or {PRICE.annual} a year.</p><Link className="m3-btn" href="/pricing">See plans</Link></li>
+          <li><h3>Agencies</h3><p className="m3-price">from {agencyLow}<small>/account/mo</small></p><p>Every client in one place, roles, reports under your name. From {AGENCY.minSeats} accounts, billed yearly.</p><Link className="m3-btn ghost" href="/agency">For agencies</Link></li>
+        </ul>
+      </section>
+
+      <section className="m3-sec" id="faq">
+        <header className="m3-head"><h2>Questions</h2></header>
+        <div className="m3-faq">{HOME_FAQ.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
+      </section>
+
+      <section className="m3-end">
+        <h2>Let Rocco run it.</h2>
+        <p>Copy the prompt and paste it into Claude.</p>
+        <CopyPrompt text={SETUP_PROMPT} where="footer" note="Works in Claude, Claude Code and ChatGPT" className="big" />
+        <p className="m3-fine">Prefer a dashboard? <Link href="/connect">Connect Amazon on rocco.works</Link> instead. Same jobs, same approvals.</p>
+      </section>
+
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "SoftwareApplication", name: "Rocco", applicationCategory: "BusinessApplication", operatingSystem: "Web", url: SITE.url, description: metadata.description, offers: { "@type": "Offer", price: "0", priceCurrency: "USD", description: "Free to connect; paid plans to make changes" } }} />
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: HOME_FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }} />
+    </div>
+  );
+}
+
+function ChatDemo({ c, flip }: { c: Chat; flip: boolean }) {
+  return (
+    <article className={`m3-chat-row ${flip ? "flip" : ""}`}>
+      <div className="m3-chat-copy">
+        <span className="m3-verb">{c.verb}</span>
+        <h3>{c.title}</h3>
+        <p>{c.sub}</p>
       </div>
-
-      <ul className="hstrip" aria-label="Why it's safe">
-        <li><b>Free</b> to connect and look around</li>
-        <li><b>Nothing changes</b> without your approval</li>
-        <li><b>Every change</b> logged and undoable</li>
-        <li><b>{GUARANTEE_DAYS} days</b> to get every cent back</li>
-      </ul>
-
-      <NewTools />
-
-      <section className="hband fy-band" id="for-you">
-        <span id="brand" className="fy-anchor" /><span id="agency" className="fy-anchor" /><span id="reseller" className="fy-anchor" /><span id="vendor" className="fy-anchor" />
-        <div className="center-head">
-          <span className="kicker">Who&apos;s reading?</span>
-          <h2 className="big-h">Tell me who you are.<br /><span className="blue">I&apos;ll answer what you&apos;re thinking.</span></h2>
-          <p className="hs-lede center-lede">A brand owner, an agency, a reseller and a vendor worry about different things. Pick yours.</p>
+      <div className="m3-chat" role="group" aria-label={`Example: ${c.title}`}>
+        <div className="m3-chat-bar"><span>Claude</span><em>Rocco connected · example account</em></div>
+        <div className="m3-chat-body">
+          {c.lines.map((l, i) => <p key={i} className={`m3-msg ${l.who}`}>{l.who === "rocco" && <b>Rocco</b>}{l.text}</p>)}
+          {c.table && <table className="m3-tbl"><thead><tr>{c.table.head.map((h) => <th key={h}>{h}</th>)}</tr></thead><tbody>{c.table.rows.map((r) => <tr key={r[0]}>{r.map((x, j) => <td key={j}>{x}</td>)}</tr>)}</tbody></table>}
+          {c.ask && <p className="m3-msg rocco ask">{c.ask}</p>}
         </div>
-        <ForYou google={google} more={{ brand: [brandAdsObjection()] }} />
-      </section>
-
-      <VeenSection />
-
-      <section className="hband soft" id="how">
-        <div className="two">
-          <div className="two-text">
-            <span className="kicker">How it works</span>
-            <h2 className="big-h">You approve.<br /><span className="blue">I do the rest.</span></h2>
-            <ol className="hway">
-              {STEPS.map((s, i) => <Reveal as="li" key={s.n} delay={i * 90}><span className="hway-n">{s.n}</span><div><b>{s.t}</b><p>{s.d}</p></div></Reveal>)}
-            </ol>
-          </div>
-          <div className="two-vis"><Reveal><LogDemo /></Reveal></div>
-        </div>
-      </section>
-
-      <section className="hband" id="jobs">
-        <div className="center-head">
-          <span className="kicker">What I handle</span>
-          <h2 className="big-h">The whole job, not just the ads.</h2>
-          <p className="hs-lede center-lede">A few clear jobs each morning, ranked by money. Here&apos;s what&apos;s on the list, and who it&apos;s for.</p>
-        </div>
-        <ul className="hjobs hjobs4">
-          {JOBS.map((j, i) => <Reveal as="li" key={j.t} delay={i * 60}><span className="hjobs-ic" aria-hidden>{j.ic}</span><div><b>{j.t}</b><p>{j.d}</p></div><em>{j.who}</em></Reveal>)}
-        </ul>
-      </section>
-
-      <section className="hband soft">
-        <div className="two">
-          <div className="two-text">
-            <span className="kicker">Where you already talk</span>
-            <h2 className="big-h">Text me like your Amazon manager.</h2>
-            <p className="two-lede">Ask why sales dipped, whether to restock, or what happened to the Buy Box, and I answer in seconds from your real numbers, at 2 PM or 2 AM. Send a screenshot and I read it. Reply 1 and the fix is made.</p>
-            <ul className="hmsg-ch" aria-label="Where you can text me">
-              <li><BrandLogo app="imessage" size={20} /> iMessage</li><li><BrandLogo app="whatsapp" size={20} /> WhatsApp</li><li><BrandLogo app="slack" size={20} /> Slack</li>
-            </ul>
-          </div>
-          <div className="two-vis">
-            <ChatPlay lines={[
-              { me: true, text: "why did sales drop yesterday?" },
-              { text: <>Sales were $1,912, down 18% on your usual Tuesday. Your Bamboo Board 3-pack held the Buy Box only 64% of the day, and &ldquo;Kitchen – Exact&rdquo; ran out of budget by mid-afternoon. Buy Box is back to 98%. Raise that budget $40 → $60? Reply 1 to approve.</> },
-              { me: true, text: "1" },
-              { text: <>Done in Amazon ✅ Budget is $60. I&apos;ll check in a week and tell you if it paid off.</> },
-            ]} />
-            <p className="fine sample-note">Sample conversation · made-up brand and numbers</p>
-          </div>
-        </div>
-      </section>
-
-      <section className="hband tw-band" id="doubts">
-        <div className="center-head">
-          <span className="kicker">Still not sure?</span>
-          <h2 className="big-h">The questions everyone asks first.</h2>
-          <p className="hs-lede center-lede">Straight answers, including the ones that don&apos;t flatter us.</p>
-        </div>
-        <ul className="hw">
-          {EVERYONE.map((e, i) => <Reveal as="li" key={e.k} delay={i * 70}><span className="hw-k"><span aria-hidden>{e.icon}</span> {e.k}</span><h3>{e.q}</h3><p>{e.a}</p><Link href={e.link.href}>{e.link.label} →</Link></Reveal>)}
-        </ul>
-      </section>
-
-      <section className="hband soft" id="price">
-        <div className="center-head">
-          <span className="kicker">Pricing</span>
-          <h2 className="big-h">Flat prices. Never a cut of your ad spend.</h2>
-          <p className="hs-lede center-lede">Connect free and see everything first. You pay when you approve your first change, and you have {GUARANTEE_DAYS} days to change your mind.</p>
-        </div>
-        <ul className="hplans">
-          {PLANS.map((p, i) => (
-            <Reveal as="li" key={p.name} delay={i * 90} className={p.hot ? "hot" : ""}>
-              <span className="hplans-who">{p.who}</span>
-              <b className="hplans-name">{p.name}</b>
-              <p className="hplans-price"><span>{p.price}</span> {p.per}</p>
-              <p className="hplans-alt">{p.alt}</p>
-              <ul>{p.pts.map((x) => <li key={x}>{x}</li>)}</ul>
-              <HireButton google={google} {...p.intent} label="Connect free →" className={p.hot ? "btn hire-cta" : "btn ghost"} />
-              <Link className="hplans-more" href={p.href}>Details →</Link>
-            </Reveal>
-          ))}
-        </ul>
-        <p className="fine center-fine">Want to see how that stacks up? <Link href="/compare">Rocco vs Dr. PPC, Ads Agent, a VA, an agency and more →</Link></p>
-      </section>
-
-      <section className="hband">
-        <div className="center-head"><h2 className="big-h">Questions</h2></div>
-        <div className="hfaq">
-          {FAQ.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
-        </div>
-        <p className="center-fine fine"><Link href="/answers">All answers, grouped by who&apos;s asking →</Link></p>
-      </section>
-
-      <section className="hband hfinal">
-        <h2 className="big-h">Tomorrow morning, I&apos;ll have your list ready.</h2>
-        <HireButton google={google} label="Connect your Amazon · free →" className="btn hire-cta" />
-        <p className="fine">Free to connect · pay at your first approval · not affiliated with Amazon</p>
-      </section>
-
-      <StickyHire price={PRICE.from} google={google} />
-      <JsonLd data={{ "@context": "https://schema.org", "@type": "Organization", name: SITE.name, url: SITE.url, logo: `${SITE.url}/icon.svg`, sameAs: [SITE.x] }} />
-      <JsonLd data={{ "@context": "https://schema.org", "@type": "SoftwareApplication", name: "Rocco", applicationCategory: "BusinessApplication", operatingSystem: "Web", url: SITE.url, description: SITE.description, offers: [{ "@type": "Offer", name: "Hire Rocco, yearly", price: (PLAN.annualCents / 100).toFixed(2), priceCurrency: "USD" }, { "@type": "Offer", name: "Hire Rocco, monthly", price: (PLAN.monthlyCents / 100).toFixed(2), priceCurrency: "USD" }] }} />
-      <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: [...FAQ.map(([q, a]) => ({ q, a })), ...EVERYONE.map((e) => ({ q: e.q, a: e.a }))].map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }} />
-    </section>
+        {c.log && <div className="m3-chat-log">{c.log.map((l) => <code key={l}>{l}</code>)}</div>}
+      </div>
+    </article>
   );
 }
