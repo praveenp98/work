@@ -4,6 +4,15 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 23, 2026: Whop free listing
+- Praveen set up a free Whop product, "Rocco: free Amazon seller checks" (whop.com/rocco-a30a/rocco-free-amazon-seller-checks). It's only for reach: checkout redirect goes to rocco.works/free with `utm_source=whop`. Paid plans stay on Dodo (product rule 4). Whop affiliate rate off (Rocco's own partner program is 20% recurring).
+- Whop's auto-written description claimed "seller verification", "compliance violations" and "account health risks". That's not true, so Claude wrote a replacement (headline, description, FAQs, settings) using only claims from lib/facts.ts.
+
+## Dec 23, 2026 (later): slideshow 1 designed (Instinct)
+- `content/slideshows/01-instinct/`: 10 slides (1080x1350 at 2x), PDF for LinkedIn, overview. Source: `marketing/carousels/01-instinct/build.mjs` (robots, rope and tick drawing kit; brand fonts, colours and Rocco poses). Look: nightclub door, one velvet rope that runs on across every swipe.
+- Copy changed from the script: nothing implies photos don't matter to the AI (how it picks isn't known).
+- Waiting on Praveen: OK on the look, then the other 11. Accounts not connected; nothing scheduled or posted. Re-read the Instinct news the day before posting.
+
 ## Dec 23, 2026: slideshow scripts for the Rocco accounts (review first)
 - Praveen: teaching slideshows on the tactics top Amazon agencies, brand managers and DSP buyers use, with news in between, for LinkedIn, X, Instagram and YouTube; scripts first.
 - `content/slideshows/SCRIPTS.md`: 12 scripts (slides, picture notes, long caption, X opener, YouTube title, sources). 3 news, 9 tactics, 3 a week for 4 weeks. Worked examples are labelled; source pages were read as search summaries only, so the re-check list at the end must be done before design.
