@@ -3,31 +3,32 @@ import { useEffect, useRef, useState } from "react";
 
 /**
  * Brand ads demo (/demo/brand-ads): the Sponsored Brands video flow inside Rocco, auto-playing, for a recorded film.
- * Product facts and photos are Habit Nest's own (habitnest.com, Dec 21); keywords and bids are example numbers,
- * worked out with the same formula as lib/sb-ads.ts sbCeiling ($37.50 × 6% × 30% = $0.68). Videos: drop the fal
- * renders at public/demo/brand-ads/ad-1.mp4 … ad-3.mp4 and they play; until then the first frame is shown moving.
+ * Made-up brand (Oakline Kitchen, the same as the demo workspace in lib/demo-seed.ts: bamboo cutting board, $29.99)
+ * with drawn product images (public/demo/brand-ads/*.svg). Keywords and bids are example numbers, worked out with the
+ * same formula as lib/sb-ads.ts sbCeiling ($29.99 × 6% × 30% = $0.54). Videos: drop renders at
+ * public/demo/brand-ads/ad-1.mp4 … ad-3.mp4 and they play; until then the first frame is shown moving.
  * Not indexed, not linked from the site.
  */
-const PRICE = 37.5;
+const PRICE = 29.99;
 const CEIL = Math.round(PRICE * 0.06 * 0.3 * 100) / 100;
 const IDEAS = [
-  { id: 1, name: "Your next workout is already planned", why: "Morning, living room: a hand ticks a set while someone does push-ups behind.", img: "/demo/brand-ads/journal-cover.jpg" },
-  { id: 2, name: "15 minutes, no gym", why: "After work at dusk: bag down, journal open, squats in the living room.", img: "/demo/brand-ads/journal-open.jpg" },
-  { id: 3, name: "Everything in one box", why: "Top-down unboxing: journal, card deck and wall tracker. Product only.", img: "/demo/brand-ads/box.jpg" },
+  { id: 1, name: "Big enough for the whole dinner", why: "Evening kitchen: tomatoes sliced, the board stays put, juice stays in the groove.", img: "/demo/brand-ads/board-hero.svg" },
+  { id: 2, name: "From board to table", why: "Weekend lunch: lemons, cucumber and carrots, then the board goes straight to the table.", img: "/demo/brand-ads/board-kitchen.svg" },
+  { id: 3, name: "Three sizes, one set", why: "Top-down on a light counter: the three boards stack. Product only.", img: "/demo/brand-ads/board-set.svg" },
 ];
 const KW = [
-  { k: "bodyweight workout journal", m: "Exact", b: CEIL, why: "already sells this journal" },
-  { k: "home workout planner", m: "Exact", b: 0.62, why: "already sells this journal" },
-  { k: "workout journal", m: "Broad", b: 0.55, why: "Amazon suggests it" },
-  { k: "no equipment workout", m: "Broad", b: 0.48, why: "Amazon suggests it" },
-  { k: "fitness planner", m: "Broad", b: 0.45, why: "Amazon suggests it" },
+  { k: "bamboo cutting board", m: "Exact", b: CEIL, why: "already sells this board" },
+  { k: "large cutting board", m: "Exact", b: 0.5, why: "already sells this board" },
+  { k: "cutting board with juice groove", m: "Broad", b: 0.46, why: "Amazon suggests it" },
+  { k: "wood cutting board", m: "Broad", b: 0.42, why: "Amazon suggests it" },
+  { k: "chopping board set", m: "Broad", b: 0.38, why: "Amazon suggests it" },
 ];
 const LIVE = ["Video sent to Amazon", "Amazon's video check passed", "Campaign made · $20/day", "Ad group + video ad made", "5 keywords added, none above $" + CEIL.toFixed(2)];
 
 type Stage = "intro" | "pick" | "plan" | "ideas" | "render" | "video" | "keywords" | "push" | "live" | "price";
 const TOUR: { s: Stage; cap: string; ms: number }[] = [
   { s: "intro", cap: "Sponsored Brands video ads, made inside Rocco.", ms: 4000 },
-  { s: "pick", cap: "Brand ads → pick the product. Here: Habit Nest's Bodyweight journal.", ms: 4500 },
+  { s: "pick", cap: "Brand ads → pick the product. Here: Oakline Kitchen's bamboo board.", ms: 4500 },
   { s: "plan", cap: "Rocco reads the listing, checks Brand Registry and finds the searches that already sell it.", ms: 5000 },
   { s: "ideas", cap: "Three video ideas, each starting from the real product photo. Pick one.", ms: 6500 },
   { s: "render", cap: "Rocco makes the first frame from your photo, then a 15-second video.", ms: 5000 },
@@ -78,20 +79,20 @@ export function BrandAdsDemo() {
         {["Today", "Products", "Images", "Brand ads", "Change log"].map((n) => <span key={n} className={n === "Brand ads" ? "on" : ""}>{n === "Brand ads" ? "🎬 " : ""}{n}</span>)}
       </aside>
       <main className="bd-main">
-        <header className="bd-head"><h2>Brand ads</h2><span className="bd-acct">Habit Nest · US</span></header>
+        <header className="bd-head"><h2>Brand ads</h2><span className="bd-acct">Oakline Kitchen · US</span></header>
 
         <div className="bd-sec">
           <div className="bd-row">
-            <div className="bd-select">Bodyweight Transformation Journal · ${PRICE.toFixed(2)}</div>
+            <div className="bd-select">Bamboo Cutting Board, Large · ${PRICE.toFixed(2)}</div>
             <button className={`bd-btn ${s === "pick" ? "pulse" : ""}`}>{s === "pick" ? "Plan a brand ad" : "Plan again"}</button>
           </div>
-          {s === "plan" && <Steps title="Planning your brand ad" n={tick} items={["Reading the listing and photos", "Checking Brand Registry: Habit Nest ✓", "Finding the searches that already sell it", "Writing three video ideas"]} />}
+          {s === "plan" && <Steps title="Planning your brand ad" n={tick} items={["Reading the listing and photos", "Checking Brand Registry: Oakline Kitchen ✓", "Finding the searches that already sell it", "Writing three video ideas"]} />}
         </div>
 
         {at("ideas") && (
           <div className="bd-sec">
             <h3>1. Pick the photo and the idea</h3>
-            <div className="bd-photos">{["journal-cover.jpg", "journal-open.jpg", "journal-cards.png"].map((p, n) => <img key={p} src={`/demo/brand-ads/${p}`} alt="" className={n === 0 ? "on" : ""} />)}</div>
+            <div className="bd-photos">{["board-hero.svg", "board-kitchen.svg", "board-set.svg"].map((p, n) => <img key={p} src={`/demo/brand-ads/${p}`} alt="" className={n === 0 ? "on" : ""} />)}</div>
             <div className="bd-ideas">{IDEAS.map((d) => <div key={d.id} className={`bd-idea ${d.id === 1 && tick > 2 || at("render") && d.id === 1 ? "on" : ""}`}><b>{d.name}</b><span>{d.why}</span></div>)}</div>
             {s === "ideas" && <button className={`bd-btn ${tick > 4 ? "pulse" : ""}`}>Make the video</button>}
             {s === "render" && <Steps title="Making your video" n={tick} items={["First frame from your real photo (16:9)", "Rendering 15 seconds at 1080p", "Checking the product looks like the photo", "Ready to watch"]} />}
@@ -103,7 +104,7 @@ export function BrandAdsDemo() {
             <h3>2. Watch it</h3>
             {hasVideo
               ? <video src={`/demo/brand-ads/ad-${idea.id}.mp4`} autoPlay muted loop playsInline onError={() => setHasVideo(false)} />
-              : <div className="bd-frame"><img src={idea.img} alt="Bodyweight Transformation Journal" /><span>{idea.name}</span></div>}
+              : <div className="bd-frame"><img src={idea.img} alt="Bamboo Cutting Board, Large" /><span>{idea.name}</span></div>}
             <p className="bd-fine">Ready to watch · not in Amazon yet</p>
           </div>
         )}
@@ -111,7 +112,7 @@ export function BrandAdsDemo() {
         {at("keywords") && (
           <div className="bd-sec">
             <h3>3. Keywords and bids <small>(example numbers)</small></h3>
-            <p className="bd-fine">Never above <b>${CEIL.toFixed(2)}</b> a click until this journal has 30 clicks of its own data.</p>
+            <p className="bd-fine">Never above <b>${CEIL.toFixed(2)}</b> a click until this board has 30 clicks of its own data.</p>
             <table className="bd-kw"><tbody>{KW.map((k) => <tr key={k.k}><td>{k.k}</td><td>{k.m}</td><td>${k.b.toFixed(2)}</td><td className="bd-fine">{k.why}</td></tr>)}</tbody></table>
             {!at("live") && <button className={`bd-btn big ${s === "push" ? "pulse" : ""}`}>Push it live · $20/day</button>}
           </div>

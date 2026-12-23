@@ -32,6 +32,7 @@ Each file has: status (from `lib/status.ts`), the **must be true** line (check i
 ## Where to record
 - **/demo** (public): the demo account, made-up brand and numbers, labelled on the page. Has Today, Search terms, Change log, Autonomy, Messages.
 - **Public pages:** /tools/ai-shopping-check, /free/*, /launch, /listings, /logs, /logs/setup, /brand-ads, /reseller, /agency, /connector, /aplus-skill, /pricing.
-- **Dashboard pages** (`/w/<token>/…`): only on a made-up workspace with fixture data (the build session has used one for screenshots; ask it for a token). **Never Habit Nest or a client account.** Not `/demo/brand-ads` (Habit Nest photos).
+- **Dashboard pages** (`/w/<token>/…`): only on the made-up **Oakline Kitchen** workspace. On your laptop run `./scripts/demo.sh`, then open `http://localhost:3100/api/dev/demo`: it builds the workspace from `fixtures/` (bamboo cutting board, $29.99, 12 jobs, ACoS 30%) and opens Today. It runs on an in-memory store with Supabase, DataDoe, payments and texts blanked and Amazon writes off, so nothing real is read or changed; restart the script for a fresh copy. **Never Habit Nest or a client account.**
+- **`/demo/brand-ads`**: rebuilt on the same made-up brand with drawn product images (Dec 22); fine to film.
 - **Claude with the connector:** a Claude account connected to the made-up workspace, not to a real Amazon account, until the live tests are done.
 - Recording setup: same as docs/DEMO-SCRIPT.md (Chrome 1440×900 at 110%, Do Not Disturb, voice recorded separately, captions burned in).

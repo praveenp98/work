@@ -40,6 +40,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE.url}/listings`, lastModified: new Date("2026-12-21T00:00:00Z"), priority: 0.8 },
     { url: `${SITE.url}/logs`, lastModified: new Date("2026-12-21T00:00:00Z"), priority: 0.8 },
     { url: `${SITE.url}/security`, lastModified: new Date("2026-12-22T00:00:00Z"), priority: 0.6 },
+    { url: `${SITE.url}/vdp`, lastModified: new Date("2026-12-22T00:00:00Z"), priority: 0.3 },
     { url: `${SITE.url}/changelog`, lastModified: new Date("2026-12-22T00:00:00Z"), priority: 0.5 },
     { url: `${SITE.url}/faq`, lastModified: new Date("2026-12-22T00:00:00Z"), priority: 0.8 },
     { url: `${SITE.url}/logs/setup`, lastModified: new Date("2026-12-21T00:00:00Z"), priority: 0.6 },

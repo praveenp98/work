@@ -28,6 +28,15 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 - **Waiting on a live test:** connector (first change from a chat), listing calendar + rewrite + details fill (listing writes), A+ / slot images (publish), new campaigns + budgets/placements (sp_other), brand ads (first SB ad; video off), Buy Box / aged (prices), restock (first plan), texts (one real text + YES).
 - Nothing posted, sent or scheduled. No account, DataDoe, Supabase, Vercel or payment touched.
 
+## Dec 22, 2026 (late night 3): vulnerability disclosure policy
+- New /vdp (how to report, promises: reply within 3 business days, high-severity fix target 30 days, credit on /changelog, no paid bounty; in/out of scope; testing rules incl. own workspace only and never an Amazon account you don't own; safe harbour) and /.well-known/security.txt (RFC 9116: Contact human@rocco.works, Expires +1 year, Policy, Canonical). One source `lib/vdp.ts` (test `lib/vdp.test.ts`). Linked from /security and the footer; in the sitemap.
+- Praveen: the 3-day reply and 30-day fix promises are commitments; change `VDP.ackDays` / `VDP.fixDays` if they don't fit. A security@ alias can replace `SITE.contactEmail` later.
+
+## Dec 22, 2026 (late night 2): made-up demo workspace + brand ads demo rebuilt
+- `./scripts/demo.sh` → `http://localhost:3100/api/dev/demo`: made-up **Oakline Kitchen** workspace (paid, reports mode, target ACoS 30%) built from the six fixtures through `runAnalysis` (`lib/demo-seed.ts`, `app/api/dev/demo/route.ts`). Guard `demoAllowed`: ROCCO_DEMO=1 + not production + in-memory store (tested); the script blanks Supabase/DataDoe/Dodo/LoopMessage/PostHog and sets ROCCO_WRITES_OFF=1. Dev badge hidden in demo mode. Checked: Today (12 jobs, ACoS 30%, TACoS 6.3%), Products, Change log, Analytics, AI shopping all render.
+- `/demo/brand-ads` now uses Oakline Kitchen's bamboo board ($29.99, ceiling $0.54) with three drawn SVG images; the four Habit Nest photos are removed from public/.
+- Answer to the PostHog digest (675 browser exceptions): skipped for now on Praveen's call.
+
 ## Dec 22, 2026 (late night): free checks run in Claude + AI search work
 - Praveen: sellers don't upload spreadsheets any more; keep the free tools, lead with Claude prompts/skills; make the site AI-search ready.
 - /tools/ad-roast ("Amazon PPC Audit in Claude") and /tools/account-check ("Amazon Account Check in Claude") now lead with set-up + copy-paste prompts (`lib/claude-prompts.ts`, `components/ClaudePrompts.tsx`, `ClaudeSetup.tsx`); the upload widget stays in a closed "Prefer a file?" box. URLs unchanged (kept rankings). Prompts only name real tools (`todays_jobs`, `rocco_brief`, `keyword_watch`; shared `/mcp` → `analyze_report`), tested in `lib/claude-prompts.test.ts`.
