@@ -4,6 +4,15 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
+## Dec 24, 2026: Amazon tactics library (new direction; on the branch, not on main)
+- Praveen: sellers already have Claude connected, so another connector is worth little without knowledge in it. Build one place with proven tactics for every user type, priced, found through "Paste the link you came from".
+- Built: 28 tactics researched online (17 brand, 3 reseller, 4 agency, 4 vendor), 8 free, in `content/tactics`; pages `/tactics` and `/tactics/<slug>`; unlock by post link; connector tool `amazon_tactics`. Plan, funnel and price proposal: `docs/TACTICS.md`.
+- Checked: all tests, typecheck and build pass; the unlock flow was run in a browser with a test post; locked steps never reach the page or the connector.
+- Not done: no price is live, no Dodo product, no post is linked yet (the paste box stays hidden until one is), no menu link. None of the tactics has been run on an account by us.
+- The cloud environment's network allowlist gained 20 research sites (approved by Praveen).
+- Next: Praveen decides the price, then checkout + access; first posts with their links; more reseller tactics; our own before/after tests.
+
+
 ## Dec 23, 2026: Whop free listing
 - Praveen set up a free Whop product, "Rocco: free Amazon seller checks" (whop.com/rocco-a30a/rocco-free-amazon-seller-checks). It's only for reach: checkout redirect goes to rocco.works/free with `utm_source=whop`. Paid plans stay on Dodo (product rule 4). Whop affiliate rate off (Rocco's own partner program is 20% recurring).
 - Whop's auto-written description claimed "seller verification", "compliance violations" and "account health risks". That's not true, so Claude wrote a replacement (headline, description, FAQs, settings) using only claims from lib/facts.ts.

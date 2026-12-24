@@ -6,6 +6,8 @@ Read this first in every session. Then read `docs/PROGRESS.md` (latest entries a
 Praveen's workspace for the **Ship or Die $100K Hackathon** (Nov 16 – Dec 16, 2026, profit-scored, solo entry).
 Chosen product: **Amazon Brain** — a hosted MCP server + mascot that runs an Amazon account alongside Claude/ChatGPT connectors (see STATUS below).
 
+> **STATUS (Dec 24, 2026): new direction = the tactics library (`/tactics`, docs/TACTICS.md): 28 sourced tactics for brands, resellers, agencies, vendors; 8 free, the rest opened by pasting the post you came from (`content/tactics/posts.json`); connector tool `amazon_tactics`. Price proposed, not approved: no checkout.**
+>
 > **STATUS (Dec 23, 2026): home page v3 pitches the Rocco connector: copy-prompt hero → `/setup.md`, every product as a prompt card (`lib/home-mcp.ts`, `where` must stay true, test `lib/home-mcp.test.ts`), email capture `prompt-pack`, logo-left header. Brand ads + Buy Box price match are not connector tools yet.**
 >
 > **STATUS (Dec 22, 2026, night): free checks run in Claude (`lib/claude-prompts.ts`, skill `skills/rocco-amazon-check`); AI search: `lib/ai-traffic.ts` (AI referrals `ai:<engine>` in funnel, `ai_bot_visit` in PostHog via proxy.ts), research docs/AEO-RESEARCH-2026-12.md, compare pages for Amazon Seller Assistant + Selling Partner plugin.**
@@ -100,6 +102,7 @@ Chosen product: **Amazon Brain** — a hosted MCP server + mascot that runs an A
 | `docs/BLUE-OCEAN.md` | Blue ocean brainstorm (Dec 21): 8 positioning directions vs the red "Amazon MCP / AI PPC" ocean, filters, first pick to test. |
 | `docs/LOGS.md` / `docs/LISTING-CALENDAR.md` / `docs/AI-SHOPPING-CHECK.md` / `docs/LAUNCH-KIT-PRODUCT.md` | The four Dec 21 products: how each works, limits, costs, what's not built. Code: `lib/rules/log*.ts`, `lib/mcp/logTools.ts`; `lib/listing-calendar.ts`, `lib/mcp/calendarTools.ts`; `lib/ai-ready.ts`, `lib/mcp/aiReadyTools.ts`; `lib/launch-kit.ts`, `lib/mcp/launchTools.ts`. |
 | `docs/PLAN-3-PRODUCTS.md` | Plan (Dec 21): Rocco Listings = listing calendar (SQP + season, monthly, approve + Undo), launch kit, AI shopping check, Rocco Logs (every change from every tool in one log); offer, landing test, build order, decisions pending. |
+| `docs/TACTICS.md` / `content/tactics/*.md` / `lib/tactics.ts` / `lib/tactics-md.ts` / `lib/mcp/tacticTools.ts` | Tactics library: format and checks, who can open what, paste-the-link unlock, how to add a tactic or a post, price proposal. |
 | `docs/COMPETITORS.md` | Competitor map, pricing, gaps and positioning. |
 | `docs/GTM-PLAYBOOK.md` | All marketing channels, buyer targets per channel, offers, daily rhythm, cold email rules. |
 | `docs/E2E-TEST.md` | Ordered end-to-end launch test checklist. |

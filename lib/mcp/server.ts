@@ -19,13 +19,14 @@ import { registerLaunchTools } from "./launchTools";
 import { registerAiReadyTools } from "./aiReadyTools";
 import { registerCalendarTools } from "./calendarTools";
 import { registerLogTools } from "./logTools";
+import { registerTacticTools } from "./tacticTools";
 
 export const MAX_REPORT_CHARS = 3_000_000;
 
 const INSTRUCTIONS_BASE = `Rocco is an AI Amazon manager for sellers: it analyzes Amazon reports, proposes changes as a numbered approval list, remembers what was changed and checks whether it worked.
 Data: analyze_report accepts rows from Amazon's own connectors (Amazon Ads API, Selling Partner API) or an exported report, and detects the type (SP search terms, SP campaigns, SP placements, Sales & Traffic, Restock inventory, SP bulk files). rocco_plan lists which reports and columns a job needs. setup_check explains how to connect Amazon's official connectors.
 Changes: proposals have codes (N negative, H harvest, B bid, G budget, P placement, S stock, F structure). Nothing is ever changed in Amazon without the seller's explicit approval of specific codes in the chat. Never choose codes for the seller.
-amazon_ads_playbook has Rocco's rules and thresholds. Rocco is not affiliated with Amazon.`;
+amazon_ads_playbook has Rocco's rules and thresholds. amazon_tactics is a library of sourced tactics for brands, resellers, agencies and vendors: search it when the seller asks how to fix or grow something, and name the source and proof level. Rocco is not affiliated with Amazon.`;
 
 const INSTRUCTIONS_MEMORY = `${INSTRUCTIONS_BASE}
 This connector has memory (a personal Rocco workspace). rocco_brief returns the seller's daily brief; rocco_plan("morning_check") lists what a full account check needs. set_brand_settings saves target ACoS, breakeven and protected brand terms.
@@ -83,6 +84,7 @@ export interface McpContext {
 export function buildServer(ctx?: McpContext) {
   const server = new McpServer({ name: "rocco", version: "2.0.0", title: "Rocco: your AI Amazon teammate" }, { instructions: ctx ? INSTRUCTIONS_MEMORY : INSTRUCTIONS_STATELESS });
   registerCoreTools(server, ctx);
+  registerTacticTools(server, ctx?.ws);
   if (ctx) { registerMemoryTools(server, ctx); registerAmazonTools(server, ctx); registerAplusTools(server, ctx); registerListingTools(server, ctx); registerLaunchTools(server, ctx); registerAiReadyTools(server, ctx); registerCalendarTools(server, ctx); registerLogTools(server, ctx); }
   else registerStatelessTools(server);
   return server;

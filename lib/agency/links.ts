@@ -7,7 +7,7 @@ import { secretOk } from "../security";
  * bumping the version on the workspace revokes every older link. Purpose is part of the signature, so a portal link
  * can't be used as an invite.
  */
-export type LinkPurpose = "portal" | "invite";
+export type LinkPurpose = "portal" | "invite" | "tactic"; // "tactic": opens one tactic page (lib/tactics.ts), ws = its slug
 
 function secret(): string | null {
   const e = process.env;

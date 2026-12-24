@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { publicSourcingOn } from "@/lib/public-sourcing";
 import { COMPETITORS } from "@/lib/compare";
 import { ANSWERS } from "@/lib/answers";
+import { TACTICS } from "@/lib/tactics";
 import { GUIDES } from "@/lib/guides";
 import { SITE } from "@/lib/site";
 import { liveTools } from "@/lib/tools";
@@ -28,6 +29,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...GUIDES.map((g) => ({ url: `${SITE.url}/guides/${g.slug}`, lastModified: new Date(g.updated), priority: 0.7 })),
     { url: `${SITE.url}/answers`, lastModified: now, priority: 0.8 },
     ...ANSWERS.map((a) => ({ url: `${SITE.url}/answers/${a.slug}`, lastModified: new Date(a.updated), priority: 0.8 })),
+    { url: `${SITE.url}/tactics`, lastModified: new Date("2026-12-24T00:00:00Z"), priority: 0.9 },
+    ...TACTICS.map((t) => ({ url: `${SITE.url}/tactics/${t.slug}`, lastModified: new Date(t.checked), priority: t.free ? 0.8 : 0.6 })),
     { url: `${SITE.url}/pricing`, lastModified: now, priority: 0.8 },
     { url: `${SITE.url}/reseller`, lastModified: now, priority: 0.8 },
     { url: `${SITE.url}/agency`, lastModified: now, priority: 0.8 },
