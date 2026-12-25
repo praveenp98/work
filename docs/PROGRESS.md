@@ -4,12 +4,12 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 
 ---
 
-## Dec 25, 2026: library checkout + 24 more tactics (on the branch, not on main)
+## Dec 25, 2026: library checkout + 24 more tactics (merged to main)
 - Praveen approved the checkout at $29/mo or $290/yr. Built: buy buttons on /tactics and locked tactics, /tactics/welcome, billing, sign-in back to the library, health check, tests. Dodo products created, ids in Vercel.
 - 52 tactics now, 13 free: vendor 10, brand 23, reseller 10, agency 9. All researched online; reseller went from 3 to 10.
 - Checked in a browser with a faked Dodo answer: buy, pay, library opens on the site and in the connector, other browsers stay locked. Not checked: a real card, and Dodo's own checkout page (blocked from the build machine).
 - Business model question (agencies losing work, sellers afraid to break things): idea and a small test in docs/TACTICS.md. Not decided.
-- Next: put it live, one real purchase + refund, first posts with their links in posts.json, first live session.
+- Next: one real purchase + refund, first posts with their links in posts.json, first live session.
 
 ## Dec 24, 2026: Amazon tactics library (new direction; on the branch, not on main)
 - Praveen: sellers already have Claude connected, so another connector is worth little without knowledge in it. Build one place with proven tactics for every user type, priced, found through "Paste the link you came from".
