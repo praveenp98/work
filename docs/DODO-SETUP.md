@@ -122,3 +122,12 @@ Create in Dodo (USD, tax category SaaS, localized pricing on, no license keys, d
 | `DODO_PRODUCT_ID_EXTRA_LISTING` | Rocco Listings · Extra listing | $2 per unit | subscription, monthly, quantity = extra listings (Checkout Session via `/api/checkout/agency`, `metadata_kind=extra_listings`); PPP off (price is near cost). Live id `pdt_0NuZM2FKpeij7MOv7TnvI`, created and set in Vercel Dec 21 (night 5). |
 
 Until set: /listings and /logs say "opening very soon", the launch kit buy button is hidden, /api/health lists what's missing. Logs checkout goes through /api/checkout/agency (Checkout Session with the exact quantity), the same as Agency. A launch kit payment adds one makeover credit (lib/billing.ts); refund or dispute takes it back.
+
+## Rocco Tactics library (Dec 24, 2026): created by Claude through the Dodo API, ids set in Vercel (production + preview)
+
+| Env var | Product | Price | Id |
+|---|---|---|---|
+| `DODO_PRODUCT_ID_TACTICS_ANNUAL` | Rocco Tactics · Yearly | $290 | `pdt_0Nunm7W5C4qRZ3pXzfeUd` |
+| `DODO_PRODUCT_ID_TACTICS_MONTHLY` | Rocco Tactics · Monthly | $29 | `pdt_0Nunm7bN251sp5GfPGJJv` |
+
+Same settings as Rocco Listings. Unset either one and /tactics goes back to the waitlist. Not tested with a real card yet: buy the monthly one, check /tactics/welcome opens the library, then refund it and check it closes.

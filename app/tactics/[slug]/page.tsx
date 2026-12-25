@@ -3,9 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/JsonLd";
 import { CopyPrompt } from "@/components/tactics/CopyPrompt";
+import { Offer } from "@/components/tactics/Offer";
 import { UnlockBox } from "@/components/tactics/UnlockBox";
 import { SITE } from "@/lib/site";
-import { openWithKey, POSTS, TACTICS, tacticBySlug } from "@/lib/tactics";
+import { browserTeam } from "@/lib/tactics-access";
+import { openForWorkspace, openWithKey, POSTS, TACTICS, tacticBySlug } from "@/lib/tactics";
 import { EVIDENCE, TACTIC_BUYERS } from "@/lib/tactics-md";
 import "../tactics.css";
 
@@ -24,7 +26,7 @@ export default async function Page({ params, searchParams }: Props) {
   const t = tacticBySlug((await params).slug);
   if (!t) notFound();
   const { k } = await searchParams;
-  const open = openWithKey(t, typeof k === "string" ? k : null);
+  const open = openWithKey(t, typeof k === "string" ? k : null) || openForWorkspace(t, (await browserTeam())?.ws);
   const more = TACTICS.filter((x) => x.buyer === t.buyer && x.slug !== t.slug).slice(0, 3);
   const url = `${SITE.url}/tactics/${t.slug}`;
   return (
@@ -56,11 +58,12 @@ export default async function Page({ params, searchParams }: Props) {
       ) : (
         <div className="tc-locked">
           <h2>{t.steps.length} steps, the maths and the prompt are locked</h2>
-          <p>{POSTS.length > 0 && "Came from a post about this one? Paste its link and it opens. "}The full library isn&apos;t on sale yet: <Link href="/tactics">see the free tactics</Link>.</p>
+          <Offer />
           {POSTS.length > 0 && <UnlockBox />}
+          <p><Link href="/tactics">See the free tactics</Link></p>
         </div>
       )}
-      <h2>More for {TACTIC_BUYERS[t.buyer].label.toLowerCase()}</h2>
+      <h2>More for {TACTIC_BUYERS[t.buyer].label.toLowerCase().replace("1p", "1P")}</h2>
       <ul className="tc-list">{more.map((x) => <li key={x.slug}><Link href={`/tactics/${x.slug}`}><span className="tc-meta">{x.job}{x.free && <em>Free</em>}</span><b>{x.title}</b><span className="tc-result">{x.result}</span></Link></li>)}</ul>
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Article", headline: t.title, description: t.teaser, url, dateModified: t.checked, isAccessibleForFree: t.free, citation: t.url, publisher: { "@type": "Organization", name: SITE.name, url: SITE.url } }} />
     </article>

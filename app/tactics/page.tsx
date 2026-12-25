@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { WaitlistForm } from "@/components/WaitlistForm";
+import { Offer } from "@/components/tactics/Offer";
 import { UnlockBox } from "@/components/tactics/UnlockBox";
-import { POSTS, TACTICS } from "@/lib/tactics";
+import { hasLibrary, POSTS, TACTICS } from "@/lib/tactics";
+import { browserTeam } from "@/lib/tactics-access";
 import { EVIDENCE, TACTIC_BUYERS, type TacticBuyer } from "@/lib/tactics-md";
 import "./tactics.css";
 
@@ -14,8 +15,9 @@ export const metadata: Metadata = {
 
 const ORDER: TacticBuyer[] = ["brand", "reseller", "agency", "vendor"];
 
-export default function Page() {
+export default async function Page() {
   const free = TACTICS.filter((t) => t.free).length;
+  const mine = hasLibrary((await browserTeam())?.ws);
   return (
     <section className="tc">
       <h1>What good Amazon managers do, with the maths.</h1>
@@ -29,7 +31,7 @@ export default function Page() {
           <ul className="tc-list">
             {TACTICS.filter((t) => t.buyer === b).map((t) => (
               <li key={t.slug}><Link href={`/tactics/${t.slug}`}>
-                <span className="tc-meta">{t.job}{t.free && <em>Free</em>}</span>
+                <span className="tc-meta">{t.job}{!mine && t.free && <em>Free</em>}</span>
                 <b>{t.title}</b>
                 <span className="tc-result">{t.result}</span>
                 <span className="tc-proof">{EVIDENCE[t.evidence].label}</span>
@@ -38,11 +40,11 @@ export default function Page() {
           </ul>
         </div>
       ))}
-      <div className="tc-wait">
+      {!mine && <div className="tc-wait">
         <h2>The rest of the library</h2>
-        <p>{free} tactics are free to read now. The full library isn&apos;t on sale yet. Leave your email and I&apos;ll tell you when it is.</p>
-        <WaitlistForm source="tactics-library" cta="Tell me when it opens" />
-      </div>
+        <p>{free} tactics are free to read now.</p>
+        <Offer />
+      </div>}
       <p className="fine">Written in our own words from public pages, with a link to each. Most results are reported by the companies themselves. Rocco isn&apos;t affiliated with Amazon.</p>
     </section>
   );

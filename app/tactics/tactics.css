@@ -34,3 +34,7 @@
 .tc-locked h2 { margin-top: 0; }
 .tc-locked .tc-unlock { margin: 18px 0 0; }
 .tc-prompt p { margin: 0 0 16px; font-size: 16.5px; line-height: 1.55; }
+.tc-buy { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 16px 0; }
+.tc-alt { border: 0; background: none; padding: 10px 0; font: inherit; font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.tc-alt:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tc-prompt p { overflow-wrap: anywhere; }

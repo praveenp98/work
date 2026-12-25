@@ -21,17 +21,24 @@ Copied from notostyn.com, which asks for the link and then for a follow. We leav
 ## Who can open what
 | Who | Opens |
 |---|---|
-| Everyone | The 8 free tactics, and the idea, number, proof and source of all others |
+| Everyone | The 13 free tactics, and the idea, number, proof and source of all others |
 | Someone with a post's link | That post's tactic (signed link; it can be passed on) |
-| Hire Rocco and Rocco Agency, in the connector | Everything |
-| Library buyers | Everything. **Not built: needs a price first** |
+| Hire Rocco and Rocco Agency | Everything, on the site (in a browser that holds the team) and in the connector |
+| Library buyers | Everything, on the site and in the connector, while paid |
 
-## Price proposal (not approved, not live)
-**$29 a month or $290 a year**, all tactics, on the site and in Claude, with new ones added. Included in Hire Rocco and Agency.
-- My Amazon Guy sells 520+ SOPs for about $1,000 a year or $2,500 once (seen in search results, not on its page). We have 28, so we can't ask that yet.
-- MKT1 gives its marketing skills in Claude to paid newsletter subscribers. Same model as this.
-- A subscription, not a one-time file: copies of My Amazon Guy's library are resold for about $20 to $40.
-- Raise it when we have 60+ tactics or our first own test results.
+## Price (approved Dec 24, 2026)
+**$29 a month or $290 a year**, all tactics, on the site and in Claude, with new ones added. Included in Hire Rocco and Agency. 14-day money back.
+- It's an add-on on the team (`ws.tactics`), not a plan: it never gives access to Rocco, and never counts as a hire.
+- Flow: `/tactics` or a locked tactic, `POST /api/tactics/checkout`, Dodo, `/tactics/welcome` (asks Dodo's API, then opens the library). Code: `lib/billing.ts` `syncTactics`, `lib/tactics.ts` `hasLibrary`. Setup: `docs/DODO-SETUP.md`.
+- The buyer's browser holds the access until they sign in with Google; the welcome page asks them to. Someone who pays in an in-app browser and never signs in has to email us.
+- Partners get their 20% on it like on other plans.
+- Raise the price at 60+ tactics or with our first own test results.
+
+## Business model idea (not decided, nothing built)
+Agency people lose work to AI software; sellers have AI and are afraid to break their account. Rocco can sit between them: managers bring the tactic, sellers run it with preview, approval and Undo.
+- Managers get their name on the tactic, leads, and a share of the money. The existing 20% partner share is the starting point. Paying authors from library income needs Praveen's decision.
+- The "party": a weekly live hour. One manager runs one tactic on a real account, everyone runs the same prompt on theirs, read only, and posts what they found. Results become proof on the tactic page.
+- Test it before building: one manager, one tactic, one hour, 10 sellers. Worth repeating if 5 or more run it on their own account and 2 buy.
 
 ## Adding a tactic
 Copy any file in `content/tactics`. `lib/tactics.test.ts` names what's missing. Rules:
@@ -42,7 +49,7 @@ Copy any file in `content/tactics`. `lib/tactics.test.ts` names what's missing. 
 - Nothing that breaks Amazon's rules, even if a well-known podcast teaches it.
 
 ## Weak spots
-- Only 3 reseller tactics, and all come from one repricing company. Next research goes here.
-- The agency tactics all come from one operator, who sells agency software.
-- Nine of the 17 brand tactics come from two sources (Olifant Digital 5, Sponsored Profit 4); both report their own data.
+- None of these has been run on an account by us.
+- Clusters: 4 of the 10 reseller tactics come from one Seller Assistant report, 3 of the agency ones from one Quickfire webinar, 9 of the 23 brand ones from Olifant Digital, and 9 of the 10 vendor ones from MerchantSpring pages (several different speakers). Most sell software or services.
+- `bundle-letters-before-january-11` is dated: check Amazon's policy again after Jan 11, 2027 and rewrite it.
 - Left out until a second source confirms them: ad prompts opt-out, the 75-character title change.

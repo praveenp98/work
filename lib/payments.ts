@@ -123,6 +123,23 @@ export function extraVideoUrl(ref: string, redirect?: string): string | null {
   return `${CHECKOUT_BASE}/buy/${product}?${q.toString()}`;
 }
 
+/** The tactics library (docs/TACTICS.md): DODO_PRODUCT_ID_TACTICS_{ANNUAL,MONTHLY}. Unset = the page keeps the waitlist. */
+export type TacticsPlan = "annual" | "monthly";
+export const tacticsProductFor = (plan: TacticsPlan) => validId(plan === "monthly" ? process.env.DODO_PRODUCT_ID_TACTICS_MONTHLY : process.env.DODO_PRODUCT_ID_TACTICS_ANNUAL);
+export const tacticsOn = () => !!tacticsProductFor("annual") && !!tacticsProductFor("monthly");
+/** Which library plan a Dodo product is, or null. */
+export const tacticsPlanOf = (product?: string | null): TacticsPlan | null => (!product ? null : product === tacticsProductFor("annual") ? "annual" : product === tacticsProductFor("monthly") ? "monthly" : null);
+/** Checkout for the library, tagged with the workspace it opens for (lib/billing.ts syncTactics). */
+export function tacticsUrl(o: { ref: string; plan: TacticsPlan; email?: string; partner?: string }): string | null {
+  const product = tacticsProductFor(o.plan);
+  if (!product) return null;
+  const q = new URLSearchParams({ quantity: "1", redirect_url: `${SITE.url}/tactics/welcome`, metadata_ref: o.ref, metadata_kind: "tactics", metadata_plan: o.plan });
+  if (o.email) q.set("email", o.email);
+  const partner = cleanCode(o.partner);
+  if (partner) q.set("metadata_partner", partner);
+  return `${CHECKOUT_BASE}/buy/${product}?${q.toString()}`;
+}
+
 /** $19 listing makeover (one-time, lib/makeover.ts). Unset = buying more makeovers is "coming soon". */
 export const makeoverProduct = () => validId(process.env.DODO_PRODUCT_ID_MAKEOVER);
 /** Checkout for one makeover, tagged with the workspace so the webhook adds the credit (lib/billing.ts). */
@@ -262,6 +279,7 @@ export async function countSales(): Promise<number | null> {
     for (const p of items) {
       if (p.status && p.status !== "succeeded") continue;
       if (p.product_cart?.some((c) => c.product_id === extraProduct())) continue; // extra accounts aren't new hires
+      if (p.product_cart?.some((c) => tacticsPlanOf(c.product_id)) || p.metadata?.kind === "tactics") continue; // neither are library buyers
       const ours = p.subscription_id || !p.product_cart || p.product_cart.some((c) => [...ourProducts(), ...pastProducts()].includes(c.product_id));
       if (!ours) continue;
       const who = p.customer?.customer_id ?? p.subscription_id;

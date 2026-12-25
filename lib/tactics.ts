@@ -36,5 +36,8 @@ export function unlockPath(link: string, posts = POSTS): string | null {
 
 /** Can this visitor read the whole tactic? `k` = the key from unlockPath. */
 export const openWithKey = (t: Tactic, k?: string | null) => t.free || readLink("tactic", k)?.ws === t.slug;
-/** In the connector: free for everyone; everything for Hire Rocco and Rocco Agency (paid or on trial). */
-export const openForWorkspace = (t: Tactic, ws?: Workspace) => t.free || (!!ws && hasAccess(ws) && ["full", "agency"].includes(tierOf(ws)));
+/** Has this team bought the library, or does its plan include it (Hire Rocco, Rocco Agency)? */
+export const hasLibrary = (ws?: Workspace | null, now = new Date()) =>
+  !!ws && ((ws.tactics ?? []).some((x) => new Date(x.until) > now) || (hasAccess(ws, now) && ["full", "agency"].includes(tierOf(ws))));
+/** On the site and in the connector: free for everyone, everything for teams with the library. */
+export const openForWorkspace = (t: Tactic, ws?: Workspace | null) => t.free || hasLibrary(ws);

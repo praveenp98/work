@@ -1,7 +1,7 @@
 import { applyMakeoverPayment } from "./makeover";
 import { applyVideoPayment } from "./sb-ads";
-import { extraListingProduct, extraProduct, extraVideoProduct, launchKitProduct, makeoverProduct, fetchPayment, fetchSubscription, latestPaymentOf, ourProducts, planOfProduct, type DodoSubscription } from "./payments";
-import { AGENCY, agencyBand, LISTINGS, LOGS, RESELLER } from "./tier";
+import { extraListingProduct, extraProduct, extraVideoProduct, launchKitProduct, makeoverProduct, fetchPayment, fetchSubscription, latestPaymentOf, ourProducts, planOfProduct, tacticsPlanOf, type DodoSubscription } from "./payments";
+import { AGENCY, agencyBand, LISTINGS, LOGS, RESELLER, TACTICS_PLAN } from "./tier";
 import { activeAgencySeats } from "./accounts";
 import type { Store, Workspace } from "./store/types";
 import { trackServer } from "./track-server";
@@ -41,6 +41,7 @@ export async function syncBilling(store: Store, body: { type?: string; data?: { 
   const product = sub?.product_id ?? pay?.product_cart?.[0]?.product_id;
   if (product && product === extraProduct()) return { ws: await syncExtra(store, ws, sub, pay, now), change: null };
   if (product && product === extraListingProduct()) return { ws: await syncExtraListings(store, ws, sub, pay, now), change: null };
+  if (tacticsPlanOf(product)) return { ws: await syncTactics(store, ws, sub, pay, now, partner ?? undefined), change: null };
   // $19 listing makeover (lib/makeover.ts): +1 per succeeded payment, taken back on refund or dispute. Never access.
   // Launch kit ($49 one time, lib/tier.ts LAUNCH_KIT): one product's copy + listing images + A+ = one makeover credit,
   // usable without a plan (app/api/w/creative). Same rule: +1 per succeeded payment, back on refund or dispute.
@@ -176,6 +177,42 @@ async function syncExtra(store: Store, ws: Workspace, sub: DodoSubscription | nu
   if (bad) until = now.toISOString();
   if (until) slots.push({ subscriptionId: id, until, status: sub?.status });
   ws.extraAccounts = slots;
+  await store.saveWorkspace(ws);
+  return ws;
+}
+
+/**
+ * The tactics library: open while paid, a year or a month from each payment. Refund, dispute or a failed renewal
+ * closes it now; a cancelled subscription runs to the end of what was paid. It never touches the team's Rocco plan.
+ * Partners get their share on it like on any plan.
+ */
+async function syncTactics(store: Store, ws: Workspace, sub: DodoSubscription | null, pay: Awaited<ReturnType<typeof fetchPayment>>, now: Date, partner?: string): Promise<Workspace> {
+  const id = sub?.subscription_id ?? pay?.subscription_id ?? pay?.payment_id;
+  if (!id) return ws;
+  const prev = (ws.tactics ?? []).find((x) => x.subscriptionId === id);
+  const plan = tacticsPlanOf(sub?.product_id ?? pay?.product_cart?.[0]?.product_id) ?? "monthly";
+  const refunded = (pay?.refunds ?? []).some((r) => /succeed/i.test(r.status ?? ""));
+  const back = refunded || (pay?.disputes ?? []).some((d) => !/won|cancel|expired/i.test(d.dispute_status ?? d.status ?? ""));
+  const bad = back || ["failed", "expired", "on_hold"].includes(sub?.status ?? "");
+  const usd = pay?.total_amount ? usdFromCode(pay.total_amount / 100, pay.currency) : undefined;
+  let until = prev?.until;
+  if (!bad && pay?.status === "succeeded") {
+    const paidAt = pay.created_at ? new Date(pay.created_at) : now;
+    const cover = new Date(paidAt.getTime() + (plan === "monthly" ? 32 : 367) * 86_400_000);
+    const next = sub?.next_billing_date ? new Date(sub.next_billing_date) : null;
+    const u = next && next > now && next <= cover ? next : cover;
+    if (!until || new Date(until) < u) {
+      until = u.toISOString();
+      if (u > now) trackServer(ws.id, prev ? "renewed" : "purchase_completed", { plan: "tactics", billing: plan, amount_usd: usd, currency: pay.currency });
+    }
+    if (partner) {
+      ws.partner ??= partner;
+      await recordReferral({ partner, workspaceId: ws.id, paymentId: pay.payment_id, plan, amountUsd: usd ?? (plan === "monthly" ? TACTICS_PLAN.monthlyCents : TACTICS_PLAN.annualCents) / 100, currency: pay.currency, paidAt: paidAt.toISOString() });
+    }
+  }
+  if (bad && (!until || new Date(until) > now)) until = now.toISOString();
+  if (back && partner) await markReferralRefunded(ws.id, pay?.payment_id);
+  if (until) ws.tactics = [...(ws.tactics ?? []).filter((x) => x.subscriptionId !== id), { subscriptionId: id, until, status: sub?.status }];
   await store.saveWorkspace(ws);
   return ws;
 }

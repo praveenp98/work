@@ -28,6 +28,8 @@ export const RESELLER = { monthlyCents: 9900, annualCents: 99000, name: "Rocco R
  */
 export const LISTINGS = { monthlyCents: 4900, annualCents: 49000, name: "Rocco Listings", listings: 3, extraListingCents: 200 } as const;
 export const LOGS = { monthlyCents: 3900, annualCents: 39000, minSeats: 5, name: "Rocco Logs" } as const;
+/** The Amazon tactics library (Dec 24, 2026, docs/TACTICS.md): an add-on any team can hold, not a tier. It opens tactics, never Rocco. */
+export const TACTICS_PLAN = { monthlyCents: 2900, annualCents: 29000, name: "Rocco Tactics" } as const;
 export const LAUNCH_KIT = { cents: 4900, name: "Launch kit" } as const;
 /** Whole number of Logs accounts, at least the minimum. */
 export const cleanLogSeats = (n: unknown): number => {

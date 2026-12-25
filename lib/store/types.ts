@@ -186,6 +186,8 @@ export interface Workspace {
   extraAccounts?: import("../accounts").ExtraSlot[];
   /** Rocco Listings: extra listings on the calendar beyond the 3 in the plan ($2/listing/month each, lib/accounts.ts). */
   extraListings?: import("../accounts").ListingSlot[];
+  /** The tactics library (lib/tactics.ts hasLibrary): one slot per Dodo subscription, open while paid. Never gives access to Rocco. */
+  tactics?: import("../accounts").ExtraSlot[];
   /** Listing makeovers (lib/makeover.ts): products counted (account:sku), $19 payments bought (Dodo payment ids). */
   /** Paid extra brand videos (lib/sb-ads.ts): Dodo payment ids, one video each. */
   brandVideos?: { paid: string[] };

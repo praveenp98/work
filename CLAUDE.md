@@ -6,7 +6,7 @@ Read this first in every session. Then read `docs/PROGRESS.md` (latest entries a
 Praveen's workspace for the **Ship or Die $100K Hackathon** (Nov 16 – Dec 16, 2026, profit-scored, solo entry).
 Chosen product: **Amazon Brain** — a hosted MCP server + mascot that runs an Amazon account alongside Claude/ChatGPT connectors (see STATUS below).
 
-> **STATUS (Dec 24, 2026): new direction = the tactics library (`/tactics`, docs/TACTICS.md): 28 sourced tactics for brands, resellers, agencies, vendors; 8 free, the rest opened by pasting the post you came from (`content/tactics/posts.json`); connector tool `amazon_tactics`. Price proposed, not approved: no checkout.**
+> **STATUS (Dec 24, 2026): new direction = the tactics library (`/tactics`, docs/TACTICS.md): 52 sourced tactics for brands, resellers, agencies, vendors; 13 free, the rest opened by pasting the post you came from (`content/tactics/posts.json`); connector tool `amazon_tactics`. $29/mo or $290/yr (`ws.tactics`, an add-on, `hasLibrary`, /tactics/welcome); Dodo products and Vercel ids set, no real purchase tested yet.**
 >
 > **STATUS (Dec 23, 2026): home page v3 pitches the Rocco connector: copy-prompt hero → `/setup.md`, every product as a prompt card (`lib/home-mcp.ts`, `where` must stay true, test `lib/home-mcp.test.ts`), email capture `prompt-pack`, logo-left header. Brand ads + Buy Box price match are not connector tools yet.**
 >

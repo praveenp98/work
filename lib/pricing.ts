@@ -1,5 +1,5 @@
 import { GUARANTEE_DAYS } from "./guarantee";
-import { LAUNCH_KIT, LISTINGS, LOGS, RESELLER } from "./tier";
+import { TACTICS_PLAN, LAUNCH_KIT, LISTINGS, LOGS, RESELLER } from "./tier";
 
 /**
  * Hire Rocco pricing (Nov 24, 2026, Praveen: "just a little below Dr. PPC"): $279 a month, or $2,790 a year (2 months free),
@@ -50,6 +50,12 @@ export const LOGS_PRICE = {
   monthly: dollars(LOGS.monthlyCents), // "$39"
   perMonthAnnual: `$${Math.round(LOGS.annualCents / 1200)}`, // "$33"
   line: `${dollars(LOGS.annualCents)} a year or ${dollars(LOGS.monthlyCents)} a month per Amazon account, minimum ${LOGS.minSeats}. Cancel anytime, ${GUARANTEE_DAYS}-day money-back guarantee.`,
+} as const;
+/** The tactics library (lib/tier.ts TACTICS_PLAN): $290 a year (2 months free) or $29 a month. */
+export const TACTICS_PRICE = {
+  annual: dollars(TACTICS_PLAN.annualCents), // "$290"
+  monthly: dollars(TACTICS_PLAN.monthlyCents), // "$29"
+  line: `${dollars(TACTICS_PLAN.annualCents)} a year (2 months free) or ${dollars(TACTICS_PLAN.monthlyCents)} a month. Cancel anytime, ${GUARANTEE_DAYS}-day money-back guarantee.`,
 } as const;
 /** Launch kit, one time (lib/tier.ts LAUNCH_KIT). */
 export const KIT_PRICE = dollars(LAUNCH_KIT.cents); // "$49"

@@ -25,7 +25,7 @@ export async function GET(req: Request) {
   const s = plan?.startsWith("agency_") ? cleanSeats(u.searchParams.get("seats")) : plan?.startsWith("logs_") ? cleanLogSeats(u.searchParams.get("seats")) : undefined;
   // tier=reseller with intent=audit: the free audit started from /reseller (lib/free-audit.ts auditTier).
   const t = intent === "audit" && u.searchParams.get("tier") === "reseller" ? "reseller" : undefined;
-  const state = seal(JSON.stringify({ i: intent, p: plan, n, x: Date.now() + 10 * 60_000, ...(t ? { t } : {}), ...(s ? { s } : {}) }));
+  const state = seal(JSON.stringify({ i: intent, p: plan, n, x: Date.now() + 10 * 60_000, ...(t ? { t } : {}), ...(u.searchParams.get("to") === "tactics" ? { to: "tactics" } : {}), ...(s ? { s } : {}) }));
   if (!state) return NextResponse.redirect(`${SITE.url}/?signin=off`);
   const res = NextResponse.redirect(googleAuthUrl(state));
   res.cookies.set("rocco_gstate", n, { httpOnly: true, secure: true, sameSite: "lax", path: "/api/auth/google", maxAge: 600 });

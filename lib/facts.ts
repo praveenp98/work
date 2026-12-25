@@ -1,4 +1,4 @@
-import { PRICE, RESELLER_PRICE, LISTINGS_PRICE, LOGS_PRICE, KIT_PRICE } from "./pricing";
+import { PRICE, RESELLER_PRICE, LISTINGS_PRICE, LOGS_PRICE, KIT_PRICE, TACTICS_PRICE } from "./pricing";
 import { AGENCY, LISTINGS, LOGS } from "./tier";
 import { EXTRA_ACCOUNT_CENTS } from "./accounts";
 import { MAKEOVER } from "./makeover";
@@ -23,6 +23,7 @@ export const PLAN_LINES: string[] = [
   `Rocco Agency: per Amazon account per month, billed yearly ${d(band(0).perMonthYearlyCents)} (${AGENCY.bands[0].min}+ accounts) / ${d(band(1).perMonthYearlyCents)} (${band(1).min}+) / ${d(band(2).perMonthYearlyCents)} (${band(2).min}+), or ${d(band(0).monthlyCents)} / ${d(band(1).monthlyCents)} / ${d(band(2).monthlyCents)} billed monthly. Minimum ${AGENCY.minSeats} accounts.`,
   `Rocco Listings: ${LISTINGS_PRICE.monthly}/mo or ${LISTINGS_PRICE.annual}/yr. ${LISTINGS.listings} listings on the monthly calendar (+${d(LISTINGS.extraListingCents)}/mo per extra listing) and one full listing makeover a month.`,
   `Rocco Logs: ${LOGS_PRICE.monthly} per Amazon account per month or ${LOGS_PRICE.annual} per account per year, minimum ${LOGS.minSeats} accounts.`,
+  `Rocco Tactics: ${TACTICS_PRICE.monthly}/mo or ${TACTICS_PRICE.annual}/yr for the whole Amazon tactics library, on the site and in Claude. Included in Hire Rocco and Rocco Agency.`,
   `Launch kit: ${KIT_PRICE} once, for one new product.`,
   `A+ skill in Claude and listing makeovers: $${MAKEOVER.priceUsd} per listing (included makeovers on Hire Rocco and Rocco Listings first).`,
   `${GUARANTEE_DAYS}-day money-back guarantee on plans. Flat prices, never a % of ad spend.`,
@@ -37,6 +38,7 @@ export const PRODUCT_LINES = (url: string): string[] => [
   `[Rocco Listings](${url}/listings): ${LISTINGS_PRICE.monthly}/mo or ${LISTINGS_PRICE.annual}/yr. Monthly listing calendar for ${LISTINGS.listings} listings from Search Query Performance, Brand Analytics and the season (+${d(LISTINGS.extraListingCents)}/mo per extra listing), title core, main image and price locked; one full makeover a month (extra makeovers $${MAKEOVER.priceUsd}). ${statusLine("listing_copy", false)}`,
   `[Rocco Logs](${url}/logs): ${LOGS_PRICE.monthly} per account/mo, minimum ${LOGS.minSeats}. Read-only change log across Rocco, Amazon's own ad history, a daily listing check and tools used through Claude. Setup: ${url}/logs/setup.`,
   `[Launch kit](${url}/launch): ${KIT_PRICE} once. Listing copy, listing images, A+ page, a 90-day plan and a pre-ship checklist for one new product; images download today.`,
+  `[Amazon tactics library](${url}/tactics): ${TACTICS_PRICE.monthly}/mo or ${TACTICS_PRICE.annual}/yr, some tactics free. Tactics for brands, resellers, agencies and vendors, each with steps, maths, proof level, source and a prompt to run it in Claude.`,
   `[A+ skill](${url}/aplus-skill): $${MAKEOVER.priceUsd} per listing, used inside Claude. ${statusLine("aplus", false)}`,
   `[AI shopping check](${url}/tools/ai-shopping-check): free. The questions shoppers ask AI assistants about a product and which ones the listing answers, with the exact words; with Amazon connected, also the empty product details AI reads.`,
   `[Data policy](${url}/data-policy): what Rocco reads, stores, never does, and how to delete it.`,

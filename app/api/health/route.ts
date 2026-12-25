@@ -29,6 +29,7 @@ export async function GET() {
       agencyProducts: (() => { const miss = [10, 25, 50].flatMap((n) => [`DODO_PRODUCT_ID_AGENCY_${n}_ANNUAL`, `DODO_PRODUCT_ID_AGENCY_${n}_MONTHLY`]).filter((k) => !process.env[k]); return miss.length ? `missing (${miss.join(", ")}: /agency says "opening soon")` : "set"; })(),
       listingsProducts: process.env.DODO_PRODUCT_ID_LISTINGS_ANNUAL && process.env.DODO_PRODUCT_ID_LISTINGS_MONTHLY ? "set" : "missing (DODO_PRODUCT_ID_LISTINGS_ANNUAL / _MONTHLY: /listings says \"opening soon\")",
       logsProducts: process.env.DODO_PRODUCT_ID_LOGS_ANNUAL && process.env.DODO_PRODUCT_ID_LOGS_MONTHLY ? "set" : "missing (DODO_PRODUCT_ID_LOGS_ANNUAL / _MONTHLY: /logs says \"opening soon\")",
+      tacticsProducts: process.env.DODO_PRODUCT_ID_TACTICS_ANNUAL && process.env.DODO_PRODUCT_ID_TACTICS_MONTHLY ? "set" : "missing (DODO_PRODUCT_ID_TACTICS_ANNUAL / _MONTHLY: /tactics shows the waitlist)",
       launchKitProduct: process.env.DODO_PRODUCT_ID_LAUNCH_KIT ? "set" : "missing (DODO_PRODUCT_ID_LAUNCH_KIT: the launch kit buy button is hidden)",
       extraAccountProduct: process.env.DODO_PRODUCT_ID_EXTRA_ACCOUNT ? "set" : "missing (DODO_PRODUCT_ID_EXTRA_ACCOUNT: a 4th account says \"email us\")",
       mode: process.env.DODO_MODE === "test" ? "TEST MODE (switch off before real sales)" : "live",

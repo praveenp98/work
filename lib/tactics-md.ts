@@ -20,7 +20,7 @@ export const TACTIC_BUYERS: Record<TacticBuyer, { label: string; blurb: string }
 export type Evidence = "amazon" | "data" | "claim" | "practice" | "example";
 export const EVIDENCE: Record<Evidence, { label: string; means: string }> = {
   amazon: { label: "Published by Amazon", means: "A case study on Amazon's own site. Real brand, but Amazon sells the ads." },
-  data: { label: "Measured across accounts", means: "The author measured it in several accounts they run. Self-reported, not checked by anyone else." },
+  data: { label: "Measured across accounts", means: "The author measured it across many accounts, products or companies. Self-reported, not checked by anyone else." },
   claim: { label: "One company's claim", means: "One client or one company's story. Nobody else has checked it." },
   practice: { label: "Working method", means: "How an experienced operator does it. No published before and after numbers." },
   example: { label: "Worked example", means: "An illustration of how it works, not a measured result." },

@@ -6,6 +6,7 @@ import { signLink } from "./agency/links";
 import { buildServer } from "./mcp/server";
 import { tacticAnswer } from "./mcp/tacticTools";
 import type { Workspace } from "./store/types";
+import { hasAccess } from "./access";
 import { openForWorkspace, openWithKey, POSTS, readTacticFiles, TACTICS, tacticBySlug, unlockPath } from "./tactics";
 import { postId, searchTactics, TACTIC_BUYERS, type TacticBuyer } from "./tactics-md";
 
@@ -68,6 +69,12 @@ describe("amazon_tactics in the connector", () => {
     expect(openForWorkspace(locked, ws({ tier: "agency" }))).toBe(true);
     expect(openForWorkspace(locked, ws({ tier: "logs" }))).toBe(false);
     expect(openForWorkspace(locked, ws({ paidUntil: "2020-01-01T00:00:00Z" }))).toBe(false);
+  });
+  it("library buyers open everything until it runs out, and get no Rocco plan", () => {
+    const ws = (days: number) => ({ id: "w", createdAt: "2026-01-01", brands: {}, tactics: [{ subscriptionId: "s", until: new Date(Date.now() + days * 86_400_000).toISOString() }] }) as unknown as Workspace;
+    expect(openForWorkspace(locked, ws(5))).toBe(true);
+    expect(openForWorkspace(locked, ws(-1))).toBe(false);
+    expect(hasAccess(ws(5))).toBe(false);
   });
   it("is registered, read only, on the shared connector too", async () => {
     const [a, b] = InMemoryTransport.createLinkedPair(), client = new Client({ name: "t", version: "1" });

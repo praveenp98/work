@@ -26,7 +26,7 @@ const back = (why: string) => NextResponse.redirect(`${SITE.url}/?signin=${why}`
 export async function GET(req: Request) {
   const u = new URL(req.url);
   const cookie = (name: string) => req.headers.get("cookie")?.match(new RegExp(`(?:^|;\\s*)${name}=([^;]+)`))?.[1];
-  let st: { i?: string; p?: string; n?: string; x?: number; t?: string; s?: number } = {};
+  let st: { i?: string; p?: string; n?: string; x?: number; t?: string; s?: number; to?: string } = {};
   try { st = JSON.parse(unseal(u.searchParams.get("state") ?? "") ?? "{}"); } catch { /* bad state */ }
   if (!st.n || st.n !== cookie("rocco_gstate") || !st.x || st.x < Date.now()) return back("expired");
   const code = u.searchParams.get("code");
@@ -51,7 +51,7 @@ export async function GET(req: Request) {
   // Connect first, pay at the first approval: a plan button anywhere (pricing, reseller, agency) starts the audit
   // with that plan remembered, so the first approval opens that exact checkout.
   if (st.i === "audit" && ws.audit && !hasAccess(ws)) { const before = JSON.stringify(ws.audit); noteAuditPlan(ws, st.p, st.s); if (JSON.stringify(ws.audit) !== before) await store.saveWorkspace(ws); }
-  const res = NextResponse.redirect(st.i === "hire" && !hasAccess(ws) && st.p ? hireUrl(ws, st.p === "monthly" || st.p === "reseller_annual" || st.p === "reseller_monthly" || st.p === "agency_annual" || st.p === "agency_monthly" ? st.p : "annual", st.s) : `${SITE.url}/w/${token}` /* no plan picked yet: the plan step */);
+  const res = NextResponse.redirect(st.to === "tactics" && st.i === "signin" ? `${SITE.url}/tactics` : st.i === "hire" && !hasAccess(ws) && st.p ? hireUrl(ws, st.p === "monthly" || st.p === "reseller_annual" || st.p === "reseller_monthly" || st.p === "agency_annual" || st.p === "agency_monthly" ? st.p : "annual", st.s) : `${SITE.url}/w/${token}` /* no plan picked yet: the plan step */);
   setSession(res, { email: user.email, name: user.name, sub: user.sub }, token);
   res.cookies.set("rocco_gstate", "", { path: "/api/auth/google", maxAge: 0 });
   return res;
