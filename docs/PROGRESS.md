@@ -185,6 +185,13 @@ Newest entries at the top. Each session adds: date, what happened, decisions, ne
 - Added (same day): selling points per product (§7) and **product 4, Rocco Logs** (§8): one log of every change from every tool (Amazon's ads change history + daily snapshot diff + `log_change` self-report from Claude projects / a Claude Code hook), filters, sorts, agency rollup, alerts, client report, AI-readable (connector tools, CSV/JSON/MD).
 - Nothing built, no prices changed. Waiting on Praveen: prices ($49 kit, $29/mo Listings proposed), autopilot yes/no, landing test, build order.
 
+## Dec 26, 2026: last Smart Prospect credits spent on investors / VCs
+- Praveen: Smartlead ends today; use what's left, save it in Smartlead, he downloads and unsubscribes.
+- Search: sub-industry Venture Capital & Private Equity, titles General/Managing/Founding/Venture Partner, Partner, Principal, Managing Director, Investment Director (assistants, talent, legal, accounting excluded), firm keywords e-commerce / SaaS / consumer / marketplace / DTC / retail / software. 11,648 matches worldwide.
+- Revealed in 6 rounds as refunds came back (filters 18329403, 18329442, 18329495, 18329540, 18329558, 18329614). Copied valid + catch-all emails into **lead list 132332 "Rocco - Investors / VCs (ecom, SaaS, consumer) - Smart Prospect Dec 26": 2,704 contacts** with name, title, firm, email, LinkedIn, location. Not in any campaign; nothing sent.
+- Credits: 29,987 of 30,000 used, 13 left. $0 new money.
+- Also in Smartlead to download before unsubscribing: list 130847 (24,404 sellers) and campaign 4886458's replies.
+
 ## Dec 22, 2026: campaign 4886458 switched to the Amazon x Instinct news email
 - Praveen: nobody asks for a free listing at Christmas, so email 1 for the leads not yet emailed is now a news email: Amazon x Instinct (Dec 21: first outside AI assistant allowed to recommend products from Amazon's store; Alexa for Shopping feeds the picks; checkout on Amazon; sponsored ads can show; US, iMessage/RCS; terms not disclosed). It then introduces Rocco's AI shopping check + listing calendar ("Amazon management for the AI age"); the offer is a free AI shopping check for a product link. 3 subject splits (A "Amazon just let an outside AI recommend its products", B "Amazon x Instinct: what it means for {{company_name}}", C "the Amazon AI news this week"); D deleted. Email 2 now ends with the free check instead of the free listing. No claim that Rocco gets anyone recommended.
 - Inboxes: all had been capped at 5/day overnight (not by Claude); the 6 broken inboxes were replaced by 6 on silveora.co / solavero.co. Set the 18 original inboxes to 40/day and the 6 new ones to 25/day (about 870/day), and attached the new 6.
